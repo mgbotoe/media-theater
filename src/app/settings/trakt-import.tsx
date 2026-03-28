@@ -76,47 +76,47 @@ export function TraktImport() {
 	const [progress, setProgress] = useState({ current: 0, total: 0 });
 	const [importedCount, setImportedCount] = useState(0);
 	const [error, setError] = useState<string | null>(null);
+	const [freshCallback, setFreshCallback] = useState(false);
 
 	// Check for token from OAuth callback or localStorage
 	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+
+		// Check for token from OAuth callback query param
+		const tokenParam = params.get("trakt_token");
+		if (tokenParam) {
+			try {
+				const newToken = JSON.parse(tokenParam) as TraktOAuthToken;
+				saveToken(newToken);
+				setToken(newToken);
+				setFreshCallback(true);
+				// Clean URL
+				window.history.replaceState(null, "", "/settings");
+				return;
+			} catch {
+				setError("Failed to parse Trakt token");
+			}
+		}
+
+		// Check for existing token in localStorage
 		const existing = loadToken();
 		if (existing) {
 			setToken(existing);
 			return;
 		}
 
-		// Check hash for token from OAuth callback
-		if (typeof window !== "undefined" && window.location.hash) {
-			const hashParams = window.location.hash.slice(1);
-			const tokenMatch = hashParams.match(/trakt_token=(.+)/);
-			if (tokenMatch) {
-				try {
-					const newToken = JSON.parse(decodeURIComponent(tokenMatch[1])) as TraktOAuthToken;
-					saveToken(newToken);
-					setToken(newToken);
-					window.history.replaceState(null, "", window.location.pathname);
-				} catch {
-					setError("Failed to parse Trakt token");
-				}
-			}
-		}
-
-		const params = new URLSearchParams(window.location.search);
 		if (params.get("error")) {
 			setError("Trakt authorization failed. Please try again.");
 		}
 	}, []);
 
-	// Auto-sync when token is first set from OAuth callback
+	// Auto-sync immediately after OAuth callback
 	useEffect(() => {
-		if (token && window.location.pathname === "/settings") {
-			const justConnected = !loadToken() || window.location.hash.includes("trakt_token");
-			if (justConnected && step === "connect") {
-				syncHistory();
-			}
+		if (freshCallback && token && step === "connect") {
+			syncHistory();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [token]);
+	}, [freshCallback]);
 
 	async function startConnect() {
 		try {

@@ -10,12 +10,13 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
-		const redirectUri = `${request.nextUrl.origin}/api/trakt/callback`;
+		const redirectUri = "http://localhost:3000/api/trakt/callback";
+		console.log("Trakt callback received, code:", code.slice(0, 8) + "...", "redirectUri:", redirectUri);
 		const token = await exchangeTraktCode(code, redirectUri);
 
-		// Redirect to settings with token in hash (client-side only, not logged server-side)
+		// Pass token as query param — client will save to localStorage and clear the URL
 		const settingsUrl = new URL("/settings", request.url);
-		settingsUrl.hash = `trakt_token=${encodeURIComponent(JSON.stringify(token))}`;
+		settingsUrl.searchParams.set("trakt_token", JSON.stringify(token));
 		return NextResponse.redirect(settingsUrl);
 	} catch (error) {
 		console.error("Trakt OAuth error:", error);

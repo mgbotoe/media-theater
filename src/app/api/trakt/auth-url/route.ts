@@ -1,11 +1,11 @@
-import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getTraktAuthUrl } from "@/lib/trakt";
 
-export async function GET(request: NextRequest) {
+const REDIRECT_URI = "http://localhost:3000/api/trakt/callback";
+
+export async function GET() {
 	try {
-		const redirectUri = `${request.nextUrl.origin}/api/trakt/callback`;
-		const authUrl = getTraktAuthUrl(redirectUri);
+		const authUrl = getTraktAuthUrl(REDIRECT_URI);
 		return NextResponse.json({ url: authUrl });
 	} catch {
 		return new NextResponse("Trakt not configured", { status: 503 });

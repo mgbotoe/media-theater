@@ -16,7 +16,11 @@ function getClientSecret(): string {
 
 export function getTraktAuthUrl(redirectUri: string): string {
 	const clientId = getClientId();
-	return `${TRAKT_BASE}/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+	const url = new URL(`${TRAKT_BASE}/oauth/authorize`);
+	url.searchParams.set("response_type", "code");
+	url.searchParams.set("client_id", clientId);
+	url.searchParams.set("redirect_uri", redirectUri);
+	return url.toString();
 }
 
 export async function exchangeTraktCode(
@@ -25,7 +29,12 @@ export async function exchangeTraktCode(
 ): Promise<TraktOAuthToken> {
 	const res = await fetch(`${TRAKT_BASE}/oauth/token`, {
 		method: "POST",
-		headers: { "Content-Type": "application/json" },
+		headers: {
+			"Content-Type": "application/json",
+			"User-Agent": "CineVault/1.0",
+			"trakt-api-version": "2",
+			"trakt-api-key": getClientId(),
+		},
 		body: JSON.stringify({
 			code,
 			client_id: getClientId(),
@@ -36,7 +45,14 @@ export async function exchangeTraktCode(
 	});
 
 	if (!res.ok) {
-		throw new Error(`Trakt OAuth error: ${res.status}`);
+		const errorBody = await res.text();
+		console.error("Trakt token exchange failed:", {
+			status: res.status,
+			body: errorBody,
+			redirectUri,
+			clientId: getClientId().slice(0, 8) + "...",
+		});
+		throw new Error(`Trakt OAuth error: ${res.status} — ${errorBody}`);
 	}
 
 	return (await res.json()) as TraktOAuthToken;
@@ -51,6 +67,7 @@ export async function getTraktHistory(
 	const res = await fetch(`${TRAKT_BASE}/users/me/history?page=${page}&limit=${limit}`, {
 		headers: {
 			"Content-Type": "application/json",
+			"User-Agent": "CineVault/1.0",
 			Authorization: `Bearer ${accessToken}`,
 			"trakt-api-version": "2",
 			"trakt-api-key": clientId,
