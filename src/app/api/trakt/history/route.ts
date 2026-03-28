@@ -5,14 +5,19 @@ import { getTraktHistory } from "@/lib/trakt";
 export async function POST(request: NextRequest) {
 	try {
 		const body = await request.json();
-		const { accessToken, page = 1 } = body;
+		const { accessToken, page = 1, startAt } = body;
 
 		if (!accessToken) {
 			return NextResponse.json({ error: "No access token" }, { status: 400 });
 		}
 
 		const limit = body.limit ?? 500;
-		const { items, totalPages } = await getTraktHistory(accessToken, page, limit);
+		const { items, totalPages } = await getTraktHistory(
+			accessToken,
+			page,
+			limit,
+			startAt as string | undefined,
+		);
 		return NextResponse.json({ items, totalPages, page });
 	} catch (error) {
 		console.error("Trakt history fetch error:", error);

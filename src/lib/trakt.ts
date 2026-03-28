@@ -122,9 +122,12 @@ export async function getTraktHistory(
 	accessToken: string,
 	page: number = 1,
 	limit: number = 50,
+	startAt?: string,
 ): Promise<{ items: TraktHistoryItem[]; totalPages: number }> {
 	const clientId = getClientId();
-	const res = await fetch(`${TRAKT_BASE}/users/me/history?page=${page}&limit=${limit}`, {
+	const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+	if (startAt) params.set("start_at", startAt);
+	const res = await fetch(`${TRAKT_BASE}/users/me/history?${params.toString()}`, {
 		headers: {
 			"Content-Type": "application/json",
 			"User-Agent": "CineVault/1.0",

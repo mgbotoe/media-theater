@@ -76,6 +76,7 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 export async function POST(request: NextRequest) {
 	try {
 		const { titles } = (await request.json()) as { titles: TitleCheck[] };
+		console.log(`[RD Check] Received ${titles?.length ?? 0} titles to check`);
 		if (!titles || titles.length === 0) {
 			return NextResponse.json({ results: [] });
 		}
@@ -148,6 +149,10 @@ export async function POST(request: NextRequest) {
 			}
 		}
 
+		const availableCount = results.filter((r) => r.available).length;
+		console.log(
+			`[RD Check] Done: ${results.length} checked, ${availableCount} available, ${toCheck.length} were fresh checks`,
+		);
 		return NextResponse.json({ results });
 	} catch (error) {
 		console.error("RD check error:", error);

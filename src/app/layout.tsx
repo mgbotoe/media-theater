@@ -7,6 +7,7 @@ import { NavBar } from "@/components/layout/nav-bar";
 import { RouteProgress } from "@/components/layout/route-progress";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { SwRegister } from "@/components/layout/sw-register";
+import { TraktAutoSync } from "@/components/layout/trakt-auto-sync";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -52,6 +53,7 @@ export default function RootLayout({
 			<body className="min-h-screen bg-background text-text-primary font-body antialiased">
 				<ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false}>
 					<SwRegister />
+					<TraktAutoSync />
 					<RouteProgress />
 					<NavBar />
 					<main className="flex-1 pb-16 md:pb-0">{children}</main>
