@@ -1,10 +1,6 @@
 import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { BecauseYouWatched } from "@/components/media/because-you-watched";
-import { CommunityPicks } from "@/components/media/community-picks";
-import { FilteredPosterRow } from "@/components/media/filtered-poster-row";
-import { PosterRow } from "@/components/media/poster-row";
 import { Badge } from "@/components/ui/badge";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbBackdropUrl } from "@/lib/constants";
@@ -19,6 +15,7 @@ import {
 } from "@/lib/tmdb";
 import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { slugify } from "@/lib/utils";
+import { HomeContent } from "./home-content";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +56,7 @@ export default async function HomePage() {
 	const hero = trendingMovies.results[heroIndex];
 	const heroBackdrop = tmdbBackdropUrl(hero?.backdrop_path ?? null, "original");
 
-	// Build card arrays — exclude hero from trending row
+	// Build card arrays
 	const trendingCards = trendingMovies.results
 		.filter((m) => m.id !== hero?.id)
 		.slice(0, 20)
@@ -74,8 +71,6 @@ export default async function HomePage() {
 	const dramaCards = dramaMovies.results.slice(0, 20).map(movieToCard);
 	const animeCards = animeTv.results.slice(0, 20).map(tvToCard);
 	const hiddenGemCards = hiddenGems.results.slice(0, 20).map(movieToCard);
-
-	// Critics' Picks — high-scoring trending (derived from trendingCards to avoid hero duplication)
 	const criticsCards = trendingCards.filter((c) => (c.score ?? 0) >= 75);
 
 	return (
@@ -127,73 +122,20 @@ export default async function HomePage() {
 			)}
 
 			{/* Content Rows */}
-			<div className="mx-auto max-w-7xl space-y-8">
-				{/* Personalized */}
-				<BecauseYouWatched />
-				<CommunityPicks />
-
-				{/* What's happening now */}
-				<FilteredPosterRow
-					title="Trending Movies"
-					items={trendingCards}
-					seeAllHref="/search?type=movie"
-				/>
-				<FilteredPosterRow
-					title="Popular TV Shows"
-					items={tvCards}
-					seeAllHref="/search?type=tv"
-				/>
-				<FilteredPosterRow
-					title="New Releases"
-					items={newReleaseCards}
-					seeAllHref="/search?type=movie"
-				/>
-
-				{/* Quality picks */}
-				<FilteredPosterRow
-					title="Top Rated Movies"
-					items={topMovieCards}
-					seeAllHref="/search?type=movie"
-				/>
-				<FilteredPosterRow
-					title="Top Rated TV"
-					items={topTvCards}
-					seeAllHref="/search?type=tv"
-				/>
-				<FilteredPosterRow title="Critics' Picks" items={criticsCards} />
-
-				{/* Genre rows */}
-				<FilteredPosterRow
-					title="Action & Thriller"
-					items={actionCards}
-					seeAllHref="/search?type=movie&genre=28"
-				/>
-				<FilteredPosterRow
-					title="Sci-Fi & Fantasy"
-					items={sciFiCards}
-					seeAllHref="/search?type=movie&genre=878"
-				/>
-				<FilteredPosterRow
-					title="Drama"
-					items={dramaCards}
-					seeAllHref="/search?type=movie&genre=18"
-				/>
-				<FilteredPosterRow
-					title="Animation & Anime"
-					items={animeCards}
-					seeAllHref="/search?type=tv"
-				/>
-
-				{/* Discovery */}
-				<FilteredPosterRow title="Hidden Gems" items={hiddenGemCards} />
-
-				{/* Forward-looking */}
-				<FilteredPosterRow
-					title="Coming Soon"
-					items={upcomingCards}
-					minItems={1}
-				/>
-			</div>
+			<HomeContent
+				trendingCards={trendingCards}
+				tvCards={tvCards}
+				newReleaseCards={newReleaseCards}
+				topMovieCards={topMovieCards}
+				topTvCards={topTvCards}
+				criticsCards={criticsCards}
+				actionCards={actionCards}
+				sciFiCards={sciFiCards}
+				dramaCards={dramaCards}
+				animeCards={animeCards}
+				hiddenGemCards={hiddenGemCards}
+				upcomingCards={upcomingCards}
+			/>
 		</div>
 	);
 }

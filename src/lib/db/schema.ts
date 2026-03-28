@@ -72,9 +72,12 @@ export const listSnapshots = sqliteTable(
 
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
+	imdbId: text("imdb_id"),
 	runtime: integer("runtime"),
 	genres: text("genres"),
 	cast: text("cast"),
 	voteAverage: integer("vote_average"),
 	cachedAt: integer("cached_at").notNull(),
+	rdAvailable: integer("rd_available"),
+	rdCheckedAt: integer("rd_checked_at"),
 });

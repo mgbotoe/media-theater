@@ -11,6 +11,7 @@ interface FilteredPosterRowProps {
 	className?: string;
 	seeAllHref?: string;
 	minItems?: number;
+	rdAvailable?: Set<string>;
 }
 
 export function FilteredPosterRow({
@@ -19,14 +20,26 @@ export function FilteredPosterRow({
 	className,
 	seeAllHref,
 	minItems = 10,
+	rdAvailable,
 }: FilteredPosterRowProps) {
 	const { entries, loaded } = useDiary();
 
 	const filteredItems = useMemo(() => {
-		if (!loaded || entries.length === 0) return items;
-		const watchedIds = new Set(entries.map((e) => e.titleId));
-		return items.filter((item) => !watchedIds.has(item.id));
-	}, [items, entries, loaded]);
+		let result = items;
+
+		// Filter watched titles
+		if (loaded && entries.length > 0) {
+			const watchedIds = new Set(entries.map((e) => e.titleId));
+			result = result.filter((item) => !watchedIds.has(item.id));
+		}
+
+		// Filter by RD availability when toggle is active
+		if (rdAvailable) {
+			result = result.filter((item) => rdAvailable.has(item.id));
+		}
+
+		return result;
+	}, [items, entries, loaded, rdAvailable]);
 
 	if (filteredItems.length < minItems) return null;
 

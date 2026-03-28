@@ -60,11 +60,14 @@ export async function POST(request: NextRequest) {
 				try {
 					let result: EnrichedDiaryEntry;
 
+					let imdbId: string | null = null;
+
 					if (parsed.type === "movie") {
 						const [details, credits] = await Promise.all([
 							getMovieDetails(parsed.tmdbId),
 							getMovieCredits(parsed.tmdbId),
 						]);
+						imdbId = details.imdb_id || null;
 						result = {
 							titleId,
 							runtime: details.runtime,
@@ -86,26 +89,21 @@ export async function POST(request: NextRequest) {
 						};
 					}
 
-					// Write to cache
+					// Write to cache (including IMDB ID for RD lookups)
+					const cacheValues = {
+						runtime: result.runtime,
+						genres: JSON.stringify(result.genres),
+						cast: JSON.stringify(result.cast),
+						voteAverage: Math.round(result.voteAverage * 10),
+						cachedAt: now,
+						...(imdbId ? { imdbId } : {}),
+					};
 					await db
 						.insert(enrichmentCache)
-						.values({
-							titleId,
-							runtime: result.runtime,
-							genres: JSON.stringify(result.genres),
-							cast: JSON.stringify(result.cast),
-							voteAverage: Math.round(result.voteAverage * 10),
-							cachedAt: now,
-						})
+						.values({ titleId, ...cacheValues })
 						.onConflictDoUpdate({
 							target: enrichmentCache.titleId,
-							set: {
-								runtime: result.runtime,
-								genres: JSON.stringify(result.genres),
-								cast: JSON.stringify(result.cast),
-								voteAverage: Math.round(result.voteAverage * 10),
-								cachedAt: now,
-							},
+							set: cacheValues,
 						});
 
 					return result;
