@@ -1,12 +1,8 @@
-import { Play } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
 import { FeaturedPick } from "@/components/media/featured-pick";
+import { HeroBanner } from "@/components/media/hero-banner";
 import { HomePersonalized } from "@/components/media/home-personalized";
 import { HomeRdWrapper } from "@/components/media/home-rd-wrapper";
 import { MoodPicks } from "@/components/media/mood-picks";
-import { RatingPills } from "@/components/media/rating-badge";
-import { HeroRdBadge } from "@/components/media/rd-badge";
 import { SectionHeader } from "@/components/media/section-header";
 import { WatchedCardRow } from "@/components/media/watched-filter";
 import { AnimateIn } from "@/components/ui/animate-in";
@@ -35,33 +31,37 @@ export default async function HomePage() {
 		getTraktBoxOffice().catch(() => []),
 	]);
 
-	const heroPool = trendingMovies.results.slice(0, 5);
-	const heroIndex = heroPool.length > 0 ? Math.floor((Date.now() / 300000) % heroPool.length) : 0;
-	const hero = heroPool[heroIndex];
-	const heroBackdrop = tmdbBackdropUrl(hero?.backdrop_path ?? null, "original");
-	const heroSlug = hero ? slugify("movie", hero.id) : "";
-
-	// Fetch hero extras (MDBList ratings + TMDB runtime + logo) in parallel
-	const [heroMdb, heroDetails, heroImages] = hero
-		? await Promise.all([
-				getMediaByTmdbId("movie", hero.id),
-				getMovieDetails(hero.id),
-				getTitleImages("movie", hero.id).catch(() => null),
-			])
-		: [null, null, null];
-
-	const heroRuntime = heroDetails?.runtime ?? null;
-	const heroRatings = heroMdb?.ratings ?? [];
-	const heroLogo = heroImages?.logos
-		?.filter((l) => l.iso_639_1 === "en" || l.iso_639_1 === null)
-		.sort((a, b) => b.vote_average - a.vote_average)[0];
-	const heroLogoUrl = heroLogo ? `https://image.tmdb.org/t/p/w500${heroLogo.file_path}` : null;
-
-	function formatRuntime(minutes: number): string {
-		const h = Math.floor(minutes / 60);
-		const m = minutes % 60;
-		return h > 0 ? `${h}h ${m}m` : `${m}m`;
-	}
+	// Enrich all hero candidates so the client can pick the first unwatched one
+	const heroPool = trendingMovies.results.slice(0, 8);
+	const heroData = await Promise.all(
+		heroPool.map(async (movie) => {
+			const [mdb, details, images] = await Promise.all([
+				getMediaByTmdbId("movie", movie.id).catch(() => null),
+				getMovieDetails(movie.id).catch(() => null),
+				getTitleImages("movie", movie.id).catch(() => null),
+			]);
+			const logo = images?.logos
+				?.filter((l) => l.iso_639_1 === "en" || l.iso_639_1 === null)
+				.sort((a, b) => b.vote_average - a.vote_average)[0];
+			const runtime = details?.runtime ?? null;
+			const h = runtime ? Math.floor(runtime / 60) : 0;
+			const m = runtime ? runtime % 60 : 0;
+			return {
+				titleId: slugify("movie", movie.id),
+				title: movie.title,
+				overview: movie.overview,
+				backdropUrl: tmdbBackdropUrl(movie.backdrop_path ?? null, "original"),
+				releaseYear: movie.release_date?.slice(0, 4) ?? null,
+				runtime: runtime ? (h > 0 ? `${h}h ${m}m` : `${m}m`) : null,
+				genreNames: (movie.genre_ids ?? [])
+					.slice(0, 3)
+					.map((id) => GENRES[id])
+					.filter(Boolean),
+				ratings: mdb?.ratings ?? [],
+				logoUrl: logo ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null,
+			};
+		}),
+	);
 
 	const topRatedThisWeek = [...trendingMovies.results]
 		.sort((a, b) => b.vote_average - a.vote_average)
@@ -70,7 +70,6 @@ export default async function HomePage() {
 
 	// Fetch more than displayed — client-side watched filtering will reduce the count
 	const trendingCards = trendingMovies.results
-		.filter((m) => m.id !== hero?.id)
 		.slice(0, 20)
 		.map(movieToCard);
 	const newReleaseCards = nowPlaying.results.slice(0, 20).map(movieToCard);
@@ -116,7 +115,7 @@ export default async function HomePage() {
 	);
 
 	const featuredSource = trendingMovies.results.find(
-		(m) => m.id !== hero?.id && m.backdrop_path && m.vote_average >= 7,
+		(m) => m.backdrop_path && m.vote_average >= 7,
 	);
 	const featuredCard = featuredSource ? movieToCard(featuredSource) : null;
 	const featuredBackdrop = featuredSource?.backdrop_path ?? null;
@@ -137,110 +136,8 @@ export default async function HomePage() {
 	return (
 		<HomeRdWrapper items={allItems}>
 			<div className="-mt-14 pb-8">
-				{/* ── HERO ── */}
-				{hero && (
-					<section className="group/hero relative h-[85vh] min-h-[520px] w-full overflow-hidden md:h-[92vh] md:min-h-[600px]">
-						{heroBackdrop && (
-							<div className="absolute inset-0">
-								<Image
-									src={heroBackdrop}
-									alt={hero.title}
-									fill
-									sizes="100vw"
-									className="object-cover transition-transform duration-[14s] ease-out will-change-transform group-hover/hero:scale-[1.04]"
-									priority
-								/>
-							</div>
-						)}
-
-						<div
-							className="absolute inset-0"
-							style={{
-								background: [
-									"linear-gradient(to top, var(--background) 0%, rgba(10,10,22,0.7) 35%, rgba(10,10,22,0.2) 60%, transparent 100%)",
-									"linear-gradient(to right, rgba(10,10,22,0.75) 0%, rgba(10,10,22,0.2) 45%, transparent 70%)",
-								].join(", "),
-							}}
-						/>
-
-						<div
-							className="pointer-events-none absolute bottom-0 left-0 h-[400px] w-[400px] blur-[80px] md:h-[500px] md:w-[600px]"
-							style={{
-								background:
-									"radial-gradient(ellipse at bottom left, var(--accent-purple-glow), transparent 70%)",
-							}}
-						/>
-
-						{/* Glass info panel — responsive positioning + sizing */}
-						<div className="absolute bottom-12 left-4 right-4 z-10 max-w-[540px] rounded-[20px] border border-white/[0.06] bg-[rgba(18,18,38,0.55)] px-5 py-6 shadow-[0_20px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-[36px] backdrop-saturate-[1.3] transition-all duration-[400ms] ease-out hover:-translate-y-1 hover:shadow-[0_28px_72px_rgba(0,0,0,0.5),0_0_40px_var(--accent-purple-glow),inset_0_1px_0_rgba(255,255,255,0.04)] md:bottom-[72px] md:left-12 md:right-auto md:px-8 md:py-7">
-							<div className="mb-3 flex flex-wrap items-center gap-2">
-								<span className="rounded-md bg-accent-red px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.5px] text-white">
-									★ Trending #1
-								</span>
-								{hero.release_date && (
-									<span className="rounded-md border border-white/[0.06] bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-text-secondary">
-										{hero.release_date.slice(0, 4)}
-									</span>
-								)}
-								{heroRuntime && (
-									<span className="rounded-md border border-white/[0.06] bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-text-secondary">
-										{formatRuntime(heroRuntime)}
-									</span>
-								)}
-								<HeroRdBadge titleId={heroSlug} />
-							</div>
-
-							{heroLogoUrl ? (
-								<Image
-									src={heroLogoUrl}
-									alt={hero.title}
-									width={400}
-									height={120}
-									className="max-h-[60px] w-auto max-w-[320px] object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] md:max-h-[80px] md:max-w-[380px]"
-								/>
-							) : (
-								<h1 className="font-heading text-2xl font-bold leading-[1.1] md:text-[40px]">
-									{hero.title}
-								</h1>
-							)}
-
-							<p className="mt-1.5 text-[13px] text-text-muted">
-								{[
-									hero.genre_ids
-										?.slice(0, 3)
-										.map((id) => GENRES[id])
-										.filter(Boolean)
-										.join(", "),
-								]
-									.filter(Boolean)
-									.join(" · ")}
-							</p>
-
-							{/* Multi-source ratings */}
-							<RatingPills ratings={heroRatings} className="mt-2.5" />
-
-							<p className="mt-3 line-clamp-2 text-sm leading-[1.65] text-text-secondary md:line-clamp-3">
-								{hero.overview}
-							</p>
-
-							<div className="mt-4 flex gap-2.5 md:mt-5">
-								<Link
-									href={`/title/${heroSlug}`}
-									className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#ff6b75] hover:shadow-[0_8px_28px_var(--accent-red-glow)] active:scale-[0.97] md:px-[26px] md:py-[11px]"
-								>
-									<Play className="h-3.5 w-3.5 fill-current" />
-									View Details
-								</Link>
-								<Link
-									href={`/title/${heroSlug}`}
-									className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-5 py-2.5 text-[13px] font-semibold text-text-primary transition-all duration-250 hover:bg-white/10 md:px-[26px] md:py-[11px]"
-								>
-									+ Watchlist
-								</Link>
-							</div>
-						</div>
-					</section>
-				)}
+				{/* ── HERO — client component picks first unwatched from pool ── */}
+				<HeroBanner candidates={heroData} />
 
 				{/* ── MOOD QUICK-PICKS ── */}
 				<div className="mx-auto max-w-[1400px] px-4 pt-6 md:px-12 md:pt-8">
