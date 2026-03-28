@@ -84,6 +84,14 @@ export interface StreamingService {
 	name: string;
 }
 
+/** Extended card for person filmography — includes role info */
+export interface PersonCredit extends MediaCard {
+	/** Character name (for cast) or job title (for crew) */
+	role: string | null;
+	/** "cast" or "crew" */
+	creditType: "cast" | "crew";
+}
+
 /** Minimal card data for poster grids */
 export interface MediaCard {
 	id: string;

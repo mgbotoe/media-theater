@@ -1,7 +1,12 @@
 import { GENRES } from "@/lib/constants";
 import { extractYear, slugify } from "@/lib/utils";
-import type { MediaCard } from "@/types/media";
-import type { TmdbMovieListItem, TmdbMultiSearchResult, TmdbTvListItem } from "@/types/tmdb";
+import type { MediaCard, PersonCredit } from "@/types/media";
+import type {
+	TmdbCombinedCreditCrew,
+	TmdbMovieListItem,
+	TmdbMultiSearchResult,
+	TmdbTvListItem,
+} from "@/types/tmdb";
 
 function normalizeScore(voteAverage: number): number | null {
 	return voteAverage > 0 ? Math.round(voteAverage * 10) : null;
@@ -64,10 +69,10 @@ export function multiSearchToCard(result: TmdbMultiSearchResult): MediaCard | nu
 	};
 }
 
-/** Convert a TMDB person combined credit to a MediaCard */
+/** Convert a TMDB person combined credit (cast) to a PersonCredit */
 export function personCreditToCard(
 	credit: import("@/types/tmdb").TmdbCombinedCreditCast,
-): MediaCard {
+): PersonCredit {
 	const isMovie = credit.media_type === "movie";
 	return {
 		id: slugify(isMovie ? "movie" : "tv", credit.id),
@@ -78,5 +83,24 @@ export function personCreditToCard(
 		score: normalizeScore(credit.vote_average ?? 0),
 		genres: (credit.genre_ids || []).map((id) => GENRES[id]).filter(Boolean),
 		overview: credit.overview,
+		role: credit.character || null,
+		creditType: "cast",
+	};
+}
+
+/** Convert a TMDB person combined crew credit to a PersonCredit */
+export function personCrewToCard(credit: TmdbCombinedCreditCrew): PersonCredit {
+	const isMovie = credit.media_type === "movie";
+	return {
+		id: slugify(isMovie ? "movie" : "tv", credit.id),
+		title: isMovie ? (credit.title ?? "Unknown") : (credit.name ?? "Unknown"),
+		posterPath: credit.poster_path,
+		year: extractYear(isMovie ? credit.release_date : credit.first_air_date),
+		mediaType: isMovie ? "movie" : "tv",
+		score: normalizeScore(credit.vote_average ?? 0),
+		genres: (credit.genre_ids || []).map((id) => GENRES[id]).filter(Boolean),
+		overview: credit.overview,
+		role: credit.job || null,
+		creditType: "crew",
 	};
 }

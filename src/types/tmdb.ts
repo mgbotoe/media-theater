@@ -216,6 +216,24 @@ export interface TmdbPersonDetails {
 export interface TmdbCombinedCreditsResponse {
 	id: number;
 	cast: TmdbCombinedCreditCast[];
+	crew: TmdbCombinedCreditCrew[];
+}
+
+export interface TmdbCombinedCreditCrew {
+	id: number;
+	media_type: "movie" | "tv";
+	title?: string;
+	name?: string;
+	job: string;
+	department: string;
+	poster_path: string | null;
+	vote_average?: number;
+	vote_count?: number;
+	genre_ids?: number[];
+	overview?: string;
+	release_date?: string;
+	first_air_date?: string;
+	popularity: number;
 }
 
 export interface TmdbCombinedCreditCast {
@@ -224,8 +242,10 @@ export interface TmdbCombinedCreditCast {
 	title?: string;
 	name?: string;
 	character?: string;
+	order?: number;
 	poster_path: string | null;
 	vote_average?: number;
+	vote_count?: number;
 	genre_ids?: number[];
 	overview?: string;
 	release_date?: string;
