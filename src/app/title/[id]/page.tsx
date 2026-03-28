@@ -52,7 +52,7 @@ export default async function TitlePage({ params }: TitlePageProps) {
 		notFound();
 	}
 
-	const [title, watchProvidersData, similarData] = await Promise.all([
+	const [title, watchProvidersData, similarData, tvDetailsData] = await Promise.all([
 		enrichTitle(parsed.type, parsed.tmdbId),
 		(parsed.type === "movie"
 			? getMovieWatchProviders(parsed.tmdbId)
@@ -61,23 +61,26 @@ export default async function TitlePage({ params }: TitlePageProps) {
 		(parsed.type === "movie" ? getSimilarMovies(parsed.tmdbId) : getSimilarTv(parsed.tmdbId)).catch(
 			() => null,
 		),
+		parsed.type === "tv" ? getTvDetails(parsed.tmdbId).catch(() => null) : Promise.resolve(null),
 	]);
 
 	if (!title) {
 		notFound();
 	}
 
-	// Fetch TV season data for episode tracker
+	// Fetch TV season data for episode tracker (seasons fetched in parallel after details)
 	let tvSeasons: {
 		seasonNumber: number;
 		name: string;
 		episodes: import("@/types/tmdb").TmdbEpisode[];
 	}[] = [];
 
-	if (parsed.type === "tv") {
+	if (tvDetailsData) {
 		try {
-			const tvDetails = await getTvDetails(parsed.tmdbId);
-			const seasonNumbers = Array.from({ length: tvDetails.number_of_seasons }, (_, i) => i + 1);
+			const seasonNumbers = Array.from(
+				{ length: tvDetailsData.number_of_seasons },
+				(_, i) => i + 1,
+			);
 			const seasonData = await Promise.all(
 				seasonNumbers.slice(-3).map((n) => getTvSeasonDetails(parsed.tmdbId, n).catch(() => null)),
 			);

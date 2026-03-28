@@ -3,42 +3,18 @@
 import { BarChart3, Clock, Film, Flame, Search, Star, Tv } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
 import { useDiary } from "@/lib/hooks/use-diary";
+import { EMOJI_LABELS, EMOJI_SCORES } from "@/lib/ratings";
 import { cn } from "@/lib/utils";
 import { GenreChart } from "./components/genre-chart";
 import { TasteComparison } from "./components/taste-comparison";
 import { TopActors } from "./components/top-actors";
 import { YearReview } from "./components/year-review";
 
-const EMOJI_LABELS: Record<string, string> = {
-	"\u{1F929}": "Masterpiece",
-	"\u{1F60D}": "Loved it",
-	"\u{1F60A}": "Enjoyed it",
-	"\u{1F610}": "It was okay",
-	"\u{1F634}": "Boring",
-	"\u{1F624}": "Disliked it",
-};
-
-const EMOJI_SCORES: Record<string, number> = {
-	"\u{1F929}": 10,
-	"\u{1F60D}": 8,
-	"\u{1F60A}": 7,
-	"\u{1F610}": 5,
-	"\u{1F634}": 3,
-	"\u{1F624}": 2,
-};
-
-interface EnrichedData {
-	titleId: string;
-	runtime: number | null;
-	genres: string[];
-	cast: { name: string; id: number }[];
-	voteAverage: number;
-}
-
 export function StatsClient() {
 	const { entries, loaded } = useDiary();
-	const [enrichedData, setEnrichedData] = useState<EnrichedData[]>([]);
+	const [enrichedData, setEnrichedDiaryEntry] = useState<EnrichedDiaryEntry[]>([]);
 	const [enrichLoading, setEnrichLoading] = useState(false);
 
 	useEffect(() => {
@@ -50,11 +26,11 @@ export function StatsClient() {
 				const res = await fetch("/api/stats/enrich", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ titleIds: entries.map((e) => e.titleId) }),
+					body: JSON.stringify({ titleIds: entries.slice(0, 50).map((e) => e.titleId) }),
 				});
 				if (res.ok) {
-					const data: { entries: EnrichedData[] } = await res.json();
-					setEnrichedData(data.entries);
+					const data: { entries: EnrichedDiaryEntry[] } = await res.json();
+					setEnrichedDiaryEntry(data.entries);
 				}
 			} catch {
 				// silently fail enrichment

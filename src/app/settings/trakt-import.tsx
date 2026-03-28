@@ -4,6 +4,7 @@ import { Check, Download, ExternalLink, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDiary } from "@/lib/hooks/use-diary";
+import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 import { slugify } from "@/lib/utils";
 import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
 
@@ -67,13 +68,13 @@ export function TraktImport() {
 	}, []);
 
 	async function startConnect() {
-		const redirectUri = `${window.location.origin}/api/trakt/callback`;
-		const clientId = await fetch("/api/trakt/auth-url")
-			.then((r) => r.text())
-			.catch(() => "");
-
-		// Build auth URL client-side
-		window.location.href = `https://api.trakt.tv/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+		try {
+			const res = await fetch("/api/trakt/auth-url");
+			const data: { url: string } = await res.json();
+			window.location.href = data.url;
+		} catch {
+			setError("Could not connect to Trakt. Please try again.");
+		}
 	}
 
 	async function fetchHistory() {
@@ -128,7 +129,7 @@ export function TraktImport() {
 						mediaType: "movie" as const,
 						year: item.movie.year,
 						watchedAt: item.watched_at,
-						rating: "\u{1F60A}",
+						rating: DEFAULT_IMPORT_RATING,
 						notes: "Imported from Trakt",
 					};
 				}
@@ -141,7 +142,7 @@ export function TraktImport() {
 					mediaType: "tv" as const,
 					year: show.year,
 					watchedAt: item.watched_at,
-					rating: "\u{1F60A}",
+					rating: DEFAULT_IMPORT_RATING,
 					notes: `Imported from Trakt (S${item.episode?.season}E${item.episode?.number})`,
 				};
 			});

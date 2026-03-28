@@ -74,14 +74,6 @@ export function SearchFilterBar({
 	onToggleFilters,
 }: SearchFiltersProps) {
 	const update = (patch: Partial<SearchFilters>) => onChange({ ...filters, ...patch });
-	const hasActiveFilters =
-		filters.type !== "all" ||
-		filters.genre !== "" ||
-		filters.year !== "" ||
-		filters.minRating !== "" ||
-		filters.runtime !== "" ||
-		filters.certification !== "";
-
 	const activeCount = [
 		filters.type !== "all",
 		filters.genre !== "",
@@ -90,6 +82,7 @@ export function SearchFilterBar({
 		filters.runtime !== "",
 		filters.certification !== "",
 	].filter(Boolean).length;
+	const hasActiveFilters = activeCount > 0;
 
 	return (
 		<>

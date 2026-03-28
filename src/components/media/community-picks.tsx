@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { MediaCard } from "@/types/media";
 import { PosterRow } from "./poster-row";
 
 export function CommunityPicks() {
 	const { entries, loaded } = useDiary();
-	const [cards, setCards] = useState<MediaCard[]>([]);
+	const [allCards, setAllCards] = useState<MediaCard[]>([]);
 	const [fetched, setFetched] = useState(false);
 
 	useEffect(() => {
@@ -18,11 +18,7 @@ export function CommunityPicks() {
 				const res = await fetch("/api/community-picks");
 				if (!res.ok) return;
 				const data: { cards: MediaCard[] } = await res.json();
-
-				// Filter out titles already in diary
-				const watchedIds = new Set(entries.map((e) => e.titleId));
-				const filtered = data.cards.filter((c) => !watchedIds.has(c.id));
-				setCards(filtered);
+				setAllCards(data.cards);
 			} catch {
 				// silently fail
 			} finally {
@@ -31,7 +27,13 @@ export function CommunityPicks() {
 		}
 
 		fetchPicks();
-	}, [loaded, entries, fetched]);
+	}, [loaded, fetched]);
+
+	// Filter out watched titles at render time so diary changes are reflected
+	const cards = useMemo(() => {
+		const watchedIds = new Set(entries.map((e) => e.titleId));
+		return allCards.filter((c) => !watchedIds.has(c.id));
+	}, [allCards, entries]);
 
 	if (cards.length === 0) return null;
 

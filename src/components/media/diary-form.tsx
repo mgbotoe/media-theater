@@ -4,15 +4,7 @@ import { BookOpen, Check } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDiary } from "@/lib/hooks/use-diary";
-
-const EMOJI_RATINGS = [
-	{ emoji: "🤩", label: "Masterpiece" },
-	{ emoji: "😍", label: "Loved it" },
-	{ emoji: "😊", label: "Enjoyed it" },
-	{ emoji: "😐", label: "It was okay" },
-	{ emoji: "😴", label: "Boring" },
-	{ emoji: "😤", label: "Disliked it" },
-] as const;
+import { EMOJI_RATINGS } from "@/lib/ratings";
 
 interface DiaryFormProps {
 	titleId: string;

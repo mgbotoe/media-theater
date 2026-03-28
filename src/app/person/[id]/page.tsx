@@ -6,6 +6,7 @@ import { PosterGrid } from "@/components/media/poster-grid";
 import { tmdbProfileUrl } from "@/lib/constants";
 import { personCreditToCard } from "@/lib/converters";
 import { getPersonCombinedCredits, getPersonDetails } from "@/lib/tmdb";
+import { extractYear } from "@/lib/utils";
 
 interface PersonPageProps {
 	params: Promise<{ id: string }>;
@@ -53,8 +54,8 @@ export default async function PersonPage({ params }: PersonPageProps) {
 		.slice(0, 40)
 		.map(personCreditToCard);
 
-	const birthYear = person.birthday ? new Date(person.birthday).getFullYear() : null;
-	const deathYear = person.deathday ? new Date(person.deathday).getFullYear() : null;
+	const birthYear = extractYear(person.birthday);
+	const deathYear = extractYear(person.deathday);
 	const lifespan = birthYear
 		? deathYear
 			? `${birthYear}–${deathYear}`

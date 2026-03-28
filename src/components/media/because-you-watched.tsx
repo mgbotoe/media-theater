@@ -22,21 +22,24 @@ export function BecauseYouWatched() {
 		const seenIds = new Set(entries.map((e) => e.titleId));
 
 		async function fetchRecs() {
-			const results: RecommendationRow[] = [];
-
-			for (const entry of recentEntries) {
-				try {
+			const responses = await Promise.allSettled(
+				recentEntries.map(async (entry) => {
 					const res = await fetch(`/api/recommendations?slug=${entry.titleId}`);
-					if (!res.ok) continue;
+					if (!res.ok) return null;
 					const data: { cards: MediaCard[] } = await res.json();
-					const deduped = data.cards.filter(
-						(c) => !seenIds.has(c.id) && !results.some((r) => r.cards.some((rc) => rc.id === c.id)),
-					);
-					if (deduped.length > 0) {
-						results.push({ sourceTitle: entry.title, cards: deduped });
-					}
-				} catch {
-					// skip failed fetches
+					return { sourceTitle: entry.title, cards: data.cards };
+				}),
+			);
+
+			const results: RecommendationRow[] = [];
+			const allUsedIds = new Set<string>();
+			for (const response of responses) {
+				if (response.status !== "fulfilled" || !response.value) continue;
+				const { sourceTitle, cards } = response.value;
+				const deduped = cards.filter((c) => !seenIds.has(c.id) && !allUsedIds.has(c.id));
+				for (const c of deduped) allUsedIds.add(c.id);
+				if (deduped.length > 0) {
+					results.push({ sourceTitle, cards: deduped });
 				}
 			}
 

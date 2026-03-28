@@ -25,7 +25,7 @@ export function WatchlistTracker({ listId, titleIds, children }: WatchlistTracke
 	}, [loaded, isFirstVisit, newCount, updateSnapshot]);
 
 	return (
-		<div>
+		<>
 			{loaded && !isFirstVisit && newCount > 0 && (
 				<div className="mb-4 flex items-center gap-2 rounded-lg border border-accent-red/20 bg-accent-red/5 px-4 py-2">
 					<NewBadge />
@@ -35,7 +35,7 @@ export function WatchlistTracker({ listId, titleIds, children }: WatchlistTracke
 				</div>
 			)}
 			{children}
-		</div>
+		</>
 	);
 }
 
