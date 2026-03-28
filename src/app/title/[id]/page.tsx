@@ -10,6 +10,7 @@ import { PosterRow } from "@/components/media/poster-row";
 import { RatingBadge } from "@/components/media/rating-badge";
 import { StreamingBadges } from "@/components/media/streaming-badge";
 import { TrailerEmbed } from "@/components/media/trailer-embed";
+import { TvProgressTracker } from "@/components/media/tv-progress";
 import { WatchProviders } from "@/components/media/watch-providers";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbPosterUrl } from "@/lib/constants";
@@ -19,6 +20,8 @@ import {
 	getMovieWatchProviders,
 	getSimilarMovies,
 	getSimilarTv,
+	getTvDetails,
+	getTvSeasonDetails,
 	getTvWatchProviders,
 } from "@/lib/tmdb";
 import { parseSlug } from "@/lib/utils";
@@ -62,6 +65,32 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 	if (!title) {
 		notFound();
+	}
+
+	// Fetch TV season data for episode tracker
+	let tvSeasons: {
+		seasonNumber: number;
+		name: string;
+		episodes: import("@/types/tmdb").TmdbEpisode[];
+	}[] = [];
+
+	if (parsed.type === "tv") {
+		try {
+			const tvDetails = await getTvDetails(parsed.tmdbId);
+			const seasonNumbers = Array.from({ length: tvDetails.number_of_seasons }, (_, i) => i + 1);
+			const seasonData = await Promise.all(
+				seasonNumbers.slice(-3).map((n) => getTvSeasonDetails(parsed.tmdbId, n).catch(() => null)),
+			);
+			tvSeasons = seasonData
+				.filter((s): s is NonNullable<typeof s> => s !== null)
+				.map((s) => ({
+					seasonNumber: s.season_number,
+					name: s.name,
+					episodes: s.episodes,
+				}));
+		} catch {
+			// skip season fetch errors
+		}
 	}
 
 	const posterUrl = tmdbPosterUrl(title.posterPath, "lg");
@@ -176,6 +205,13 @@ export default async function TitlePage({ params }: TitlePageProps) {
 						)}
 					</div>
 				</div>
+
+				{/* TV Episode Tracker */}
+				{parsed.type === "tv" && tvSeasons.length > 0 && (
+					<div className="mt-8">
+						<TvProgressTracker showId={title.id} seasons={tvSeasons} />
+					</div>
+				)}
 
 				{/* Cast — full width */}
 				<CastList cast={title.cast} className="mt-8" />
