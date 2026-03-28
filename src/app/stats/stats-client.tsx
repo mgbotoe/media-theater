@@ -35,8 +35,8 @@ export function StatsClient() {
 			...new Set(entries.map((e) => new Date(e.watchedAt).toISOString().split("T")[0])),
 		].sort();
 
-		let currentStreak = 1;
-		let maxStreak = 1;
+		let currentStreak = sortedDates.length > 1 ? 1 : 0;
+		let maxStreak = sortedDates.length > 1 ? 1 : 0;
 		const today = new Date().toISOString().split("T")[0];
 
 		for (let i = 1; i < sortedDates.length; i++) {
@@ -182,20 +182,22 @@ export function StatsClient() {
 								Monthly Activity
 							</h2>
 							<div className="flex items-end gap-2">
-								{stats.monthlyActivity.map(([month, count]) => {
+								{(() => {
 									const maxCount = Math.max(...stats.monthlyActivity.map(([, c]) => c));
-									const height = maxCount > 0 ? (count / maxCount) * 120 : 0;
-									return (
-										<div key={month} className="flex flex-1 flex-col items-center gap-1">
-											<span className="text-xs font-bold text-text-primary">{count}</span>
-											<div
-												className="w-full rounded-t-lg bg-accent-purple/60"
-												style={{ height: `${Math.max(height, 4)}px` }}
-											/>
-											<span className="text-[10px] text-text-muted">{month.split(" ")[0]}</span>
-										</div>
-									);
-								})}
+									return stats.monthlyActivity.map(([month, count]) => {
+										const height = maxCount > 0 ? (count / maxCount) * 120 : 0;
+										return (
+											<div key={month} className="flex flex-1 flex-col items-center gap-1">
+												<span className="text-xs font-bold text-text-primary">{count}</span>
+												<div
+													className="w-full rounded-t-lg bg-accent-purple/60"
+													style={{ height: `${Math.max(height, 4)}px` }}
+												/>
+												<span className="text-[10px] text-text-muted">{month.split(" ")[0]}</span>
+											</div>
+										);
+									});
+								})()}
 							</div>
 						</section>
 					)}
