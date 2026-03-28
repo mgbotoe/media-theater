@@ -1,6 +1,7 @@
 import type {
 	MdblistMediaInfo,
 	MdblistSearchResponse,
+	MdblistUserList,
 	MdblistWatchlistItem,
 } from "@/types/mdblist";
 
@@ -62,8 +63,19 @@ export async function searchTitles(
 	return fetchMdblist<MdblistSearchResponse>(`/search/${type}`, { query });
 }
 
-/** Get user's watchlist */
-export async function getWatchlist(): Promise<MdblistWatchlistItem[] | null> {
-	const result = await fetchMdblist<MdblistWatchlistItem[]>("/lists/watchlist/items");
-	return result;
+/** Get all user's lists */
+export async function getUserLists(): Promise<MdblistUserList[] | null> {
+	return fetchMdblist<MdblistUserList[]>("/lists/user");
+}
+
+/** Get items from a specific list */
+export async function getListItems(
+	listId: number,
+	params?: { limit?: number; offset?: number; sort?: string },
+): Promise<MdblistWatchlistItem[] | null> {
+	const queryParams: Record<string, string> = {};
+	if (params?.limit) queryParams.limit = String(params.limit);
+	if (params?.offset) queryParams.offset = String(params.offset);
+	if (params?.sort) queryParams.sort = params.sort;
+	return fetchMdblist<MdblistWatchlistItem[]>(`/lists/${listId}/items`, queryParams);
 }

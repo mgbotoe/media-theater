@@ -75,6 +75,23 @@ export interface MdblistSearchResponse {
 	total: number;
 }
 
+/** MDBList user list metadata */
+export interface MdblistUserList {
+	id: number;
+	user_id: number;
+	user_name: string;
+	name: string;
+	slug: string;
+	description: string;
+	mediatype: "movie" | "show";
+	items: number;
+	likes: number | null;
+	type: string;
+	dynamic: boolean;
+	private: boolean;
+	last_updated_at: string;
+}
+
 /** MDBList watchlist item */
 export interface MdblistWatchlistItem {
 	id: number;
