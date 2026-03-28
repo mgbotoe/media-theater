@@ -6,13 +6,21 @@ import { BackdropHero } from "@/components/media/backdrop-hero";
 import { CastList } from "@/components/media/cast-list";
 import { DiaryForm } from "@/components/media/diary-form";
 import { PosterFallback } from "@/components/media/poster-fallback";
+import { PosterRow } from "@/components/media/poster-row";
 import { RatingBadge } from "@/components/media/rating-badge";
 import { StreamingBadges } from "@/components/media/streaming-badge";
+import { TrailerEmbed } from "@/components/media/trailer-embed";
 import { WatchProviders } from "@/components/media/watch-providers";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbPosterUrl } from "@/lib/constants";
+import { movieToCard, tvToCard } from "@/lib/converters";
 import { enrichTitle } from "@/lib/enrich";
-import { getMovieWatchProviders, getTvWatchProviders } from "@/lib/tmdb";
+import {
+	getMovieWatchProviders,
+	getSimilarMovies,
+	getSimilarTv,
+	getTvWatchProviders,
+} from "@/lib/tmdb";
 import { parseSlug } from "@/lib/utils";
 
 interface TitlePageProps {
@@ -41,12 +49,15 @@ export default async function TitlePage({ params }: TitlePageProps) {
 		notFound();
 	}
 
-	const [title, watchProvidersData] = await Promise.all([
+	const [title, watchProvidersData, similarData] = await Promise.all([
 		enrichTitle(parsed.type, parsed.tmdbId),
 		(parsed.type === "movie"
 			? getMovieWatchProviders(parsed.tmdbId)
 			: getTvWatchProviders(parsed.tmdbId)
 		).catch(() => null),
+		(parsed.type === "movie" ? getSimilarMovies(parsed.tmdbId) : getSimilarTv(parsed.tmdbId)).catch(
+			() => null,
+		),
 	]);
 
 	if (!title) {
@@ -55,6 +66,15 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 	const posterUrl = tmdbPosterUrl(title.posterPath, "lg");
 	const usProviders = watchProvidersData?.results?.US ?? null;
+	const similarCards = similarData
+		? similarData.results
+				.slice(0, 20)
+				.map((item) =>
+					parsed.type === "movie"
+						? movieToCard(item as import("@/types/tmdb").TmdbMovieListItem)
+						: tvToCard(item as import("@/types/tmdb").TmdbTvListItem),
+				)
+		: [];
 
 	return (
 		<div>
@@ -122,6 +142,9 @@ export default async function TitlePage({ params }: TitlePageProps) {
 							</section>
 						)}
 
+						{/* Trailer */}
+						{title.trailer && <TrailerEmbed trailerUrl={title.trailer} />}
+
 						{/* AI Summary — lazy loaded on demand */}
 						<AiSummary
 							title={title.title}
@@ -156,6 +179,11 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 				{/* Cast — full width */}
 				<CastList cast={title.cast} className="mt-8" />
+
+				{/* Similar Titles */}
+				{similarCards.length > 0 && (
+					<PosterRow title="You Might Also Like" items={similarCards} className="mt-8" />
+				)}
 
 				{/* Details */}
 				<section className="mt-8">
