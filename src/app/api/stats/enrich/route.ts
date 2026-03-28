@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 									id: number;
 								}[])
 							: [],
-						voteAverage: cached.voteAverage ?? 0,
+						voteAverage: (cached.voteAverage ?? 0) / 10,
 					};
 				}
 

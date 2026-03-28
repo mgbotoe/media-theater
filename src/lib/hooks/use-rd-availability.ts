@@ -71,12 +71,14 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 
 		if (toCheck.length === 0) return;
 
+		let cancelled = false;
 		setLoading(true);
 
 		async function checkBatches() {
 			const newAvailable = new Set<string>();
 
 			for (let i = 0; i < toCheck.length; i += 20) {
+				if (cancelled) return;
 				const batch = toCheck.slice(i, i + 20);
 				try {
 					const res = await fetch("/api/rd/check", {
@@ -102,6 +104,7 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 				}
 			}
 
+			if (cancelled) return;
 			saveSessionCache(sessionCache);
 			setAvailable((prev) => {
 				const next = new Set(prev);
@@ -112,6 +115,10 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 		}
 
 		checkBatches();
+
+		return () => {
+			cancelled = true;
+		};
 	}, [enabled, items]);
 
 	return { available, loading };

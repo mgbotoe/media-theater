@@ -45,4 +45,7 @@ export function importTvProgress(episodes: EpisodeImport[]) {
 	}
 
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+	// Notify any mounted useTvProgress hooks of the change
+	window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
 }

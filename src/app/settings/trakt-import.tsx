@@ -4,6 +4,7 @@ import { Check, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react"
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { importTvProgress } from "@/lib/hooks/tv-progress-import";
+import { useAuth } from "@/lib/hooks/use-auth";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 import { slugify } from "@/lib/utils";
@@ -73,6 +74,7 @@ function convertTraktToEntries(history: TraktHistoryItem[]) {
 
 export function TraktImport() {
 	const { importEntries } = useDiary();
+	const { logout: authLogout } = useAuth();
 	const [step, setStep] = useState<ImportStep>("connect");
 	const [token, setToken] = useState<TraktOAuthToken | null>(null);
 	const [progress, setProgress] = useState({ current: 0, total: 0 });
@@ -193,6 +195,7 @@ export function TraktImport() {
 	}
 
 	function disconnect() {
+		authLogout();
 		localStorage.removeItem(TRAKT_TOKEN_KEY);
 		setToken(null);
 		setStep("connect");

@@ -29,11 +29,12 @@ function saveSnapshots(data: Record<number, ListSnapshot>) {
 
 function mergeSnapshots(local: ListSnapshot[], remote: ListSnapshot[]): ListSnapshot[] {
 	const map = new Map<number, ListSnapshot>();
-	for (const item of local) map.set(item.listId, item);
+	for (const item of local) map.set(Number(item.listId), item);
 	for (const item of remote) {
-		const existing = map.get(item.listId);
+		const id = Number(item.listId);
+		const existing = map.get(id);
 		if (!existing || item.updatedAt > existing.updatedAt) {
-			map.set(item.listId, item);
+			map.set(id, { ...item, listId: id });
 		}
 	}
 	return Array.from(map.values());

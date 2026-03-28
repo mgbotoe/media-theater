@@ -95,6 +95,16 @@ export function useTvProgress(showId: string) {
 		const stored = loadProgress();
 		if (Object.keys(stored).length > 0) setProgress(stored);
 		setLoaded(true);
+
+		// Listen for external writes (e.g., importTvProgress)
+		function handleStorage(e: StorageEvent) {
+			if (e.key === STORAGE_KEY) {
+				const updated = loadProgress();
+				setProgress(updated);
+			}
+		}
+		window.addEventListener("storage", handleStorage);
+		return () => window.removeEventListener("storage", handleStorage);
 	}, []);
 
 	const flatItems = flattenProgress(progress);

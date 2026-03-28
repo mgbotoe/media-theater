@@ -30,6 +30,14 @@ export function useSync<T>({
 	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const isSyncingRef = useRef(false);
 
+	// Refs to avoid stale closures in pull/push
+	const localItemsRef = useRef(localItems);
+	localItemsRef.current = localItems;
+	const mergeItemsRef = useRef(mergeItems);
+	mergeItemsRef.current = mergeItems;
+	const onMergedRef = useRef(onMerged);
+	onMergedRef.current = onMerged;
+
 	useEffect(() => {
 		if (typeof window === "undefined") return;
 		const stored = localStorage.getItem(LAST_SYNC_PREFIX + endpoint);
@@ -43,15 +51,17 @@ export function useSync<T>({
 				headers: { Authorization: `Bearer ${token}` },
 			});
 			if (!res.ok) return;
-			const { items: remoteItems } = (await res.json()) as { items: T[] };
+			const { items: remoteItems } = (await res.json()) as {
+				items: T[];
+			};
 			if (remoteItems.length > 0) {
-				const merged = mergeItems(localItems, remoteItems);
-				onMerged(merged);
+				const merged = mergeItemsRef.current(localItemsRef.current, remoteItems);
+				onMergedRef.current(merged);
 			}
 		} catch {
 			// Silent fail on pull
 		}
-	}, [token, enabled, endpoint, lastSyncAt, localItems, mergeItems, onMerged]);
+	}, [token, enabled, endpoint, lastSyncAt]);
 
 	const push = useCallback(async () => {
 		if (!token || !enabled || isSyncingRef.current) return;
@@ -64,7 +74,7 @@ export function useSync<T>({
 					"Content-Type": "application/json",
 					Authorization: `Bearer ${token}`,
 				},
-				body: JSON.stringify({ items: localItems }),
+				body: JSON.stringify({ items: localItemsRef.current }),
 			});
 			if (res.ok) {
 				const now = Date.now();
@@ -79,7 +89,7 @@ export function useSync<T>({
 		} finally {
 			isSyncingRef.current = false;
 		}
-	}, [token, enabled, endpoint, localItems]);
+	}, [token, enabled, endpoint]);
 
 	// Pull on mount
 	useEffect(() => {

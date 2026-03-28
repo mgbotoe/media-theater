@@ -13,13 +13,7 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
-		const redirectUri = "http://localhost:3000/api/trakt/callback";
-		console.log(
-			"Trakt callback received, code:",
-			code.slice(0, 8) + "...",
-			"redirectUri:",
-			redirectUri,
-		);
+		const redirectUri = new URL("/api/trakt/callback", request.url).toString();
 		const token = await exchangeTraktCode(code, redirectUri);
 		const profile = await getTraktUserProfile(token.access_token);
 
