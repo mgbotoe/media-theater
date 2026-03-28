@@ -23,19 +23,30 @@ function saveSessionCache(cache: Record<string, boolean>) {
 export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 	const [available, setAvailable] = useState<Set<string>>(new Set());
 	const [loading, setLoading] = useState(false);
-	const fetchedRef = useRef(false);
+	const checkedIdsRef = useRef<Set<string>>(new Set());
 
 	useEffect(() => {
-		if (!enabled || items.length === 0 || fetchedRef.current) return;
-		fetchedRef.current = true;
+		if (!enabled || items.length === 0) return;
 
 		const sessionCache = loadSessionCache();
-		const alreadyCached = new Set<string>();
-		const toCheck: { titleId: string; type: "movie" | "tv"; tmdbId: number }[] = [];
+		const immediateAvailable = new Set<string>();
+		const toCheck: {
+			titleId: string;
+			type: "movie" | "tv";
+			tmdbId: number;
+		}[] = [];
 
 		for (const item of items) {
+			// Skip if already checked this session
+			if (checkedIdsRef.current.has(item.id)) {
+				if (sessionCache[item.id]) immediateAvailable.add(item.id);
+				continue;
+			}
+
+			// Check session cache
 			if (item.id in sessionCache) {
-				if (sessionCache[item.id]) alreadyCached.add(item.id);
+				checkedIdsRef.current.add(item.id);
+				if (sessionCache[item.id]) immediateAvailable.add(item.id);
 				continue;
 			}
 
@@ -49,21 +60,21 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 			}
 		}
 
-		// Set cached results immediately
-		if (alreadyCached.size > 0) {
-			setAvailable(alreadyCached);
+		// Apply cached results immediately
+		if (immediateAvailable.size > 0) {
+			setAvailable((prev) => {
+				const next = new Set(prev);
+				for (const id of immediateAvailable) next.add(id);
+				return next;
+			});
 		}
 
 		if (toCheck.length === 0) return;
 
 		setLoading(true);
 
-		// Batch in groups of 20 to avoid overwhelming the API
 		async function checkBatches() {
-			const allResults = new Map<string, boolean>();
-			for (const [, v] of alreadyCached.entries()) {
-				allResults.set(v, true);
-			}
+			const newAvailable = new Set<string>();
 
 			for (let i = 0; i < toCheck.length; i += 20) {
 				const batch = toCheck.slice(i, i + 20);
@@ -75,11 +86,15 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 					});
 					if (res.ok) {
 						const data = (await res.json()) as {
-							results: { titleId: string; available: boolean }[];
+							results: {
+								titleId: string;
+								available: boolean;
+							}[];
 						};
 						for (const r of data.results) {
-							allResults.set(r.titleId, r.available);
 							sessionCache[r.titleId] = r.available;
+							checkedIdsRef.current.add(r.titleId);
+							if (r.available) newAvailable.add(r.titleId);
 						}
 					}
 				} catch {
@@ -88,21 +103,16 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 			}
 
 			saveSessionCache(sessionCache);
-			const availableSet = new Set<string>();
-			for (const [id, isAvailable] of allResults) {
-				if (isAvailable) availableSet.add(id);
-			}
-			setAvailable(availableSet);
+			setAvailable((prev) => {
+				const next = new Set(prev);
+				for (const id of newAvailable) next.add(id);
+				return next;
+			});
 			setLoading(false);
 		}
 
 		checkBatches();
 	}, [enabled, items]);
-
-	// Reset when items change significantly
-	useEffect(() => {
-		fetchedRef.current = false;
-	}, [items.length]);
 
 	return { available, loading };
 }
