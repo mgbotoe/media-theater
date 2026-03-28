@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookOpen, Film, Search, Sparkles } from "lucide-react";
+import { Bookmark, Film, Heart, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,7 +11,7 @@ const NAV_ITEMS = [
 	{ href: "/search", label: "Search", icon: Search },
 	{ href: "/mood", label: "Mood", icon: Sparkles },
 	{ href: "/watchlist", label: "Watchlist", icon: Bookmark },
-	{ href: "/history", label: "Diary", icon: BookOpen },
+	{ href: "/favorites", label: "Favs", icon: Heart },
 ] as const;
 
 export function MobileNav() {
