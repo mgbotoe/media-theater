@@ -5,7 +5,6 @@ import { ScoreBadge } from "@/components/ui/score-ring";
 import { tmdbPosterUrl } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { MediaCard } from "@/types/media";
-import { FavoriteButton } from "./favorite-button";
 import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
 import { WatchedBadge } from "./watched-badge";
@@ -14,15 +13,9 @@ interface PosterCardProps {
 	media: MediaCard;
 	priority?: boolean;
 	className?: string;
-	showFavorite?: boolean;
 }
 
-export function PosterCard({
-	media,
-	priority = false,
-	className,
-	showFavorite = true,
-}: PosterCardProps) {
+export function PosterCard({ media, priority = false, className }: PosterCardProps) {
 	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
 
 	return (
@@ -54,9 +47,8 @@ export function PosterCard({
 				{/* Watched indicator */}
 				<WatchedBadge titleId={media.id} mediaType={media.mediaType} />
 
-				{/* Media type indicator + favorite */}
-				<div className="absolute top-2 right-2 flex items-center gap-1">
-					{showFavorite && <FavoriteButton media={media} size="sm" />}
+				{/* Media type indicator */}
+				<div className="absolute top-2 right-2">
 					<div className="flex h-6 w-6 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm">
 						{media.mediaType === "tv" ? (
 							<Tv className="h-3 w-3 text-accent-teal" />

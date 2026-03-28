@@ -4,9 +4,7 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
 	{ id: "overview", label: "Overview" },
-	{ id: "ratings", label: "Ratings" },
 	{ id: "patterns", label: "Patterns" },
-	{ id: "year-review", label: "Year in Review" },
 ] as const;
 
 export type StatsTab = (typeof TABS)[number]["id"];

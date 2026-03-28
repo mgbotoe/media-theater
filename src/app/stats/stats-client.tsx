@@ -5,12 +5,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
 import { useDiary } from "@/lib/hooks/use-diary";
-import { EMOJI_SCORES } from "@/lib/ratings";
 import { type StatsTab, StatsTabs } from "./stats-tabs";
 import { OverviewTab } from "./tabs/overview-tab";
 import { PatternsTab } from "./tabs/patterns-tab";
-import { RatingsTab } from "./tabs/ratings-tab";
-import { YearReviewTab } from "./tabs/year-review-tab";
 
 export function StatsClient() {
 	const { entries, loaded } = useDiary();
@@ -51,38 +48,16 @@ export function StatsClient() {
 		let totalRuntime = 0;
 		const genreCounts = new Map<string, number>();
 		const actorCounts = new Map<string, number>();
-		let criticScoreSum = 0;
-		let criticScoreCount = 0;
 
 		for (const item of enrichedData) {
 			if (item.runtime) totalRuntime += item.runtime;
 			for (const genre of item.genres) genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1);
 			for (const actor of item.cast)
 				actorCounts.set(actor.name, (actorCounts.get(actor.name) || 0) + 1);
-			if (item.voteAverage > 0) {
-				criticScoreSum += item.voteAverage;
-				criticScoreCount++;
-			}
 		}
 
-		let userScoreSum = 0;
-		let userScoreCount = 0;
-		for (const entry of entries) {
-			const score = EMOJI_SCORES[entry.rating];
-			if (score) {
-				userScoreSum += score;
-				userScoreCount++;
-			}
-		}
-
-		return {
-			totalRuntime,
-			genreCounts,
-			actorCounts,
-			avgCriticRating: criticScoreCount > 0 ? criticScoreSum / criticScoreCount : 0,
-			avgUserRating: userScoreCount > 0 ? userScoreSum / userScoreCount : 0,
-		};
-	}, [enrichedData, entries]);
+		return { totalRuntime, genreCounts, actorCounts };
+	}, [enrichedData]);
 
 	const streaks = useMemo(() => {
 		const sortedDates = [
@@ -163,17 +138,7 @@ export function StatsClient() {
 					currentStreak={streaks.currentStreak}
 				/>
 			)}
-			{activeTab === "ratings" && (
-				<RatingsTab
-					entries={entries}
-					avgUserRating={enhancedStats?.avgUserRating ?? 0}
-					avgCriticRating={enhancedStats?.avgCriticRating ?? 0}
-				/>
-			)}
 			{activeTab === "patterns" && <PatternsTab entries={entries} />}
-			{activeTab === "year-review" && (
-				<YearReviewTab entries={entries} enrichedData={enrichedData} />
-			)}
 		</div>
 	);
 }

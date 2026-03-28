@@ -65,6 +65,13 @@ export function useDiary() {
 		getUpdatedAt: (item) => item.updatedAt,
 		mergeItems: mergeByUpdatedAt,
 		onMerged: (merged) => {
+			// Skip update if nothing changed to prevent re-render flicker
+			if (merged.length === entries.length) {
+				const hasChange = merged.some(
+					(m, i) => m.id !== entries[i]?.id || m.updatedAt !== entries[i]?.updatedAt,
+				);
+				if (!hasChange) return;
+			}
 			setEntries(merged);
 			saveEntries(merged);
 		},
