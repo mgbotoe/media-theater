@@ -1,16 +1,13 @@
 import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ExpandingRow } from "@/components/media/expanding-row";
 import { FeaturedPick } from "@/components/media/featured-pick";
-import { HomeCardRow } from "@/components/media/home-card-row";
 import { HomePersonalized } from "@/components/media/home-personalized";
 import { HomeRdWrapper } from "@/components/media/home-rd-wrapper";
 import { MoodPicks } from "@/components/media/mood-picks";
 import { RatingPills } from "@/components/media/rating-badge";
 import { HeroRdBadge } from "@/components/media/rd-badge";
 import { SectionHeader } from "@/components/media/section-header";
-import { SpotlightGrid } from "@/components/media/spotlight-grid";
 import { WatchedCardRow } from "@/components/media/watched-filter";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
@@ -68,16 +65,17 @@ export default async function HomePage() {
 
 	const topRatedThisWeek = [...trendingMovies.results]
 		.sort((a, b) => b.vote_average - a.vote_average)
-		.slice(0, 7)
+		.slice(0, 14)
 		.map(movieToCard);
 
+	// Fetch more than displayed — client-side watched filtering will reduce the count
 	const trendingCards = trendingMovies.results
 		.filter((m) => m.id !== hero?.id)
-		.slice(0, 10)
+		.slice(0, 20)
 		.map(movieToCard);
-	const newReleaseCards = nowPlaying.results.slice(0, 10).map(movieToCard);
-	const tvCards = trendingTv.results.slice(0, 10).map(tvToCard);
-	const actionCards = actionMovies.results.slice(0, 10).map(movieToCard);
+	const newReleaseCards = nowPlaying.results.slice(0, 20).map(movieToCard);
+	const tvCards = trendingTv.results.slice(0, 20).map(tvToCard);
+	const actionCards = actionMovies.results.slice(0, 20).map(movieToCard);
 
 	// Box office — enrich with TMDB poster data
 	const boxOfficeCards: import("@/types/media").MediaCard[] = await Promise.all(
@@ -257,7 +255,7 @@ export default async function HomePage() {
 						iconColor="red"
 						seeAllHref="/search?type=movie"
 					/>
-					<SpotlightGrid items={topRatedThisWeek} />
+					<WatchedCardRow items={topRatedThisWeek} variant="spotlight" minItems={7} />
 				</AnimateIn>
 
 				{/* ── EXPANDING CARDS — "Trending Now" ── */}
@@ -287,7 +285,7 @@ export default async function HomePage() {
 								iconColor="purple"
 								seeAllHref="/search?type=movie"
 							/>
-							<ExpandingRow items={trendingCards} />
+							<WatchedCardRow items={trendingCards} variant="expanding" minItems={3} />
 						</div>
 					</section>
 				</AnimateIn>
@@ -307,7 +305,7 @@ export default async function HomePage() {
 				{/* ── BOX OFFICE ── */}
 				{boxOfficeCards.length > 0 && (
 					<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
-						<HomeCardRow
+						<WatchedCardRow
 							title="Box Office This Week"
 							items={boxOfficeCards}
 							icon="💰"

@@ -3,26 +3,28 @@
 import { useMemo } from "react";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { MediaCard } from "@/types/media";
+import { ExpandingRow } from "./expanding-row";
 import { HomeCardRow } from "./home-card-row";
+import { SpotlightGrid } from "./spotlight-grid";
 import { TiltPosterRow } from "./tilt-poster-row";
 
 interface WatchedCardRowProps {
 	items: MediaCard[];
-	title: string;
+	title?: string;
 	icon?: string;
 	iconColor?: "red" | "teal" | "gold" | "purple";
 	seeAllHref?: string;
 	minItems?: number;
-	variant?: "card" | "tilt";
+	variant?: "card" | "tilt" | "expanding" | "spotlight";
 }
 
 /**
- * Client component that filters out watched titles then renders a card row.
- * Avoids render-prop pattern which is incompatible with server→client boundary.
+ * Client component that filters out watched titles then renders a row.
+ * Supports multiple row variants for different visual styles.
  */
 export function WatchedCardRow({
 	items,
-	title,
+	title = "",
 	icon,
 	iconColor,
 	seeAllHref,
@@ -49,6 +51,14 @@ export function WatchedCardRow({
 				items={filtered}
 			/>
 		);
+	}
+
+	if (variant === "expanding") {
+		return <ExpandingRow items={filtered} />;
+	}
+
+	if (variant === "spotlight") {
+		return <SpotlightGrid items={filtered} />;
 	}
 
 	return (
