@@ -12,6 +12,7 @@ import { StreamingBadges } from "@/components/media/streaming-badge";
 import { TrailerEmbed } from "@/components/media/trailer-embed";
 import { TvProgressTracker } from "@/components/media/tv-progress";
 import { WatchProviders } from "@/components/media/watch-providers";
+import { WatchedCardRow } from "@/components/media/watched-filter";
 import { AnimateIn } from "@/components/ui/animate-in";
 
 import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
@@ -372,10 +373,10 @@ export default async function TitlePage({ params }: TitlePageProps) {
 				<CastList cast={title.cast} />
 			</AnimateIn>
 
-			{/* ── SIMILAR TITLES ── */}
+			{/* ── SIMILAR TITLES (watched filtered) ── */}
 			{similarCards.length > 0 && (
 				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 pb-12 md:px-12">
-					<HomeCardRow title="You Might Also Like" items={similarCards} />
+					<WatchedCardRow items={similarCards} minItems={3} title="You Might Also Like" />
 				</AnimateIn>
 			)}
 		</div>

@@ -3,8 +3,9 @@
 import { Film, Tv } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { PosterFallback } from "@/components/media/poster-fallback";
+import { WatchedBadge } from "@/components/media/watched-badge";
 import { tmdbPosterUrl } from "@/lib/constants";
 import type { PersonCredit } from "@/types/media";
 
@@ -53,10 +54,8 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 			items.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 		} else if (sortBy === "score") {
 			items.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-		} else {
-			// popularity — already sorted from server, but re-sort for merged
-			items.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
 		}
+		// "popularity" — keeps the original server order (sorted by TMDB popularity)
 
 		return items;
 	}, [allCredits, castCredits, crewCredits, typeFilter, creditFilter, sortBy]);
@@ -88,10 +87,7 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 					{/* Credit type filter */}
 					{crewCredits.length > 0 && (
 						<div className="flex rounded-lg border border-white/[0.06] bg-white/[0.03]">
-							<FilterButton
-								active={creditFilter === "all"}
-								onClick={() => setCreditFilter("all")}
-							>
+							<FilterButton active={creditFilter === "all"} onClick={() => setCreditFilter("all")}>
 								All
 							</FilterButton>
 							<FilterButton
@@ -127,7 +123,11 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 			) : (
 				<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
 					{filtered.map((item) => (
-						<CreditCard key={`${item.id}-${item.creditType}`} item={item} />
+						<CreditCard
+							key={`${item.id}-${item.creditType}`}
+							item={item}
+							watched={watchedIds.has(item.id)}
+						/>
 					))}
 				</div>
 			)}
@@ -159,7 +159,7 @@ function FilterButton({
 	);
 }
 
-function CreditCard({ item }: { item: PersonCredit }) {
+function CreditCard({ item, watched }: { item: PersonCredit; watched: boolean }) {
 	const posterUrl = tmdbPosterUrl(item.posterPath, "md");
 
 	return (
@@ -197,6 +197,13 @@ function CreditCard({ item }: { item: PersonCredit }) {
 				{item.creditType === "crew" && item.role && (
 					<div className="absolute top-2 left-2 rounded-md bg-accent-purple/80 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
 						{item.role}
+					</div>
+				)}
+
+				{/* Watched indicator */}
+				{watched && (
+					<div className="absolute bottom-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent-teal shadow-sm">
+						<Check className="h-3 w-3 text-white" />
 					</div>
 				)}
 			</div>

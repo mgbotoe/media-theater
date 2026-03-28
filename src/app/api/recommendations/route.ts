@@ -1,9 +1,15 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { movieToCard, tvToCard } from "@/lib/converters";
-import { getMovieRecommendations, getTvRecommendations } from "@/lib/tmdb";
+import {
+	getMovieRecommendations,
+	getSimilarMovies,
+	getSimilarTv,
+	getTvRecommendations,
+} from "@/lib/tmdb";
 import { parseSlug } from "@/lib/utils";
 import type { MediaCard } from "@/types/media";
+import type { TmdbMovieListItem, TmdbTvListItem } from "@/types/tmdb";
 
 export async function GET(request: NextRequest) {
 	const slug = request.nextUrl.searchParams.get("slug");
@@ -17,20 +23,37 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
-		const data =
+		// Fetch both recommendations and similar in parallel
+		const [recsData, similarData] = await Promise.all([
 			parsed.type === "movie"
-				? await getMovieRecommendations(parsed.tmdbId)
-				: await getTvRecommendations(parsed.tmdbId);
+				? getMovieRecommendations(parsed.tmdbId)
+				: getTvRecommendations(parsed.tmdbId),
+			parsed.type === "movie" ? getSimilarMovies(parsed.tmdbId) : getSimilarTv(parsed.tmdbId),
+		]);
 
-		const cards: MediaCard[] = data.results
-			.slice(0, 20)
-			.map((item) =>
-				parsed.type === "movie"
-					? movieToCard(item as import("@/types/tmdb").TmdbMovieListItem)
-					: tvToCard(item as import("@/types/tmdb").TmdbTvListItem),
-			);
+		// Merge and deduplicate — recommendations first (higher quality), similar as backfill
+		const seen = new Set<number>();
+		const merged: MediaCard[] = [];
 
-		return NextResponse.json({ cards });
+		const toCard = (item: TmdbMovieListItem | TmdbTvListItem) =>
+			parsed.type === "movie"
+				? movieToCard(item as TmdbMovieListItem)
+				: tvToCard(item as TmdbTvListItem);
+
+		for (const item of recsData.results) {
+			if (!seen.has(item.id)) {
+				seen.add(item.id);
+				merged.push(toCard(item));
+			}
+		}
+		for (const item of similarData.results) {
+			if (!seen.has(item.id)) {
+				seen.add(item.id);
+				merged.push(toCard(item));
+			}
+		}
+
+		return NextResponse.json({ cards: merged.slice(0, 30) });
 	} catch {
 		return NextResponse.json({ cards: [] });
 	}

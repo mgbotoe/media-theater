@@ -19,7 +19,10 @@ export function NavBar() {
 	const pathname = usePathname();
 
 	return (
-		<nav className="fixed top-0 left-0 right-0 z-[100] flex h-14 items-center gap-2 border-b border-white/[0.04] bg-[rgba(10,10,22,0.75)] px-4 backdrop-blur-[24px] backdrop-saturate-[1.4] md:px-10">
+		<nav
+			className="fixed top-0 left-0 right-0 z-[100] flex h-14 items-center gap-2 border-b px-4 backdrop-blur-[24px] backdrop-saturate-[1.4] md:px-10"
+			style={{ background: "var(--nav-bg)", borderColor: "var(--nav-border)" }}
+		>
 			{/* Logo */}
 			<Link
 				href="/"

@@ -42,13 +42,14 @@ function SpotCard({ media, big = false }: { media: MediaCard; big?: boolean }) {
 			<div
 				className={`relative w-full overflow-hidden ${big ? "aspect-auto h-full min-h-[360px]" : "aspect-[2/3]"}`}
 			>
+				<div className="shimmer-skeleton absolute inset-0" />
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
 						alt={media.title}
 						fill
 						sizes={big ? "(max-width: 768px) 100vw, 40vw" : "(max-width: 768px) 50vw, 20vw"}
-						className="object-cover transition-transform duration-600 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.06]"
+						className="relative object-cover transition-transform duration-600 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.06]"
 					/>
 				) : (
 					<PosterFallback title={media.title} />

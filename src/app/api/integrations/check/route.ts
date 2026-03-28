@@ -46,14 +46,15 @@ export async function GET(request: NextRequest) {
 				});
 				if (!res.ok) return NextResponse.json({ detail: `HTTP ${res.status}` }, { status: 502 });
 				const data = (await res.json()) as {
-					username: string;
 					type: string;
 					expiration: string;
 				};
-				const expDate = new Date(data.expiration).toLocaleDateString();
-				return NextResponse.json({
-					detail: `${data.username} (${data.type}, expires ${expDate})`,
-				});
+				const daysLeft = Math.ceil(
+					(new Date(data.expiration).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+				);
+				const status =
+					daysLeft > 0 ? `Premium active (${daysLeft} days remaining)` : "Premium expired";
+				return NextResponse.json({ detail: status });
 			}
 
 			case "torrentio": {

@@ -2,7 +2,6 @@
 
 import { AlertTriangle, CheckCircle, Cloud, RefreshCw, User } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useDiary } from "@/lib/hooks/use-diary";
 
@@ -41,7 +40,6 @@ export function SyncStatus() {
 		}
 	}, [token]);
 
-	// Check Turso count on mount
 	useEffect(() => {
 		if (isAuthenticated) checkTursoCount();
 	}, [isAuthenticated, checkTursoCount]);
@@ -76,8 +74,8 @@ export function SyncStatus() {
 	}
 
 	return (
-		<section className="rounded-xl border border-border bg-surface p-5">
-			<h2 className="mb-4 flex items-center gap-2 font-heading text-lg font-bold text-text-primary">
+		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
+			<h2 className="mb-4 flex items-center gap-2 font-heading text-lg font-semibold text-text-primary">
 				<Cloud className="h-5 w-5 text-accent-teal" />
 				Cross-Device Sync
 			</h2>
@@ -89,14 +87,17 @@ export function SyncStatus() {
 					</span>
 				</div>
 
-				<div className="space-y-1 rounded-lg bg-surface-raised px-3 py-2 text-xs">
+				{/* Sync stats */}
+				<div className="space-y-1.5 rounded-xl border border-white/[0.04] bg-white/[0.02] px-4 py-3 text-xs">
 					<div className="flex justify-between text-text-secondary">
 						<span>Local (browser)</span>
-						<span className="font-mono text-text-primary">{localCount.toLocaleString()}</span>
+						<span className="font-heading font-bold text-text-primary">
+							{localCount.toLocaleString()}
+						</span>
 					</div>
 					<div className="flex justify-between text-text-secondary">
 						<span>Turso (cloud)</span>
-						<span className="font-mono text-text-primary">
+						<span className="font-heading font-bold text-text-primary">
 							{tursoCount !== null ? tursoCount.toLocaleString() : "—"}
 						</span>
 					</div>
@@ -107,10 +108,12 @@ export function SyncStatus() {
 						</div>
 					)}
 					{outOfSync && (
-						<div className="flex items-center gap-1 pt-1 text-accent-amber">
+						<div className="flex items-center gap-1 pt-1 text-accent-gold">
 							<AlertTriangle className="h-3 w-3" />
-							Out of sync — {Math.abs(localCount - tursoCount).toLocaleString()}{" "}
-							{localCount > tursoCount ? "entries not yet pushed" : "entries missing locally"}
+							Out of sync — {Math.abs(localCount - (tursoCount ?? 0)).toLocaleString()}{" "}
+							{localCount > (tursoCount ?? 0)
+								? "entries not yet pushed"
+								: "entries missing locally"}
 						</div>
 					)}
 				</div>
@@ -128,24 +131,33 @@ export function SyncStatus() {
 						{lastSyncResult.updated.toLocaleString()} updated
 					</p>
 				)}
-				<div className="flex gap-2">
-					<Button onClick={handleSyncNow} disabled={isSyncing}>
-						<RefreshCw className={`mr-2 h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} />
+
+				{/* Action buttons */}
+				<div className="flex flex-wrap gap-2">
+					<button
+						type="button"
+						onClick={handleSyncNow}
+						disabled={isSyncing}
+						className="inline-flex items-center gap-2 rounded-[10px] bg-accent-teal/10 px-4 py-2 text-[13px] font-semibold text-accent-teal transition-all duration-200 hover:bg-accent-teal/20 disabled:opacity-50"
+					>
+						<RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
 						{isSyncing ? "Syncing..." : "Sync Now"}
-					</Button>
-					<Button
+					</button>
+					<button
+						type="button"
 						onClick={handleVerify}
 						disabled={checking}
-						className="bg-surface-raised text-text-secondary hover:text-accent-teal"
+						className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:bg-white/10 disabled:opacity-50"
 					>
 						{checking ? "Checking..." : "Verify"}
-					</Button>
-					<Button
+					</button>
+					<button
+						type="button"
 						onClick={logout}
-						className="bg-surface-raised text-text-secondary hover:text-accent-red"
+						className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:text-accent-red"
 					>
 						Disconnect
-					</Button>
+					</button>
 				</div>
 			</div>
 		</section>

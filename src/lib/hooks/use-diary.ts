@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "./use-auth";
 import { useSync } from "./use-sync";
 
@@ -117,6 +117,12 @@ export function useDiary() {
 
 	const activeEntries = entries.filter((e) => !e.deletedAt);
 
+	/** Shared set of watched title IDs — avoids rebuilding in every consumer */
+	const watchedIds = useMemo(
+		() => new Set(activeEntries.map((e) => e.titleId)),
+		[activeEntries],
+	);
+
 	const getEntryForTitle = useCallback(
 		(titleId: string) => activeEntries.find((e) => e.titleId === titleId) ?? null,
 		[activeEntries],
@@ -154,6 +160,7 @@ export function useDiary() {
 
 	return {
 		entries: activeEntries,
+		watchedIds,
 		loaded,
 		syncStatus,
 		lastSyncResult,

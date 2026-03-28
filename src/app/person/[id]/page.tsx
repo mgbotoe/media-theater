@@ -11,6 +11,7 @@ import { extractYear } from "@/lib/utils";
 import type { PersonCredit } from "@/types/media";
 import { ExpandableBio } from "./expandable-bio";
 import { PersonFilmography } from "./person-filmography";
+import { WatchedStats } from "./watched-stats";
 
 interface PersonPageProps {
 	params: Promise<{ id: string }>;
@@ -110,9 +111,8 @@ export default async function PersonPage({ params }: PersonPageProps) {
 		.filter((y): y is number => y !== null);
 	const firstYear = years.length > 0 ? Math.min(...years) : null;
 	const lastYear = years.length > 0 ? Math.max(...years) : null;
-	const careerSpan = firstYear && lastYear && lastYear > firstYear
-		? `${lastYear - firstYear} years active`
-		: null;
+	const careerSpan =
+		firstYear && lastYear && lastYear > firstYear ? `${lastYear - firstYear} years active` : null;
 
 	// Also known as (filter out duplicates of main name)
 	const aliases = person.also_known_as?.filter((n) => n !== person.name) ?? [];
@@ -172,7 +172,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 					</div>
 
 					{/* Info */}
-					<div className="flex-1 pt-2 text-center md:pt-36 md:text-left">
+					<div className="flex-1 pt-2 text-center md:pt-4 md:text-left">
 						<h1 className="font-heading text-2xl font-bold text-text-primary md:text-[38px] md:leading-[1.1]">
 							{person.name}
 						</h1>
@@ -235,6 +235,9 @@ export default async function PersonPage({ params }: PersonPageProps) {
 							</p>
 						)}
 
+						{/* Watched stats */}
+						<WatchedStats creditIds={[...allCreditMap.keys()]} personName={person.name} />
+
 						{/* Bio */}
 						{person.biography && <ExpandableBio text={person.biography} />}
 					</div>
@@ -255,10 +258,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 
 			{/* ── Filterable Filmography ── */}
 			<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 pb-12 md:px-12">
-				<PersonFilmography
-					castCredits={castCredits}
-					crewCredits={crewCredits}
-				/>
+				<PersonFilmography castCredits={castCredits} crewCredits={crewCredits} />
 			</AnimateIn>
 		</div>
 	);

@@ -36,6 +36,15 @@
 	--border: #e0dbd5;
 	--border-hover: #c8c2bb;
 
+	/* Glass / overlay tokens (light theme) */
+	--glass-bg: rgba(255, 255, 255, 0.7);
+	--glass-border: rgba(0, 0, 0, 0.08);
+	--card-bg: rgba(0, 0, 0, 0.03);
+	--card-border: rgba(0, 0, 0, 0.06);
+	--card-bg-hover: rgba(0, 0, 0, 0.06);
+	--nav-bg: rgba(250, 245, 240, 0.85);
+	--nav-border: rgba(0, 0, 0, 0.06);
+
 	/* Shadows */
 	--shadow-sm: 0 1px 2px rgb(26 26 46 / 0.06);
 	--shadow-md: 0 4px 12px rgb(26 26 46 / 0.08);
@@ -69,6 +78,15 @@
 	--border: #1e1e36;
 	--border-hover: #3a3a5a;
 
+	/* Glass / overlay tokens (dark theme) */
+	--glass-bg: rgba(18, 18, 38, 0.55);
+	--glass-border: rgba(255, 255, 255, 0.06);
+	--card-bg: rgba(255, 255, 255, 0.03);
+	--card-border: rgba(255, 255, 255, 0.06);
+	--card-bg-hover: rgba(255, 255, 255, 0.06);
+	--nav-bg: rgba(10, 10, 22, 0.75);
+	--nav-border: rgba(255, 255, 255, 0.04);
+
 	--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
 	--shadow-md: 0 4px 12px rgb(0 0 0 / 0.3);
 	--shadow-lg: 0 8px 24px rgb(0 0 0 / 0.4);
@@ -94,6 +112,13 @@
 	--color-rating-bad: var(--rating-bad);
 	--color-border: var(--border);
 	--color-border-hover: var(--border-hover);
+
+	/* Glass / overlay */
+	--color-glass-bg: var(--glass-bg);
+	--color-glass-border: var(--glass-border);
+	--color-card-bg: var(--card-bg);
+	--color-card-border: var(--card-border);
+	--color-card-bg-hover: var(--card-bg-hover);
 
 	/* Fonts */
 	--font-heading: var(--font-space-grotesk);

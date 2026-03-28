@@ -11,7 +11,7 @@ import { RatingPills } from "@/components/media/rating-badge";
 import { HeroRdBadge } from "@/components/media/rd-badge";
 import { SectionHeader } from "@/components/media/section-header";
 import { SpotlightGrid } from "@/components/media/spotlight-grid";
-import { TiltPosterRow } from "@/components/media/tilt-poster-row";
+import { WatchedCardRow } from "@/components/media/watched-filter";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
@@ -240,40 +240,44 @@ export default async function HomePage() {
 					<HomePersonalized />
 				</AnimateIn>
 
-				{/* ── 3D TILT ROW — "New Releases" ── */}
+				{/* ── 3D TILT ROW — "New Releases" (watched filtered) ── */}
 				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
-					<TiltPosterRow
+					<WatchedCardRow
+						items={newReleaseCards}
+						minItems={3}
+						variant="tilt"
 						title="New Releases"
 						icon="✨"
 						iconColor="teal"
 						seeAllHref="/search?type=movie"
-						items={newReleaseCards}
 					/>
 				</AnimateIn>
 
-				{/* ── "Popular TV Shows" on section-band ── */}
+				{/* ── "Popular TV Shows" on section-band (watched filtered) ── */}
 				<AnimateIn>
 					<div className="section-band mt-10 md:mt-12">
 						<div className="mx-auto max-w-[1400px] px-4 md:px-12">
-							<HomeCardRow
+							<WatchedCardRow
+								items={tvCards}
+								minItems={3}
 								title="Popular TV Shows"
 								icon="▶"
 								iconColor="gold"
 								seeAllHref="/search?type=tv"
-								items={tvCards}
 							/>
 						</div>
 					</div>
 				</AnimateIn>
 
-				{/* ── "Action & Thriller" ── */}
+				{/* ── "Action & Thriller" (watched filtered) ── */}
 				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 pb-8 md:mt-12 md:px-12">
-					<HomeCardRow
+					<WatchedCardRow
+						items={actionCards}
+						minItems={3}
 						title="Action & Thriller"
 						icon="⚡"
 						iconColor="red"
 						seeAllHref="/search?type=movie&genre=28"
-						items={actionCards}
 					/>
 				</AnimateIn>
 			</div>

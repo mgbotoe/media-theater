@@ -25,26 +25,71 @@ function seededRandom(seed: number): () => number {
 	};
 }
 
+function shuffle<T>(arr: T[], rand: () => number) {
+	for (let i = arr.length - 1; i > 0; i--) {
+		const j = Math.floor(rand() * (i + 1));
+		[arr[i], arr[j]] = [arr[j], arr[i]];
+	}
+}
+
 /**
- * Pick 3 seed titles from the diary, each from a different genre bucket.
- * Uses hourly seed for deterministic selection within a session.
+ * Get recent unique titles from diary, preferring last 30 days.
+ * Falls back to 90 days if fewer than 10 unique titles in 30 days.
+ */
+function getRecentUniqueEntries(
+	entries: { titleId: string; title: string; mediaType: "movie" | "tv"; watchedAt: string }[],
+) {
+	const now = Date.now();
+	const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+	const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;
+
+	// Deduplicate by titleId, keep most recent
+	const seen = new Set<string>();
+	const unique: typeof entries = [];
+	const sorted = [...entries].sort(
+		(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
+	);
+	for (const e of sorted) {
+		if (seen.has(e.titleId)) continue;
+		seen.add(e.titleId);
+		unique.push(e);
+	}
+
+	// Try 30 days first
+	const cutoff30 = now - THIRTY_DAYS;
+	const recent30 = unique.filter((e) => new Date(e.watchedAt).getTime() > cutoff30);
+	if (recent30.length >= 10) return recent30;
+
+	// Fall back to 90 days
+	const cutoff90 = now - NINETY_DAYS;
+	const recent90 = unique.filter((e) => new Date(e.watchedAt).getTime() > cutoff90);
+	if (recent90.length >= 10) return recent90;
+
+	// Fall back to all unique (already sorted by recency)
+	return unique.slice(0, 50);
+}
+
+/**
+ * Pick diverse seeds from recent watches.
+ * Alternates between movie/TV pools for variety.
  */
 function pickDiverseSeeds(
-	entries: { titleId: string; title: string; mediaType: "movie" | "tv" }[],
+	entries: { titleId: string; title: string; mediaType: "movie" | "tv"; watchedAt: string }[],
 	count: number,
 ) {
-	if (entries.length <= count) return entries;
+	const recent = getRecentUniqueEntries(entries);
+	if (recent.length <= count) return recent;
 
 	const hourlySeed = Math.floor(Date.now() / 3600000);
 	const rand = seededRandom(hourlySeed);
 
-	const movieEntries = entries.filter((e) => e.mediaType === "movie");
-	const tvEntries = entries.filter((e) => e.mediaType === "tv");
+	const movieEntries = recent.filter((e) => e.mediaType === "movie");
+	const tvEntries = recent.filter((e) => e.mediaType === "tv");
 
 	shuffle(movieEntries, rand);
 	shuffle(tvEntries, rand);
 
-	const picked: typeof entries = [];
+	const picked: typeof recent = [];
 	const pools = [movieEntries, tvEntries].filter((p) => p.length > 0);
 	let poolIndex = Math.floor(rand() * pools.length);
 
@@ -59,20 +104,14 @@ function pickDiverseSeeds(
 		poolIndex++;
 	}
 
+	// Fill remaining from any pool
 	while (picked.length < count) {
-		const remaining = entries.filter((e) => !picked.some((p) => p.titleId === e.titleId));
+		const remaining = recent.filter((e) => !picked.some((p) => p.titleId === e.titleId));
 		if (remaining.length === 0) break;
 		picked.push(remaining[Math.floor(rand() * remaining.length)]);
 	}
 
 	return picked;
-}
-
-function shuffle<T>(arr: T[], rand: () => number) {
-	for (let i = arr.length - 1; i > 0; i--) {
-		const j = Math.floor(rand() * (i + 1));
-		[arr[i], arr[j]] = [arr[j], arr[i]];
-	}
 }
 
 interface BecauseYouWatchedProps {
@@ -143,7 +182,7 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 		}
 
 		fetchRecs();
-	}, [seedEntries, entries, fetched, cacheKey]);
+	}, [seedEntries, entries, fetched, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	if (rows.length === 0) return null;
 

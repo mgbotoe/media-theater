@@ -2,7 +2,7 @@
 
 import { Check, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+
 import { importTvProgress } from "@/lib/hooks/tv-progress-import";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useDiary } from "@/lib/hooks/use-diary";
@@ -212,11 +212,13 @@ export function TraktImport() {
 	}
 
 	return (
-		<section className="rounded-xl border border-border bg-surface p-6">
-			<h2 className="mb-4 font-heading text-lg font-bold text-text-primary">Trakt Watch History</h2>
+		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
+			<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">
+				Trakt Watch History
+			</h2>
 
 			{error && (
-				<div className="mb-4 rounded-lg border border-accent-red/20 bg-accent-red/5 px-4 py-2 text-sm text-accent-red">
+				<div className="mb-4 rounded-xl border border-accent-red/20 bg-accent-red/5 px-4 py-2 text-sm text-accent-red">
 					{error}
 				</div>
 			)}
@@ -234,32 +236,44 @@ export function TraktImport() {
 								Trakt account connected
 							</div>
 							<div className="flex gap-2">
-								<Button onClick={syncHistory}>
-									<RefreshCw className="h-4 w-4" />
+								<button
+									type="button"
+									onClick={syncHistory}
+									className="inline-flex items-center gap-2 rounded-[10px] bg-accent-teal/10 px-4 py-2 text-[13px] font-semibold text-accent-teal transition-all duration-200 hover:bg-accent-teal/20"
+								>
+									<RefreshCw className="h-3.5 w-3.5" />
 									Sync Now
-								</Button>
-								<Button variant="ghost" onClick={disconnect}>
+								</button>
+								<button
+									type="button"
+									onClick={disconnect}
+									className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:text-accent-red"
+								>
 									Disconnect
-								</Button>
+								</button>
 							</div>
 						</div>
 					) : (
-						<Button onClick={startConnect}>
-							<ExternalLink className="h-4 w-4" />
+						<button
+							type="button"
+							onClick={startConnect}
+							className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_var(--accent-red-glow)]"
+						>
+							<ExternalLink className="h-3.5 w-3.5" />
 							Connect Trakt Account
-						</Button>
+						</button>
 					)}
 				</div>
 			)}
 
 			{step === "syncing" && (
-				<div className="flex flex-col items-center gap-3 py-4">
+				<div className="flex flex-col items-center gap-4 py-6">
 					<Loader2 className="h-8 w-8 animate-spin text-accent-purple" />
 					<p className="text-sm text-text-secondary">
 						Syncing watch history... Page {progress.current} of {progress.total} (
 						{(progress.current * 500).toLocaleString()}+ items)
 					</p>
-					<div className="h-2 w-48 overflow-hidden rounded-full bg-surface-raised">
+					<div className="h-2 w-56 overflow-hidden rounded-full border border-white/[0.06] bg-white/[0.03]">
 						<div
 							className="h-full rounded-full bg-accent-purple transition-all"
 							style={{
@@ -271,20 +285,31 @@ export function TraktImport() {
 			)}
 
 			{step === "done" && (
-				<div className="space-y-3 text-center">
-					<Check className="mx-auto h-10 w-10 text-accent-teal" />
+				<div className="space-y-4 py-4 text-center">
+					<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-teal/10">
+						<Check className="h-6 w-6 text-accent-teal" />
+					</div>
 					<p className="text-sm text-text-secondary">
-						Synced <strong>{importedCount}</strong> watch events to your diary!
+						Synced <strong className="text-text-primary">{importedCount}</strong> watch events to
+						your diary!
 					</p>
 					<p className="text-xs text-text-muted">Duplicates were automatically skipped.</p>
 					<div className="flex justify-center gap-2">
-						<Button variant="ghost" onClick={() => setStep("connect")}>
+						<button
+							type="button"
+							onClick={() => setStep("connect")}
+							className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:bg-white/10"
+						>
 							Done
-						</Button>
-						<Button variant="ghost" onClick={syncHistory}>
-							<RefreshCw className="h-4 w-4" />
+						</button>
+						<button
+							type="button"
+							onClick={syncHistory}
+							className="inline-flex items-center gap-2 rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:bg-white/10"
+						>
+							<RefreshCw className="h-3.5 w-3.5" />
 							Sync Again
-						</Button>
+						</button>
 					</div>
 				</div>
 			)}
