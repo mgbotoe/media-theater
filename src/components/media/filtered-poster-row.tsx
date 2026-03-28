@@ -19,7 +19,7 @@ export function FilteredPosterRow({
 	items,
 	className,
 	seeAllHref,
-	minItems = 10,
+	minItems = 3,
 	rdAvailable,
 }: FilteredPosterRowProps) {
 	const { entries, loaded } = useDiary();
