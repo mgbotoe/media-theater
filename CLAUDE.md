@@ -110,8 +110,6 @@ All API keys are server-side only (`.env.local`).
 
 ## Known Limitations
 
-- Enrichment cache only enriches top 50 diary entries per stats load
-- DiaryEntry has no `backdropPath` — Year Review uses gradient hero instead
 - RD availability depends on Torrentio uptime
 - Service worker is network-first for JS (no offline JS caching) to prevent stale chunk errors
 

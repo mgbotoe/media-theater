@@ -118,6 +118,39 @@ export async function refreshTraktToken(refreshToken: string): Promise<TraktOAut
 	return (await res.json()) as TraktOAuthToken;
 }
 
+export interface TraktBoxOfficeMovie {
+	revenue: number;
+	movie: {
+		title: string;
+		year: number;
+		ids: {
+			trakt: number;
+			slug: string;
+			imdb: string;
+			tmdb: number;
+		};
+	};
+}
+
+export async function getTraktBoxOffice(): Promise<TraktBoxOfficeMovie[]> {
+	const clientId = getClientId();
+	const res = await fetch(`${TRAKT_BASE}/movies/boxoffice`, {
+		headers: {
+			"Content-Type": "application/json",
+			"User-Agent": "CineVault/1.0",
+			"trakt-api-version": "2",
+			"trakt-api-key": clientId,
+		},
+		next: { revalidate: 3600 },
+	});
+
+	if (!res.ok) {
+		throw new Error(`Trakt box office error: ${res.status}`);
+	}
+
+	return (await res.json()) as TraktBoxOfficeMovie[];
+}
+
 export async function getTraktHistory(
 	accessToken: string,
 	page: number = 1,

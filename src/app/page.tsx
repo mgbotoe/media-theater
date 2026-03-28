@@ -24,16 +24,18 @@ import {
 	getTrendingTv,
 } from "@/lib/tmdb";
 import { discoverMovies } from "@/lib/tmdb-discover";
+import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-	const [trendingMovies, trendingTv, nowPlaying, actionMovies] = await Promise.all([
+	const [trendingMovies, trendingTv, nowPlaying, actionMovies, boxOffice] = await Promise.all([
 		getTrendingMovies("week"),
 		getTrendingTv("week"),
 		getNowPlayingMovies(),
 		discoverMovies({ withGenres: "28", sortBy: "popularity.desc" }),
+		getTraktBoxOffice().catch(() => []),
 	]);
 
 	const heroPool = trendingMovies.results.slice(0, 5);
@@ -76,6 +78,44 @@ export default async function HomePage() {
 	const newReleaseCards = nowPlaying.results.slice(0, 10).map(movieToCard);
 	const tvCards = trendingTv.results.slice(0, 10).map(tvToCard);
 	const actionCards = actionMovies.results.slice(0, 10).map(movieToCard);
+
+	// Box office — enrich with TMDB poster data
+	const boxOfficeCards: import("@/types/media").MediaCard[] = await Promise.all(
+		boxOffice.slice(0, 10).map(async (item) => {
+			const tmdbId = item.movie.ids.tmdb;
+			// Check if we already have this movie in trending/now playing
+			const existing = [...trendingMovies.results, ...nowPlaying.results].find(
+				(m) => m.id === tmdbId,
+			);
+			if (existing) {
+				return movieToCard(existing);
+			}
+			// Fetch minimal TMDB data for poster
+			try {
+				const { fetchTmdb } = await import("@/lib/tmdb");
+				const data = await fetchTmdb<{
+					id: number;
+					title: string;
+					poster_path: string | null;
+					vote_average: number;
+					genre_ids: number[];
+					release_date: string;
+					overview: string;
+				}>(`/movie/${tmdbId}`, undefined, 86400);
+				return movieToCard(data as import("@/types/tmdb").TmdbMovieListItem);
+			} catch {
+				return {
+					id: slugify("movie", tmdbId),
+					title: item.movie.title,
+					posterPath: null,
+					year: item.movie.year,
+					mediaType: "movie" as const,
+					score: null,
+					genres: [],
+				};
+			}
+		}),
+	);
 
 	const featuredSource = trendingMovies.results.find(
 		(m) => m.id !== hero?.id && m.backdrop_path && m.vote_average >= 7,
@@ -263,6 +303,18 @@ export default async function HomePage() {
 				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
 					<HomePersonalized />
 				</AnimateIn>
+
+				{/* ── BOX OFFICE ── */}
+				{boxOfficeCards.length > 0 && (
+					<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
+						<HomeCardRow
+							title="Box Office This Week"
+							items={boxOfficeCards}
+							icon="💰"
+							iconColor="gold"
+						/>
+					</AnimateIn>
+				)}
 
 				{/* ── 3D TILT ROW — "New Releases" (watched filtered) ── */}
 				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">

@@ -19,11 +19,9 @@
 
 ## Priority 2 — Medium Impact
 
-### Box Office Row on Homepage
+### ~~Box Office Row on Homepage~~ ✅ DONE
 - **API**: Trakt `/movies/box-office`
-- **What**: Current US box office top 10 as a homepage row. Changes weekly.
-- **Where**: Homepage, between existing rows.
-- **Effort**: Low — single API call, map to MediaCard, render with HomeCardRow.
+- **Implemented**: "Box Office This Week" row on homepage with top 10 US box office. Reuses existing movie posters from trending/now_playing when available, fetches from TMDB for the rest.
 
 ### Personalized Calendar (Rebuild)
 - **API**: Trakt `/calendars/my/shows`
