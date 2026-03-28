@@ -80,7 +80,7 @@ export default async function HomePage() {
 								alt={hero.title}
 								fill
 								sizes="100vw"
-								className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+								className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
 								priority
 							/>
 						) : (

@@ -21,7 +21,7 @@ export function BackdropHero({ title }: BackdropHeroProps) {
 						alt={title.title}
 						fill
 						sizes="100vw"
-						className="object-cover"
+						className="object-cover object-top"
 						priority
 					/>
 				) : (
