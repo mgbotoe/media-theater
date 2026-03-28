@@ -141,7 +141,7 @@ export function MediaSection({
 					<p className="mb-2 text-xs font-light text-text-muted">plays by month</p>
 					<div className="flex items-end gap-[2px]">
 						{data.monthlyPlays.map((count, i) => (
-							<div key={monthLabels[i]} className="flex flex-1 flex-col items-center">
+							<div key={`m-${i}`} className="flex flex-1 flex-col items-center">
 								<div
 									className="w-full rounded-t-sm transition-all"
 									style={{
@@ -161,7 +161,7 @@ export function MediaSection({
 					<p className="mb-2 text-xs font-light text-text-muted">plays by day of the week</p>
 					<div className="flex items-end gap-1">
 						{data.dayOfWeekCounts.map((count, i) => (
-							<div key={dayNames[i]} className="flex flex-1 flex-col items-center">
+							<div key={`d-${i}`} className="flex flex-1 flex-col items-center">
 								<div
 									className="w-full rounded-t-sm transition-all"
 									style={{
