@@ -187,3 +187,61 @@ export interface AiSummary {
 	vibe_tags: string[];
 	who_its_for: string;
 }
+
+export interface AiYearReview {
+	narrative: string;
+	personality_type: string;
+	fun_facts: string[];
+}
+
+function isValidYearReview(x: unknown): x is AiYearReview {
+	if (typeof x !== "object" || x === null) return false;
+	const obj = x as Record<string, unknown>;
+	return (
+		typeof obj.narrative === "string" &&
+		typeof obj.personality_type === "string" &&
+		Array.isArray(obj.fun_facts)
+	);
+}
+
+/** Generate AI year-in-review based on diary data */
+export async function getAiYearReview(diaryData: {
+	totalWatched: number;
+	movies: number;
+	tvShows: number;
+	topGenres: string[];
+	topRated: string[];
+	avgRating: string;
+}): Promise<AiYearReview | null> {
+	const message = await anthropic.messages.create({
+		model: "claude-sonnet-4-20250514",
+		max_tokens: 1024,
+		system: SYSTEM_PROMPT,
+		messages: [
+			{
+				role: "user",
+				content: `Based on this viewer's stats, write them a fun, personalized "Year in Review":
+
+Stats:
+- Total watched: ${diaryData.totalWatched} (${diaryData.movies} movies, ${diaryData.tvShows} TV shows)
+- Top genres: ${diaryData.topGenres.join(", ") || "varied"}
+- Highest rated: ${diaryData.topRated.join(", ") || "none yet"}
+- Average rating vibe: ${diaryData.avgRating}
+
+Return ONLY JSON:
+{"narrative": "A fun 3-4 sentence narrative about their viewing personality and taste", "personality_type": "A creative title like 'The Genre Hopper' or 'The Prestige Chaser'", "fun_facts": ["Fact 1 about their watching habits", "Fact 2", "Fact 3"]}`,
+			},
+		],
+	});
+
+	const text = message.content[0].type === "text" ? message.content[0].text : "";
+	const jsonMatch = text.match(/\{[\s\S]*\}/);
+	if (!jsonMatch) return null;
+
+	try {
+		const parsed: unknown = JSON.parse(jsonMatch[0]);
+		return isValidYearReview(parsed) ? parsed : null;
+	} catch {
+		return null;
+	}
+}

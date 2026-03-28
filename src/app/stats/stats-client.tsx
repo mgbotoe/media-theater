@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { GenreChart } from "./components/genre-chart";
 import { TasteComparison } from "./components/taste-comparison";
 import { TopActors } from "./components/top-actors";
+import { YearReview } from "./components/year-review";
 
 const EMOJI_LABELS: Record<string, string> = {
 	"\u{1F929}": "Masterpiece",
@@ -250,6 +251,27 @@ export function StatsClient() {
 								avgCriticRating={enhancedStats.avgCriticRating}
 							/>
 						)}
+
+					{/* AI Year in Review */}
+					{stats.total >= 5 && enhancedStats && (
+						<YearReview
+							totalWatched={stats.total}
+							movies={stats.totalMovies}
+							tvShows={stats.totalTv}
+							topGenres={Array.from(enhancedStats.genreCounts.entries())
+								.sort((a, b) => b[1] - a[1])
+								.slice(0, 3)
+								.map(([g]) => g)}
+							topRated={stats.topRated.map((e) => e.title)}
+							avgRating={
+								enhancedStats.avgUserRating >= 8
+									? "enthusiastic"
+									: enhancedStats.avgUserRating >= 6
+										? "moderate"
+										: "critical"
+							}
+						/>
+					)}
 
 					{/* Rating distribution */}
 					<section>
