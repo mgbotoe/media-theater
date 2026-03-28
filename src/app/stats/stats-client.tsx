@@ -1,22 +1,69 @@
 "use client";
 
-import { BarChart3, Film, Flame, Search, Star, Tv } from "lucide-react";
+import { BarChart3, Clock, Film, Flame, Search, Star, Tv } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { cn } from "@/lib/utils";
+import { GenreChart } from "./components/genre-chart";
+import { TasteComparison } from "./components/taste-comparison";
+import { TopActors } from "./components/top-actors";
 
 const EMOJI_LABELS: Record<string, string> = {
-	"🤩": "Masterpiece",
-	"😍": "Loved it",
-	"😊": "Enjoyed it",
-	"😐": "It was okay",
-	"😴": "Boring",
-	"😤": "Disliked it",
+	"\u{1F929}": "Masterpiece",
+	"\u{1F60D}": "Loved it",
+	"\u{1F60A}": "Enjoyed it",
+	"\u{1F610}": "It was okay",
+	"\u{1F634}": "Boring",
+	"\u{1F624}": "Disliked it",
 };
+
+const EMOJI_SCORES: Record<string, number> = {
+	"\u{1F929}": 10,
+	"\u{1F60D}": 8,
+	"\u{1F60A}": 7,
+	"\u{1F610}": 5,
+	"\u{1F634}": 3,
+	"\u{1F624}": 2,
+};
+
+interface EnrichedData {
+	titleId: string;
+	runtime: number | null;
+	genres: string[];
+	cast: { name: string; id: number }[];
+	voteAverage: number;
+}
 
 export function StatsClient() {
 	const { entries, loaded } = useDiary();
+	const [enrichedData, setEnrichedData] = useState<EnrichedData[]>([]);
+	const [enrichLoading, setEnrichLoading] = useState(false);
+
+	useEffect(() => {
+		if (!loaded || entries.length === 0) return;
+
+		async function fetchEnriched() {
+			setEnrichLoading(true);
+			try {
+				const res = await fetch("/api/stats/enrich", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ titleIds: entries.map((e) => e.titleId) }),
+				});
+				if (res.ok) {
+					const data: { entries: EnrichedData[] } = await res.json();
+					setEnrichedData(data.entries);
+				}
+			} catch {
+				// silently fail enrichment
+			} finally {
+				setEnrichLoading(false);
+			}
+		}
+
+		fetchEnriched();
+	}, [loaded, entries]);
 
 	const stats = useMemo(() => {
 		if (!loaded || entries.length === 0) return null;
@@ -24,13 +71,11 @@ export function StatsClient() {
 		const totalMovies = entries.filter((e) => e.mediaType === "movie").length;
 		const totalTv = entries.filter((e) => e.mediaType === "tv").length;
 
-		// Rating distribution
 		const ratingCounts = new Map<string, number>();
 		for (const entry of entries) {
 			ratingCounts.set(entry.rating, (ratingCounts.get(entry.rating) || 0) + 1);
 		}
 
-		// Watch streak (consecutive days)
 		const sortedDates = [
 			...new Set(entries.map((e) => new Date(e.watchedAt).toISOString().split("T")[0])),
 		].sort();
@@ -52,13 +97,11 @@ export function StatsClient() {
 			}
 		}
 
-		// Is the user on a streak right now?
 		const lastWatchDate = sortedDates[sortedDates.length - 1];
 		const isActiveStreak =
 			lastWatchDate === today ||
 			lastWatchDate === new Date(Date.now() - 86400000).toISOString().split("T")[0];
 
-		// Monthly activity
 		const monthlyActivity = new Map<string, number>();
 		for (const entry of entries) {
 			const month = new Date(entry.watchedAt).toLocaleDateString("en-US", {
@@ -68,8 +111,9 @@ export function StatsClient() {
 			monthlyActivity.set(month, (monthlyActivity.get(month) || 0) + 1);
 		}
 
-		// Top-rated titles
-		const topRated = entries.filter((e) => e.rating === "🤩" || e.rating === "😍").slice(0, 5);
+		const topRated = entries
+			.filter((e) => e.rating === "\u{1F929}" || e.rating === "\u{1F60D}")
+			.slice(0, 5);
 
 		return {
 			total: entries.length,
@@ -82,6 +126,48 @@ export function StatsClient() {
 			topRated,
 		};
 	}, [entries, loaded]);
+
+	const enhancedStats = useMemo(() => {
+		if (enrichedData.length === 0) return null;
+
+		let totalRuntime = 0;
+		const genreCounts = new Map<string, number>();
+		const actorCounts = new Map<string, number>();
+		let criticScoreSum = 0;
+		let criticScoreCount = 0;
+
+		for (const item of enrichedData) {
+			if (item.runtime) totalRuntime += item.runtime;
+			for (const genre of item.genres) {
+				genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1);
+			}
+			for (const actor of item.cast) {
+				actorCounts.set(actor.name, (actorCounts.get(actor.name) || 0) + 1);
+			}
+			if (item.voteAverage > 0) {
+				criticScoreSum += item.voteAverage;
+				criticScoreCount++;
+			}
+		}
+
+		let userScoreSum = 0;
+		let userScoreCount = 0;
+		for (const entry of entries) {
+			const score = EMOJI_SCORES[entry.rating];
+			if (score) {
+				userScoreSum += score;
+				userScoreCount++;
+			}
+		}
+
+		return {
+			totalRuntime,
+			genreCounts,
+			actorCounts,
+			avgCriticRating: criticScoreCount > 0 ? criticScoreSum / criticScoreCount : 0,
+			avgUserRating: userScoreCount > 0 ? userScoreSum / userScoreCount : 0,
+		};
+	}, [enrichedData, entries]);
 
 	if (!loaded) {
 		return (
@@ -116,7 +202,7 @@ export function StatsClient() {
 			) : (
 				<div className="space-y-8">
 					{/* Overview cards */}
-					<div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+					<div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
 						<StatCard
 							icon={<Star className="h-5 w-5 text-accent-gold" />}
 							label="Total Watched"
@@ -137,7 +223,33 @@ export function StatsClient() {
 							label={stats.currentStreak > 0 ? "Current Streak" : "Best Streak"}
 							value={`${stats.currentStreak > 0 ? stats.currentStreak : stats.maxStreak}d`}
 						/>
+						{enhancedStats && enhancedStats.totalRuntime > 0 && (
+							<StatCard
+								icon={<Clock className="h-5 w-5 text-accent-purple" />}
+								label="Hours Watched"
+								value={Math.round(enhancedStats.totalRuntime / 60)}
+							/>
+						)}
 					</div>
+
+					{/* Enhanced stats (from enrichment) */}
+					{enrichLoading && <p className="text-sm text-text-muted">Loading enhanced stats...</p>}
+
+					{enhancedStats && (
+						<div className="grid gap-8 md:grid-cols-2">
+							<GenreChart genreCounts={enhancedStats.genreCounts} total={enrichedData.length} />
+							<TopActors actorCounts={enhancedStats.actorCounts} />
+						</div>
+					)}
+
+					{enhancedStats &&
+						enhancedStats.avgUserRating > 0 &&
+						enhancedStats.avgCriticRating > 0 && (
+							<TasteComparison
+								avgUserRating={enhancedStats.avgUserRating}
+								avgCriticRating={enhancedStats.avgCriticRating}
+							/>
+						)}
 
 					{/* Rating distribution */}
 					<section>
