@@ -3,7 +3,6 @@ import type {
 	TmdbFindResponse,
 	TmdbMovieDetails,
 	TmdbMovieListItem,
-	TmdbMultiSearchResult,
 	TmdbPaginatedResponse,
 	TmdbTvDetails,
 	TmdbTvListItem,
@@ -21,7 +20,7 @@ function getApiKey(): string {
 // Note: Using api_key query param (v3 auth) because the project has a v3 key.
 // v4 Bearer token auth is preferred but requires a different key type.
 // This is server-side only — never exposed to the browser.
-async function fetchTmdb<T>(
+export async function fetchTmdb<T>(
 	path: string,
 	params?: Record<string, string>,
 	revalidate: number = 3600,
@@ -154,58 +153,53 @@ export async function findByExternalId(
 	return fetchTmdb(`/find/${externalId}`, { external_source: source });
 }
 
-/** Search across movies, TV shows, and people */
-export async function searchMulti(
-	query: string,
+// Re-export discover/search functions from tmdb-discover.ts
+export { discoverMovies, discoverTv, searchMulti } from "@/lib/tmdb-discover";
+
+/** Get similar movies */
+export async function getSimilarMovies(
+	id: number,
 	page: number = 1,
-): Promise<TmdbPaginatedResponse<TmdbMultiSearchResult>> {
-	return fetchTmdb("/search/multi", { query, page: String(page) }, 600);
-}
-
-/** Discover movies with filters */
-export async function discoverMovies(
-	filters: {
-		page?: number;
-		sortBy?: string;
-		withGenres?: string;
-		primaryReleaseYear?: number;
-		voteAverageGte?: number;
-		withWatchProviders?: string;
-		watchRegion?: string;
-	} = {},
 ): Promise<TmdbPaginatedResponse<TmdbMovieListItem>> {
-	const params: Record<string, string> = {};
-	if (filters.page) params.page = String(filters.page);
-	if (filters.sortBy) params.sort_by = filters.sortBy;
-	if (filters.withGenres) params.with_genres = filters.withGenres;
-	if (filters.primaryReleaseYear) params.primary_release_year = String(filters.primaryReleaseYear);
-	if (filters.voteAverageGte) params["vote_average.gte"] = String(filters.voteAverageGte);
-	if (filters.withWatchProviders) params.with_watch_providers = filters.withWatchProviders;
-	if (filters.watchRegion) params.watch_region = filters.watchRegion;
-	return fetchTmdb("/discover/movie", params);
+	return fetchTmdb(`/movie/${id}/similar`, { page: String(page) });
 }
 
-/** Discover TV shows with filters */
-export async function discoverTv(
-	filters: {
-		page?: number;
-		sortBy?: string;
-		withGenres?: string;
-		firstAirDateYear?: number;
-		voteAverageGte?: number;
-		withWatchProviders?: string;
-		watchRegion?: string;
-	} = {},
+/** Get similar TV shows */
+export async function getSimilarTv(
+	id: number,
+	page: number = 1,
 ): Promise<TmdbPaginatedResponse<TmdbTvListItem>> {
-	const params: Record<string, string> = {};
-	if (filters.page) params.page = String(filters.page);
-	if (filters.sortBy) params.sort_by = filters.sortBy;
-	if (filters.withGenres) params.with_genres = filters.withGenres;
-	if (filters.firstAirDateYear) params.first_air_date_year = String(filters.firstAirDateYear);
-	if (filters.voteAverageGte) params["vote_average.gte"] = String(filters.voteAverageGte);
-	if (filters.withWatchProviders) params.with_watch_providers = filters.withWatchProviders;
-	if (filters.watchRegion) params.watch_region = filters.watchRegion;
-	return fetchTmdb("/discover/tv", params);
+	return fetchTmdb(`/tv/${id}/similar`, { page: String(page) });
+}
+
+/** Get movie recommendations */
+export async function getMovieRecommendations(
+	id: number,
+	page: number = 1,
+): Promise<TmdbPaginatedResponse<TmdbMovieListItem>> {
+	return fetchTmdb(`/movie/${id}/recommendations`, { page: String(page) });
+}
+
+/** Get TV show recommendations */
+export async function getTvRecommendations(
+	id: number,
+	page: number = 1,
+): Promise<TmdbPaginatedResponse<TmdbTvListItem>> {
+	return fetchTmdb(`/tv/${id}/recommendations`, { page: String(page) });
+}
+
+/** Get person details */
+export async function getPersonDetails(
+	id: number,
+): Promise<import("@/types/tmdb").TmdbPersonDetails> {
+	return fetchTmdb(`/person/${id}`, undefined, 86400);
+}
+
+/** Get person combined credits (movies + TV) */
+export async function getPersonCombinedCredits(
+	id: number,
+): Promise<import("@/types/tmdb").TmdbCombinedCreditsResponse> {
+	return fetchTmdb(`/person/${id}/combined_credits`, undefined, 86400);
 }
 
 /** Get watch providers for a movie */

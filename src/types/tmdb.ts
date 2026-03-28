@@ -188,3 +188,40 @@ export interface TmdbOnTheAirResponse {
 	total_pages: number;
 	total_results: number;
 }
+
+/** TMDB person details */
+export interface TmdbPersonDetails {
+	id: number;
+	name: string;
+	biography: string;
+	birthday: string | null;
+	deathday: string | null;
+	place_of_birth: string | null;
+	profile_path: string | null;
+	known_for_department: string;
+	also_known_as: string[];
+	gender: number;
+	popularity: number;
+	imdb_id: string | null;
+}
+
+/** TMDB combined credits (movies + TV for a person) */
+export interface TmdbCombinedCreditsResponse {
+	id: number;
+	cast: TmdbCombinedCreditCast[];
+}
+
+export interface TmdbCombinedCreditCast {
+	id: number;
+	media_type: "movie" | "tv";
+	title?: string;
+	name?: string;
+	character?: string;
+	poster_path: string | null;
+	vote_average?: number;
+	genre_ids?: number[];
+	overview?: string;
+	release_date?: string;
+	first_air_date?: string;
+	popularity: number;
+}

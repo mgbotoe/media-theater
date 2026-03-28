@@ -39,6 +39,9 @@ export interface MediaTitle {
 	certification: string | null;
 	status: string | null;
 	language: string | null;
+
+	/** YouTube trailer URL from MDBList */
+	trailer: string | null;
 }
 
 export interface MediaIds {
@@ -61,6 +64,7 @@ export interface CastMember {
 	name: string;
 	character: string;
 	profilePath: string | null;
+	personId: number;
 	order: number;
 }
 

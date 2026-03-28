@@ -1,5 +1,4 @@
 import { cache } from "react";
-import { GENRES } from "@/lib/constants";
 import { getMediaByTmdbId } from "@/lib/mdblist";
 import {
 	getMovieCredits,
@@ -9,69 +8,10 @@ import {
 	searchMulti,
 } from "@/lib/tmdb";
 import { extractYear, slugify } from "@/lib/utils";
-import type { CastMember, MediaCard, MediaTitle } from "@/types/media";
-import type { TmdbMovieListItem, TmdbMultiSearchResult, TmdbTvListItem } from "@/types/tmdb";
+import type { CastMember, MediaTitle } from "@/types/media";
 
-function normalizeScore(voteAverage: number): number | null {
-	return voteAverage > 0 ? Math.round(voteAverage * 10) : null;
-}
-
-/** Convert TMDB movie list item to a MediaCard (no MDBList enrichment) */
-export function movieToCard(movie: TmdbMovieListItem): MediaCard {
-	return {
-		id: slugify("movie", movie.id),
-		title: movie.title,
-		posterPath: movie.poster_path,
-		year: extractYear(movie.release_date),
-		mediaType: "movie",
-		score: normalizeScore(movie.vote_average),
-		genres: movie.genre_ids.map((id) => GENRES[id]).filter(Boolean),
-		overview: movie.overview,
-	};
-}
-
-/** Convert TMDB TV list item to a MediaCard */
-export function tvToCard(show: TmdbTvListItem): MediaCard {
-	return {
-		id: slugify("tv", show.id),
-		title: show.name,
-		posterPath: show.poster_path,
-		year: extractYear(show.first_air_date),
-		mediaType: "tv",
-		score: normalizeScore(show.vote_average),
-		genres: show.genre_ids.map((id) => GENRES[id]).filter(Boolean),
-		overview: show.overview,
-	};
-}
-
-/** Convert TMDB multi-search result to a MediaCard */
-export function multiSearchToCard(result: TmdbMultiSearchResult): MediaCard | null {
-	if (result.media_type === "person") return null;
-
-	if (result.media_type === "movie") {
-		return {
-			id: slugify("movie", result.id),
-			title: result.title || result.original_title || "Unknown",
-			posterPath: result.poster_path,
-			year: extractYear(result.release_date),
-			mediaType: "movie",
-			score: result.vote_average ? normalizeScore(result.vote_average) : null,
-			genres: (result.genre_ids || []).map((id) => GENRES[id]).filter(Boolean),
-			overview: result.overview,
-		};
-	}
-
-	return {
-		id: slugify("tv", result.id),
-		title: result.name || result.original_name || "Unknown",
-		posterPath: result.poster_path,
-		year: extractYear(result.first_air_date),
-		mediaType: "tv",
-		score: result.vote_average ? normalizeScore(result.vote_average) : null,
-		genres: (result.genre_ids || []).map((id) => GENRES[id]).filter(Boolean),
-		overview: result.overview,
-	};
-}
+// Re-export converters for backward compatibility
+export { movieToCard, multiSearchToCard, personCreditToCard, tvToCard } from "@/lib/converters";
 
 /** Fully enrich a title — cached per request to deduplicate generateMetadata + page calls */
 export const enrichTitle = cache(async function enrichTitle(
@@ -90,6 +30,7 @@ export const enrichTitle = cache(async function enrichTitle(
 				name: c.name,
 				character: c.character,
 				profilePath: c.profile_path,
+				personId: c.id,
 				order: c.order,
 			}));
 			const year = extractYear(movie.release_date);
@@ -122,6 +63,7 @@ export const enrichTitle = cache(async function enrichTitle(
 				certification: mdblistData?.certification || null,
 				status: movie.status,
 				language: movie.original_language,
+				trailer: mdblistData?.trailer || null,
 			};
 		}
 
@@ -135,6 +77,7 @@ export const enrichTitle = cache(async function enrichTitle(
 			name: c.name,
 			character: c.character,
 			profilePath: c.profile_path,
+			personId: c.id,
 			order: c.order,
 		}));
 
@@ -168,6 +111,7 @@ export const enrichTitle = cache(async function enrichTitle(
 			certification: tvMdblistData?.certification || null,
 			status: show.status,
 			language: show.original_language,
+			trailer: tvMdblistData?.trailer || null,
 		};
 	} catch (error) {
 		console.error(`Failed to enrich ${type}-${tmdbId}:`, error);
@@ -181,6 +125,7 @@ export async function lookupAiTitle(
 	year: number,
 	type: "movie" | "tv",
 ): Promise<{ id: string; posterPath: string | null; score: number | null }> {
+	const { multiSearchToCard } = await import("@/lib/converters");
 	const fallbackId = `${type}-${title.toLowerCase().replace(/\s+/g, "-")}-${year}`;
 	try {
 		const searchResults = await searchMulti(title);
