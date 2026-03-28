@@ -35,8 +35,11 @@ export function WatchedCardRow({
 
 	const filtered = useMemo(() => {
 		if (!loaded || entries.length === 0) return items;
-		const watchedIds = new Set(entries.map((e) => e.titleId));
-		return items.filter((item) => !watchedIds.has(item.id));
+		// Only filter out movies — TV shows stay visible (user may still be watching)
+		const watchedMovieIds = new Set(
+			entries.filter((e) => e.mediaType === "movie").map((e) => e.titleId),
+		);
+		return items.filter((item) => !(item.mediaType === "movie" && watchedMovieIds.has(item.id)));
 	}, [items, entries, loaded]);
 
 	if (filtered.length < minItems) return null;

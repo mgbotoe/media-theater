@@ -150,7 +150,10 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 			return;
 		}
 
-		const seenIds = new Set(entries.map((e) => e.titleId));
+		// Only filter out watched movies — TV shows stay (user may be in progress)
+		const seenIds = new Set(
+			entries.filter((e) => e.mediaType === "movie").map((e) => e.titleId),
+		);
 
 		async function fetchRecs() {
 			const responses = await Promise.allSettled(
