@@ -1,7 +1,7 @@
 "use client";
 
-import { Play } from "lucide-react";
-import { useState } from "react";
+import { Play, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 interface TrailerEmbedProps {
 	trailerUrl: string;
@@ -19,44 +19,78 @@ function extractYoutubeId(url: string): string | null {
 }
 
 export function TrailerEmbed({ trailerUrl }: TrailerEmbedProps) {
-	const [showPlayer, setShowPlayer] = useState(false);
+	const [open, setOpen] = useState(false);
 	const videoId = extractYoutubeId(trailerUrl);
+
+	const close = useCallback(() => setOpen(false), []);
+
+	// Close on Escape
+	useEffect(() => {
+		if (!open) return;
+		function handleKey(e: KeyboardEvent) {
+			if (e.key === "Escape") close();
+		}
+		document.addEventListener("keydown", handleKey);
+		document.body.style.overflow = "hidden";
+		return () => {
+			document.removeEventListener("keydown", handleKey);
+			document.body.style.overflow = "";
+		};
+	}, [open, close]);
 
 	if (!videoId) return null;
 
-	const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-
 	return (
-		<section>
-			<h2 className="mb-3 font-heading text-xl font-bold text-text-primary">Trailer</h2>
-			<div className="relative aspect-video max-w-2xl overflow-hidden rounded-xl bg-black">
-				{showPlayer ? (
-					<iframe
-						src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
-						title="Trailer"
-						allow="autoplay; encrypted-media"
-						allowFullScreen
-						className="absolute inset-0 h-full w-full"
-					/>
-				) : (
-					<button
-						type="button"
-						onClick={() => setShowPlayer(true)}
-						className="group absolute inset-0 flex items-center justify-center"
+		<>
+			<button
+				type="button"
+				onClick={() => setOpen(true)}
+				className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-red/30 hover:bg-accent-red/10 hover:text-white"
+			>
+				<Play className="h-4 w-4 fill-current" />
+				Watch Trailer
+			</button>
+
+			{/* Modal */}
+			{open && (
+				<div
+					className="fixed inset-0 z-50 flex items-center justify-center p-4"
+					onClick={close}
+					onKeyDown={(e) => {
+						if (e.key === "Escape") close();
+					}}
+				>
+					{/* Backdrop */}
+					<div className="absolute inset-0 bg-black/85 backdrop-blur-sm" />
+
+					{/* Content */}
+					<div
+						className="relative w-full max-w-5xl"
+						onClick={(e) => e.stopPropagation()}
+						onKeyDown={(e) => e.stopPropagation()}
 					>
-						{/* biome-ignore lint/a11y/noRedundantAlt: this is a video thumbnail */}
-						<img
-							src={thumbnailUrl}
-							alt="Trailer thumbnail"
-							className="absolute inset-0 h-full w-full object-cover"
-						/>
-						<div className="absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/40" />
-						<div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-accent-red/90 shadow-lg transition-transform group-hover:scale-110">
-							<Play className="h-7 w-7 fill-white text-white" />
+						{/* Close button */}
+						<button
+							type="button"
+							onClick={close}
+							className="absolute -top-12 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+						>
+							<X className="h-5 w-5" />
+						</button>
+
+						{/* Video */}
+						<div className="aspect-video w-full overflow-hidden rounded-xl bg-black shadow-[0_32px_80px_rgba(0,0,0,0.6)]">
+							<iframe
+								src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+								title="Trailer"
+								allow="autoplay; encrypted-media"
+								allowFullScreen
+								className="h-full w-full"
+							/>
 						</div>
-					</button>
-				)}
-			</div>
-		</section>
+					</div>
+				</div>
+			)}
+		</>
 	);
 }

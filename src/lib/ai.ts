@@ -188,6 +188,117 @@ export interface AiSummary {
 	who_its_for: string;
 }
 
+export interface AiWatchlistSection {
+	name: string;
+	emoji: string;
+	description: string;
+	titles: string[];
+}
+
+function isValidWatchlistSection(x: unknown): x is AiWatchlistSection {
+	if (typeof x !== "object" || x === null) return false;
+	const obj = x as Record<string, unknown>;
+	return (
+		typeof obj.name === "string" &&
+		typeof obj.emoji === "string" &&
+		typeof obj.description === "string" &&
+		Array.isArray(obj.titles) &&
+		obj.titles.every((t: unknown) => typeof t === "string")
+	);
+}
+
+/** Organize watchlist titles into smart sections */
+export async function getAiWatchlistOrganization(
+	titles: { title: string; year: number | null; type: "movie" | "tv" }[],
+	watchedTitles?: string[],
+): Promise<AiWatchlistSection[]> {
+	const titleList = titles.map((t) => `- ${t.title} (${t.year ?? "?"}, ${t.type})`).join("\n");
+
+	const watchedHint = watchedTitles?.length
+		? `\n\nThe user has already watched: ${watchedTitles.slice(0, 30).join(", ")}. Factor this into your recommendations.`
+		: "";
+
+	// Time-aware context for smarter sections
+	const now = new Date();
+	const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+	const months = [
+		"January",
+		"February",
+		"March",
+		"April",
+		"May",
+		"June",
+		"July",
+		"August",
+		"September",
+		"October",
+		"November",
+		"December",
+	];
+	const dayName = days[now.getDay()];
+	const monthName = months[now.getMonth()];
+	const hour = now.getHours();
+	const timeOfDay =
+		hour < 12 ? "morning" : hour < 17 ? "afternoon" : hour < 21 ? "evening" : "late night";
+	const isWeekend = now.getDay() === 0 || now.getDay() === 5 || now.getDay() === 6;
+	const season =
+		now.getMonth() <= 1 || now.getMonth() === 11
+			? "winter"
+			: now.getMonth() <= 4
+				? "spring"
+				: now.getMonth() <= 7
+					? "summer"
+					: "fall";
+
+	const message = await anthropic.messages.create({
+		model: "claude-sonnet-4-20250514",
+		max_tokens: 1500,
+		system: SYSTEM_PROMPT,
+		messages: [
+			{
+				role: "user",
+				content: `Organize this watchlist into 4-6 smart sections to help the user decide what to watch RIGHT NOW. Each section should have a creative name, emoji, short description, and 3-8 titles from the list.
+
+Context: It's ${dayName} ${timeOfDay} in ${monthName} (${season}). ${isWeekend ? "It's the weekend!" : "It's a weekday."} Use this to make sections feel timely and relevant.
+
+CRITICAL: In the "titles" array, use the EXACT title strings from the watchlist below. Do not modify, shorten, or rephrase any title. Copy them exactly as written. Each title should appear in only ONE section.
+
+Section ideas (pick what fits — be creative, don't use all of these):
+- "${dayName} Night Picks" or "Perfect for Tonight"
+- "Date Night" (romantic, crowd-pleasers, visually stunning)
+- "Quick Watch" (movies under 2 hours for a weeknight)
+- "${isWeekend ? "Weekend Binge" : "Save for the Weekend"}" (series, long movies)
+- "${season === "winter" ? "Cozy Winter Watches" : season === "summer" ? "Summer Blockbusters" : `${season.charAt(0).toUpperCase() + season.slice(1)} Vibes`}"
+- "Late Night Thrills" (if it's evening/night — darker, intense picks)
+- "Feel-Good Escape" (lighthearted, uplifting)
+- "Critically Acclaimed" (award-winners, prestige)
+- "Hidden in Your List" (older additions worth rediscovering)
+- "Based on What You've Loved"
+
+Don't force sections that don't fit. Be creative with names — make them feel personal and timely.
+
+Watchlist:
+${titleList}${watchedHint}
+
+Return ONLY a JSON array:
+[{"name": "Section Name", "emoji": "🎬", "description": "One sentence about this section", "titles": ["Exact Title From List", "Another Exact Title"]}]`,
+			},
+		],
+	});
+
+	const text = message.content[0].type === "text" ? message.content[0].text : "";
+	const jsonMatch = text.match(/\[[\s\S]*\]/);
+	if (!jsonMatch) return [];
+
+	try {
+		const parsed: unknown = JSON.parse(jsonMatch[0]);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter(isValidWatchlistSection);
+	} catch {
+		return [];
+	}
+}
+
 export interface AiYearReview {
 	narrative: string;
 	personality_type: string;

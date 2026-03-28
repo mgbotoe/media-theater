@@ -60,7 +60,7 @@ export function useDiary() {
 		setLoaded(true);
 	}, []);
 
-	const { syncStatus, triggerSync } = useSync<DiaryEntry>({
+	const { syncStatus, lastSyncResult, triggerSync, push, pushAll } = useSync<DiaryEntry>({
 		endpoint: "diary",
 		token,
 		localItems: entries,
@@ -122,6 +122,11 @@ export function useDiary() {
 		[activeEntries],
 	);
 
+	const getEntriesForTitle = useCallback(
+		(titleId: string) => activeEntries.filter((e) => e.titleId === titleId),
+		[activeEntries],
+	);
+
 	const importEntries = useCallback(
 		(newEntries: Omit<DiaryEntry, "id" | "updatedAt" | "deletedAt">[]) => {
 			const now = Date.now();
@@ -151,9 +156,13 @@ export function useDiary() {
 		entries: activeEntries,
 		loaded,
 		syncStatus,
+		lastSyncResult,
 		addEntry,
 		removeEntry,
 		getEntryForTitle,
+		getEntriesForTitle,
 		importEntries,
+		push,
+		pushAll,
 	};
 }

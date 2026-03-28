@@ -3,9 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { MediaCard } from "@/types/media";
-import { PosterRow } from "./poster-row";
+import { HomeCardRow } from "./home-card-row";
 
-export function CommunityPicks() {
+// Module-level promise cache — survives client navigations, deduplicates in-flight requests
+let cachedPromise: Promise<MediaCard[]> | null = null;
+
+function fetchCommunityPicks(): Promise<MediaCard[]> {
+	if (cachedPromise) return cachedPromise;
+	cachedPromise = fetch("/api/community-picks")
+		.then((res) => (res.ok ? (res.json() as Promise<{ cards: MediaCard[] }>) : { cards: [] }))
+		.then((data) => data.cards)
+		.catch(() => {
+			cachedPromise = null; // allow retry on failure
+			return [] as MediaCard[];
+		});
+	return cachedPromise;
+}
+
+interface CommunityPicksProps {
+	onCardsLoaded?: (cards: MediaCard[]) => void;
+}
+
+export function CommunityPicks({ onCardsLoaded }: CommunityPicksProps) {
 	const { entries, loaded } = useDiary();
 	const [allCards, setAllCards] = useState<MediaCard[]>([]);
 	const [fetched, setFetched] = useState(false);
@@ -13,20 +32,11 @@ export function CommunityPicks() {
 	useEffect(() => {
 		if (!loaded || fetched) return;
 
-		async function fetchPicks() {
-			try {
-				const res = await fetch("/api/community-picks");
-				if (!res.ok) return;
-				const data: { cards: MediaCard[] } = await res.json();
-				setAllCards(data.cards);
-			} catch {
-				// silently fail
-			} finally {
-				setFetched(true);
-			}
-		}
-
-		fetchPicks();
+		fetchCommunityPicks().then((cards) => {
+			setAllCards(cards);
+			setFetched(true);
+			if (cards.length > 0) onCardsLoaded?.(cards);
+		});
 	}, [loaded, fetched]);
 
 	// Filter out watched titles at render time so watch history changes are reflected
@@ -37,5 +47,5 @@ export function CommunityPicks() {
 
 	if (cards.length === 0) return null;
 
-	return <PosterRow title="Community Favorites You're Missing" items={cards} />;
+	return <HomeCardRow title="Community Favorites You're Missing" items={cards} />;
 }

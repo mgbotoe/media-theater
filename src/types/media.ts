@@ -42,6 +42,17 @@ export interface MediaTitle {
 
 	/** YouTube trailer URL from MDBList */
 	trailer: string | null;
+
+	/** Director(s) for movies, creator(s) for TV */
+	directors: { name: string; id: number }[];
+
+	/** Budget in USD (movies only) */
+	budget: number | null;
+	/** Revenue in USD (movies only) */
+	revenue: number | null;
+
+	/** Collection/franchise (movies only) */
+	collection: { id: number; name: string } | null;
 }
 
 export interface MediaIds {
@@ -83,4 +94,5 @@ export interface MediaCard {
 	score: number | null;
 	genres: string[];
 	overview?: string;
+	ratings?: Rating[];
 }

@@ -24,7 +24,7 @@ export function DiaryForm({ titleId, title, posterPath, mediaType, year }: Diary
 
 	if (!loaded) return null;
 
-	if (existingEntry) {
+	if (existingEntry && !showForm) {
 		return (
 			<div className="flex items-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-sm">
 				<Check className="h-4 w-4 text-rating-great" />
@@ -34,6 +34,10 @@ export function DiaryForm({ titleId, title, posterPath, mediaType, year }: Diary
 						&quot;{existingEntry.notes}&quot;
 					</span>
 				)}
+				<Button variant="ghost" size="sm" onClick={() => setShowForm(true)} className="ml-auto">
+					<BookOpen className="h-4 w-4" />
+					Watch Again
+				</Button>
 			</div>
 		);
 	}

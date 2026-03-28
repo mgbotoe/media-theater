@@ -1,14 +1,11 @@
-import { AlertCircle, Bookmark, List } from "lucide-react";
+import { AlertCircle, Bookmark } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { NewBadge } from "@/components/media/new-badge";
-import { PosterFallback } from "@/components/media/poster-fallback";
-import { tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
+import { GENRES } from "@/lib/constants";
 import { getListItems, getUserLists } from "@/lib/mdblist";
-import { getMovieWatchProviders, getTitlePoster, getTvWatchProviders } from "@/lib/tmdb";
+import { fetchTmdb } from "@/lib/tmdb";
 import { slugify } from "@/lib/utils";
-import { WatchlistTracker } from "./watchlist-tracker";
+import type { MediaCard } from "@/types/media";
+import { WatchlistContent } from "./watchlist-content";
 
 export const metadata: Metadata = {
 	title: "Watchlist",
@@ -17,172 +14,169 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-interface WatchlistCard {
-	id: string;
-	title: string;
-	posterPath: string | null;
-	year: number | null;
-	mediaType: "movie" | "tv";
-	providers: { name: string; logo_path: string }[];
-}
-
-export default async function WatchlistPage({
-	searchParams,
-}: {
-	searchParams: Promise<{ list?: string }>;
-}) {
-	const { list: listIdParam } = await searchParams;
+export default async function WatchlistPage() {
 	const userLists = await getUserLists();
 	const fetchFailed = userLists === null;
 
-	// Pick active list (default to first list)
-	const activeListId = listIdParam ? Number(listIdParam) : userLists?.[0]?.id;
-	const activeList = userLists?.find((l) => l.id === activeListId);
+	if (fetchFailed || !userLists || userLists.length === 0) {
+		return (
+			<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
+				<div className="mb-8 flex items-center gap-3">
+					<div
+						className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-gold/10"
+						style={{ boxShadow: "0 0 20px rgba(224,146,46,0.1)" }}
+					>
+						<Bookmark className="h-5 w-5 text-accent-gold" />
+					</div>
+					<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
+						My Watchlist
+					</h1>
+				</div>
+				<div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+					<div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-red/10">
+						<AlertCircle className="h-8 w-8 text-accent-red" />
+					</div>
+					<h2 className="font-heading text-xl font-bold text-text-primary">
+						{fetchFailed ? "Couldn't load lists" : "No lists found"}
+					</h2>
+					<p className="max-w-md text-sm text-text-secondary">
+						{fetchFailed
+							? "We had trouble connecting to MDBList. Check your API key in settings."
+							: "Create a list on MDBList to get started."}
+					</p>
+				</div>
+			</div>
+		);
+	}
 
-	// Fetch items from active list
-	const listItems = activeListId ? await getListItems(activeListId, { limit: 30 }) : null;
-
-	const items = (listItems || []).filter((item) => item.ids.tmdb !== null);
-
-	// Enrich with posters + providers
-	const cards: WatchlistCard[] = await Promise.all(
-		items.slice(0, 30).map(async (item) => {
-			const type = item.mediatype === "show" ? ("tv" as const) : ("movie" as const);
-			const tmdbId = item.ids.tmdb!;
-
-			const [posterPath, providersData] = await Promise.all([
-				getTitlePoster(type, tmdbId).catch(() => null),
-				(type === "movie" ? getMovieWatchProviders(tmdbId) : getTvWatchProviders(tmdbId)).catch(
-					() => null,
-				),
-			]);
-
-			const usProviders = providersData?.results?.US;
-			const streamProviders = usProviders?.flatrate ?? [];
-
+	// Fetch items from ALL lists in parallel
+	const allListItems = await Promise.all(
+		userLists.map(async (list) => {
+			const items = await getListItems(list.id, { limit: 30 }).catch(() => null);
 			return {
-				id: slugify(type, tmdbId),
-				title: item.title,
-				posterPath,
-				year: item.release_year,
-				mediaType: type,
-				providers: streamProviders.slice(0, 3).map((p) => ({
-					name: p.provider_name,
-					logo_path: p.logo_path,
-				})),
+				listName: list.name,
+				listId: list.id,
+				items: (items || []).filter((item) => item.ids.tmdb !== null),
 			};
 		}),
 	);
 
+	// Sample evenly across lists for diversity (max 5 per list, then fill remaining)
+	const MAX_TOTAL = 40;
+	const perList = Math.max(3, Math.floor(MAX_TOTAL / allListItems.length));
+	const seen = new Set<string>();
+	const allItems: {
+		title: string;
+		year: number | null;
+		type: "movie" | "tv";
+		tmdbId: number;
+	}[] = [];
+
+	// First pass: take up to `perList` from each list
+	for (const list of allListItems) {
+		let count = 0;
+		for (const item of list.items) {
+			if (count >= perList) break;
+			const type = item.mediatype === "show" ? ("tv" as const) : ("movie" as const);
+			const key = slugify(type, item.ids.tmdb!);
+			if (!seen.has(key)) {
+				seen.add(key);
+				allItems.push({
+					title: item.title,
+					year: item.release_year,
+					type,
+					tmdbId: item.ids.tmdb!,
+				});
+				count++;
+			}
+		}
+	}
+
+	// Second pass: fill remaining slots from any list
+	if (allItems.length < MAX_TOTAL) {
+		for (const list of allListItems) {
+			for (const item of list.items) {
+				if (allItems.length >= MAX_TOTAL) break;
+				const type = item.mediatype === "show" ? ("tv" as const) : ("movie" as const);
+				const key = slugify(type, item.ids.tmdb!);
+				if (!seen.has(key)) {
+					seen.add(key);
+					allItems.push({
+						title: item.title,
+						year: item.release_year,
+						type,
+						tmdbId: item.ids.tmdb!,
+					});
+				}
+			}
+		}
+	}
+
+	// Enrich with TMDB
+	const cards: MediaCard[] = await Promise.all(
+		allItems.map(async (item) => {
+			try {
+				const data = await fetchTmdb<{
+					poster_path: string | null;
+					overview: string;
+					genres?: { id: number; name: string }[];
+					genre_ids?: number[];
+					vote_average: number;
+				}>(`/${item.type}/${item.tmdbId}`, undefined, 86400);
+
+				const genres = data.genres
+					? data.genres.map((g) => g.name)
+					: (data.genre_ids ?? []).map((id) => GENRES[id]).filter(Boolean);
+
+				return {
+					id: slugify(item.type, item.tmdbId),
+					title: item.title,
+					posterPath: data.poster_path,
+					year: item.year,
+					mediaType: item.type,
+					overview: data.overview ?? "",
+					genres,
+					score: data.vote_average ? Math.round(data.vote_average * 10) : null,
+				};
+			} catch {
+				return {
+					id: slugify(item.type, item.tmdbId),
+					title: item.title,
+					posterPath: null,
+					year: item.year,
+					mediaType: item.type,
+					overview: "",
+					genres: [],
+					score: null,
+				};
+			}
+		}),
+	);
+
+	const titlesForAi = allItems.map((item) => ({
+		title: item.title,
+		year: item.year,
+		type: item.type,
+	}));
+
 	return (
-		<div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
-			<div className="mb-6 flex items-center gap-3">
-				<Bookmark className="h-6 w-6 text-accent-gold" />
-				<h1 className="font-heading text-2xl font-bold text-text-primary">My Lists</h1>
+		<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
+			<div className="mb-8 flex items-center gap-3">
+				<div
+					className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-gold/10"
+					style={{ boxShadow: "0 0 20px rgba(224,146,46,0.1)" }}
+				>
+					<Bookmark className="h-5 w-5 text-accent-gold" />
+				</div>
+				<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
+					My Watchlist
+				</h1>
+				<span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-0.5 text-xs text-text-muted">
+					{cards.length} titles across {userLists.length} lists
+				</span>
 			</div>
 
-			{fetchFailed ? (
-				<div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
-					<AlertCircle className="h-12 w-12 text-accent-red" />
-					<h2 className="font-heading text-xl font-bold text-text-primary">
-						Couldn&apos;t load lists
-					</h2>
-					<p className="max-w-md text-text-secondary">
-						We had trouble connecting to MDBList. Check your API key or try again later.
-					</p>
-				</div>
-			) : (
-				<>
-					{/* List selector */}
-					{userLists && userLists.length > 0 && (
-						<div className="mb-6 flex flex-wrap gap-2">
-							{userLists.map((lst) => (
-								<Link
-									key={lst.id}
-									href={`/watchlist?list=${lst.id}`}
-									className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-										lst.id === activeListId
-											? "border-accent-purple bg-accent-purple/10 text-accent-purple"
-											: "border-border text-text-secondary hover:border-border-hover hover:text-text-primary"
-									}`}
-								>
-									<List className="h-3 w-3" />
-									{lst.name}
-									<span className="text-text-muted">({lst.items})</span>
-								</Link>
-							))}
-						</div>
-					)}
-
-					{/* Active list title */}
-					{activeList && (
-						<p className="mb-4 text-sm text-text-muted">
-							Showing {cards.length} of {activeList.items} titles from &ldquo;{activeList.name}
-							&rdquo;
-						</p>
-					)}
-
-					{/* Cards grid */}
-					{cards.length > 0 ? (
-						<WatchlistTracker listId={activeListId!} titleIds={cards.map((c) => c.id)}>
-							<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-								{cards.map((card) => {
-									const posterUrl = tmdbPosterUrl(card.posterPath, "md");
-									return (
-										<Link
-											key={card.id}
-											href={`/title/${card.id}`}
-											className="group flex flex-col gap-2"
-										>
-											<div className="relative aspect-[2/3] overflow-hidden rounded-lg shadow-poster transition-transform duration-200 group-hover:scale-[1.03]">
-												{posterUrl ? (
-													<Image
-														src={posterUrl}
-														alt={card.title}
-														fill
-														sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 200px"
-														className="object-cover"
-													/>
-												) : (
-													<PosterFallback title={card.title} />
-												)}
-											</div>
-											<div className="space-y-1 px-0.5">
-												<p className="line-clamp-2 text-sm font-medium leading-tight text-text-primary transition-colors group-hover:text-accent-red">
-													{card.title}
-												</p>
-												{card.year && <p className="text-xs text-text-muted">{card.year}</p>}
-												{card.providers.length > 0 && (
-													<div className="flex items-center gap-1">
-														{card.providers.map((p) => (
-															<Image
-																key={p.name}
-																src={tmdbProfileUrl(p.logo_path, "sm")!}
-																alt={p.name}
-																width={20}
-																height={20}
-																className="rounded-sm"
-																title={p.name}
-															/>
-														))}
-													</div>
-												)}
-											</div>
-										</Link>
-									);
-								})}
-							</div>
-						</WatchlistTracker>
-					) : (
-						<div className="flex min-h-[30vh] flex-col items-center justify-center gap-3 text-center">
-							<Bookmark className="h-12 w-12 text-text-muted" />
-							<h2 className="font-heading text-xl font-bold text-text-primary">
-								This list is empty
-							</h2>
-						</div>
-					)}
-				</>
-			)}
+			<WatchlistContent cards={cards} titlesForAi={titlesForAi} />
 		</div>
 	);
 }

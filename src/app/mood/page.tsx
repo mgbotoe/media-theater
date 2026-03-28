@@ -6,6 +6,11 @@ export const metadata: Metadata = {
 	description: "Get AI-powered movie and TV recommendations based on your mood",
 };
 
-export default function MoodPage() {
-	return <MoodClient />;
+interface MoodPageProps {
+	searchParams: Promise<{ q?: string }>;
+}
+
+export default async function MoodPage({ searchParams }: MoodPageProps) {
+	const { q } = await searchParams;
+	return <MoodClient initialMood={q} />;
 }

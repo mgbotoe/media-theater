@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cacheMdblist, getCachedMdblist } from "@/lib/enrich-cache";
 import { getMediaByTmdbId } from "@/lib/mdblist";
 import {
 	getMovieCredits,
@@ -19,12 +20,19 @@ export const enrichTitle = cache(async function enrichTitle(
 	tmdbId: number,
 ): Promise<MediaTitle | null> {
 	try {
+		const titleId = slugify(type, tmdbId);
+		const cachedMdb = await getCachedMdblist(titleId);
+
 		if (type === "movie") {
 			const [movie, credits, mdblistData] = await Promise.all([
 				getMovieDetails(tmdbId),
 				getMovieCredits(tmdbId),
-				getMediaByTmdbId(type, tmdbId),
+				cachedMdb ? Promise.resolve(null) : getMediaByTmdbId(type, tmdbId),
 			]);
+			const mdb = cachedMdb ?? mdblistData;
+			if (!cachedMdb && mdblistData) {
+				void cacheMdblist(titleId, mdblistData);
+			}
 
 			const cast: CastMember[] = credits.cast.slice(0, 20).map((c) => ({
 				name: c.name,
@@ -33,6 +41,9 @@ export const enrichTitle = cache(async function enrichTitle(
 				personId: c.id,
 				order: c.order,
 			}));
+			const directors = credits.crew
+				.filter((c) => c.job === "Director")
+				.map((c) => ({ name: c.name, id: c.id }));
 			const year = extractYear(movie.release_date);
 
 			return {
@@ -50,28 +61,38 @@ export const enrichTitle = cache(async function enrichTitle(
 				genres: movie.genres.map((g) => g.name),
 				ids: {
 					tmdb: movie.id,
-					imdb: movie.imdb_id || mdblistData?.ids.imdb || null,
-					trakt: mdblistData?.ids.trakt || null,
+					imdb: movie.imdb_id || mdb?.ids.imdb || null,
+					trakt: mdb?.ids.trakt || null,
 					tvdb: null,
-					mal: mdblistData?.ids.mal || null,
+					mal: mdb?.ids.mal || null,
 				},
-				ratings: mdblistData?.ratings || [],
-				score: mdblistData?.score ?? null,
-				scoreAverage: mdblistData?.score_average ?? null,
+				ratings: mdb?.ratings || [],
+				score: mdb?.score ?? null,
+				scoreAverage: mdb?.score_average ?? null,
 				cast,
-				streams: mdblistData?.streams || [],
-				certification: mdblistData?.certification || null,
+				streams: mdb?.streams || [],
+				certification: mdb?.certification || null,
 				status: movie.status,
 				language: movie.original_language,
-				trailer: mdblistData?.trailer || null,
+				trailer: mdb?.trailer || null,
+				directors,
+				budget: movie.budget || null,
+				revenue: movie.revenue || null,
+				collection: movie.belongs_to_collection
+					? { id: movie.belongs_to_collection.id, name: movie.belongs_to_collection.name }
+					: null,
 			};
 		}
 
 		const [show, tvCredits, tvMdblistData] = await Promise.all([
 			getTvDetails(tmdbId),
 			getTvCredits(tmdbId),
-			getMediaByTmdbId(type, tmdbId),
+			cachedMdb ? Promise.resolve(null) : getMediaByTmdbId(type, tmdbId),
 		]);
+		const tvMdb = cachedMdb ?? tvMdblistData;
+		if (!cachedMdb && tvMdblistData) {
+			void cacheMdblist(titleId, tvMdblistData);
+		}
 
 		const tvCast: CastMember[] = tvCredits.cast.slice(0, 20).map((c) => ({
 			name: c.name,
@@ -82,6 +103,8 @@ export const enrichTitle = cache(async function enrichTitle(
 		}));
 
 		const year = extractYear(show.first_air_date);
+
+		const creators = (show.created_by || []).map((c) => ({ name: c.name, id: c.id }));
 
 		return {
 			id: slugify("tv", show.id),
@@ -98,20 +121,24 @@ export const enrichTitle = cache(async function enrichTitle(
 			genres: show.genres.map((g) => g.name),
 			ids: {
 				tmdb: show.id,
-				imdb: tvMdblistData?.ids.imdb || null,
-				trakt: tvMdblistData?.ids.trakt || null,
-				tvdb: tvMdblistData?.ids.tvdb || null,
-				mal: tvMdblistData?.ids.mal || null,
+				imdb: tvMdb?.ids.imdb || null,
+				trakt: tvMdb?.ids.trakt || null,
+				tvdb: tvMdb?.ids.tvdb || null,
+				mal: tvMdb?.ids.mal || null,
 			},
-			ratings: tvMdblistData?.ratings || [],
-			score: tvMdblistData?.score ?? null,
-			scoreAverage: tvMdblistData?.score_average ?? null,
+			ratings: tvMdb?.ratings || [],
+			score: tvMdb?.score ?? null,
+			scoreAverage: tvMdb?.score_average ?? null,
 			cast: tvCast,
-			streams: tvMdblistData?.streams || [],
-			certification: tvMdblistData?.certification || null,
+			streams: tvMdb?.streams || [],
+			certification: tvMdb?.certification || null,
 			status: show.status,
 			language: show.original_language,
-			trailer: tvMdblistData?.trailer || null,
+			trailer: tvMdb?.trailer || null,
+			directors: creators,
+			budget: null,
+			revenue: null,
+			collection: null,
 		};
 	} catch (error) {
 		console.error(`Failed to enrich ${type}-${tmdbId}:`, error);

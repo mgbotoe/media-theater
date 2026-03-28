@@ -62,12 +62,10 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 		);
 		if (!res.ok) return false;
 		const data = (await res.json()) as {
-			streams?: { name?: string }[];
+			streams?: { name?: string; title?: string }[];
 		};
-		if (!data.streams || data.streams.length === 0) return false;
-
-		// Streams with [RD+] prefix are RD-cached
-		return data.streams.some((s) => s.name?.includes("[RD+]"));
+		// Any streams returned with the RD config = streamable through Real-Debrid
+		return !!data.streams && data.streams.length > 0;
 	} catch {
 		return false;
 	}

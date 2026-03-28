@@ -1,10 +1,19 @@
 import Image from "next/image";
-import { tmdbProfileUrl } from "@/lib/constants";
+import { STREAMING_SERVICES, tmdbProfileUrl } from "@/lib/constants";
 import type { TmdbRegionProviders } from "@/types/tmdb";
 
 interface WatchProvidersProps {
 	providers: TmdbRegionProviders | null;
 	className?: string;
+}
+
+/** Get a brand color for known providers, fallback to muted */
+function getProviderColor(name: string): string {
+	const lower = name.toLowerCase();
+	for (const [key, val] of Object.entries(STREAMING_SERVICES)) {
+		if (lower.includes(key)) return val.color;
+	}
+	return "var(--text-muted)";
 }
 
 function ProviderRow({
@@ -18,21 +27,25 @@ function ProviderRow({
 
 	return (
 		<div>
-			<p className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">{label}</p>
-			<div className="flex flex-wrap gap-2">
+			<p className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</p>
+			<div className="flex flex-wrap gap-2.5">
 				{providers.map((p) => (
 					<div
 						key={p.provider_name}
-						className="group flex items-center gap-2 rounded-lg border border-border bg-surface-raised px-3 py-1.5 transition-colors hover:border-border-hover"
+						className="flex items-center gap-2 rounded-[10px] border border-border bg-surface px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:-translate-y-0.5 hover:border-white/10"
 					>
+						<div
+							className="h-2 w-2 rounded-full"
+							style={{ background: getProviderColor(p.provider_name) }}
+						/>
 						<Image
 							src={tmdbProfileUrl(p.logo_path, "sm")!}
 							alt={p.provider_name}
-							width={24}
-							height={24}
+							width={20}
+							height={20}
 							className="rounded"
 						/>
-						<span className="text-sm font-medium text-text-primary">{p.provider_name}</span>
+						{p.provider_name}
 					</div>
 				))}
 			</div>
@@ -52,8 +65,7 @@ export function WatchProviders({ providers, className }: WatchProvidersProps) {
 	if (!hasAny) return null;
 
 	return (
-		<section className={className}>
-			<h2 className="mb-3 font-heading text-xl font-bold text-text-primary">Where to Watch</h2>
+		<div className={className}>
 			<div className="space-y-4">
 				<ProviderRow label="Stream" providers={providers.flatrate || []} />
 				<ProviderRow label="Free" providers={providers.free || []} />
@@ -70,6 +82,6 @@ export function WatchProviders({ providers, className }: WatchProvidersProps) {
 					Powered by JustWatch
 				</a>
 			)}
-		</section>
+		</div>
 	);
 }

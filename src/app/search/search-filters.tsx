@@ -1,7 +1,6 @@
 "use client";
 
-import { SlidersHorizontal, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { SlidersHorizontal } from "lucide-react";
 import { GENRES } from "@/lib/constants";
 
 const MEDIA_TYPES = [
@@ -86,29 +85,37 @@ export function SearchFilterBar({
 
 	return (
 		<>
-			{/* Filter toggle + pills */}
+			{/* Filter toggle + type pills */}
 			<div className="mb-6 flex flex-wrap items-center gap-3">
-				<Button variant={showFilters ? "secondary" : "ghost"} size="sm" onClick={onToggleFilters}>
-					<SlidersHorizontal className="h-4 w-4" />
+				<button
+					type="button"
+					onClick={onToggleFilters}
+					className={`flex items-center gap-2 rounded-[10px] px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
+						showFilters
+							? "border border-accent-purple/30 bg-accent-purple/10 text-accent-purple"
+							: "border border-white/[0.08] bg-white/[0.06] text-text-secondary hover:bg-white/10"
+					}`}
+				>
+					<SlidersHorizontal className="h-3.5 w-3.5" />
 					Filters
 					{activeCount > 0 && (
-						<span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent-red text-[10px] text-white">
+						<span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-accent-red text-[10px] font-bold text-white">
 							{activeCount}
 						</span>
 					)}
-				</Button>
+				</button>
 
 				{/* Type pills */}
-				<div className="flex gap-1">
+				<div className="flex gap-1.5">
 					{MEDIA_TYPES.map((t) => (
 						<button
 							key={t.value}
 							type="button"
 							onClick={() => update({ type: t.value })}
-							className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+							className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ${
 								filters.type === t.value
-									? "bg-accent-purple text-white"
-									: "bg-surface-raised text-text-secondary hover:text-text-primary"
+									? "bg-accent-purple text-white shadow-[0_0_12px_var(--accent-purple-glow)]"
+									: "border border-white/[0.06] bg-white/[0.04] text-text-muted hover:bg-white/[0.08] hover:text-text-primary"
 							}`}
 						>
 							{t.label}
@@ -129,16 +136,16 @@ export function SearchFilterBar({
 								certification: "",
 							})
 						}
-						className="text-xs text-text-muted hover:text-accent-red"
+						className="text-xs text-text-muted transition-colors hover:text-accent-red"
 					>
 						Clear all
 					</button>
 				)}
 			</div>
 
-			{/* Expanded filters */}
+			{/* Expanded filter dropdowns — glass panel */}
 			{showFilters && (
-				<div className="mb-6 grid grid-cols-2 gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3 lg:grid-cols-5">
+				<div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/[0.06] bg-[rgba(18,18,38,0.4)] p-5 backdrop-blur-[24px] sm:grid-cols-3 lg:grid-cols-5">
 					<FilterSelect
 						id="filter-genre"
 						label="Genre"
@@ -195,14 +202,17 @@ function FilterSelect({
 }) {
 	return (
 		<div>
-			<label htmlFor={id} className="mb-1 block text-xs font-medium text-text-muted">
+			<label
+				htmlFor={id}
+				className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-text-muted"
+			>
 				{label}
 			</label>
 			<select
 				id={id}
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
-				className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-text-primary focus:border-accent-purple focus:outline-none"
+				className="h-9 w-full rounded-[10px] border border-white/[0.08] bg-white/[0.04] px-3 text-sm text-text-primary focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_12px_var(--accent-purple-glow)]"
 			>
 				{options.map((o) => (
 					<option key={o.value} value={o.value}>

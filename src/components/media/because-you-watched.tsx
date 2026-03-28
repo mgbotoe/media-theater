@@ -3,16 +3,31 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { MediaCard } from "@/types/media";
-import { FilteredPosterRow } from "./filtered-poster-row";
+import { HomeCardRow } from "./home-card-row";
 
 interface RecommendationRow {
 	sourceTitle: string;
 	cards: MediaCard[];
 }
 
+// Module-level cache — keyed by joined seed IDs, survives client navigations
+const rowCache = new Map<string, RecommendationRow[]>();
+
+/**
+ * Seeded PRNG — deterministic within an hour so cache key is stable,
+ * rotates hourly so recommendations feel fresh across sessions.
+ */
+function seededRandom(seed: number): () => number {
+	let s = seed;
+	return () => {
+		s = (s * 1664525 + 1013904223) & 0x7fffffff;
+		return s / 0x7fffffff;
+	};
+}
+
 /**
  * Pick 3 seed titles from the diary, each from a different genre bucket.
- * Within each bucket, pick randomly so the homepage feels fresh on each visit.
+ * Uses hourly seed for deterministic selection within a session.
  */
 function pickDiverseSeeds(
 	entries: { titleId: string; title: string; mediaType: "movie" | "tv" }[],
@@ -20,25 +35,23 @@ function pickDiverseSeeds(
 ) {
 	if (entries.length <= count) return entries;
 
-	// Group entries by their media type as a basic diversity axis,
-	// then shuffle within groups and pick round-robin
+	const hourlySeed = Math.floor(Date.now() / 3600000);
+	const rand = seededRandom(hourlySeed);
+
 	const movieEntries = entries.filter((e) => e.mediaType === "movie");
 	const tvEntries = entries.filter((e) => e.mediaType === "tv");
 
-	// Shuffle both pools
-	shuffle(movieEntries);
-	shuffle(tvEntries);
+	shuffle(movieEntries, rand);
+	shuffle(tvEntries, rand);
 
-	// Round-robin pick to ensure mix of movies and TV
 	const picked: typeof entries = [];
 	const pools = [movieEntries, tvEntries].filter((p) => p.length > 0);
-	let poolIndex = Math.floor(Math.random() * pools.length);
+	let poolIndex = Math.floor(rand() * pools.length);
 
 	while (picked.length < count && pools.some((p) => p.length > 0)) {
 		const pool = pools[poolIndex % pools.length];
 		if (pool.length > 0) {
 			const item = pool.shift()!;
-			// Avoid duplicate titles
 			if (!picked.some((p) => p.titleId === item.titleId)) {
 				picked.push(item);
 			}
@@ -46,36 +59,57 @@ function pickDiverseSeeds(
 		poolIndex++;
 	}
 
-	// If we still need more, fill from whatever's left
 	while (picked.length < count) {
 		const remaining = entries.filter((e) => !picked.some((p) => p.titleId === e.titleId));
 		if (remaining.length === 0) break;
-		picked.push(remaining[Math.floor(Math.random() * remaining.length)]);
+		picked.push(remaining[Math.floor(rand() * remaining.length)]);
 	}
 
 	return picked;
 }
 
-function shuffle<T>(arr: T[]) {
+function shuffle<T>(arr: T[], rand: () => number) {
 	for (let i = arr.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
+		const j = Math.floor(rand() * (i + 1));
 		[arr[i], arr[j]] = [arr[j], arr[i]];
 	}
 }
 
-export function BecauseYouWatched() {
+interface BecauseYouWatchedProps {
+	onCardsLoaded?: (cards: MediaCard[]) => void;
+}
+
+export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 	const { entries, loaded } = useDiary();
 	const [rows, setRows] = useState<RecommendationRow[]>([]);
 	const [fetched, setFetched] = useState(false);
 
-	// Pick seeds once when entries load — memoized so re-renders don't reshuffle
 	const seedEntries = useMemo(() => {
 		if (!loaded || entries.length === 0) return [];
 		return pickDiverseSeeds(entries, 3);
 	}, [loaded, entries]);
 
+	const cacheKey = useMemo(
+		() =>
+			seedEntries
+				.map((e) => e.titleId)
+				.sort()
+				.join(","),
+		[seedEntries],
+	);
+
 	useEffect(() => {
 		if (seedEntries.length === 0 || fetched) return;
+
+		// Check module-level cache
+		const cached = rowCache.get(cacheKey);
+		if (cached) {
+			setRows(cached);
+			setFetched(true);
+			const allCards = cached.flatMap((r) => r.cards);
+			if (allCards.length > 0) onCardsLoaded?.(allCards);
+			return;
+		}
 
 		const seenIds = new Set(entries.map((e) => e.titleId));
 
@@ -101,25 +135,29 @@ export function BecauseYouWatched() {
 				}
 			}
 
+			rowCache.set(cacheKey, results);
 			setRows(results);
 			setFetched(true);
+			const allCards = results.flatMap((r) => r.cards);
+			if (allCards.length > 0) onCardsLoaded?.(allCards);
 		}
 
 		fetchRecs();
-	}, [seedEntries, entries, fetched]);
+	}, [seedEntries, entries, fetched, cacheKey]);
 
 	if (rows.length === 0) return null;
 
 	return (
 		<>
-			{rows.map((row) => (
-				<FilteredPosterRow
-					key={row.sourceTitle}
-					title={`Because You Watched ${row.sourceTitle}`}
-					items={row.cards}
-					minItems={3}
-				/>
-			))}
+			{rows.map((row) =>
+				row.cards.length >= 3 ? (
+					<HomeCardRow
+						key={row.sourceTitle}
+						title={`Because You Watched ${row.sourceTitle}`}
+						items={row.cards}
+					/>
+				) : null,
+			)}
 		</>
 	);
 }

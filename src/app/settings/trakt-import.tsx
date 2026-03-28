@@ -63,13 +63,22 @@ function convertTraktToEntries(history: TraktHistoryItem[]) {
 			};
 		});
 
-	// Deduplicate by titleId (keep first occurrence = most recent watch)
-	const seen = new Set<string>();
-	return entries.filter((e) => {
-		if (seen.has(e.titleId)) return false;
-		seen.add(e.titleId);
-		return true;
-	});
+	// Deduplicate scrobble glitches: collapse watches of the same title within 2 hours
+	const SCROBBLE_WINDOW_MS = 2 * 60 * 60 * 1000;
+	const deduped: typeof entries = [];
+	const lastSeen = new Map<string, number>();
+
+	for (const entry of entries) {
+		const prevTime = lastSeen.get(entry.titleId);
+		const entryTime = new Date(entry.watchedAt).getTime();
+		if (prevTime !== undefined && Math.abs(entryTime - prevTime) < SCROBBLE_WINDOW_MS) {
+			continue; // Skip scrobble duplicate
+		}
+		lastSeen.set(entry.titleId, entryTime);
+		deduped.push(entry);
+	}
+
+	return deduped;
 }
 
 export function TraktImport() {
@@ -265,7 +274,7 @@ export function TraktImport() {
 				<div className="space-y-3 text-center">
 					<Check className="mx-auto h-10 w-10 text-accent-teal" />
 					<p className="text-sm text-text-secondary">
-						Synced <strong>{importedCount}</strong> titles to your watch history!
+						Synced <strong>{importedCount}</strong> watch events to your diary!
 					</p>
 					<p className="text-xs text-text-muted">Duplicates were automatically skipped.</p>
 					<div className="flex justify-center gap-2">

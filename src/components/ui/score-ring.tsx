@@ -11,25 +11,25 @@ const TIER_STYLES: Record<ScoreTier, { stroke: string; text: string; bg: string;
 		stroke: "stroke-rating-great",
 		text: "text-rating-great",
 		bg: "bg-rating-great/10",
-		glow: "shadow-[0_0_8px_var(--rating-great)]",
+		glow: "shadow-[0_0_14px_var(--rating-great)]",
 	},
 	good: {
 		stroke: "stroke-rating-good",
 		text: "text-rating-good",
 		bg: "bg-rating-good/10",
-		glow: "shadow-[0_0_8px_var(--rating-good)]",
+		glow: "shadow-[0_0_14px_var(--rating-good)]",
 	},
 	meh: {
 		stroke: "stroke-rating-meh",
 		text: "text-rating-meh",
 		bg: "bg-rating-meh/10",
-		glow: "shadow-[0_0_8px_var(--rating-meh)]",
+		glow: "shadow-[0_0_14px_var(--rating-meh)]",
 	},
 	bad: {
 		stroke: "stroke-rating-bad",
 		text: "text-rating-bad",
 		bg: "bg-rating-bad/10",
-		glow: "shadow-[0_0_8px_var(--rating-bad)]",
+		glow: "shadow-[0_0_14px_var(--rating-bad)]",
 	},
 };
 
@@ -100,7 +100,7 @@ export function ScoreBadge({ score, className }: { score: number; className?: st
 		<div
 			className={cn(
 				"flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-bold backdrop-blur-sm",
-				colors.bg,
+				colors.bg.replace("/10", "/18"),
 				colors.text,
 				"border border-current/20",
 				className,

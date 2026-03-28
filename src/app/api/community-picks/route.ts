@@ -43,10 +43,27 @@ export async function GET() {
 		}
 
 		// Filter to titles appearing on 2+ lists, sorted by count
-		const popular = Array.from(titleAppearances.values())
-			.filter((t) => t.count >= 2)
-			.sort((a, b) => b.count - a.count)
-			.slice(0, 20);
+		// Ensure a mix of movies and TV — interleave, with fallback to 1+ for underrepresented type
+		const all = Array.from(titleAppearances.values()).sort((a, b) => b.count - a.count);
+
+		let movies = all.filter((t) => t.type === "movie" && t.count >= 2);
+		let shows = all.filter((t) => t.type === "tv" && t.count >= 2);
+
+		// If either type has < 3 qualifying, relax threshold for that type
+		if (movies.length < 3) {
+			movies = all.filter((t) => t.type === "movie").slice(0, 10);
+		}
+		if (shows.length < 3) {
+			shows = all.filter((t) => t.type === "tv").slice(0, 10);
+		}
+
+		const popular: typeof all = [];
+		let mi = 0;
+		let si = 0;
+		while (popular.length < 20 && (mi < movies.length || si < shows.length)) {
+			if (mi < movies.length) popular.push(movies[mi++]);
+			if (popular.length < 20 && si < shows.length) popular.push(shows[si++]);
+		}
 
 		// Fetch posters for top picks
 		const cards: MediaCard[] = await Promise.all(
@@ -66,7 +83,7 @@ export async function GET() {
 
 		return NextResponse.json(
 			{ cards },
-			{ headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600" } },
+			{ headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=600" } },
 		);
 	} catch {
 		return NextResponse.json(

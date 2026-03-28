@@ -62,6 +62,12 @@ export interface TmdbMovieDetails {
 	original_language: string;
 	adult: boolean;
 	imdb_id: string | null;
+	belongs_to_collection: {
+		id: number;
+		name: string;
+		poster_path: string | null;
+		backdrop_path: string | null;
+	} | null;
 }
 
 /** TMDB full TV show details */
@@ -85,6 +91,7 @@ export interface TmdbTvDetails {
 	number_of_episodes: number;
 	original_language: string;
 	type: string;
+	created_by: { id: number; name: string; profile_path: string | null }[];
 }
 
 /** TMDB credits response */

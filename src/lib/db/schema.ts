@@ -53,6 +53,13 @@ export const listSnapshots = sqliteTable(
 	(table) => [primaryKey({ columns: [table.userId, table.listId] })],
 );
 
+export const aiCache = sqliteTable("ai_cache", {
+	key: text("key").primaryKey(),
+	data: text("data").notNull(),
+	contentHash: text("content_hash").notNull(),
+	cachedAt: integer("cached_at").notNull(),
+});
+
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
 	imdbId: text("imdb_id"),

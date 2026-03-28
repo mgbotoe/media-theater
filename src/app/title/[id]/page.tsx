@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AiSummary } from "@/components/media/ai-summary";
-import { BackdropHero } from "@/components/media/backdrop-hero";
 import { CastList } from "@/components/media/cast-list";
 import { DiaryForm } from "@/components/media/diary-form";
-import { FilteredPosterRow } from "@/components/media/filtered-poster-row";
+import { HomeCardRow } from "@/components/media/home-card-row";
 import { PosterFallback } from "@/components/media/poster-fallback";
-import { RatingBadge } from "@/components/media/rating-badge";
+import { RatingPills } from "@/components/media/rating-badge";
+import { RdWatchOption } from "@/components/media/rd-watch-option";
 import { StreamingBadges } from "@/components/media/streaming-badge";
 import { TrailerEmbed } from "@/components/media/trailer-embed";
 import { TvProgressTracker } from "@/components/media/tv-progress";
 import { WatchProviders } from "@/components/media/watch-providers";
-import { ScoreRing } from "@/components/ui/score-ring";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { AnimateIn } from "@/components/ui/animate-in";
+
+import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/converters";
 import { enrichTitle } from "@/lib/enrich";
 import {
@@ -47,10 +48,7 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
 export default async function TitlePage({ params }: TitlePageProps) {
 	const { id } = await params;
 	const parsed = parseSlug(id);
-
-	if (!parsed) {
-		notFound();
-	}
+	if (!parsed) notFound();
 
 	const [title, watchProvidersData, similarData, tvDetailsData] = await Promise.all([
 		enrichTitle(parsed.type, parsed.tmdbId),
@@ -64,11 +62,9 @@ export default async function TitlePage({ params }: TitlePageProps) {
 		parsed.type === "tv" ? getTvDetails(parsed.tmdbId).catch(() => null) : Promise.resolve(null),
 	]);
 
-	if (!title) {
-		notFound();
-	}
+	if (!title) notFound();
 
-	// Fetch TV season data for episode tracker (seasons fetched in parallel after details)
+	// TV season data
 	let tvSeasons: {
 		seasonNumber: number;
 		name: string;
@@ -82,7 +78,7 @@ export default async function TitlePage({ params }: TitlePageProps) {
 				(_, i) => i + 1,
 			);
 			const seasonData = await Promise.all(
-				seasonNumbers.slice(-3).map((n) => getTvSeasonDetails(parsed.tmdbId, n).catch(() => null)),
+				seasonNumbers.map((n) => getTvSeasonDetails(parsed.tmdbId, n).catch(() => null)),
 			);
 			tvSeasons = seasonData
 				.filter((s): s is NonNullable<typeof s> => s !== null)
@@ -92,11 +88,12 @@ export default async function TitlePage({ params }: TitlePageProps) {
 					episodes: s.episodes,
 				}));
 		} catch {
-			// skip season fetch errors
+			// skip
 		}
 	}
 
 	const posterUrl = tmdbPosterUrl(title.posterPath, "lg");
+	const backdropUrl = tmdbBackdropUrl(title.backdropPath, "original");
 	const usProviders = watchProvidersData?.results?.US ?? null;
 	const similarCards = similarData
 		? similarData.results
@@ -108,84 +105,208 @@ export default async function TitlePage({ params }: TitlePageProps) {
 				)
 		: [];
 
-	return (
-		<div>
-			<BackdropHero title={title} />
+	// Meta line
+	const metaParts: string[] = [];
+	if (title.year) metaParts.push(String(title.year));
+	if (title.runtime) {
+		const h = Math.floor(title.runtime / 60);
+		const m = title.runtime % 60;
+		metaParts.push(h > 0 ? `${h}h ${m}m` : `${m}m`);
+	}
+	if (tvDetailsData) {
+		metaParts.push(
+			`${tvDetailsData.number_of_seasons} Season${tvDetailsData.number_of_seasons !== 1 ? "s" : ""}`,
+		);
+		metaParts.push(
+			`${tvDetailsData.number_of_episodes} Episode${tvDetailsData.number_of_episodes !== 1 ? "s" : ""}`,
+		);
+	}
 
-			<div className="mx-auto max-w-7xl px-4 py-8 md:px-8">
-				{/* Mobile poster — visible below md, overlaps hero */}
-				<div className="mx-4 -mt-16 mb-6 md:hidden">
-					<div className="w-[100px] overflow-hidden rounded-xl shadow-lg">
+	return (
+		<div className="-mt-14">
+			{/* ── BACKDROP HERO — 21:9 with slow-zoom + ambient glow ── */}
+			<section
+				className="group/hero relative w-full overflow-hidden"
+				style={{ aspectRatio: "21/9", maxHeight: 560 }}
+			>
+				{backdropUrl ? (
+					<Image
+						src={backdropUrl}
+						alt={title.title}
+						fill
+						sizes="100vw"
+						className="object-cover object-[center_20%] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
+						priority
+					/>
+				) : (
+					<div className="h-full w-full bg-gradient-to-br from-accent-purple/20 via-surface to-accent-red/20" />
+				)}
+
+				{/* Gradient overlays */}
+				<div
+					className="absolute inset-0"
+					style={{
+						background: [
+							"linear-gradient(to top, var(--background) 0%, rgba(10,10,22,0.5) 40%, rgba(10,10,22,0.15) 100%)",
+							"linear-gradient(to right, rgba(10,10,22,0.6) 0%, transparent 50%)",
+						].join(", "),
+					}}
+				/>
+
+				{/* Ambient glow — bottom left */}
+				<div
+					className="pointer-events-none absolute bottom-0 left-0 h-[300px] w-[400px] blur-[60px] md:h-[400px] md:w-[500px]"
+					style={{
+						background:
+							"radial-gradient(ellipse at bottom left, var(--accent-purple-glow), transparent 70%)",
+					}}
+				/>
+
+				{/* Tagline */}
+				{title.tagline && (
+					<p className="absolute bottom-6 left-4 z-10 max-w-[500px] text-[15px] italic text-text-muted md:left-12">
+						&ldquo;{title.tagline}&rdquo;
+					</p>
+				)}
+			</section>
+
+			{/* ── MAIN CONTENT — poster + info grid ── */}
+			<div className="relative z-10 mx-auto -mt-20 grid max-w-[1400px] gap-8 overflow-hidden px-4 md:grid-cols-[240px_1fr] md:gap-10 md:px-12">
+				{/* Poster — overlaps backdrop */}
+				<div className="mx-auto md:mx-0">
+					<div className="group/poster w-[160px] md:w-[240px]">
 						{posterUrl ? (
 							<Image
 								src={posterUrl}
 								alt={title.title}
-								width={100}
-								height={150}
-								className="w-full"
+								width={240}
+								height={360}
+								className="w-full rounded-[14px] shadow-[0_16px_56px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.04)] transition-transform duration-[400ms] ease-out group-hover/poster:-translate-y-1 group-hover/poster:scale-[1.01]"
 								priority
 							/>
 						) : (
-							<PosterFallback title={title.title} className="w-full" />
+							<div className="aspect-[2/3] rounded-[14px]">
+								<PosterFallback title={title.title} />
+							</div>
 						)}
 					</div>
 				</div>
 
-				{/* Two-column layout: Poster + Info */}
-				<div className="flex flex-col gap-8 md:flex-row">
-					{/* Desktop poster — overlaps hero */}
-					<div className="hidden flex-shrink-0 md:block">
-						<div className="relative -mt-32 w-[220px] overflow-hidden rounded-xl shadow-lg lg:w-[260px]">
-							{posterUrl ? (
-								<Image
-									src={posterUrl}
-									alt={title.title}
-									width={260}
-									height={390}
-									className="w-full"
-									priority
-								/>
-							) : (
-								<PosterFallback title={title.title} className="w-full" />
+				{/* Info column */}
+				<div className="min-w-0 pt-4 md:pt-[88px]">
+					<h1 className="font-heading text-2xl font-bold leading-[1.1] text-text-primary md:text-[38px]">
+						{title.title}
+					</h1>
+
+					{/* Meta line */}
+					{(metaParts.length > 0 || title.certification) && (
+						<div className="mt-2.5 flex flex-wrap items-center gap-2.5 text-[13px] text-text-muted">
+							{metaParts.map((part, i) => (
+								<span key={part}>
+									{i > 0 && <span className="mr-2.5">·</span>}
+									{part}
+								</span>
+							))}
+							{title.certification && (
+								<>
+									{metaParts.length > 0 && <span>·</span>}
+									<span className="rounded border border-text-muted px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+										{title.certification}
+									</span>
+								</>
+							)}
+							{title.mediaType === "tv" && title.status && (
+								<>
+									<span>·</span>
+									<TvStatusBadge status={title.status} />
+								</>
 							)}
 						</div>
-					</div>
+					)}
 
-					{/* Info column */}
-					<div className="flex-1 space-y-8">
-						{/* Score headline + ratings */}
-						<div className="flex flex-wrap items-start gap-5">
-							{title.score !== null && (
-								<div className="flex flex-col items-center gap-1">
-									<ScoreRing score={title.score} size="lg" />
-									<span className="text-[10px] font-medium uppercase tracking-wider text-text-muted">
-										Score
+					{/* Director / Creator */}
+					{title.directors.length > 0 && (
+						<p className="mt-2 text-[13px] text-text-muted">
+							<span className="text-text-secondary">
+								{title.mediaType === "tv" ? "Created by" : "Directed by"}
+							</span>{" "}
+							{title.directors.map((d, i) => (
+								<span key={d.id}>
+									{i > 0 && ", "}
+									<a href={`/person/${d.id}`} className="text-text-primary hover:text-accent-teal">
+										{d.name}
+									</a>
+								</span>
+							))}
+						</p>
+					)}
+
+					{/* Genre pills */}
+					{title.genres.length > 0 && (
+						<div className="mt-4 flex flex-wrap gap-1.5">
+							{title.genres.map((g) => (
+								<span
+									key={g}
+									className="rounded-full border border-accent-purple/12 bg-accent-purple/8 px-3.5 py-1 text-xs font-medium text-accent-purple"
+								>
+									{g}
+								</span>
+							))}
+						</div>
+					)}
+
+					{/* Ratings */}
+					<RatingPills
+						ratings={title.ratings}
+						variant="detail"
+						sources={["imdb", "tomatoes", "metacritic", "letterboxd", "trakt"]}
+						className="mt-5"
+					/>
+
+					{/* Overview */}
+					{title.overview && (
+						<div className="mt-7">
+							<h3 className="mb-2 text-base font-semibold text-text-primary">Overview</h3>
+							<p className="max-w-[640px] text-sm leading-[1.75] text-text-secondary">
+								{title.overview}
+							</p>
+						</div>
+					)}
+
+					{/* Budget & Revenue (movies only) */}
+					{(title.budget || title.revenue) && (
+						<div className="mt-5 flex flex-wrap gap-4 text-[13px]">
+							{title.budget ? (
+								<div>
+									<span className="text-text-muted">Budget </span>
+									<span className="font-semibold text-text-primary">
+										${(title.budget / 1_000_000).toFixed(0)}M
 									</span>
 								</div>
-							)}
-							<RatingBadge ratings={title.ratings} score={null} className="flex-1" />
+							) : null}
+							{title.revenue ? (
+								<div>
+									<span className="text-text-muted">Revenue </span>
+									<span className="font-semibold text-text-primary">
+										{title.revenue >= 1_000_000_000
+											? `$${(title.revenue / 1_000_000_000).toFixed(1)}B`
+											: `$${(title.revenue / 1_000_000).toFixed(0)}M`}
+									</span>
+								</div>
+							) : null}
 						</div>
+					)}
 
-						{/* Overview */}
-						{title.overview && (
-							<section>
-								<h2 className="mb-3 font-heading text-xl font-bold text-text-primary">Overview</h2>
-								<p className="max-w-3xl leading-relaxed text-text-secondary">{title.overview}</p>
-							</section>
-						)}
+					{/* Collection / Franchise */}
+					{title.collection && (
+						<p className="mt-3 text-[13px] text-text-muted">
+							Part of{" "}
+							<span className="font-medium text-accent-purple">{title.collection.name}</span>
+						</p>
+					)}
 
-						{/* Trailer */}
-						{title.trailer && <TrailerEmbed trailerUrl={title.trailer} />}
-
-						{/* AI Summary — lazy loaded on demand */}
-						<AiSummary
-							title={title.title}
-							year={title.year}
-							overview={title.overview}
-							genres={title.genres}
-						/>
-
-						{/* Diary entry */}
+					{/* Action buttons — cinematic styled */}
+					<div className="mt-6 flex flex-wrap items-center gap-2.5">
 						<DiaryForm
 							titleId={title.id}
 							title={title.title}
@@ -193,62 +314,94 @@ export default async function TitlePage({ params }: TitlePageProps) {
 							mediaType={title.mediaType}
 							year={title.year}
 						/>
+						<AiSummary
+							title={title.title}
+							year={title.year}
+							overview={title.overview}
+							genres={title.genres}
+						/>
+						{title.trailer && <TrailerEmbed trailerUrl={title.trailer} />}
+					</div>
 
-						{/* Where to Watch (TMDB providers) */}
-						<WatchProviders providers={usProviders} />
+					{/* Where to Watch */}
+					<div className="mt-8">
+						<h3 className="mb-3 text-base font-semibold text-text-primary">Where to Watch</h3>
+						<div className="space-y-4">
+							{/* RD availability */}
+							<div>
+								<RdWatchOption titleId={title.id} />
+							</div>
 
-						{/* Fallback: MDBList streaming badges if no TMDB providers */}
-						{!usProviders && title.streams.length > 0 && (
-							<section>
-								<h2 className="mb-3 font-heading text-xl font-bold text-text-primary">
-									Available On
-								</h2>
+							{/* Streaming providers from TMDB/JustWatch */}
+							{usProviders && <WatchProviders providers={usProviders} />}
+
+							{/* MDBList fallback */}
+							{!usProviders && title.streams.length > 0 && (
 								<StreamingBadges streams={title.streams} />
-							</section>
-						)}
+							)}
+
+							{/* Empty state — only if no providers at all (RD still loading won't trigger this) */}
+							{!usProviders && title.streams.length === 0 && (
+								<p className="text-sm text-text-muted">
+									No streaming options found. Check back later or search for availability on{" "}
+									<a
+										href={`https://www.justwatch.com/us/search?q=${encodeURIComponent(title.title)}`}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="text-accent-teal hover:underline"
+									>
+										JustWatch
+									</a>
+									.
+								</p>
+							)}
+						</div>
 					</div>
 				</div>
-
-				{/* TV Episode Tracker */}
-				{parsed.type === "tv" && tvSeasons.length > 0 && (
-					<div className="mt-8">
-						<TvProgressTracker showId={title.id} seasons={tvSeasons} />
-					</div>
-				)}
-
-				{/* Cast — full width */}
-				<CastList cast={title.cast} className="mt-8" />
-
-				{/* Similar Titles */}
-				{similarCards.length > 0 && (
-					<FilteredPosterRow title="You Might Also Like" items={similarCards} className="mt-8" />
-				)}
-
-				{/* Details */}
-				<section className="mt-8">
-					<h2 className="mb-3 font-heading text-xl font-bold text-text-primary">Details</h2>
-					<dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3 md:grid-cols-4">
-						{title.status && (
-							<div>
-								<dt className="text-text-muted">Status</dt>
-								<dd className="font-medium text-text-primary">{title.status}</dd>
-							</div>
-						)}
-						{title.language && (
-							<div>
-								<dt className="text-text-muted">Language</dt>
-								<dd className="font-medium text-text-primary">{title.language.toUpperCase()}</dd>
-							</div>
-						)}
-						{title.ids.imdb && (
-							<div>
-								<dt className="text-text-muted">IMDb</dt>
-								<dd className="font-medium text-text-primary">{title.ids.imdb}</dd>
-							</div>
-						)}
-					</dl>
-				</section>
 			</div>
+
+			{/* ── TV EPISODE TRACKER ── */}
+			{parsed.type === "tv" && tvSeasons.length > 0 && (
+				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
+					<TvProgressTracker showId={title.id} seasons={tvSeasons} />
+				</AnimateIn>
+			)}
+
+			{/* ── CAST CAROUSEL ── */}
+			<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
+				<CastList cast={title.cast} />
+			</AnimateIn>
+
+			{/* ── SIMILAR TITLES ── */}
+			{similarCards.length > 0 && (
+				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 pb-12 md:px-12">
+					<HomeCardRow title="You Might Also Like" items={similarCards} />
+				</AnimateIn>
+			)}
 		</div>
+	);
+}
+
+const TV_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
+	"Returning Series": { label: "Returning", color: "#00e054" },
+	Ended: { label: "Ended", color: "#888" },
+	Canceled: { label: "Canceled", color: "#fa320a" },
+	"In Production": { label: "In Production", color: "#f5c518" },
+	Planned: { label: "Planned", color: "#2e51a2" },
+	Pilot: { label: "Pilot", color: "#fc3" },
+};
+
+function TvStatusBadge({ status }: { status: string }) {
+	const config = TV_STATUS_CONFIG[status] ?? { label: status, color: "#888" };
+	return (
+		<span
+			className="rounded border px-2 py-0.5 text-[11px] font-semibold"
+			style={{
+				borderColor: `${config.color}40`,
+				color: config.color,
+			}}
+		>
+			{config.label}
+		</span>
 	);
 }
