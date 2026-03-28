@@ -7,8 +7,6 @@ import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
 import {
-	discoverMovies,
-	discoverTv,
 	getNowPlayingMovies,
 	getTopRatedMovies,
 	getTopRatedTv,
@@ -16,6 +14,7 @@ import {
 	getTrendingTv,
 	getUpcomingMovies,
 } from "@/lib/tmdb";
+import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { slugify } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +31,7 @@ export default async function HomePage() {
 		sciFiMovies,
 		dramaMovies,
 		animeTv,
+		hiddenGems,
 	] = await Promise.all([
 		getTrendingMovies("week"),
 		getTrendingTv("week"),
@@ -43,6 +43,12 @@ export default async function HomePage() {
 		discoverMovies({ withGenres: "878", sortBy: "popularity.desc" }),
 		discoverMovies({ withGenres: "18", sortBy: "vote_average.desc", voteAverageGte: 7 }),
 		discoverTv({ withGenres: "16", sortBy: "popularity.desc" }),
+		discoverMovies({
+			sortBy: "vote_average.desc",
+			voteAverageGte: 7.5,
+			voteCountGte: 50,
+			voteCountLte: 500,
+		}),
 	]);
 
 	// Randomize hero from top 5 trending
@@ -64,6 +70,7 @@ export default async function HomePage() {
 	const sciFiCards = sciFiMovies.results.slice(0, 20).map(movieToCard);
 	const dramaCards = dramaMovies.results.slice(0, 20).map(movieToCard);
 	const animeCards = animeTv.results.slice(0, 20).map(tvToCard);
+	const hiddenGemCards = hiddenGems.results.slice(0, 20).map(movieToCard);
 
 	// Critics' Picks — high-scoring trending (derived from trendingCards to avoid hero duplication)
 	const criticsCards = trendingCards.filter((c) => (c.score ?? 0) >= 75);
@@ -136,6 +143,7 @@ export default async function HomePage() {
 				<PosterRow title="Top Rated TV" items={topTvCards} seeAllHref="/search?type=tv" />
 				<PosterRow title="Drama" items={dramaCards} seeAllHref="/search?type=movie&genre=18" />
 				<PosterRow title="Animation & Anime" items={animeCards} seeAllHref="/search?type=tv" />
+				{hiddenGemCards.length > 0 && <PosterRow title="Hidden Gems" items={hiddenGemCards} />}
 				<PosterRow title="Coming Soon" items={upcomingCards} />
 			</div>
 		</div>
