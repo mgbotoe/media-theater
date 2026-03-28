@@ -87,9 +87,15 @@ function mergeFlat(local: FlatEpisode[], remote: FlatEpisode[]): FlatEpisode[] {
 }
 
 export function useTvProgress(showId: string) {
-	const [progress, setProgress] = useState<Record<string, TvProgress>>(loadProgress);
-	const [loaded, setLoaded] = useState(() => typeof window !== "undefined");
+	const [progress, setProgress] = useState<Record<string, TvProgress>>({});
+	const [loaded, setLoaded] = useState(false);
 	const { token, isAuthenticated } = useAuth();
+
+	useEffect(() => {
+		const stored = loadProgress();
+		if (Object.keys(stored).length > 0) setProgress(stored);
+		setLoaded(true);
+	}, []);
 
 	const flatItems = flattenProgress(progress);
 

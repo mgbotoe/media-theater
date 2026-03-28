@@ -40,9 +40,15 @@ function mergeByUpdatedAt(local: FavoriteItem[], remote: FavoriteItem[]): Favori
 }
 
 export function useFavorites() {
-	const [favorites, setFavorites] = useState<FavoriteItem[]>(loadFavorites);
-	const [loaded, setLoaded] = useState(() => typeof window !== "undefined");
+	const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
+	const [loaded, setLoaded] = useState(false);
 	const { token, isAuthenticated } = useAuth();
+
+	useEffect(() => {
+		const stored = loadFavorites();
+		if (stored.length > 0) setFavorites(stored);
+		setLoaded(true);
+	}, []);
 
 	const { syncStatus, triggerSync } = useSync<FavoriteItem>({
 		endpoint: "favorites",
