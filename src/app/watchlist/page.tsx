@@ -2,11 +2,13 @@ import { AlertCircle, Bookmark, List } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { NewBadge } from "@/components/media/new-badge";
 import { PosterFallback } from "@/components/media/poster-fallback";
 import { tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
 import { getListItems, getUserLists } from "@/lib/mdblist";
 import { getMovieWatchProviders, getTitlePoster, getTvWatchProviders } from "@/lib/tmdb";
 import { slugify } from "@/lib/utils";
+import { WatchlistTracker } from "./watchlist-tracker";
 
 export const metadata: Metadata = {
 	title: "Watchlist",
@@ -122,53 +124,55 @@ export default async function WatchlistPage({
 
 					{/* Cards grid */}
 					{cards.length > 0 ? (
-						<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-							{cards.map((card) => {
-								const posterUrl = tmdbPosterUrl(card.posterPath, "md");
-								return (
-									<Link
-										key={card.id}
-										href={`/title/${card.id}`}
-										className="group flex flex-col gap-2"
-									>
-										<div className="relative aspect-[2/3] overflow-hidden rounded-lg shadow-poster transition-transform duration-200 group-hover:scale-[1.03]">
-											{posterUrl ? (
-												<Image
-													src={posterUrl}
-													alt={card.title}
-													fill
-													sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 200px"
-													className="object-cover"
-												/>
-											) : (
-												<PosterFallback title={card.title} />
-											)}
-										</div>
-										<div className="space-y-1 px-0.5">
-											<p className="line-clamp-2 text-sm font-medium leading-tight text-text-primary transition-colors group-hover:text-accent-red">
-												{card.title}
-											</p>
-											{card.year && <p className="text-xs text-text-muted">{card.year}</p>}
-											{card.providers.length > 0 && (
-												<div className="flex items-center gap-1">
-													{card.providers.map((p) => (
-														<Image
-															key={p.name}
-															src={tmdbProfileUrl(p.logo_path, "sm")!}
-															alt={p.name}
-															width={20}
-															height={20}
-															className="rounded-sm"
-															title={p.name}
-														/>
-													))}
-												</div>
-											)}
-										</div>
-									</Link>
-								);
-							})}
-						</div>
+						<WatchlistTracker listId={activeListId!} titleIds={cards.map((c) => c.id)}>
+							<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+								{cards.map((card) => {
+									const posterUrl = tmdbPosterUrl(card.posterPath, "md");
+									return (
+										<Link
+											key={card.id}
+											href={`/title/${card.id}`}
+											className="group flex flex-col gap-2"
+										>
+											<div className="relative aspect-[2/3] overflow-hidden rounded-lg shadow-poster transition-transform duration-200 group-hover:scale-[1.03]">
+												{posterUrl ? (
+													<Image
+														src={posterUrl}
+														alt={card.title}
+														fill
+														sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 200px"
+														className="object-cover"
+													/>
+												) : (
+													<PosterFallback title={card.title} />
+												)}
+											</div>
+											<div className="space-y-1 px-0.5">
+												<p className="line-clamp-2 text-sm font-medium leading-tight text-text-primary transition-colors group-hover:text-accent-red">
+													{card.title}
+												</p>
+												{card.year && <p className="text-xs text-text-muted">{card.year}</p>}
+												{card.providers.length > 0 && (
+													<div className="flex items-center gap-1">
+														{card.providers.map((p) => (
+															<Image
+																key={p.name}
+																src={tmdbProfileUrl(p.logo_path, "sm")!}
+																alt={p.name}
+																width={20}
+																height={20}
+																className="rounded-sm"
+																title={p.name}
+															/>
+														))}
+													</div>
+												)}
+											</div>
+										</Link>
+									);
+								})}
+							</div>
+						</WatchlistTracker>
 					) : (
 						<div className="flex min-h-[30vh] flex-col items-center justify-center gap-3 text-center">
 							<Bookmark className="h-12 w-12 text-text-muted" />
