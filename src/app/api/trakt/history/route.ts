@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
 			return NextResponse.json({ error: "No access token" }, { status: 400 });
 		}
 
-		const { items, totalPages } = await getTraktHistory(accessToken, page, 50);
+		const { items, totalPages } = await getTraktHistory(accessToken, page, 100);
 		return NextResponse.json({ items, totalPages, page });
 	} catch (error) {
 		console.error("Trakt history fetch error:", error);
