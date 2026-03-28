@@ -1,6 +1,7 @@
 import type {
 	MdblistMediaInfo,
 	MdblistSearchResponse,
+	MdblistTopList,
 	MdblistUserList,
 	MdblistWatchlistItem,
 } from "@/types/mdblist";
@@ -85,4 +86,30 @@ export async function getListItems(
 
 	if (!result) return null;
 	return [...(result.movies || []), ...(result.shows || [])];
+}
+
+/** Batch-fetch MDBList info for multiple TMDB IDs (concurrent with limit) */
+export async function batchGetByTmdbIds(
+	type: "movie" | "tv",
+	tmdbIds: number[],
+): Promise<Map<number, MdblistMediaInfo>> {
+	const results = new Map<number, MdblistMediaInfo>();
+	const BATCH_SIZE = 5;
+
+	for (let i = 0; i < tmdbIds.length; i += BATCH_SIZE) {
+		const batch = tmdbIds.slice(i, i + BATCH_SIZE);
+		const batchResults = await Promise.all(
+			batch.map((id) => getMediaByTmdbId(type, id).then((data) => ({ id, data }))),
+		);
+		for (const { id, data } of batchResults) {
+			if (data) results.set(id, data);
+		}
+	}
+
+	return results;
+}
+
+/** Get top public lists from MDBList */
+export async function getTopLists(limit: number = 10): Promise<MdblistTopList[] | null> {
+	return fetchMdblist<MdblistTopList[]>("/lists/top", { limit: String(limit) });
 }

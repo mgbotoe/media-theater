@@ -92,6 +92,19 @@ export interface MdblistUserList {
 	last_updated_at: string;
 }
 
+/** MDBList top/public list metadata */
+export interface MdblistTopList {
+	id: number;
+	user_id: number;
+	user_name: string;
+	name: string;
+	slug: string;
+	description: string;
+	mediatype: "movie" | "show";
+	items: number;
+	likes: number | null;
+}
+
 /** MDBList watchlist item */
 export interface MdblistWatchlistItem {
 	id: number;
