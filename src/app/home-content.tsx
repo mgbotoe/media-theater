@@ -5,6 +5,7 @@ import { BecauseYouWatched } from "@/components/media/because-you-watched";
 import { CommunityPicks } from "@/components/media/community-picks";
 import { FilteredPosterRow } from "@/components/media/filtered-poster-row";
 import { RdToggle } from "@/components/media/rd-toggle";
+import { RdProvider } from "@/lib/hooks/rd-context";
 import { useRdAvailability } from "@/lib/hooks/use-rd-availability";
 import type { MediaCard } from "@/types/media";
 
@@ -94,79 +95,82 @@ export function HomeContent({
 		});
 	}, [allItems]);
 
-	const { available: rdAvailable, loading: rdLoading } = useRdAvailability(uniqueItems, rdEnabled);
+	// Always check RD availability (results are cached) — toggle only controls row filtering
+	const { available: rdAvailable, loading: rdLoading } = useRdAvailability(uniqueItems, true);
 
 	// Only apply RD filter when toggle is ON AND results have loaded
 	// An empty Set is truthy in JS — passing it while loading would hide all rows
 	const rdFilter = rdEnabled && !rdLoading && rdAvailable.size > 0 ? rdAvailable : undefined;
 
 	return (
-		<div className="mx-auto max-w-7xl space-y-8">
-			<div className="flex justify-end px-4 md:px-0">
-				<RdToggle enabled={rdEnabled} onToggle={toggleRd} loading={rdLoading} />
+		<RdProvider available={rdAvailable}>
+			<div className="mx-auto max-w-7xl space-y-8">
+				<div className="flex justify-end px-4 md:px-0">
+					<RdToggle enabled={rdEnabled} onToggle={toggleRd} loading={rdLoading} />
+				</div>
+
+				{/* Personalized */}
+				<BecauseYouWatched />
+				<CommunityPicks />
+
+				<FilteredPosterRow
+					title="Trending Movies"
+					items={trendingCards}
+					seeAllHref="/search?type=movie"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow
+					title="Popular TV Shows"
+					items={tvCards}
+					seeAllHref="/search?type=tv"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow
+					title="New Releases"
+					items={newReleaseCards}
+					seeAllHref="/search?type=movie"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow
+					title="Top Rated Movies"
+					items={topMovieCards}
+					seeAllHref="/search?type=movie"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow
+					title="Top Rated TV"
+					items={topTvCards}
+					seeAllHref="/search?type=tv"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow title="Critics' Picks" items={criticsCards} rdAvailable={rdFilter} />
+				<FilteredPosterRow
+					title="Action & Thriller"
+					items={actionCards}
+					seeAllHref="/search?type=movie&genre=28"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow
+					title="Sci-Fi & Fantasy"
+					items={sciFiCards}
+					seeAllHref="/search?type=movie&genre=878"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow
+					title="Drama"
+					items={dramaCards}
+					seeAllHref="/search?type=movie&genre=18"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow
+					title="Animation & Anime"
+					items={animeCards}
+					seeAllHref="/search?type=tv"
+					rdAvailable={rdFilter}
+				/>
+				<FilteredPosterRow title="Hidden Gems" items={hiddenGemCards} rdAvailable={rdFilter} />
+				<FilteredPosterRow title="Coming Soon" items={upcomingCards} minItems={1} />
 			</div>
-
-			{/* Personalized */}
-			<BecauseYouWatched />
-			<CommunityPicks />
-
-			<FilteredPosterRow
-				title="Trending Movies"
-				items={trendingCards}
-				seeAllHref="/search?type=movie"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow
-				title="Popular TV Shows"
-				items={tvCards}
-				seeAllHref="/search?type=tv"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow
-				title="New Releases"
-				items={newReleaseCards}
-				seeAllHref="/search?type=movie"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow
-				title="Top Rated Movies"
-				items={topMovieCards}
-				seeAllHref="/search?type=movie"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow
-				title="Top Rated TV"
-				items={topTvCards}
-				seeAllHref="/search?type=tv"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow title="Critics' Picks" items={criticsCards} rdAvailable={rdFilter} />
-			<FilteredPosterRow
-				title="Action & Thriller"
-				items={actionCards}
-				seeAllHref="/search?type=movie&genre=28"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow
-				title="Sci-Fi & Fantasy"
-				items={sciFiCards}
-				seeAllHref="/search?type=movie&genre=878"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow
-				title="Drama"
-				items={dramaCards}
-				seeAllHref="/search?type=movie&genre=18"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow
-				title="Animation & Anime"
-				items={animeCards}
-				seeAllHref="/search?type=tv"
-				rdAvailable={rdFilter}
-			/>
-			<FilteredPosterRow title="Hidden Gems" items={hiddenGemCards} rdAvailable={rdFilter} />
-			<FilteredPosterRow title="Coming Soon" items={upcomingCards} minItems={1} />
-		</div>
+		</RdProvider>
 	);
 }
