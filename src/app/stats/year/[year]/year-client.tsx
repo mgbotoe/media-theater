@@ -8,7 +8,7 @@ import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
 import { tmdbPosterUrl } from "@/lib/constants";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { EMOJI_RATINGS, EMOJI_SCORES } from "@/lib/ratings";
-import { AiReview } from "../../year-review/ai-review";
+import { AiReview } from "./ai-review";
 import { MediaSection } from "./media-section";
 
 interface YearReviewClientProps {

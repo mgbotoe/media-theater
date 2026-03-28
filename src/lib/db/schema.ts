@@ -23,23 +23,6 @@ export const diaryEntries = sqliteTable("diary_entries", {
 	deletedAt: integer("deleted_at"),
 });
 
-export const favorites = sqliteTable(
-	"favorites",
-	{
-		userId: integer("user_id").notNull(),
-		titleId: text("title_id").notNull(),
-		title: text("title").notNull(),
-		posterPath: text("poster_path"),
-		mediaType: text("media_type").notNull(),
-		score: integer("score"),
-		genres: text("genres"),
-		favoritedAt: text("favorited_at").notNull(),
-		updatedAt: integer("updated_at").notNull(),
-		deletedAt: integer("deleted_at"),
-	},
-	(table) => [primaryKey({ columns: [table.userId, table.titleId] })],
-);
-
 export const tvProgress = sqliteTable(
 	"tv_progress",
 	{
@@ -80,4 +63,6 @@ export const enrichmentCache = sqliteTable("enrichment_cache", {
 	cachedAt: integer("cached_at").notNull(),
 	rdAvailable: integer("rd_available"),
 	rdCheckedAt: integer("rd_checked_at"),
+	mdblistData: text("mdblist_data"),
+	mdblistCachedAt: integer("mdblist_cached_at"),
 });
