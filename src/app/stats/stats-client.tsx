@@ -166,7 +166,7 @@ export function StatsClient() {
 					<BarChart3 className="h-12 w-12 text-text-muted" />
 					<h2 className="font-heading text-xl font-bold text-text-primary">No stats yet</h2>
 					<p className="max-w-md text-text-secondary">
-						Log titles in your diary to start seeing stats here.
+						Connect Trakt or log titles to start seeing stats here.
 					</p>
 					<Link
 						href="/search"

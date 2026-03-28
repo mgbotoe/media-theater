@@ -29,7 +29,7 @@ export function CommunityPicks() {
 		fetchPicks();
 	}, [loaded, fetched]);
 
-	// Filter out watched titles at render time so diary changes are reflected
+	// Filter out watched titles at render time so watch history changes are reflected
 	const cards = useMemo(() => {
 		const watchedIds = new Set(entries.map((e) => e.titleId));
 		return allCards.filter((c) => !watchedIds.has(c.id));

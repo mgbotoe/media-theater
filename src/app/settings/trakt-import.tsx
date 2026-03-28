@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, ExternalLink, Loader2 } from "lucide-react";
+import { Check, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDiary } from "@/lib/hooks/use-diary";
@@ -8,7 +8,7 @@ import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 import { slugify } from "@/lib/utils";
 import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
 
-type ImportStep = "connect" | "fetching" | "preview" | "importing" | "done";
+type ImportStep = "connect" | "syncing" | "done";
 
 const TRAKT_TOKEN_KEY = "cinevault-trakt-token";
 
@@ -26,11 +26,53 @@ function saveToken(token: TraktOAuthToken) {
 	localStorage.setItem(TRAKT_TOKEN_KEY, JSON.stringify(token));
 }
 
+function convertTraktToEntries(history: TraktHistoryItem[]) {
+	const entries = history
+		.filter((item) => {
+			if (item.type === "movie" && item.movie?.ids.tmdb) return true;
+			if (item.type === "episode" && item.show?.ids.tmdb) return true;
+			return false;
+		})
+		.map((item) => {
+			if (item.type === "movie" && item.movie) {
+				return {
+					titleId: slugify("movie", item.movie.ids.tmdb!),
+					title: item.movie.title,
+					posterPath: null,
+					mediaType: "movie" as const,
+					year: item.movie.year,
+					watchedAt: item.watched_at,
+					rating: DEFAULT_IMPORT_RATING,
+					notes: "Imported from Trakt",
+				};
+			}
+
+			const show = item.show!;
+			return {
+				titleId: slugify("tv", show.ids.tmdb!),
+				title: show.title,
+				posterPath: null,
+				mediaType: "tv" as const,
+				year: show.year,
+				watchedAt: item.watched_at,
+				rating: DEFAULT_IMPORT_RATING,
+				notes: `Imported from Trakt (S${item.episode?.season}E${item.episode?.number})`,
+			};
+		});
+
+	// Deduplicate by titleId (keep first occurrence = most recent watch)
+	const seen = new Set<string>();
+	return entries.filter((e) => {
+		if (seen.has(e.titleId)) return false;
+		seen.add(e.titleId);
+		return true;
+	});
+}
+
 export function TraktImport() {
 	const { importEntries } = useDiary();
 	const [step, setStep] = useState<ImportStep>("connect");
 	const [token, setToken] = useState<TraktOAuthToken | null>(null);
-	const [history, setHistory] = useState<TraktHistoryItem[]>([]);
 	const [progress, setProgress] = useState({ current: 0, total: 0 });
 	const [importedCount, setImportedCount] = useState(0);
 	const [error, setError] = useState<string | null>(null);
@@ -52,7 +94,6 @@ export function TraktImport() {
 					const newToken = JSON.parse(decodeURIComponent(tokenMatch[1])) as TraktOAuthToken;
 					saveToken(newToken);
 					setToken(newToken);
-					// Clean hash
 					window.history.replaceState(null, "", window.location.pathname);
 				} catch {
 					setError("Failed to parse Trakt token");
@@ -60,12 +101,22 @@ export function TraktImport() {
 			}
 		}
 
-		// Check for error
 		const params = new URLSearchParams(window.location.search);
 		if (params.get("error")) {
 			setError("Trakt authorization failed. Please try again.");
 		}
 	}, []);
+
+	// Auto-sync when token is first set from OAuth callback
+	useEffect(() => {
+		if (token && window.location.pathname === "/settings") {
+			const justConnected = !loadToken() || window.location.hash.includes("trakt_token");
+			if (justConnected && step === "connect") {
+				syncHistory();
+			}
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [token]);
 
 	async function startConnect() {
 		try {
@@ -77,9 +128,9 @@ export function TraktImport() {
 		}
 	}
 
-	async function fetchHistory() {
+	async function syncHistory() {
 		if (!token) return;
-		setStep("fetching");
+		setStep("syncing");
 		setError(null);
 
 		try {
@@ -103,66 +154,27 @@ export function TraktImport() {
 				page++;
 			}
 
-			setHistory(allItems);
-			setStep("preview");
+			// Auto-import immediately
+			const entries = convertTraktToEntries(allItems);
+			importEntries(entries);
+			setImportedCount(entries.length);
+			setStep("done");
 		} catch {
-			setError("Failed to fetch Trakt history. Please try reconnecting.");
+			setError("Failed to sync Trakt history. Please try again.");
 			setStep("connect");
 		}
 	}
 
-	function doImport() {
-		setStep("importing");
-
-		const entries = history
-			.filter((item) => {
-				if (item.type === "movie" && item.movie?.ids.tmdb) return true;
-				if (item.type === "episode" && item.show?.ids.tmdb) return true;
-				return false;
-			})
-			.map((item) => {
-				if (item.type === "movie" && item.movie) {
-					return {
-						titleId: slugify("movie", item.movie.ids.tmdb!),
-						title: item.movie.title,
-						posterPath: null,
-						mediaType: "movie" as const,
-						year: item.movie.year,
-						watchedAt: item.watched_at,
-						rating: DEFAULT_IMPORT_RATING,
-						notes: "Imported from Trakt",
-					};
-				}
-
-				const show = item.show!;
-				return {
-					titleId: slugify("tv", show.ids.tmdb!),
-					title: show.title,
-					posterPath: null,
-					mediaType: "tv" as const,
-					year: show.year,
-					watchedAt: item.watched_at,
-					rating: DEFAULT_IMPORT_RATING,
-					notes: `Imported from Trakt (S${item.episode?.season}E${item.episode?.number})`,
-				};
-			});
-
-		// Deduplicate by titleId (keep first occurrence = most recent watch)
-		const seen = new Set<string>();
-		const deduped = entries.filter((e) => {
-			if (seen.has(e.titleId)) return false;
-			seen.add(e.titleId);
-			return true;
-		});
-
-		importEntries(deduped);
-		setImportedCount(deduped.length);
-		setStep("done");
+	function disconnect() {
+		localStorage.removeItem(TRAKT_TOKEN_KEY);
+		setToken(null);
+		setStep("connect");
+		setImportedCount(0);
 	}
 
 	return (
 		<section className="rounded-xl border border-border bg-surface p-6">
-			<h2 className="mb-4 font-heading text-lg font-bold text-text-primary">Import from Trakt</h2>
+			<h2 className="mb-4 font-heading text-lg font-bold text-text-primary">Trakt Watch History</h2>
 
 			{error && (
 				<div className="mb-4 rounded-lg border border-accent-red/20 bg-accent-red/5 px-4 py-2 text-sm text-accent-red">
@@ -173,7 +185,8 @@ export function TraktImport() {
 			{step === "connect" && (
 				<div className="space-y-4">
 					<p className="text-sm text-text-secondary">
-						Connect your Trakt account to import your watch history into your CineVault diary.
+						Connect your Trakt account to sync your watch history. This powers your recommendations,
+						stats, and year in review.
 					</p>
 					{token ? (
 						<div className="space-y-3">
@@ -181,10 +194,15 @@ export function TraktImport() {
 								<Check className="h-4 w-4" />
 								Trakt account connected
 							</div>
-							<Button onClick={fetchHistory}>
-								<Download className="h-4 w-4" />
-								Fetch Watch History
-							</Button>
+							<div className="flex gap-2">
+								<Button onClick={syncHistory}>
+									<RefreshCw className="h-4 w-4" />
+									Sync Now
+								</Button>
+								<Button variant="ghost" onClick={disconnect}>
+									Disconnect
+								</Button>
+							</div>
 						</div>
 					) : (
 						<Button onClick={startConnect}>
@@ -195,11 +213,11 @@ export function TraktImport() {
 				</div>
 			)}
 
-			{step === "fetching" && (
+			{step === "syncing" && (
 				<div className="flex flex-col items-center gap-3 py-4">
 					<Loader2 className="h-8 w-8 animate-spin text-accent-purple" />
 					<p className="text-sm text-text-secondary">
-						Fetching history... Page {progress.current} of {progress.total}
+						Syncing watch history... Page {progress.current} of {progress.total}
 					</p>
 					<div className="h-2 w-48 overflow-hidden rounded-full bg-surface-raised">
 						<div
@@ -212,40 +230,22 @@ export function TraktImport() {
 				</div>
 			)}
 
-			{step === "preview" && (
-				<div className="space-y-4">
-					<p className="text-sm text-text-secondary">
-						Found <strong>{history.length}</strong> items in your Trakt history. Duplicates will be
-						automatically skipped.
-					</p>
-					<div className="flex gap-3">
-						<Button onClick={doImport}>
-							<Download className="h-4 w-4" />
-							Import to Diary
-						</Button>
-						<Button variant="ghost" onClick={() => setStep("connect")}>
-							Cancel
-						</Button>
-					</div>
-				</div>
-			)}
-
-			{step === "importing" && (
-				<div className="flex flex-col items-center gap-3 py-4">
-					<Loader2 className="h-8 w-8 animate-spin text-accent-teal" />
-					<p className="text-sm text-text-secondary">Importing entries...</p>
-				</div>
-			)}
-
 			{step === "done" && (
 				<div className="space-y-3 text-center">
 					<Check className="mx-auto h-10 w-10 text-accent-teal" />
 					<p className="text-sm text-text-secondary">
-						Successfully imported <strong>{importedCount}</strong> entries to your diary!
+						Synced <strong>{importedCount}</strong> titles to your watch history!
 					</p>
-					<Button variant="ghost" onClick={() => setStep("connect")}>
-						Done
-					</Button>
+					<p className="text-xs text-text-muted">Duplicates were automatically skipped.</p>
+					<div className="flex justify-center gap-2">
+						<Button variant="ghost" onClick={() => setStep("connect")}>
+							Done
+						</Button>
+						<Button variant="ghost" onClick={syncHistory}>
+							<RefreshCw className="h-4 w-4" />
+							Sync Again
+						</Button>
+					</div>
 				</div>
 			)}
 		</section>

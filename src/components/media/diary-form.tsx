@@ -42,7 +42,7 @@ export function DiaryForm({ titleId, title, posterPath, mediaType, year }: Diary
 		return (
 			<Button variant="ghost" size="sm" onClick={() => setShowForm(true)}>
 				<BookOpen className="h-4 w-4" />
-				Log in Diary
+				Mark as Watched
 			</Button>
 		);
 	}

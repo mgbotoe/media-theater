@@ -15,7 +15,7 @@ export function HistoryClient() {
 		<div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
 			<div className="mb-6 flex items-center gap-3">
 				<BookOpen className="h-6 w-6 text-accent-purple" />
-				<h1 className="font-heading text-2xl font-bold text-text-primary">Watch Diary</h1>
+				<h1 className="font-heading text-2xl font-bold text-text-primary">Watch History</h1>
 				{loaded && entries.length > 0 && (
 					<span className="rounded-full bg-surface-raised px-2.5 py-0.5 text-sm text-text-secondary">
 						{entries.length}
@@ -30,7 +30,7 @@ export function HistoryClient() {
 					<BookOpen className="h-12 w-12 text-text-muted" />
 					<h2 className="font-heading text-xl font-bold text-text-primary">No entries yet</h2>
 					<p className="max-w-md text-text-secondary">
-						Visit a title and click &quot;Log in Diary&quot; to start tracking what you watch.
+						Connect Trakt or log titles manually to start tracking what you watch.
 					</p>
 					<Link
 						href="/search"
@@ -103,7 +103,7 @@ export function HistoryClient() {
 										<button
 											type="button"
 											onClick={() => {
-												if (window.confirm("Remove this diary entry?")) {
+												if (window.confirm("Remove this entry?")) {
 													removeEntry(entry.id);
 												}
 											}}

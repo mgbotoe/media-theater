@@ -24,7 +24,7 @@ const NAV_LINKS = [
 	{ href: "/mood", label: "Mood", icon: Sparkles },
 	{ href: "/calendar", label: "Calendar", icon: Calendar },
 	{ href: "/favorites", label: "Favorites", icon: Heart },
-	{ href: "/history", label: "Diary", icon: BookOpen },
+	{ href: "/history", label: "History", icon: BookOpen },
 	{ href: "/stats", label: "Stats", icon: BarChart3 },
 	{ href: "/settings", label: "Settings", icon: Settings },
 ] as const;

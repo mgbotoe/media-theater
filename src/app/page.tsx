@@ -128,6 +128,7 @@ export default async function HomePage() {
 			{/* Content Rows */}
 			<div className="mx-auto max-w-7xl space-y-8">
 				<BecauseYouWatched />
+				<CommunityPicks />
 				<PosterRow title="Trending Movies" items={trendingCards} seeAllHref="/search?type=movie" />
 				<PosterRow title="Popular TV Shows" items={tvCards} seeAllHref="/search?type=tv" />
 				<PosterRow title="New Releases" items={newReleaseCards} seeAllHref="/search?type=movie" />
@@ -147,7 +148,6 @@ export default async function HomePage() {
 				<PosterRow title="Drama" items={dramaCards} seeAllHref="/search?type=movie&genre=18" />
 				<PosterRow title="Animation & Anime" items={animeCards} seeAllHref="/search?type=tv" />
 				{hiddenGemCards.length > 0 && <PosterRow title="Hidden Gems" items={hiddenGemCards} />}
-				<CommunityPicks />
 				<PosterRow title="Coming Soon" items={upcomingCards} />
 			</div>
 		</div>
