@@ -118,10 +118,7 @@ export function useDiary() {
 	const activeEntries = entries.filter((e) => !e.deletedAt);
 
 	/** Shared set of watched title IDs — avoids rebuilding in every consumer */
-	const watchedIds = useMemo(
-		() => new Set(activeEntries.map((e) => e.titleId)),
-		[activeEntries],
-	);
+	const watchedIds = useMemo(() => new Set(activeEntries.map((e) => e.titleId)), [activeEntries]);
 
 	const getEntryForTitle = useCallback(
 		(titleId: string) => activeEntries.find((e) => e.titleId === titleId) ?? null,

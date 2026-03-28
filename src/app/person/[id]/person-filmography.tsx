@@ -3,7 +3,7 @@
 import { Film, Tv } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PosterFallback } from "@/components/media/poster-fallback";
 import { WatchedBadge } from "@/components/media/watched-badge";
 import { tmdbPosterUrl } from "@/lib/constants";
@@ -123,11 +123,7 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 			) : (
 				<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
 					{filtered.map((item) => (
-						<CreditCard
-							key={`${item.id}-${item.creditType}`}
-							item={item}
-							watched={watchedIds.has(item.id)}
-						/>
+						<CreditCard key={`${item.id}-${item.creditType}`} item={item} />
 					))}
 				</div>
 			)}
@@ -159,7 +155,7 @@ function FilterButton({
 	);
 }
 
-function CreditCard({ item, watched }: { item: PersonCredit; watched: boolean }) {
+function CreditCard({ item }: { item: PersonCredit }) {
 	const posterUrl = tmdbPosterUrl(item.posterPath, "md");
 
 	return (
@@ -201,11 +197,7 @@ function CreditCard({ item, watched }: { item: PersonCredit; watched: boolean })
 				)}
 
 				{/* Watched indicator */}
-				{watched && (
-					<div className="absolute bottom-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent-teal shadow-sm">
-						<Check className="h-3 w-3 text-white" />
-					</div>
-				)}
+				<WatchedBadge titleId={item.id} mediaType={item.mediaType} />
 			</div>
 
 			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-text-primary transition-colors duration-200 group-hover:text-accent-red">
