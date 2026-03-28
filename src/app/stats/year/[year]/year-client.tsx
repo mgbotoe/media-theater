@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
-import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
+import { tmdbPosterUrl } from "@/lib/constants";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { EMOJI_RATINGS, EMOJI_SCORES } from "@/lib/ratings";
 import { AiReview } from "../../year-review/ai-review";
@@ -97,7 +97,7 @@ export function YearReviewClient({ year }: YearReviewClientProps) {
 			movieEntries,
 			enrichedMap,
 			avgRating,
-			topBackdrop: topTitle?.posterPath ? tmdbBackdropUrl(topTitle.posterPath, "original") : null,
+			topBackdrop: null, // DiaryEntry only has posterPath, not backdropPath
 			topGenreNames: getTopGenres(enrichedMap, 5),
 			topRatedTitles: ratedEntries
 				.sort((a, b) => (EMOJI_SCORES[b.rating] ?? 0) - (EMOJI_SCORES[a.rating] ?? 0))
@@ -133,18 +133,14 @@ export function YearReviewClient({ year }: YearReviewClientProps) {
 		<div className="pb-20">
 			{/* Hero — full bleed backdrop with giant year */}
 			<div className="relative mb-16 w-full overflow-hidden">
-				<div className="relative min-h-[50vh] sm:min-h-[60vh]">
-					{stats.topBackdrop && (
-						<Image
-							src={stats.topBackdrop}
-							alt={`${year} Year in Review`}
-							fill
-							className="object-cover object-top"
-							priority
-						/>
-					)}
-					<div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/30" />
-					<div className="absolute inset-0 bg-gradient-to-r from-background/80 via-transparent to-transparent" />
+				<div
+					className="relative min-h-[50vh] sm:min-h-[60vh]"
+					style={{
+						background:
+							"linear-gradient(135deg, #0f0f13 0%, #2d1b69 40%, #1a1a2e 70%, #0f0f13 100%)",
+					}}
+				>
+					<div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
 				</div>
 
 				<div className="absolute bottom-0 left-0 right-0 px-4 pb-10 md:px-8">
@@ -157,12 +153,14 @@ export function YearReviewClient({ year }: YearReviewClientProps) {
 							>
 								<ChevronLeft className="h-4 w-4" />
 							</Link>
-							<Link
-								href={`/stats/year/${year + 1}`}
-								className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/60 transition-colors hover:bg-white/20 hover:text-white"
-							>
-								<ChevronRight className="h-4 w-4" />
-							</Link>
+							{year < new Date().getFullYear() && (
+								<Link
+									href={`/stats/year/${year + 1}`}
+									className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/60 transition-colors hover:bg-white/20 hover:text-white"
+								>
+									<ChevronRight className="h-4 w-4" />
+								</Link>
+							)}
 						</div>
 
 						<h1

@@ -4,12 +4,7 @@ import { Download, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
-const DATA_KEYS = [
-	"cinevault-diary",
-	"cinevault-favorites",
-	"cinevault-tv-progress",
-	"cinevault-list-snapshots",
-] as const;
+const DATA_KEYS = ["cinevault-diary", "cinevault-tv-progress", "cinevault-list-snapshots"] as const;
 
 export function DataExport() {
 	const [importStatus, setImportStatus] = useState<string | null>(null);

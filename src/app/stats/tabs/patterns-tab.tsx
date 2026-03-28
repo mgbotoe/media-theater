@@ -212,7 +212,7 @@ export function PatternsTab({ entries }: PatternsTabProps) {
 					<p className="text-sm font-light text-text-muted">
 						Your most intense day was{" "}
 						<span className="font-bold text-accent-gold">
-							{new Date(bestDayDate).toLocaleDateString("en-US", {
+							{new Date(`${bestDayDate}T12:00:00`).toLocaleDateString("en-US", {
 								month: "long",
 								day: "numeric",
 								year: "numeric",

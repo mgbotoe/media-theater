@@ -17,7 +17,7 @@ import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { slugify } from "@/lib/utils";
 import { HomeContent } from "./home-content";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function HomePage() {
 	const [
@@ -51,8 +51,9 @@ export default async function HomePage() {
 		}),
 	]);
 
-	// Randomize hero from top 5 trending
-	const heroIndex = Math.floor(Math.random() * Math.min(5, trendingMovies.results.length));
+	// Stable hero per 5-minute cache window (not random per request)
+	const heroCount = Math.min(5, trendingMovies.results.length);
+	const heroIndex = heroCount > 0 ? Math.floor((Date.now() / 300000) % heroCount) : 0;
 	const hero = trendingMovies.results[heroIndex];
 	const heroBackdrop = tmdbBackdropUrl(hero?.backdrop_path ?? null, "original");
 

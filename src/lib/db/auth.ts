@@ -1,20 +1,52 @@
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
+import { refreshTraktToken } from "@/lib/trakt";
 import { db } from "./client";
 import { traktUsers } from "./schema";
 
 export async function validateSyncRequest(
 	request: NextRequest,
-): Promise<{ userId: number } | null> {
+): Promise<{ userId: number; newToken?: string } | null> {
 	const authHeader = request.headers.get("Authorization");
 	if (!authHeader?.startsWith("Bearer ")) return null;
 
 	const accessToken = authHeader.slice(7);
 	const user = await db
-		.select({ id: traktUsers.id })
+		.select({
+			id: traktUsers.id,
+			refreshToken: traktUsers.refreshToken,
+			tokenExpiresAt: traktUsers.tokenExpiresAt,
+		})
 		.from(traktUsers)
 		.where(eq(traktUsers.accessToken, accessToken))
 		.get();
 
-	return user ? { userId: user.id } : null;
+	if (!user) return null;
+
+	// Check if token is expired and refresh if needed
+	const now = Math.floor(Date.now() / 1000);
+	if (user.tokenExpiresAt < now) {
+		try {
+			const newToken = await refreshTraktToken(user.refreshToken);
+			const newExpiresAt = newToken.created_at + newToken.expires_in;
+
+			await db
+				.update(traktUsers)
+				.set({
+					accessToken: newToken.access_token,
+					refreshToken: newToken.refresh_token,
+					tokenExpiresAt: newExpiresAt,
+				})
+				.where(eq(traktUsers.id, user.id));
+
+			return {
+				userId: user.id,
+				newToken: newToken.access_token,
+			};
+		} catch {
+			return null; // Refresh failed — treat as unauthorized
+		}
+	}
+
+	return { userId: user.id };
 }

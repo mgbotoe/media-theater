@@ -11,12 +11,9 @@ export function SyncStatus() {
 
 	if (!isAuthenticated) return null;
 
-	async function forceSync() {
+	function forceSync() {
 		setSyncing(true);
-		// Trigger a page reload to re-run all hook syncs
-		setTimeout(() => {
-			window.location.reload();
-		}, 500);
+		window.location.reload();
 	}
 
 	return (

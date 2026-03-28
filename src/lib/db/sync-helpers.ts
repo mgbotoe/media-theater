@@ -1,9 +1,8 @@
 import { and, eq, gt, type InferInsertModel } from "drizzle-orm";
 import { db } from "./client";
-import { diaryEntries, favorites, listSnapshots, tvProgress } from "./schema";
+import { diaryEntries, listSnapshots, tvProgress } from "./schema";
 
 type DiaryInsert = InferInsertModel<typeof diaryEntries>;
-type FavoriteInsert = InferInsertModel<typeof favorites>;
 type TvProgressInsert = InferInsertModel<typeof tvProgress>;
 type ListSnapshotInsert = InferInsertModel<typeof listSnapshots>;
 
@@ -24,26 +23,6 @@ export async function pullDiaryItems(userId: number, since: number) {
 		.select()
 		.from(diaryEntries)
 		.where(and(eq(diaryEntries.userId, userId), gt(diaryEntries.updatedAt, since)))
-		.all();
-}
-
-export async function pushFavoriteItems(items: FavoriteInsert[]) {
-	for (const item of items) {
-		await db
-			.insert(favorites)
-			.values(item)
-			.onConflictDoUpdate({
-				target: [favorites.userId, favorites.titleId],
-				set: { ...item },
-			});
-	}
-}
-
-export async function pullFavoriteItems(userId: number, since: number) {
-	return db
-		.select()
-		.from(favorites)
-		.where(and(eq(favorites.userId, userId), gt(favorites.updatedAt, since)))
 		.all();
 }
 
