@@ -15,12 +15,13 @@ interface DiaryFormProps {
 }
 
 export function DiaryForm({ titleId, title, posterPath, mediaType, year }: DiaryFormProps) {
-	const { addEntry, getEntryForTitle, loaded } = useDiary();
+	const { addEntry, getEntryForTitle, getEntriesForTitle, loaded } = useDiary();
 	const [showForm, setShowForm] = useState(false);
 	const [rating, setRating] = useState("");
 	const [notes, setNotes] = useState("");
 
 	const existingEntry = loaded ? getEntryForTitle(titleId) : null;
+	const watchCount = loaded ? getEntriesForTitle(titleId).length : 0;
 
 	if (!loaded) return null;
 
@@ -28,7 +29,9 @@ export function DiaryForm({ titleId, title, posterPath, mediaType, year }: Diary
 		return (
 			<div className="flex items-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-sm">
 				<Check className="h-4 w-4 text-rating-great" />
-				<span className="text-text-secondary">Watched — {existingEntry.rating}</span>
+				<span className="text-text-secondary">
+					Watched{watchCount > 1 ? ` ${watchCount}x` : ""} — {existingEntry.rating}
+				</span>
 				{existingEntry.notes && (
 					<span className="line-clamp-1 italic text-text-muted">
 						&quot;{existingEntry.notes}&quot;

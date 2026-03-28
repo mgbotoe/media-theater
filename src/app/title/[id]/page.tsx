@@ -22,9 +22,11 @@ import {
 	getMovieWatchProviders,
 	getSimilarMovies,
 	getSimilarTv,
+	getTitleImages,
 	getTvDetails,
 	getTvSeasonDetails,
 	getTvWatchProviders,
+	fetchTmdb,
 } from "@/lib/tmdb";
 import { parseSlug } from "@/lib/utils";
 
@@ -51,7 +53,7 @@ export default async function TitlePage({ params }: TitlePageProps) {
 	const parsed = parseSlug(id);
 	if (!parsed) notFound();
 
-	const [title, watchProvidersData, similarData, tvDetailsData] = await Promise.all([
+	const [title, watchProvidersData, similarData, tvDetailsData, imagesData] = await Promise.all([
 		enrichTitle(parsed.type, parsed.tmdbId),
 		(parsed.type === "movie"
 			? getMovieWatchProviders(parsed.tmdbId)
@@ -61,9 +63,16 @@ export default async function TitlePage({ params }: TitlePageProps) {
 			() => null,
 		),
 		parsed.type === "tv" ? getTvDetails(parsed.tmdbId).catch(() => null) : Promise.resolve(null),
+		getTitleImages(parsed.type, parsed.tmdbId).catch(() => null),
 	]);
 
 	if (!title) notFound();
+
+	// Title logo — pick the best English logo by vote average
+	const titleLogo = imagesData?.logos
+		?.filter((l) => l.iso_639_1 === "en" || l.iso_639_1 === null)
+		.sort((a, b) => b.vote_average - a.vote_average)[0];
+	const logoUrl = titleLogo ? `https://image.tmdb.org/t/p/w500${titleLogo.file_path}` : null;
 
 	// TV season data
 	let tvSeasons: {
@@ -105,6 +114,23 @@ export default async function TitlePage({ params }: TitlePageProps) {
 						: tvToCard(item as import("@/types/tmdb").TmdbTvListItem),
 				)
 		: [];
+
+	// Franchise / Collection
+	let collectionCards: import("@/types/media").MediaCard[] = [];
+	if (title.collection) {
+		try {
+			const col = await fetchTmdb<{
+				id: number;
+				name: string;
+				parts: import("@/types/tmdb").TmdbMovieListItem[];
+			}>(`/collection/${title.collection.id}`, undefined, 86400);
+			collectionCards = col.parts
+				.sort((a, b) => (a.release_date ?? "").localeCompare(b.release_date ?? ""))
+				.map((m) => movieToCard(m));
+		} catch {
+			// skip
+		}
+	}
 
 	// Meta line
 	const metaParts: string[] = [];
@@ -195,9 +221,20 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 				{/* Info column */}
 				<div className="min-w-0 pt-4 md:pt-[88px]">
-					<h1 className="font-heading text-2xl font-bold leading-[1.1] text-text-primary md:text-[38px]">
-						{title.title}
-					</h1>
+					{logoUrl ? (
+						<Image
+							src={logoUrl}
+							alt={title.title}
+							width={400}
+							height={120}
+							className="max-h-[80px] w-auto max-w-[360px] object-contain md:max-h-[100px] md:max-w-[400px]"
+							priority
+						/>
+					) : (
+						<h1 className="font-heading text-2xl font-bold leading-[1.1] text-text-primary md:text-[38px]">
+							{title.title}
+						</h1>
+					)}
 
 					{/* Meta line */}
 					{(metaParts.length > 0 || title.certification) && (
@@ -372,6 +409,18 @@ export default async function TitlePage({ params }: TitlePageProps) {
 			<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
 				<CastList cast={title.cast} />
 			</AnimateIn>
+
+			{/* ── FRANCHISE / COLLECTION ── */}
+			{collectionCards.length > 1 && title.collection && (
+				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
+					<HomeCardRow
+						title={`${title.collection.name}`}
+						items={collectionCards}
+						icon="🎬"
+						iconColor="purple"
+					/>
+				</AnimateIn>
+			)}
 
 			{/* ── SIMILAR TITLES (watched filtered) ── */}
 			{similarCards.length > 0 && (

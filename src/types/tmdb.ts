@@ -166,6 +166,24 @@ export interface TmdbWatchProvider {
 	display_priority: number;
 }
 
+/** TMDB images response */
+export interface TmdbImagesResponse {
+	id: number;
+	logos: TmdbImage[];
+	posters: TmdbImage[];
+	backdrops: TmdbImage[];
+}
+
+export interface TmdbImage {
+	file_path: string;
+	width: number;
+	height: number;
+	aspect_ratio: number;
+	vote_average: number;
+	vote_count: number;
+	iso_639_1: string | null;
+}
+
 /** TMDB TV season details */
 export interface TmdbSeasonDetails {
 	id: number;

@@ -16,7 +16,13 @@ import { AnimateIn } from "@/components/ui/animate-in";
 import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
-import { getMovieDetails, getNowPlayingMovies, getTrendingMovies, getTrendingTv } from "@/lib/tmdb";
+import {
+	getMovieDetails,
+	getNowPlayingMovies,
+	getTitleImages,
+	getTrendingMovies,
+	getTrendingTv,
+} from "@/lib/tmdb";
 import { discoverMovies } from "@/lib/tmdb-discover";
 import { slugify } from "@/lib/utils";
 
@@ -36,13 +42,21 @@ export default async function HomePage() {
 	const heroBackdrop = tmdbBackdropUrl(hero?.backdrop_path ?? null, "original");
 	const heroSlug = hero ? slugify("movie", hero.id) : "";
 
-	// Fetch hero extras (MDBList ratings + TMDB runtime) in parallel
-	const [heroMdb, heroDetails] = hero
-		? await Promise.all([getMediaByTmdbId("movie", hero.id), getMovieDetails(hero.id)])
-		: [null, null];
+	// Fetch hero extras (MDBList ratings + TMDB runtime + logo) in parallel
+	const [heroMdb, heroDetails, heroImages] = hero
+		? await Promise.all([
+				getMediaByTmdbId("movie", hero.id),
+				getMovieDetails(hero.id),
+				getTitleImages("movie", hero.id).catch(() => null),
+			])
+		: [null, null, null];
 
 	const heroRuntime = heroDetails?.runtime ?? null;
 	const heroRatings = heroMdb?.ratings ?? [];
+	const heroLogo = heroImages?.logos
+		?.filter((l) => l.iso_639_1 === "en" || l.iso_639_1 === null)
+		.sort((a, b) => b.vote_average - a.vote_average)[0];
+	const heroLogoUrl = heroLogo ? `https://image.tmdb.org/t/p/w500${heroLogo.file_path}` : null;
 
 	function formatRuntime(minutes: number): string {
 		const h = Math.floor(minutes / 60);
@@ -138,9 +152,19 @@ export default async function HomePage() {
 								<HeroRdBadge titleId={heroSlug} />
 							</div>
 
-							<h1 className="font-heading text-2xl font-bold leading-[1.1] md:text-[40px]">
-								{hero.title}
-							</h1>
+							{heroLogoUrl ? (
+								<Image
+									src={heroLogoUrl}
+									alt={hero.title}
+									width={400}
+									height={120}
+									className="max-h-[60px] w-auto max-w-[320px] object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] md:max-h-[80px] md:max-w-[380px]"
+								/>
+							) : (
+								<h1 className="font-heading text-2xl font-bold leading-[1.1] md:text-[40px]">
+									{hero.title}
+								</h1>
+							)}
 
 							<p className="mt-1.5 text-[13px] text-text-muted">
 								{[

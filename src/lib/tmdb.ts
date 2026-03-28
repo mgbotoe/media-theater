@@ -1,6 +1,7 @@
 import type {
 	TmdbCreditsResponse,
 	TmdbFindResponse,
+	TmdbImagesResponse,
 	TmdbMovieDetails,
 	TmdbMovieListItem,
 	TmdbPaginatedResponse,
@@ -133,6 +134,14 @@ export async function getMovieDetails(id: number): Promise<TmdbMovieDetails> {
 /** Get TV show details */
 export async function getTvDetails(id: number): Promise<TmdbTvDetails> {
 	return fetchTmdb(`/tv/${id}`, undefined, 86400);
+}
+
+/** Get title images (logos, posters, backdrops) */
+export async function getTitleImages(
+	type: "movie" | "tv",
+	id: number,
+): Promise<TmdbImagesResponse> {
+	return fetchTmdb(`/${type}/${id}/images`, { include_image_language: "en,null" }, 86400);
 }
 
 /** Get movie credits (cast + crew) */
