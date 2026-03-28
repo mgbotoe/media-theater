@@ -1,42 +1,24 @@
 "use client";
 
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PosterGrid } from "@/components/media/poster-grid";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { GENRES } from "@/lib/constants";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import type { MediaCard } from "@/types/media";
-
-const MEDIA_TYPES = [
-	{ value: "all", label: "All" },
-	{ value: "movie", label: "Movies" },
-	{ value: "tv", label: "TV Shows" },
-] as const;
-
-const YEAR_OPTIONS = (() => {
-	const currentYear = new Date().getFullYear();
-	const years: { value: string; label: string }[] = [{ value: "", label: "Any Year" }];
-	for (let y = currentYear + 1; y >= 1990; y--) {
-		years.push({ value: String(y), label: String(y) });
-	}
-	return years;
-})();
-
-const GENRE_OPTIONS = [
-	{ value: "", label: "All Genres" },
-	...Object.entries(GENRES)
-		.filter(([id]) => Number(id) < 10000)
-		.map(([id, name]) => ({ value: id, label: name }))
-		.sort((a, b) => a.label.localeCompare(b.label)),
-];
+import { SearchFilterBar, type SearchFilters } from "./search-filters";
 
 export function SearchClient() {
 	const [query, setQuery] = useState("");
-	const [type, setType] = useState("all");
-	const [genre, setGenre] = useState("");
-	const [year, setYear] = useState("");
+	const [filters, setFilters] = useState<SearchFilters>({
+		type: "all",
+		genre: "",
+		year: "",
+		minRating: "",
+		runtime: "",
+		certification: "",
+	});
 	const [page, setPage] = useState(1);
 	const [results, setResults] = useState<MediaCard[]>([]);
 	const [totalResults, setTotalResults] = useState(0);
@@ -46,23 +28,23 @@ export function SearchClient() {
 
 	const debouncedQuery = useDebounce(query, 400);
 	const abortControllerRef = useRef<AbortController | null>(null);
-	const prevFiltersRef = useRef({ query: "", type: "all", genre: "", year: "" });
+	const prevFiltersRef = useRef({ query: "", ...filters });
 
 	useEffect(() => {
-		// Reset page to 1 when filters change (not on page change)
 		const filtersChanged =
 			prevFiltersRef.current.query !== debouncedQuery ||
-			prevFiltersRef.current.type !== type ||
-			prevFiltersRef.current.genre !== genre ||
-			prevFiltersRef.current.year !== year;
+			prevFiltersRef.current.type !== filters.type ||
+			prevFiltersRef.current.genre !== filters.genre ||
+			prevFiltersRef.current.year !== filters.year ||
+			prevFiltersRef.current.minRating !== filters.minRating ||
+			prevFiltersRef.current.runtime !== filters.runtime ||
+			prevFiltersRef.current.certification !== filters.certification;
 
 		if (filtersChanged) {
-			prevFiltersRef.current = { query: debouncedQuery, type, genre, year };
+			prevFiltersRef.current = { query: debouncedQuery, ...filters };
 			setPage(1);
-			// Don't return — fall through to fetch with page=1
 		}
 
-		// Abort any in-flight request
 		abortControllerRef.current?.abort();
 		const controller = new AbortController();
 		abortControllerRef.current = controller;
@@ -74,9 +56,12 @@ export function SearchClient() {
 			try {
 				const params = new URLSearchParams();
 				if (debouncedQuery) params.set("q", debouncedQuery);
-				if (type !== "all") params.set("type", type);
-				if (genre) params.set("genre", genre);
-				if (year) params.set("year", year);
+				if (filters.type !== "all") params.set("type", filters.type);
+				if (filters.genre) params.set("genre", filters.genre);
+				if (filters.year) params.set("year", filters.year);
+				if (filters.minRating) params.set("minRating", filters.minRating);
+				if (filters.runtime) params.set("runtime", filters.runtime);
+				if (filters.certification) params.set("certification", filters.certification);
 				params.set("page", String(currentPage));
 
 				const res = await fetch(`/api/search?${params.toString()}`, {
@@ -111,9 +96,7 @@ export function SearchClient() {
 		fetchResults();
 
 		return () => controller.abort();
-	}, [debouncedQuery, type, genre, year, page]);
-
-	const hasActiveFilters = type !== "all" || genre !== "" || year !== "";
+	}, [debouncedQuery, filters, page]);
 
 	return (
 		<div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
@@ -138,97 +121,12 @@ export function SearchClient() {
 				)}
 			</div>
 
-			{/* Filter toggle + pills */}
-			<div className="mb-6 flex flex-wrap items-center gap-3">
-				<Button
-					variant={showFilters ? "secondary" : "ghost"}
-					size="sm"
-					onClick={() => setShowFilters(!showFilters)}
-				>
-					<SlidersHorizontal className="h-4 w-4" />
-					Filters
-					{hasActiveFilters && (
-						<span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent-red text-[10px] text-white">
-							{[type !== "all", genre !== "", year !== ""].filter(Boolean).length}
-						</span>
-					)}
-				</Button>
-
-				{/* Type pills */}
-				<div className="flex gap-1">
-					{MEDIA_TYPES.map((t) => (
-						<button
-							key={t.value}
-							type="button"
-							onClick={() => setType(t.value)}
-							className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-								type === t.value
-									? "bg-accent-purple text-white"
-									: "bg-surface-raised text-text-secondary hover:text-text-primary"
-							}`}
-						>
-							{t.label}
-						</button>
-					))}
-				</div>
-
-				{hasActiveFilters && (
-					<button
-						type="button"
-						onClick={() => {
-							setType("all");
-							setGenre("");
-							setYear("");
-						}}
-						className="text-xs text-text-muted hover:text-accent-red"
-					>
-						Clear all
-					</button>
-				)}
-			</div>
-
-			{/* Expanded filters */}
-			{showFilters && (
-				<div className="mb-6 grid grid-cols-2 gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3">
-					<div>
-						<label
-							htmlFor="filter-genre"
-							className="mb-1 block text-xs font-medium text-text-muted"
-						>
-							Genre
-						</label>
-						<select
-							id="filter-genre"
-							value={genre}
-							onChange={(e) => setGenre(e.target.value)}
-							className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-text-primary focus:border-accent-purple focus:outline-none"
-						>
-							{GENRE_OPTIONS.map((g) => (
-								<option key={g.value} value={g.value}>
-									{g.label}
-								</option>
-							))}
-						</select>
-					</div>
-					<div>
-						<label htmlFor="filter-year" className="mb-1 block text-xs font-medium text-text-muted">
-							Year
-						</label>
-						<select
-							id="filter-year"
-							value={year}
-							onChange={(e) => setYear(e.target.value)}
-							className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-text-primary focus:border-accent-purple focus:outline-none"
-						>
-							{YEAR_OPTIONS.map((y) => (
-								<option key={y.value} value={y.value}>
-									{y.label}
-								</option>
-							))}
-						</select>
-					</div>
-				</div>
-			)}
+			<SearchFilterBar
+				filters={filters}
+				onChange={setFilters}
+				showFilters={showFilters}
+				onToggleFilters={() => setShowFilters(!showFilters)}
+			/>
 
 			{/* Results count */}
 			{!loading && (
