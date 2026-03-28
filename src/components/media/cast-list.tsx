@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, User } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { tmdbProfileUrl } from "@/lib/constants";
 import { useHorizontalScroll } from "@/lib/hooks/use-horizontal-scroll";
 import type { CastMember } from "@/types/media";
@@ -39,9 +40,10 @@ export function CastList({ cast, className }: CastListProps) {
 					{cast.map((member) => {
 						const photoUrl = tmdbProfileUrl(member.profilePath, "md");
 						return (
-							<div
+							<Link
 								key={`${member.name}-${member.order}`}
-								className="w-[100px] flex-shrink-0 sm:w-[120px]"
+								href={`/person/${member.personId}`}
+								className="group/member w-[100px] flex-shrink-0 sm:w-[120px]"
 							>
 								<div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface-raised">
 									{photoUrl ? (
@@ -50,7 +52,7 @@ export function CastList({ cast, className }: CastListProps) {
 											alt={member.name}
 											fill
 											sizes="120px"
-											className="object-cover"
+											className="object-cover transition-transform duration-200 group-hover/member:scale-105"
 										/>
 									) : (
 										<div className="flex h-full items-center justify-center">
@@ -58,11 +60,11 @@ export function CastList({ cast, className }: CastListProps) {
 										</div>
 									)}
 								</div>
-								<p className="mt-1.5 line-clamp-1 text-xs font-medium text-text-primary">
+								<p className="mt-1.5 line-clamp-1 text-xs font-medium text-text-primary transition-colors group-hover/member:text-accent-red">
 									{member.name}
 								</p>
 								<p className="line-clamp-1 text-xs text-text-muted">{member.character}</p>
-							</div>
+							</Link>
 						);
 					})}
 				</div>
