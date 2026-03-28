@@ -68,7 +68,7 @@ export async function getUserLists(): Promise<MdblistUserList[] | null> {
 	return fetchMdblist<MdblistUserList[]>("/lists/user");
 }
 
-/** Get items from a specific list */
+/** Get items from a specific list — MDBList returns { movies: [], shows: [] } */
 export async function getListItems(
 	listId: number,
 	params?: { limit?: number; offset?: number; sort?: string },
@@ -77,5 +77,12 @@ export async function getListItems(
 	if (params?.limit) queryParams.limit = String(params.limit);
 	if (params?.offset) queryParams.offset = String(params.offset);
 	if (params?.sort) queryParams.sort = params.sort;
-	return fetchMdblist<MdblistWatchlistItem[]>(`/lists/${listId}/items`, queryParams);
+
+	const result = await fetchMdblist<{
+		movies: MdblistWatchlistItem[];
+		shows: MdblistWatchlistItem[];
+	}>(`/lists/${listId}/items`, queryParams);
+
+	if (!result) return null;
+	return [...(result.movies || []), ...(result.shows || [])];
 }
