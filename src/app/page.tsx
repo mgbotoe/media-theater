@@ -1,65 +1,143 @@
+import { Play } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { PosterRow } from "@/components/media/poster-row";
+import { Badge } from "@/components/ui/badge";
+import { ScoreRing } from "@/components/ui/score-ring";
+import { tmdbBackdropUrl } from "@/lib/constants";
+import { movieToCard, tvToCard } from "@/lib/enrich";
+import {
+	discoverMovies,
+	discoverTv,
+	getNowPlayingMovies,
+	getTopRatedMovies,
+	getTopRatedTv,
+	getTrendingMovies,
+	getTrendingTv,
+	getUpcomingMovies,
+} from "@/lib/tmdb";
+import { slugify } from "@/lib/utils";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+	const [
+		trendingMovies,
+		trendingTv,
+		nowPlaying,
+		topRatedMovies,
+		topRatedTv,
+		upcoming,
+		actionMovies,
+		sciFiMovies,
+		dramaMovies,
+		animeTv,
+	] = await Promise.all([
+		getTrendingMovies("week"),
+		getTrendingTv("week"),
+		getNowPlayingMovies(),
+		getTopRatedMovies(),
+		getTopRatedTv(),
+		getUpcomingMovies(),
+		discoverMovies({ withGenres: "28", sortBy: "popularity.desc" }),
+		discoverMovies({ withGenres: "878", sortBy: "popularity.desc" }),
+		discoverMovies({ withGenres: "18", sortBy: "vote_average.desc", voteAverageGte: 7 }),
+		discoverTv({ withGenres: "16", sortBy: "popularity.desc" }),
+	]);
+
+	// Randomize hero from top 5 trending
+	const heroIndex = Math.floor(Math.random() * Math.min(5, trendingMovies.results.length));
+	const hero = trendingMovies.results[heroIndex];
+	const heroBackdrop = tmdbBackdropUrl(hero?.backdrop_path ?? null, "original");
+
+	// Build card arrays — exclude hero from trending row
+	const trendingCards = trendingMovies.results
+		.filter((m) => m.id !== hero?.id)
+		.slice(0, 20)
+		.map(movieToCard);
+	const tvCards = trendingTv.results.slice(0, 20).map(tvToCard);
+	const newReleaseCards = nowPlaying.results.slice(0, 20).map(movieToCard);
+	const topMovieCards = topRatedMovies.results.slice(0, 20).map(movieToCard);
+	const topTvCards = topRatedTv.results.slice(0, 20).map(tvToCard);
+	const upcomingCards = upcoming.results.slice(0, 20).map(movieToCard);
+	const actionCards = actionMovies.results.slice(0, 20).map(movieToCard);
+	const sciFiCards = sciFiMovies.results.slice(0, 20).map(movieToCard);
+	const dramaCards = dramaMovies.results.slice(0, 20).map(movieToCard);
+	const animeCards = animeTv.results.slice(0, 20).map(tvToCard);
+
+	// Critics' Picks — high-scoring trending (derived from trendingCards to avoid hero duplication)
+	const criticsCards = trendingCards.filter((c) => (c.score ?? 0) >= 75);
+
+	return (
+		<div className="space-y-8 pb-8">
+			{/* Hero Banner */}
+			{hero && (
+				<Link href={`/title/${slugify("movie", hero.id)}`} className="group relative block w-full">
+					<div className="relative aspect-[16/7] w-full overflow-hidden sm:aspect-[21/9]">
+						{heroBackdrop ? (
+							<Image
+								src={heroBackdrop}
+								alt={hero.title}
+								fill
+								sizes="100vw"
+								className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+								priority
+							/>
+						) : (
+							<div className="h-full w-full bg-gradient-to-br from-accent-purple/20 via-surface to-accent-red/20" />
+						)}
+
+						<div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+						<div className="absolute inset-0 bg-gradient-to-r from-background/70 via-transparent to-transparent" />
+					</div>
+
+					<div className="absolute bottom-0 left-0 right-0 px-4 pb-8 md:px-8">
+						<div className="mx-auto max-w-7xl">
+							<Badge variant="accent" className="mb-2">
+								Trending
+							</Badge>
+							<h1 className="mb-2 font-heading text-3xl font-bold text-text-primary md:text-5xl">
+								{hero.title}
+							</h1>
+							<p className="line-clamp-2 max-w-2xl text-sm text-text-secondary md:text-base">
+								{hero.overview}
+							</p>
+							<div className="mt-4 flex items-center gap-3">
+								<span className="inline-flex items-center gap-2 rounded-lg bg-accent-red px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-all group-hover:bg-accent-red/90 group-hover:shadow-accent-red/25">
+									<Play className="h-4 w-4 fill-current" />
+									View Details
+								</span>
+								{hero.vote_average > 0 && (
+									<ScoreRing score={Math.round(hero.vote_average * 10)} size="sm" />
+								)}
+							</div>
+						</div>
+					</div>
+				</Link>
+			)}
+
+			{/* Content Rows */}
+			<div className="mx-auto max-w-7xl space-y-8">
+				<PosterRow title="Trending Movies" items={trendingCards} seeAllHref="/search?type=movie" />
+				<PosterRow title="Popular TV Shows" items={tvCards} seeAllHref="/search?type=tv" />
+				<PosterRow title="New Releases" items={newReleaseCards} seeAllHref="/search?type=movie" />
+				{criticsCards.length > 0 && <PosterRow title="Critics' Picks" items={criticsCards} />}
+				<PosterRow
+					title="Action & Thriller"
+					items={actionCards}
+					seeAllHref="/search?type=movie&genre=28"
+				/>
+				<PosterRow
+					title="Sci-Fi & Fantasy"
+					items={sciFiCards}
+					seeAllHref="/search?type=movie&genre=878"
+				/>
+				<PosterRow title="Top Rated Movies" items={topMovieCards} seeAllHref="/search?type=movie" />
+				<PosterRow title="Top Rated TV" items={topTvCards} seeAllHref="/search?type=tv" />
+				<PosterRow title="Drama" items={dramaCards} seeAllHref="/search?type=movie&genre=18" />
+				<PosterRow title="Animation & Anime" items={animeCards} seeAllHref="/search?type=tv" />
+				<PosterRow title="Coming Soon" items={upcomingCards} />
+			</div>
+		</div>
+	);
 }

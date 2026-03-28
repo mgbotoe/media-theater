@@ -1,26 +1,194 @@
 @import "tailwindcss";
 
+/* ============================================
+   CineVault Design Tokens
+   Light: "Matinee" | Dark: "Night Screening"
+   ============================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+	/* Background & Surface */
+	--background: #faf5f0;
+	--surface: #ffffff;
+	--surface-raised: #f5f0eb;
+
+	/* Text */
+	--text-primary: #1a1a2e;
+	--text-secondary: #4a4a5a;
+	--text-muted: #7a7a8a;
+
+	/* Accents */
+	--accent-red: #e63946;
+	--accent-gold: #c77a20;
+	--accent-purple: #7b2d8e;
+	--accent-teal: #2a9d8f;
+
+	/* Rating colors */
+	--rating-great: #2a9d8f;
+	--rating-good: #4caf50;
+	--rating-meh: #c77a20;
+	--rating-bad: #e63946;
+
+	/* Borders & Dividers */
+	--border: #e0dbd5;
+	--border-hover: #c8c2bb;
+
+	/* Shadows */
+	--shadow-sm: 0 1px 2px rgb(26 26 46 / 0.06);
+	--shadow-md: 0 4px 12px rgb(26 26 46 / 0.08);
+	--shadow-lg: 0 8px 24px rgb(26 26 46 / 0.12);
+	--shadow-poster: 0 4px 16px rgb(26 26 46 / 0.15);
+}
+
+[data-theme="dark"] {
+	--background: #0d0d1a;
+	--surface: #1a1a2e;
+	--surface-raised: #222240;
+
+	--text-primary: #f0ece4;
+	--text-secondary: #b0aab8;
+	--text-muted: #706a78;
+
+	--accent-red: #ff4d5a;
+	--accent-gold: #e0922e;
+	--accent-purple: #a855f7;
+	--accent-teal: #34d1bf;
+
+	--rating-great: #34d1bf;
+	--rating-good: #66cc6a;
+	--rating-meh: #e0922e;
+	--rating-bad: #ff4d5a;
+
+	--border: #2a2a44;
+	--border-hover: #3a3a5a;
+
+	--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
+	--shadow-md: 0 4px 12px rgb(0 0 0 / 0.3);
+	--shadow-lg: 0 8px 24px rgb(0 0 0 / 0.4);
+	--shadow-poster: 0 4px 16px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+	/* Colors */
+	--color-background: var(--background);
+	--color-surface: var(--surface);
+	--color-surface-raised: var(--surface-raised);
+	--color-text-primary: var(--text-primary);
+	--color-text-secondary: var(--text-secondary);
+	--color-text-muted: var(--text-muted);
+	--color-accent-red: var(--accent-red);
+	--color-accent-gold: var(--accent-gold);
+	--color-accent-purple: var(--accent-purple);
+	--color-accent-teal: var(--accent-teal);
+	--color-rating-great: var(--rating-great);
+	--color-rating-good: var(--rating-good);
+	--color-rating-meh: var(--rating-meh);
+	--color-rating-bad: var(--rating-bad);
+	--color-border: var(--border);
+	--color-border-hover: var(--border-hover);
+
+	/* Fonts */
+	--font-heading: var(--font-space-grotesk);
+	--font-body: var(--font-ibm-plex);
+
+	/* Shadows */
+	--shadow-sm: var(--shadow-sm);
+	--shadow-md: var(--shadow-md);
+	--shadow-lg: var(--shadow-lg);
+	--shadow-poster: var(--shadow-poster);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Base styles */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+	background: var(--background);
+	color: var(--text-primary);
+	font-family: var(--font-body), system-ui, sans-serif;
+}
+
+/* Global focus-visible — WCAG AA keyboard accessibility */
+:focus-visible {
+	outline: 2px solid var(--accent-purple);
+	outline-offset: 2px;
+}
+
+/* Reduced motion — disable ALL transitions/animations for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--surface);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--border);
+	border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--border-hover);
+}
+
+/* Hide scrollbar for horizontal scroll rows */
+.scrollbar-hide {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+	display: none;
+}
+
+/* Staggered entrance animations for poster rows */
+@keyframes fadeSlideUp {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.poster-animate > * {
+		animation: fadeSlideUp 0.4s ease-out both;
+	}
+	.poster-animate > *:nth-child(1) {
+		animation-delay: 0.03s;
+	}
+	.poster-animate > *:nth-child(2) {
+		animation-delay: 0.06s;
+	}
+	.poster-animate > *:nth-child(3) {
+		animation-delay: 0.09s;
+	}
+	.poster-animate > *:nth-child(4) {
+		animation-delay: 0.12s;
+	}
+	.poster-animate > *:nth-child(5) {
+		animation-delay: 0.15s;
+	}
+	.poster-animate > *:nth-child(6) {
+		animation-delay: 0.18s;
+	}
+	.poster-animate > *:nth-child(7) {
+		animation-delay: 0.21s;
+	}
+	.poster-animate > *:nth-child(8) {
+		animation-delay: 0.24s;
+	}
 }
