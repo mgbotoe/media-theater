@@ -138,7 +138,7 @@ export function TraktImport() {
 			let page = 1;
 			let totalPages = 1;
 
-			while (page <= totalPages && page <= 10) {
+			while (page <= totalPages) {
 				const res = await fetch("/api/trakt/history", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
@@ -150,7 +150,7 @@ export function TraktImport() {
 				const data: { items: TraktHistoryItem[]; totalPages: number } = await res.json();
 				allItems.push(...data.items);
 				totalPages = data.totalPages;
-				setProgress({ current: page, total: Math.min(totalPages, 10) });
+				setProgress({ current: page, total: totalPages });
 				page++;
 			}
 
