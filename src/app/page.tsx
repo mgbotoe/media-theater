@@ -2,6 +2,7 @@ import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BecauseYouWatched } from "@/components/media/because-you-watched";
+import { CommunityPicks } from "@/components/media/community-picks";
 import { PosterRow } from "@/components/media/poster-row";
 import { Badge } from "@/components/ui/badge";
 import { ScoreRing } from "@/components/ui/score-ring";
@@ -146,6 +147,7 @@ export default async function HomePage() {
 				<PosterRow title="Drama" items={dramaCards} seeAllHref="/search?type=movie&genre=18" />
 				<PosterRow title="Animation & Anime" items={animeCards} seeAllHref="/search?type=tv" />
 				{hiddenGemCards.length > 0 && <PosterRow title="Hidden Gems" items={hiddenGemCards} />}
+				<CommunityPicks />
 				<PosterRow title="Coming Soon" items={upcomingCards} />
 			</div>
 		</div>
