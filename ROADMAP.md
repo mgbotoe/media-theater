@@ -1,0 +1,105 @@
+# CineVault Roadmap
+
+## Priority 1 — High Impact
+
+### Title Logos on Hero Banners
+- **API**: TMDB `/movie/{id}/images` + `/tv/{id}/images` (filter by `type=logo`, `iso_639_1=en`)
+- **What**: Overlay official title logo on backdrop hero instead of plain text. Netflix/Disney+ style.
+- **Fallback**: Plain text when no logo available.
+- **Where**: Homepage hero, title detail page backdrop.
+- **Effort**: Medium — new API call, image positioning, fallback logic.
+
+### TV Watch Progress on Cards
+- **API**: Trakt `/shows/{id}/watched-progress`
+- **What**: "5 episodes left" badge on TV poster cards. Progress bar overlay.
+- **Where**: Title detail page first, then homepage cards for in-progress shows only.
+- **Effort**: Medium — per-show API calls need batching. Start with title page, expand to homepage for recently watched TV.
+- **Note**: Only call for shows the user is actively watching (check diary for recent TV entries).
+
+### Franchise / Collection Browsing
+- **API**: TMDB `/collection/{id}`
+- **What**: On title pages showing "Part of X Collection", fetch and display all films in the franchise with watched indicators. "Complete the Saga" row.
+- **Where**: Title detail page, below similar titles.
+- **Effort**: Low — already have `collection.id` from enrichment. Just need the fetch + a card row.
+- **Data available**: Collection name, overview, poster, backdrop, and list of movies with release dates.
+
+## Priority 2 — Medium Impact
+
+### Box Office Row on Homepage
+- **API**: Trakt `/movies/box-office`
+- **What**: Current US box office top 10 as a homepage row. Changes weekly.
+- **Where**: Homepage, between existing rows.
+- **Effort**: Low — single API call, map to MediaCard, render with HomeCardRow.
+
+### Personalized Calendar (Rebuild)
+- **API**: Trakt `/calendars/my/shows`
+- **What**: Rebuild the calendar page showing upcoming episodes only for shows the user watches. Much more relevant than generic "what's airing."
+- **Where**: New `/calendar` page.
+- **Effort**: High — page was deleted, needs full rebuild. Best as a standalone session.
+- **Requires**: Active Trakt connection.
+
+### Two-Way Rating Sync with Trakt
+- **API**: Trakt `/sync/ratings` (GET + POST)
+- **What**: Push CineVault emoji ratings to Trakt, pull Trakt ratings into CineVault.
+- **Complexity**: Emoji-to-number mapping (e.g., fire=9, meh=5). Conflict resolution (last-write-wins by timestamp?).
+- **Effort**: Medium — mapping logic + bidirectional sync + edge cases.
+
+## Priority 3 — Nice to Have
+
+### TMDB Videos as Primary Trailer Source
+- **API**: TMDB `/movie/{id}/videos` + `/tv/{id}/videos`
+- **What**: Replace MDBList as trailer source. TMDB has multiple videos per title (trailers, teasers, featurettes).
+- **Where**: Title detail page trailer modal.
+- **Effort**: Low — swap trailer URL source in `enrichTitle()`. Could offer video selector.
+- **Decision**: Only worth doing if MDBList trailers are frequently missing.
+
+### Rewatch Count from Diary
+- **No API needed** — count diary entries per `titleId`.
+- **What**: "You've watched this 3 times" on title pages.
+- **Where**: Title detail page, near the diary form.
+- **Effort**: Very low — just a count query on existing data.
+
+## Parked Ideas (Low Priority)
+
+| Idea | API | Notes |
+|------|-----|-------|
+| Trakt personalized recommendations | `/recommendations/movies`, `/recommendations/shows` | Alternative to TMDB recs, worth testing quality |
+| Trakt user stats | `/users/{id}/stats` | Total hours watched, top genres — could enrich stats page |
+| Most anticipated movies/TV | Trakt `/movies/anticipated`, `/shows/anticipated` | New homepage row |
+| Smart sync invalidation | Trakt `/sync/last-activities` | Check what changed before doing full sync |
+| RD link generation | Real-Debrid `/unrestrict/link` | Actual streaming from CineVault (legal gray area in UI) |
+| RD magnet adding | Real-Debrid `/torrents/addMagnet` | One-click "Add to RD" from Torrentio results |
+| MDBList batch enrichment | MDBList `POST /{provider}/{type}` | Fewer API calls for stats enrichment |
+| MDBList list changes | MDBList `/lists/{id}/changes` | More efficient than snapshot diffing |
+| Person gallery | TMDB `/person/{id}/images` | Multiple profile photos |
+| Age ratings on cards | TMDB `/movie/{id}/release_dates`, `/tv/{id}/content_ratings` | PG/R/TV-MA badges |
+| Keywords for AI recs | TMDB `/movie/{id}/keywords` | Refine mood-based recommendations |
+
+## Completed (This Session)
+
+- [x] Trakt full history sync (every watch event, not just unique titles)
+- [x] 2-hour scrobble dedup window
+- [x] Delta sync + chunked push for 11k+ entries
+- [x] Batched DB inserts (100 concurrent)
+- [x] Sync status UI with local/cloud verification
+- [x] Universal RatingPills component (IMDb/RT/MC with brand colors + icons)
+- [x] Homepage hero: multi-source ratings, runtime, RD badge
+- [x] Title page: director/creator, budget/revenue, collection info, TV status, season/episode counts
+- [x] Title page: all seasons in episode tracker (removed 3-season limit)
+- [x] Title page: RD in Where to Watch section
+- [x] Title page: trailer moved to modal
+- [x] Title page: removed ScoreRing, unified rating pills
+- [x] Title page: empty state for Where to Watch
+- [x] Person page: character names, crew credits, IMDb link
+- [x] Person page: career stats, age, aliases
+- [x] Person page: filterable filmography (type/credit/sort)
+- [x] Person page: "You've watched X of Y" with per-card checkmarks
+- [x] Person page: fixed info column alignment
+- [x] Homepage: spotlight grid 7 tiles (1 big + 6 small)
+- [x] Homepage: mood pills centered + wrapping
+- [x] Homepage: shimmer skeleton loading on poster cards
+- [x] Homepage: recently watched deduplication + poster fetch
+- [x] Homepage: recommendations seeded from recent watches (30 days)
+- [x] Homepage: merged TMDB recommendations + similar
+- [x] Watchlist: MDBList multi-source ratings on cards
+- [x] Diary form: "Watch Again" button for rewatches
