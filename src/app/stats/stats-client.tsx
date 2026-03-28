@@ -125,8 +125,6 @@ export function StatsClient() {
 				<StatsTabs activeTab={activeTab} onTabChange={setActiveTab} />
 			</div>
 
-			{enrichLoading && <p className="mb-4 text-sm text-text-muted">Loading enhanced stats...</p>}
-
 			{activeTab === "overview" && (
 				<OverviewTab
 					entries={entries}

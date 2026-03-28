@@ -49,14 +49,9 @@ function mergeByUpdatedAt(local: DiaryEntry[], remote: DiaryEntry[]): DiaryEntry
 }
 
 export function useDiary() {
-	const [entries, setEntries] = useState<DiaryEntry[]>([]);
-	const [loaded, setLoaded] = useState(false);
+	const [entries, setEntries] = useState<DiaryEntry[]>(loadEntries);
+	const [loaded, setLoaded] = useState(() => typeof window !== "undefined");
 	const { token, isAuthenticated } = useAuth();
-
-	useEffect(() => {
-		setEntries(loadEntries());
-		setLoaded(true);
-	}, []);
 
 	const { syncStatus, triggerSync } = useSync<DiaryEntry>({
 		endpoint: "diary",

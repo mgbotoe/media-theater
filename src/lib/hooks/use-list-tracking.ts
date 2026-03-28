@@ -40,14 +40,9 @@ function mergeSnapshots(local: ListSnapshot[], remote: ListSnapshot[]): ListSnap
 }
 
 export function useListTracking(listId: number, currentTitleIds: string[]) {
-	const [snapshots, setSnapshots] = useState<Record<number, ListSnapshot>>({});
-	const [loaded, setLoaded] = useState(false);
+	const [snapshots, setSnapshots] = useState<Record<number, ListSnapshot>>(loadSnapshots);
+	const [loaded, setLoaded] = useState(() => typeof window !== "undefined");
 	const { token, isAuthenticated } = useAuth();
-
-	useEffect(() => {
-		setSnapshots(loadSnapshots());
-		setLoaded(true);
-	}, []);
 
 	const snapshotArray = Object.values(snapshots);
 
