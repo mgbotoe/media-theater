@@ -59,6 +59,27 @@
 - **Where**: Title detail page, near the diary form.
 - **Effort**: Very low — just a count query on existing data.
 
+## Known Limitations to Address
+
+### Stats Enrichment Cap (50 entries)
+- **Source**: CLAUDE.md Known Limitations
+- **Problem**: `/api/stats/enrich` only enriches top 50 diary entries per load. With 11k entries, stats are based on a tiny sample.
+- **Fix**: Batch enrich in background (paginate through all entries), cache results in Turso. Or use MDBList batch endpoint.
+- **Effort**: Medium.
+
+### Diary Entries Missing Backdrop Paths
+- **Source**: CLAUDE.md Known Limitations
+- **Problem**: `DiaryEntry` has no `backdropPath`. Year Review uses gradient hero instead of actual backdrops.
+- **Fix**: Enrich diary entries with backdrop path during Trakt import or lazily via `/api/poster` (extend to return backdrop too).
+- **Effort**: Low.
+
+### "Coming Up This Week" Homepage Row
+- **Source**: UI redesign decisions (memory)
+- **Problem**: Calendar page was deleted during nav restructure. "Coming Up This Week" row was planned for homepage but not implemented.
+- **Fix**: Either rebuild as a homepage row using Trakt `/calendars/my/shows` (personalized) or TMDB `/tv/on_the_air` (generic).
+- **Overlaps with**: Priority 2 "Personalized Calendar" item.
+- **Effort**: Medium.
+
 ## Parked Ideas (Low Priority)
 
 | Idea | API | Notes |
