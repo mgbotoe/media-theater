@@ -8,6 +8,7 @@ import {
 	Film,
 	Heart,
 	Search,
+	Settings,
 	Sparkles,
 } from "lucide-react";
 import Link from "next/link";
@@ -25,6 +26,7 @@ const NAV_LINKS = [
 	{ href: "/favorites", label: "Favorites", icon: Heart },
 	{ href: "/history", label: "Diary", icon: BookOpen },
 	{ href: "/stats", label: "Stats", icon: BarChart3 },
+	{ href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function NavBar() {

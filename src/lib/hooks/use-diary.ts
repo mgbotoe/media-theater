@@ -65,5 +65,22 @@ export function useDiary() {
 		[entries],
 	);
 
-	return { entries, loaded, addEntry, removeEntry, getEntryForTitle };
+	const importEntries = useCallback((newEntries: Omit<DiaryEntry, "id">[]) => {
+		setEntries((prev) => {
+			const existingKeys = new Set(prev.map((e) => `${e.titleId}-${e.watchedAt}`));
+			const deduped = newEntries
+				.filter((e) => !existingKeys.has(`${e.titleId}-${e.watchedAt}`))
+				.map((e) => ({
+					...e,
+					id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+				}));
+			const updated = [...deduped, ...prev].sort(
+				(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
+			);
+			saveEntries(updated);
+			return updated;
+		});
+	}, []);
+
+	return { entries, loaded, addEntry, removeEntry, getEntryForTitle, importEntries };
 }
