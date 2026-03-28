@@ -1,6 +1,7 @@
 import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { BecauseYouWatched } from "@/components/media/because-you-watched";
 import { PosterRow } from "@/components/media/poster-row";
 import { Badge } from "@/components/ui/badge";
 import { ScoreRing } from "@/components/ui/score-ring";
@@ -125,6 +126,7 @@ export default async function HomePage() {
 
 			{/* Content Rows */}
 			<div className="mx-auto max-w-7xl space-y-8">
+				<BecauseYouWatched />
 				<PosterRow title="Trending Movies" items={trendingCards} seeAllHref="/search?type=movie" />
 				<PosterRow title="Popular TV Shows" items={tvCards} seeAllHref="/search?type=tv" />
 				<PosterRow title="New Releases" items={newReleaseCards} seeAllHref="/search?type=movie" />
