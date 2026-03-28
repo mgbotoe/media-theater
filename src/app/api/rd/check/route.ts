@@ -4,17 +4,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db/client";
 import { enrichmentCache } from "@/lib/db/schema";
 import { fetchTmdb } from "@/lib/tmdb";
-import { parseSlug } from "@/lib/utils";
 
-const RD_BASE = "https://api.real-debrid.com/rest/1.0";
 const RD_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const TORRENTIO_BASE = "https://torrentio.strem.fun";
-
-interface TorrentioStream {
-	infoHash?: string;
-	name?: string;
-	title?: string;
-}
 
 interface TitleCheck {
 	titleId: string;
@@ -33,7 +25,6 @@ async function getImdbId(
 	type: "movie" | "tv",
 	tmdbId: number,
 ): Promise<string | null> {
-	// Check cache first
 	const cached = await db
 		.select({ imdbId: enrichmentCache.imdbId })
 		.from(enrichmentCache)
@@ -42,26 +33,10 @@ async function getImdbId(
 
 	if (cached?.imdbId) return cached.imdbId;
 
-	// Fetch from TMDB
 	try {
-		if (type === "movie") {
-			const details = await fetchTmdb<{ imdb_id: string | null }>(`/movie/${tmdbId}`);
-			const imdbId = details.imdb_id;
-			if (imdbId) {
-				await db
-					.insert(enrichmentCache)
-					.values({ titleId, imdbId, cachedAt: Date.now() })
-					.onConflictDoUpdate({
-						target: enrichmentCache.titleId,
-						set: { imdbId },
-					});
-			}
-			return imdbId;
-		}
-
-		// TV: use external_ids endpoint
-		const externalIds = await fetchTmdb<{ imdb_id: string | null }>(`/tv/${tmdbId}/external_ids`);
-		const imdbId = externalIds.imdb_id;
+		const endpoint = type === "movie" ? `/movie/${tmdbId}` : `/tv/${tmdbId}/external_ids`;
+		const data = await fetchTmdb<{ imdb_id: string | null }>(endpoint);
+		const imdbId = data.imdb_id;
 		if (imdbId) {
 			await db
 				.insert(enrichmentCache)
@@ -77,47 +52,22 @@ async function getImdbId(
 	}
 }
 
-async function getTorrentioHashes(type: "movie" | "tv", imdbId: string): Promise<string[]> {
+async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<boolean> {
 	try {
 		const stremioType = type === "movie" ? "movie" : "series";
-		const res = await fetch(`${TORRENTIO_BASE}/stream/${stremioType}/${imdbId}.json`, {
-			next: { revalidate: 3600 },
-		});
-		if (!res.ok) return [];
-		const data = (await res.json()) as { streams?: TorrentioStream[] };
-		if (!data.streams) return [];
-
-		const hashes = data.streams
-			.map((s) => s.infoHash)
-			.filter((h): h is string => !!h && h.length === 40);
-
-		// Deduplicate and limit
-		return [...new Set(hashes)].slice(0, 30);
-	} catch {
-		return [];
-	}
-}
-
-async function checkRdAvailability(hashes: string[]): Promise<boolean> {
-	if (hashes.length === 0) return false;
-
-	try {
-		const hashPath = hashes.slice(0, 50).join("/");
-		const res = await fetch(`${RD_BASE}/torrents/instantAvailability/${hashPath}`, {
-			headers: {
-				Authorization: `Bearer ${getRdApiKey()}`,
-			},
-		});
+		const rdKey = getRdApiKey();
+		const res = await fetch(
+			`${TORRENTIO_BASE}/realdebrid=${rdKey}/stream/${stremioType}/${imdbId}.json`,
+			{ next: { revalidate: 3600 } },
+		);
 		if (!res.ok) return false;
+		const data = (await res.json()) as {
+			streams?: { name?: string }[];
+		};
+		if (!data.streams || data.streams.length === 0) return false;
 
-		const data = (await res.json()) as Record<string, { rd?: Record<string, unknown>[] }>;
-
-		// If any hash has RD availability data, it's available
-		for (const hash of Object.keys(data)) {
-			const entry = data[hash];
-			if (entry?.rd && entry.rd.length > 0) return true;
-		}
-		return false;
+		// Streams with [RD+] prefix are RD-cached
+		return data.streams.some((s) => s.name?.includes("[RD+]"));
 	} catch {
 		return false;
 	}
@@ -132,7 +82,11 @@ export async function POST(request: NextRequest) {
 
 		const now = Date.now();
 		const results: { titleId: string; available: boolean }[] = [];
-		const toCheck: { titleId: string; imdbId: string; type: "movie" | "tv" }[] = [];
+		const toCheck: {
+			titleId: string;
+			imdbId: string;
+			type: "movie" | "tv";
+		}[] = [];
 
 		// Phase 1: Check Turso cache for recent RD checks
 		for (const title of titles.slice(0, 50)) {
@@ -153,7 +107,6 @@ export async function POST(request: NextRequest) {
 				continue;
 			}
 
-			// Need to check — resolve IMDB ID first
 			const imdbId = await getImdbId(title.titleId, title.type, title.tmdbId);
 			if (imdbId) {
 				toCheck.push({
@@ -166,14 +119,11 @@ export async function POST(request: NextRequest) {
 			}
 		}
 
-		// Phase 2: Check Torrentio + RD for cache misses (with delay between calls)
+		// Phase 2: Check Torrentio with RD config for cache misses
 		for (const item of toCheck) {
-			const hashes = await getTorrentioHashes(item.type, item.imdbId);
-			const available = await checkRdAvailability(hashes);
-
+			const available = await checkTorrentioRd(item.type, item.imdbId);
 			results.push({ titleId: item.titleId, available });
 
-			// Cache result in Turso
 			await db
 				.insert(enrichmentCache)
 				.values({
@@ -192,9 +142,9 @@ export async function POST(request: NextRequest) {
 					},
 				});
 
-			// Small delay between Torrentio calls to be respectful
+			// Respect Torrentio — small delay between calls
 			if (toCheck.indexOf(item) < toCheck.length - 1) {
-				await new Promise((r) => setTimeout(r, 50));
+				await new Promise((r) => setTimeout(r, 100));
 			}
 		}
 

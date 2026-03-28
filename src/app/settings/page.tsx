@@ -1,6 +1,7 @@
 import { Settings } from "lucide-react";
 import type { Metadata } from "next";
 import { DataExport } from "./data-export";
+import { IntegrationStatus } from "./integration-status";
 import { SyncStatus } from "./sync-status";
 import { TraktImport } from "./trakt-import";
 
@@ -18,6 +19,7 @@ export default function SettingsPage() {
 			</div>
 
 			<div className="space-y-8">
+				<IntegrationStatus />
 				<TraktImport />
 				<SyncStatus />
 				<DataExport />

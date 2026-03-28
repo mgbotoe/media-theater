@@ -98,10 +98,7 @@ export function HomeContent({
 
 	// Only apply RD filter when toggle is ON AND results have loaded
 	// An empty Set is truthy in JS — passing it while loading would hide all rows
-	const rdFilter =
-		rdEnabled && !rdLoading && rdAvailable.size > 0
-			? rdAvailable
-			: undefined;
+	const rdFilter = rdEnabled && !rdLoading && rdAvailable.size > 0 ? rdAvailable : undefined;
 
 	return (
 		<div className="mx-auto max-w-7xl space-y-8">
@@ -143,11 +140,7 @@ export function HomeContent({
 				seeAllHref="/search?type=tv"
 				rdAvailable={rdFilter}
 			/>
-			<FilteredPosterRow
-				title="Critics' Picks"
-				items={criticsCards}
-				rdAvailable={rdFilter}
-			/>
+			<FilteredPosterRow title="Critics' Picks" items={criticsCards} rdAvailable={rdFilter} />
 			<FilteredPosterRow
 				title="Action & Thriller"
 				items={actionCards}
@@ -172,11 +165,7 @@ export function HomeContent({
 				seeAllHref="/search?type=tv"
 				rdAvailable={rdFilter}
 			/>
-			<FilteredPosterRow
-				title="Hidden Gems"
-				items={hiddenGemCards}
-				rdAvailable={rdFilter}
-			/>
+			<FilteredPosterRow title="Hidden Gems" items={hiddenGemCards} rdAvailable={rdFilter} />
 			<FilteredPosterRow title="Coming Soon" items={upcomingCards} minItems={1} />
 		</div>
 	);
