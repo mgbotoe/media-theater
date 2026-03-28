@@ -3,6 +3,7 @@
 import { Check, Download, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { importTvProgress } from "@/lib/hooks/tv-progress-import";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 import { slugify } from "@/lib/utils";
@@ -11,6 +12,7 @@ import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
 type ImportStep = "connect" | "syncing" | "done";
 
 const TRAKT_TOKEN_KEY = "cinevault-trakt-token";
+const TRAKT_USER_KEY = "cinevault-trakt-user";
 
 function loadToken(): TraktOAuthToken | null {
 	if (typeof window === "undefined") return null;
@@ -84,10 +86,14 @@ export function TraktImport() {
 
 		// Check for token from OAuth callback query param
 		const tokenParam = params.get("trakt_token");
+		const userParam = params.get("trakt_user");
 		if (tokenParam) {
 			try {
 				const newToken = JSON.parse(tokenParam) as TraktOAuthToken;
 				saveToken(newToken);
+				if (userParam) {
+					localStorage.setItem(TRAKT_USER_KEY, userParam);
+				}
 				setToken(newToken);
 				setFreshCallback(true);
 				// Clean URL
@@ -134,30 +140,51 @@ export function TraktImport() {
 		setError(null);
 
 		try {
-			const allItems: TraktHistoryItem[] = [];
 			let page = 1;
 			let totalPages = 1;
+			let totalImported = 0;
 
 			while (page <= totalPages) {
 				const res = await fetch("/api/trakt/history", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ accessToken: token.access_token, page }),
+					body: JSON.stringify({
+						accessToken: token.access_token,
+						page,
+						limit: 500,
+					}),
 				});
 
 				if (!res.ok) throw new Error("Failed to fetch history");
 
 				const data: { items: TraktHistoryItem[]; totalPages: number } = await res.json();
-				allItems.push(...data.items);
 				totalPages = data.totalPages;
 				setProgress({ current: page, total: totalPages });
+
+				// Import diary entries (unique titles)
+				const batch = convertTraktToEntries(data.items);
+				if (batch.length > 0) {
+					importEntries(batch);
+					totalImported += batch.length;
+				}
+
+				// Import episode-level progress for TV shows
+				const episodeBatch = data.items
+					.filter((item) => item.type === "episode" && item.show?.ids.tmdb && item.episode)
+					.map((item) => ({
+						showId: slugify("tv", item.show!.ids.tmdb!),
+						seasonNumber: item.episode!.season,
+						episodeNumber: item.episode!.number,
+						watchedAt: item.watched_at,
+					}));
+				if (episodeBatch.length > 0) {
+					importTvProgress(episodeBatch);
+				}
+
 				page++;
 			}
 
-			// Auto-import immediately
-			const entries = convertTraktToEntries(allItems);
-			importEntries(entries);
-			setImportedCount(entries.length);
+			setImportedCount(totalImported);
 			setStep("done");
 		} catch {
 			setError("Failed to sync Trakt history. Please try again.");
@@ -217,7 +244,8 @@ export function TraktImport() {
 				<div className="flex flex-col items-center gap-3 py-4">
 					<Loader2 className="h-8 w-8 animate-spin text-accent-purple" />
 					<p className="text-sm text-text-secondary">
-						Syncing watch history... Page {progress.current} of {progress.total}
+						Syncing watch history... Page {progress.current} of {progress.total} (
+						{(progress.current * 500).toLocaleString()}+ items)
 					</p>
 					<div className="h-2 w-48 overflow-hidden rounded-full bg-surface-raised">
 						<div

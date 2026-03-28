@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Footer } from "@/components/layout/footer";
@@ -6,6 +6,7 @@ import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavBar } from "@/components/layout/nav-bar";
 import { RouteProgress } from "@/components/layout/route-progress";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
+import { SwRegister } from "@/components/layout/sw-register";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -27,6 +28,11 @@ export const metadata: Metadata = {
 		template: "%s | CineVault",
 	},
 	description: "Your personal AI-powered media theater",
+	manifest: "/manifest.json",
+};
+
+export const viewport: Viewport = {
+	themeColor: "#8B5CF6",
 };
 
 export default function RootLayout({
@@ -40,8 +46,12 @@ export default function RootLayout({
 			className={`${ibmPlexSans.variable} ${spaceGrotesk.variable}`}
 			suppressHydrationWarning
 		>
+			<head>
+				<link rel="apple-touch-icon" href="/icon-192.svg" />
+			</head>
 			<body className="min-h-screen bg-background text-text-primary font-body antialiased">
 				<ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false}>
+					<SwRegister />
 					<RouteProgress />
 					<NavBar />
 					<main className="flex-1 pb-16 md:pb-0">{children}</main>

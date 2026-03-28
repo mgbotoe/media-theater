@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "./use-auth";
+import { useSync } from "./use-sync";
 
 const STORAGE_KEY = "cinevault-list-snapshots";
 
@@ -8,6 +10,7 @@ interface ListSnapshot {
 	listId: number;
 	titleIds: string[];
 	snapshotAt: string;
+	updatedAt: number;
 }
 
 function loadSnapshots(): Record<number, ListSnapshot> {
@@ -24,14 +27,44 @@ function saveSnapshots(data: Record<number, ListSnapshot>) {
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+function mergeSnapshots(local: ListSnapshot[], remote: ListSnapshot[]): ListSnapshot[] {
+	const map = new Map<number, ListSnapshot>();
+	for (const item of local) map.set(item.listId, item);
+	for (const item of remote) {
+		const existing = map.get(item.listId);
+		if (!existing || item.updatedAt > existing.updatedAt) {
+			map.set(item.listId, item);
+		}
+	}
+	return Array.from(map.values());
+}
+
 export function useListTracking(listId: number, currentTitleIds: string[]) {
 	const [snapshots, setSnapshots] = useState<Record<number, ListSnapshot>>({});
 	const [loaded, setLoaded] = useState(false);
+	const { token, isAuthenticated } = useAuth();
 
 	useEffect(() => {
 		setSnapshots(loadSnapshots());
 		setLoaded(true);
 	}, []);
+
+	const snapshotArray = Object.values(snapshots);
+
+	const { syncStatus, triggerSync } = useSync<ListSnapshot>({
+		endpoint: "list-snapshots",
+		token,
+		localItems: snapshotArray,
+		getUpdatedAt: (item) => item.updatedAt,
+		mergeItems: mergeSnapshots,
+		onMerged: (merged) => {
+			const record: Record<number, ListSnapshot> = {};
+			for (const s of merged) record[s.listId] = s;
+			setSnapshots(record);
+			saveSnapshots(record);
+		},
+		enabled: isAuthenticated,
+	});
 
 	const previousSnapshot = snapshots[listId];
 	const previousIds = new Set(previousSnapshot?.titleIds || []);
@@ -41,6 +74,7 @@ export function useListTracking(listId: number, currentTitleIds: string[]) {
 	const isFirstVisit = !previousSnapshot;
 
 	const updateSnapshot = useCallback(() => {
+		const now = Date.now();
 		setSnapshots((prev) => {
 			const updated = {
 				...prev,
@@ -48,12 +82,14 @@ export function useListTracking(listId: number, currentTitleIds: string[]) {
 					listId,
 					titleIds: currentTitleIds,
 					snapshotAt: new Date().toISOString(),
+					updatedAt: now,
 				},
 			};
 			saveSnapshots(updated);
 			return updated;
 		});
-	}, [listId, currentTitleIds]);
+		triggerSync();
+	}, [listId, currentTitleIds, triggerSync]);
 
 	// Auto-snapshot on first visit
 	useEffect(() => {
@@ -64,6 +100,7 @@ export function useListTracking(listId: number, currentTitleIds: string[]) {
 
 	return {
 		loaded,
+		syncStatus,
 		newTitleIds: new Set(newTitleIds),
 		newCount,
 		isFirstVisit,

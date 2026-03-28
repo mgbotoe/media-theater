@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BecauseYouWatched } from "@/components/media/because-you-watched";
 import { CommunityPicks } from "@/components/media/community-picks";
+import { FilteredPosterRow } from "@/components/media/filtered-poster-row";
 import { PosterRow } from "@/components/media/poster-row";
 import { Badge } from "@/components/ui/badge";
 import { ScoreRing } from "@/components/ui/score-ring";
@@ -127,28 +128,71 @@ export default async function HomePage() {
 
 			{/* Content Rows */}
 			<div className="mx-auto max-w-7xl space-y-8">
+				{/* Personalized */}
 				<BecauseYouWatched />
 				<CommunityPicks />
-				<PosterRow title="Trending Movies" items={trendingCards} seeAllHref="/search?type=movie" />
-				<PosterRow title="Popular TV Shows" items={tvCards} seeAllHref="/search?type=tv" />
-				<PosterRow title="New Releases" items={newReleaseCards} seeAllHref="/search?type=movie" />
-				{criticsCards.length > 0 && <PosterRow title="Critics' Picks" items={criticsCards} />}
-				<PosterRow
+
+				{/* What's happening now */}
+				<FilteredPosterRow
+					title="Trending Movies"
+					items={trendingCards}
+					seeAllHref="/search?type=movie"
+				/>
+				<FilteredPosterRow
+					title="Popular TV Shows"
+					items={tvCards}
+					seeAllHref="/search?type=tv"
+				/>
+				<FilteredPosterRow
+					title="New Releases"
+					items={newReleaseCards}
+					seeAllHref="/search?type=movie"
+				/>
+
+				{/* Quality picks */}
+				<FilteredPosterRow
+					title="Top Rated Movies"
+					items={topMovieCards}
+					seeAllHref="/search?type=movie"
+				/>
+				<FilteredPosterRow
+					title="Top Rated TV"
+					items={topTvCards}
+					seeAllHref="/search?type=tv"
+				/>
+				<FilteredPosterRow title="Critics' Picks" items={criticsCards} />
+
+				{/* Genre rows */}
+				<FilteredPosterRow
 					title="Action & Thriller"
 					items={actionCards}
 					seeAllHref="/search?type=movie&genre=28"
 				/>
-				<PosterRow
+				<FilteredPosterRow
 					title="Sci-Fi & Fantasy"
 					items={sciFiCards}
 					seeAllHref="/search?type=movie&genre=878"
 				/>
-				<PosterRow title="Top Rated Movies" items={topMovieCards} seeAllHref="/search?type=movie" />
-				<PosterRow title="Top Rated TV" items={topTvCards} seeAllHref="/search?type=tv" />
-				<PosterRow title="Drama" items={dramaCards} seeAllHref="/search?type=movie&genre=18" />
-				<PosterRow title="Animation & Anime" items={animeCards} seeAllHref="/search?type=tv" />
-				{hiddenGemCards.length > 0 && <PosterRow title="Hidden Gems" items={hiddenGemCards} />}
-				<PosterRow title="Coming Soon" items={upcomingCards} />
+				<FilteredPosterRow
+					title="Drama"
+					items={dramaCards}
+					seeAllHref="/search?type=movie&genre=18"
+				/>
+				<FilteredPosterRow
+					title="Animation & Anime"
+					items={animeCards}
+					seeAllHref="/search?type=tv"
+				/>
+
+				{/* Discovery */}
+				<FilteredPosterRow title="Hidden Gems" items={hiddenGemCards} />
+
+				{/* Forward-looking */}
+				<FilteredPosterRow
+					title="Coming Soon"
+					items={upcomingCards}
+					minItems={1}
+				/>
 			</div>
 		</div>
 	);

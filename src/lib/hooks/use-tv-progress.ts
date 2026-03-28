@@ -1,11 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "./use-auth";
+import { useSync } from "./use-sync";
 
 export interface WatchedEpisode {
 	seasonNumber: number;
 	episodeNumber: number;
 	watchedAt: string;
+	updatedAt: number;
+	deletedAt: number | null;
 }
 
 export interface TvProgress {
@@ -29,68 +33,166 @@ function saveProgress(data: Record<string, TvProgress>) {
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+interface FlatEpisode {
+	showId: string;
+	seasonNumber: number;
+	episodeNumber: number;
+	watchedAt: string;
+	updatedAt: number;
+	deletedAt: number | null;
+}
+
+function flattenProgress(data: Record<string, TvProgress>): FlatEpisode[] {
+	return Object.values(data).flatMap((show) =>
+		show.episodes.map((ep) => ({
+			showId: show.showId,
+			seasonNumber: ep.seasonNumber,
+			episodeNumber: ep.episodeNumber,
+			watchedAt: ep.watchedAt,
+			updatedAt: ep.updatedAt ?? Date.now(),
+			deletedAt: ep.deletedAt ?? null,
+		})),
+	);
+}
+
+function unflattenProgress(items: FlatEpisode[]): Record<string, TvProgress> {
+	const result: Record<string, TvProgress> = {};
+	for (const item of items) {
+		if (!result[item.showId]) {
+			result[item.showId] = { showId: item.showId, episodes: [] };
+		}
+		result[item.showId].episodes.push({
+			seasonNumber: item.seasonNumber,
+			episodeNumber: item.episodeNumber,
+			watchedAt: item.watchedAt,
+			updatedAt: item.updatedAt,
+			deletedAt: item.deletedAt,
+		});
+	}
+	return result;
+}
+
+function mergeFlat(local: FlatEpisode[], remote: FlatEpisode[]): FlatEpisode[] {
+	const key = (e: FlatEpisode) => `${e.showId}-S${e.seasonNumber}E${e.episodeNumber}`;
+	const map = new Map<string, FlatEpisode>();
+	for (const item of local) map.set(key(item), item);
+	for (const item of remote) {
+		const k = key(item);
+		const existing = map.get(k);
+		if (!existing || item.updatedAt > existing.updatedAt) {
+			map.set(k, item);
+		}
+	}
+	return Array.from(map.values());
+}
+
 export function useTvProgress(showId: string) {
 	const [progress, setProgress] = useState<Record<string, TvProgress>>({});
 	const [loaded, setLoaded] = useState(false);
+	const { token, isAuthenticated } = useAuth();
 
 	useEffect(() => {
 		setProgress(loadProgress());
 		setLoaded(true);
 	}, []);
 
+	const flatItems = flattenProgress(progress);
+
+	const { syncStatus, triggerSync } = useSync<FlatEpisode>({
+		endpoint: "tv-progress",
+		token,
+		localItems: flatItems,
+		getUpdatedAt: (item) => item.updatedAt,
+		mergeItems: mergeFlat,
+		onMerged: (merged) => {
+			const unflat = unflattenProgress(merged);
+			setProgress(unflat);
+			saveProgress(unflat);
+		},
+		enabled: isAuthenticated,
+	});
+
 	const showProgress = progress[showId];
-	const watchedEpisodes = showProgress?.episodes || [];
+	const activeEpisodes = (showProgress?.episodes || []).filter((e) => !e.deletedAt);
 
 	const isEpisodeWatched = useCallback(
 		(seasonNumber: number, episodeNumber: number) =>
-			watchedEpisodes.some(
+			activeEpisodes.some(
 				(e) => e.seasonNumber === seasonNumber && e.episodeNumber === episodeNumber,
 			),
-		[watchedEpisodes],
+		[activeEpisodes],
 	);
 
 	const toggleEpisode = useCallback(
 		(seasonNumber: number, episodeNumber: number) => {
+			const now = Date.now();
 			setProgress((prev) => {
 				const current = prev[showId]?.episodes || [];
-				const exists = current.some(
-					(e) => e.seasonNumber === seasonNumber && e.episodeNumber === episodeNumber,
+				const existing = current.find(
+					(e) =>
+						e.seasonNumber === seasonNumber && e.episodeNumber === episodeNumber && !e.deletedAt,
 				);
-				const updated = exists
-					? current.filter(
+
+				let updatedEpisodes: WatchedEpisode[];
+				if (existing) {
+					updatedEpisodes = current.map((e) =>
+						e.seasonNumber === seasonNumber && e.episodeNumber === episodeNumber
+							? { ...e, deletedAt: now, updatedAt: now }
+							: e,
+					);
+				} else {
+					updatedEpisodes = [
+						...current.filter(
 							(e) => !(e.seasonNumber === seasonNumber && e.episodeNumber === episodeNumber),
-						)
-					: [...current, { seasonNumber, episodeNumber, watchedAt: new Date().toISOString() }];
+						),
+						{
+							seasonNumber,
+							episodeNumber,
+							watchedAt: new Date().toISOString(),
+							updatedAt: now,
+							deletedAt: null,
+						},
+					];
+				}
 
 				const newProgress = {
 					...prev,
-					[showId]: { showId, episodes: updated },
+					[showId]: { showId, episodes: updatedEpisodes },
 				};
 				saveProgress(newProgress);
 				return newProgress;
 			});
+			triggerSync();
 		},
-		[showId],
+		[showId, triggerSync],
 	);
 
 	const getSeasonProgress = useCallback(
 		(seasonNumber: number, totalEpisodes: number) => {
-			const watched = watchedEpisodes.filter((e) => e.seasonNumber === seasonNumber).length;
+			const watched = activeEpisodes.filter((e) => e.seasonNumber === seasonNumber).length;
 			return {
 				watched,
 				total: totalEpisodes,
 				percent: totalEpisodes > 0 ? (watched / totalEpisodes) * 100 : 0,
 			};
 		},
-		[watchedEpisodes],
+		[activeEpisodes],
 	);
 
 	const getNextEpisode = useCallback(
-		(seasons: { seasonNumber: number; episodes: { episodeNumber: number }[] }[]) => {
+		(
+			seasons: {
+				seasonNumber: number;
+				episodes: { episodeNumber: number }[];
+			}[],
+		) => {
 			for (const season of seasons) {
 				for (const ep of season.episodes) {
 					if (!isEpisodeWatched(season.seasonNumber, ep.episodeNumber)) {
-						return { seasonNumber: season.seasonNumber, episodeNumber: ep.episodeNumber };
+						return {
+							seasonNumber: season.seasonNumber,
+							episodeNumber: ep.episodeNumber,
+						};
 					}
 				}
 			}
@@ -101,7 +203,8 @@ export function useTvProgress(showId: string) {
 
 	return {
 		loaded,
-		watchedEpisodes,
+		syncStatus,
+		watchedEpisodes: activeEpisodes,
 		isEpisodeWatched,
 		toggleEpisode,
 		getSeasonProgress,

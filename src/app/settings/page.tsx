@@ -1,5 +1,7 @@
 import { Settings } from "lucide-react";
 import type { Metadata } from "next";
+import { DataExport } from "./data-export";
+import { SyncStatus } from "./sync-status";
 import { TraktImport } from "./trakt-import";
 
 export const metadata: Metadata = {
@@ -17,6 +19,8 @@ export default function SettingsPage() {
 
 			<div className="space-y-8">
 				<TraktImport />
+				<SyncStatus />
+				<DataExport />
 			</div>
 		</div>
 	);

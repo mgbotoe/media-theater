@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "./use-auth";
+import { useSync } from "./use-sync";
 
 export interface DiaryEntry {
 	id: string;
@@ -12,6 +14,8 @@ export interface DiaryEntry {
 	watchedAt: string;
 	rating: string;
 	notes: string;
+	updatedAt: number;
+	deletedAt: number | null;
 }
 
 const STORAGE_KEY = "cinevault-diary";
@@ -30,57 +34,117 @@ function saveEntries(entries: DiaryEntry[]) {
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
 }
 
+function mergeByUpdatedAt(local: DiaryEntry[], remote: DiaryEntry[]): DiaryEntry[] {
+	const map = new Map<string, DiaryEntry>();
+	for (const item of local) map.set(item.id, item);
+	for (const item of remote) {
+		const existing = map.get(item.id);
+		if (!existing || item.updatedAt > existing.updatedAt) {
+			map.set(item.id, item);
+		}
+	}
+	return Array.from(map.values()).sort(
+		(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
+	);
+}
+
 export function useDiary() {
 	const [entries, setEntries] = useState<DiaryEntry[]>([]);
 	const [loaded, setLoaded] = useState(false);
+	const { token, isAuthenticated } = useAuth();
 
 	useEffect(() => {
 		setEntries(loadEntries());
 		setLoaded(true);
 	}, []);
 
-	const addEntry = useCallback((entry: Omit<DiaryEntry, "id">) => {
-		const newEntry: DiaryEntry = {
-			...entry,
-			id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-		};
-		setEntries((prev) => {
-			const updated = [newEntry, ...prev];
-			saveEntries(updated);
-			return updated;
-		});
-		return newEntry;
-	}, []);
+	const { syncStatus, triggerSync } = useSync<DiaryEntry>({
+		endpoint: "diary",
+		token,
+		localItems: entries,
+		getUpdatedAt: (item) => item.updatedAt,
+		mergeItems: mergeByUpdatedAt,
+		onMerged: (merged) => {
+			setEntries(merged);
+			saveEntries(merged);
+		},
+		enabled: isAuthenticated,
+	});
 
-	const removeEntry = useCallback((id: string) => {
-		setEntries((prev) => {
-			const updated = prev.filter((e) => e.id !== id);
-			saveEntries(updated);
-			return updated;
-		});
-	}, []);
-
-	const getEntryForTitle = useCallback(
-		(titleId: string) => entries.find((e) => e.titleId === titleId) ?? null,
-		[entries],
+	const addEntry = useCallback(
+		(entry: Omit<DiaryEntry, "id" | "updatedAt" | "deletedAt">) => {
+			const now = Date.now();
+			const newEntry: DiaryEntry = {
+				...entry,
+				id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+				updatedAt: now,
+				deletedAt: null,
+			};
+			setEntries((prev) => {
+				const updated = [newEntry, ...prev];
+				saveEntries(updated);
+				return updated;
+			});
+			triggerSync();
+			return newEntry;
+		},
+		[triggerSync],
 	);
 
-	const importEntries = useCallback((newEntries: Omit<DiaryEntry, "id">[]) => {
-		setEntries((prev) => {
-			const existingKeys = new Set(prev.map((e) => `${e.titleId}-${e.watchedAt}`));
-			const deduped = newEntries
-				.filter((e) => !existingKeys.has(`${e.titleId}-${e.watchedAt}`))
-				.map((e) => ({
-					...e,
-					id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-				}));
-			const updated = [...deduped, ...prev].sort(
-				(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
-			);
-			saveEntries(updated);
-			return updated;
-		});
-	}, []);
+	const removeEntry = useCallback(
+		(id: string) => {
+			const now = Date.now();
+			setEntries((prev) => {
+				const updated = prev.map((e) =>
+					e.id === id ? { ...e, deletedAt: now, updatedAt: now } : e,
+				);
+				saveEntries(updated);
+				return updated;
+			});
+			triggerSync();
+		},
+		[triggerSync],
+	);
 
-	return { entries, loaded, addEntry, removeEntry, getEntryForTitle, importEntries };
+	const activeEntries = entries.filter((e) => !e.deletedAt);
+
+	const getEntryForTitle = useCallback(
+		(titleId: string) => activeEntries.find((e) => e.titleId === titleId) ?? null,
+		[activeEntries],
+	);
+
+	const importEntries = useCallback(
+		(newEntries: Omit<DiaryEntry, "id" | "updatedAt" | "deletedAt">[]) => {
+			const now = Date.now();
+			setEntries((prev) => {
+				const active = prev.filter((e) => !e.deletedAt);
+				const existingKeys = new Set(active.map((e) => `${e.titleId}-${e.watchedAt}`));
+				const deduped = newEntries
+					.filter((e) => !existingKeys.has(`${e.titleId}-${e.watchedAt}`))
+					.map((e, i) => ({
+						...e,
+						id: `${now + i}-${Math.random().toString(36).slice(2, 8)}`,
+						updatedAt: now,
+						deletedAt: null,
+					}));
+				const updated = [...deduped, ...prev].sort(
+					(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
+				);
+				saveEntries(updated);
+				return updated;
+			});
+			triggerSync();
+		},
+		[triggerSync],
+	);
+
+	return {
+		entries: activeEntries,
+		loaded,
+		syncStatus,
+		addEntry,
+		removeEntry,
+		getEntryForTitle,
+		importEntries,
+	};
 }

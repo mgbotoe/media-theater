@@ -5,8 +5,8 @@ import { AiSummary } from "@/components/media/ai-summary";
 import { BackdropHero } from "@/components/media/backdrop-hero";
 import { CastList } from "@/components/media/cast-list";
 import { DiaryForm } from "@/components/media/diary-form";
+import { FilteredPosterRow } from "@/components/media/filtered-poster-row";
 import { PosterFallback } from "@/components/media/poster-fallback";
-import { PosterRow } from "@/components/media/poster-row";
 import { RatingBadge } from "@/components/media/rating-badge";
 import { StreamingBadges } from "@/components/media/streaming-badge";
 import { TrailerEmbed } from "@/components/media/trailer-embed";
@@ -221,7 +221,7 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 				{/* Similar Titles */}
 				{similarCards.length > 0 && (
-					<PosterRow title="You Might Also Like" items={similarCards} className="mt-8" />
+					<FilteredPosterRow title="You Might Also Like" items={similarCards} className="mt-8" />
 				)}
 
 				{/* Details */}

@@ -58,6 +58,66 @@ export async function exchangeTraktCode(
 	return (await res.json()) as TraktOAuthToken;
 }
 
+export interface TraktUserProfile {
+	id: number;
+	username: string;
+}
+
+export async function getTraktUserProfile(accessToken: string): Promise<TraktUserProfile> {
+	const res = await fetch(`${TRAKT_BASE}/users/me`, {
+		headers: {
+			"Content-Type": "application/json",
+			"User-Agent": "CineVault/1.0",
+			Authorization: `Bearer ${accessToken}`,
+			"trakt-api-version": "2",
+			"trakt-api-key": getClientId(),
+		},
+	});
+
+	if (!res.ok) {
+		throw new Error(`Trakt user profile error: ${res.status}`);
+	}
+
+	const data = (await res.json()) as {
+		ids: { slug: string; trakt?: number };
+		username: string;
+	};
+	return {
+		id: data.ids?.trakt ?? 0,
+		username: data.username,
+	};
+}
+
+export async function refreshTraktToken(refreshToken: string): Promise<TraktOAuthToken> {
+	const res = await fetch(`${TRAKT_BASE}/oauth/token`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			"User-Agent": "CineVault/1.0",
+			"trakt-api-version": "2",
+			"trakt-api-key": getClientId(),
+		},
+		body: JSON.stringify({
+			refresh_token: refreshToken,
+			client_id: getClientId(),
+			client_secret: getClientSecret(),
+			redirect_uri: "http://localhost:3000/api/trakt/callback",
+			grant_type: "refresh_token",
+		}),
+	});
+
+	if (!res.ok) {
+		const errorBody = await res.text();
+		console.error("Trakt token refresh failed:", {
+			status: res.status,
+			body: errorBody,
+		});
+		throw new Error(`Trakt refresh error: ${res.status} — ${errorBody}`);
+	}
+
+	return (await res.json()) as TraktOAuthToken;
+}
+
 export async function getTraktHistory(
 	accessToken: string,
 	page: number = 1,

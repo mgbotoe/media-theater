@@ -1,0 +1,48 @@
+import type { TvProgress, WatchedEpisode } from "./use-tv-progress";
+
+const STORAGE_KEY = "cinevault-tv-progress";
+
+interface EpisodeImport {
+	showId: string;
+	seasonNumber: number;
+	episodeNumber: number;
+	watchedAt: string;
+}
+
+export function importTvProgress(episodes: EpisodeImport[]) {
+	if (typeof window === "undefined" || episodes.length === 0) return;
+
+	let existing: Record<string, TvProgress> = {};
+	try {
+		const raw = localStorage.getItem(STORAGE_KEY);
+		if (raw) existing = JSON.parse(raw) as Record<string, TvProgress>;
+	} catch {
+		existing = {};
+	}
+
+	const now = Date.now();
+
+	for (const ep of episodes) {
+		if (!existing[ep.showId]) {
+			existing[ep.showId] = { showId: ep.showId, episodes: [] };
+		}
+
+		const show = existing[ep.showId];
+		const alreadyTracked = show.episodes.some(
+			(e) =>
+				e.seasonNumber === ep.seasonNumber && e.episodeNumber === ep.episodeNumber && !e.deletedAt,
+		);
+
+		if (!alreadyTracked) {
+			show.episodes.push({
+				seasonNumber: ep.seasonNumber,
+				episodeNumber: ep.episodeNumber,
+				watchedAt: ep.watchedAt,
+				updatedAt: now,
+				deletedAt: null,
+			} as WatchedEpisode);
+		}
+	}
+
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+}

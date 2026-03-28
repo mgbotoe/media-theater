@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { MediaCard } from "@/types/media";
 import { FavoriteButton } from "./favorite-button";
 import { PosterFallback } from "./poster-fallback";
+import { WatchedBadge } from "./watched-badge";
 
 interface PosterCardProps {
 	media: MediaCard;
@@ -45,6 +46,9 @@ export function PosterCard({
 						<ScoreBadge score={media.score} />
 					</div>
 				)}
+
+				{/* Watched indicator */}
+				<WatchedBadge titleId={media.id} mediaType={media.mediaType} />
 
 				{/* Media type indicator + favorite */}
 				<div className="absolute top-2 right-2 flex items-center gap-1">

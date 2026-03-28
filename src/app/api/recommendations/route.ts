@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 				: await getTvRecommendations(parsed.tmdbId);
 
 		const cards: MediaCard[] = data.results
-			.slice(0, 10)
+			.slice(0, 20)
 			.map((item) =>
 				parsed.type === "movie"
 					? movieToCard(item as import("@/types/tmdb").TmdbMovieListItem)
