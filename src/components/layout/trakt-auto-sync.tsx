@@ -80,9 +80,7 @@ export function TraktAutoSync() {
 		async function autoSync() {
 			try {
 				// Use last sync time as start_at to only fetch new items
-				const startAt = lastSyncTime > 0
-					? new Date(lastSyncTime).toISOString()
-					: undefined;
+				const startAt = lastSyncTime > 0 ? new Date(lastSyncTime).toISOString() : undefined;
 
 				let page = 1;
 				let totalPages = 1;
@@ -119,12 +117,7 @@ export function TraktAutoSync() {
 
 					// Import TV episode progress
 					const episodeBatch = data.items
-						.filter(
-							(item) =>
-								item.type === "episode" &&
-								item.show?.ids.tmdb &&
-								item.episode,
-						)
+						.filter((item) => item.type === "episode" && item.show?.ids.tmdb && item.episode)
 						.map((item) => ({
 							showId: slugify("tv", item.show!.ids.tmdb!),
 							seasonNumber: item.episode!.season,
@@ -141,9 +134,7 @@ export function TraktAutoSync() {
 				localStorage.setItem(LAST_SYNC_KEY, String(Date.now()));
 
 				if (totalImported > 0) {
-					console.log(
-						`[TraktAutoSync] Imported ${totalImported} new titles`,
-					);
+					console.log(`[TraktAutoSync] Imported ${totalImported} new titles`);
 				}
 			} catch (error) {
 				console.error("[TraktAutoSync] Error:", error);
