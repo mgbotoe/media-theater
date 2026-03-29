@@ -206,6 +206,23 @@ export interface TmdbEpisode {
 	runtime: number | null;
 }
 
+/** TMDB video (trailer, teaser, etc.) */
+export interface TmdbVideo {
+	id: string;
+	key: string;
+	name: string;
+	site: string;
+	type: string;
+	official: boolean;
+	published_at: string;
+}
+
+/** TMDB videos response */
+export interface TmdbVideosResponse {
+	id: number;
+	results: TmdbVideo[];
+}
+
 /** TMDB "on the air" TV shows (airing in next 7 days) */
 export interface TmdbOnTheAirResponse {
 	page: number;

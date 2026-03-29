@@ -211,6 +211,14 @@ export async function getPersonCombinedCredits(
 	return fetchTmdb(`/person/${id}/combined_credits`, undefined, 86400);
 }
 
+/** Get videos (trailers, teasers, etc.) for a title */
+export async function getTitleVideos(
+	type: "movie" | "tv",
+	id: number,
+): Promise<import("@/types/tmdb").TmdbVideosResponse> {
+	return fetchTmdb(`/${type}/${id}/videos`, undefined, 86400);
+}
+
 /** Get watch providers for a movie */
 export async function getMovieWatchProviders(id: number): Promise<TmdbWatchProvidersResponse> {
 	return fetchTmdb(`/movie/${id}/watch/providers`, undefined, 86400);

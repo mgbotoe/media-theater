@@ -2,6 +2,7 @@
 
 import { Download, Upload } from "lucide-react";
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/hooks/use-auth";
 
 export function DataExport() {
@@ -115,23 +116,14 @@ export function DataExport() {
 		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
 			<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">Data Management</h2>
 			<div className="flex flex-wrap gap-3">
-				<button
-					type="button"
-					onClick={handleExport}
-					disabled={exporting}
-					className="inline-flex items-center gap-2 rounded-[10px] bg-accent-purple/10 px-5 py-2.5 text-[13px] font-semibold text-accent-purple transition-all duration-200 hover:bg-accent-purple/20 disabled:opacity-50"
-				>
+				<Button variant="purple" onClick={handleExport} disabled={exporting}>
 					<Download className="h-4 w-4" />
 					{exporting ? "Exporting..." : "Export All Data"}
-				</button>
-				<button
-					type="button"
-					onClick={() => fileInputRef.current?.click()}
-					className="inline-flex items-center gap-2 rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-5 py-2.5 text-[13px] font-semibold text-text-primary transition-all duration-200 hover:bg-white/10"
-				>
+				</Button>
+				<Button variant="outline" onClick={() => fileInputRef.current?.click()}>
 					<Upload className="h-4 w-4" />
 					Import Data
-				</button>
+				</Button>
 				<input
 					ref={fileInputRef}
 					type="file"

@@ -2,6 +2,7 @@
 
 import { Cloud, Database, RefreshCw, User } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/hooks/use-auth";
 
 interface TursoCounts {
@@ -97,22 +98,13 @@ export function SyncStatus() {
 
 				{/* Action buttons */}
 				<div className="flex flex-wrap gap-2">
-					<button
-						type="button"
-						onClick={fetchCounts}
-						disabled={checking}
-						className="inline-flex items-center gap-2 rounded-[10px] bg-accent-teal/10 px-4 py-2 text-[13px] font-semibold text-accent-teal transition-all duration-200 hover:bg-accent-teal/20 disabled:opacity-50"
-					>
+					<Button variant="teal" size="sm" onClick={fetchCounts} disabled={checking}>
 						<RefreshCw className={`h-3.5 w-3.5 ${checking ? "animate-spin" : ""}`} />
 						{checking ? "Checking..." : "Refresh Counts"}
-					</button>
-					<button
-						type="button"
-						onClick={logout}
-						className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:text-accent-red"
-					>
+					</Button>
+					<Button variant="ghost-danger" size="sm" onClick={logout}>
 						Disconnect
-					</button>
+					</Button>
 				</div>
 			</div>
 		</section>

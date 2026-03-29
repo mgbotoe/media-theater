@@ -12,6 +12,17 @@ import { useDebounce } from "@/lib/hooks/use-debounce";
 import type { MediaCard } from "@/types/media";
 import { SearchFilterBar, type SearchFilters } from "./search-filters";
 
+const SEARCH_PLACEHOLDERS = [
+	"Search for 'Inception'...",
+	"Search for 'Breaking Bad'...",
+	"Search for 'The Godfather'...",
+	"Search for 'Stranger Things'...",
+	"Search for 'Parasite'...",
+	"Search for 'The Office'...",
+	"Search for 'Interstellar'...",
+	"Search for 'Succession'...",
+];
+
 export function SearchClient() {
 	const [query, setQuery] = useState("");
 	const [filters, setFilters] = useState<SearchFilters>({
@@ -32,6 +43,17 @@ export function SearchClient() {
 	const debouncedQuery = useDebounce(query, 400);
 	const abortControllerRef = useRef<AbortController | null>(null);
 	const prevFiltersRef = useRef({ query: "", ...filters });
+
+	// Cycling placeholder suggestions
+	const [placeholderIdx, setPlaceholderIdx] = useState(0);
+
+	useEffect(() => {
+		if (query) return;
+		const interval = setInterval(() => {
+			setPlaceholderIdx((i) => (i + 1) % SEARCH_PLACEHOLDERS.length);
+		}, 3000);
+		return () => clearInterval(interval);
+	}, [query]);
 
 	useEffect(() => {
 		const filtersChanged =
@@ -111,7 +133,7 @@ export function SearchClient() {
 					type="text"
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
-					placeholder="Search movies and TV shows..."
+					placeholder={query ? "" : SEARCH_PLACEHOLDERS[placeholderIdx]}
 					className="h-14 w-full rounded-2xl border border-white/[0.06] bg-[rgba(18,18,38,0.55)] pl-14 pr-14 text-base text-text-primary backdrop-blur-[24px] placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_20px_var(--accent-purple-glow)]"
 				/>
 				{query && (

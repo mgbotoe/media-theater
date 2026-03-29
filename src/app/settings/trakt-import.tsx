@@ -2,7 +2,7 @@
 
 import { Check, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-
+import { Button } from "@/components/ui/button";
 import { useTvProgressContext } from "@/lib/hooks/tv-progress-context";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useDiary } from "@/lib/hooks/use-diary";
@@ -122,8 +122,7 @@ export function TraktImport() {
 				setProgress({ current: page, total: totalPages });
 
 				// Import diary entries (with IMDB→TMDB fallback)
-				const { entries: batch, resolvedImdbMap } =
-					await convertTraktWithFallback(data.items);
+				const { entries: batch, resolvedImdbMap } = await convertTraktWithFallback(data.items);
 				if (batch.length > 0) {
 					importEntries(batch);
 					totalImported += batch.length;
@@ -139,8 +138,7 @@ export function TraktImport() {
 						);
 					})
 					.map((item) => {
-						const tmdbId =
-							item.show!.ids.tmdb ?? resolvedImdbMap.get(item.show!.ids.imdb!)!;
+						const tmdbId = item.show!.ids.tmdb ?? resolvedImdbMap.get(item.show!.ids.imdb!)!;
 						return {
 							showId: slugify("tv", tmdbId),
 							seasonNumber: item.episode!.season,
@@ -196,32 +194,24 @@ export function TraktImport() {
 								Trakt account connected
 							</div>
 							<div className="flex gap-2">
-								<button
-									type="button"
-									onClick={syncHistory}
-									className="inline-flex items-center gap-2 rounded-[10px] bg-accent-teal/10 px-4 py-2 text-[13px] font-semibold text-accent-teal transition-all duration-200 hover:bg-accent-teal/20"
-								>
+								<Button variant="teal" size="sm" onClick={syncHistory}>
 									<RefreshCw className="h-3.5 w-3.5" />
 									Sync Now
-								</button>
-								<button
-									type="button"
-									onClick={disconnect}
-									className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:text-accent-red"
-								>
+								</Button>
+								<Button variant="ghost-danger" size="sm" onClick={disconnect}>
 									Disconnect
-								</button>
+								</Button>
 							</div>
 						</div>
 					) : (
-						<button
-							type="button"
+						<Button
+							variant="primary"
 							onClick={startConnect}
-							className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_var(--accent-red-glow)]"
+							className="shadow-[0_4px_16px_var(--accent-red-glow)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_var(--accent-red-glow)]"
 						>
 							<ExternalLink className="h-3.5 w-3.5" />
 							Connect Trakt Account
-						</button>
+						</Button>
 					)}
 				</div>
 			)}
@@ -255,21 +245,13 @@ export function TraktImport() {
 					</p>
 					<p className="text-xs text-text-muted">Duplicates were automatically skipped.</p>
 					<div className="flex justify-center gap-2">
-						<button
-							type="button"
-							onClick={() => setStep("connect")}
-							className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:bg-white/10"
-						>
+						<Button variant="outline" size="sm" onClick={() => setStep("connect")}>
 							Done
-						</button>
-						<button
-							type="button"
-							onClick={syncHistory}
-							className="inline-flex items-center gap-2 rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:bg-white/10"
-						>
+						</Button>
+						<Button variant="outline" size="sm" onClick={syncHistory}>
 							<RefreshCw className="h-3.5 w-3.5" />
 							Sync Again
-						</button>
+						</Button>
 					</div>
 				</div>
 			)}

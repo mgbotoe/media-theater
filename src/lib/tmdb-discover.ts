@@ -8,6 +8,8 @@ export async function discoverMovies(
 		sortBy?: string;
 		withGenres?: string;
 		primaryReleaseYear?: number;
+		releaseDateGte?: string;
+		releaseDateLte?: string;
 		voteAverageGte?: number;
 		voteCountGte?: number;
 		voteCountLte?: number;
@@ -24,6 +26,8 @@ export async function discoverMovies(
 	if (filters.sortBy) params.sort_by = filters.sortBy;
 	if (filters.withGenres) params.with_genres = filters.withGenres;
 	if (filters.primaryReleaseYear) params.primary_release_year = String(filters.primaryReleaseYear);
+	if (filters.releaseDateGte) params["primary_release_date.gte"] = filters.releaseDateGte;
+	if (filters.releaseDateLte) params["primary_release_date.lte"] = filters.releaseDateLte;
 	if (filters.voteAverageGte) params["vote_average.gte"] = String(filters.voteAverageGte);
 	if (filters.voteCountGte) params["vote_count.gte"] = String(filters.voteCountGte);
 	if (filters.voteCountLte) params["vote_count.lte"] = String(filters.voteCountLte);
@@ -43,6 +47,8 @@ export async function discoverTv(
 		sortBy?: string;
 		withGenres?: string;
 		firstAirDateYear?: number;
+		airDateGte?: string;
+		airDateLte?: string;
 		voteAverageGte?: number;
 		voteCountGte?: number;
 		voteCountLte?: number;
@@ -57,6 +63,8 @@ export async function discoverTv(
 	if (filters.sortBy) params.sort_by = filters.sortBy;
 	if (filters.withGenres) params.with_genres = filters.withGenres;
 	if (filters.firstAirDateYear) params.first_air_date_year = String(filters.firstAirDateYear);
+	if (filters.airDateGte) params["first_air_date.gte"] = filters.airDateGte;
+	if (filters.airDateLte) params["first_air_date.lte"] = filters.airDateLte;
 	if (filters.voteAverageGte) params["vote_average.gte"] = String(filters.voteAverageGte);
 	if (filters.voteCountGte) params["vote_count.gte"] = String(filters.voteCountGte);
 	if (filters.voteCountLte) params["vote_count.lte"] = String(filters.voteCountLte);

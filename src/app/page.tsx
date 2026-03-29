@@ -18,19 +18,40 @@ import {
 	getTrendingMovies,
 	getTrendingTv,
 } from "@/lib/tmdb";
-import { discoverMovies } from "@/lib/tmdb-discover";
+import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-	const [trendingMovies, trendingTv, nowPlaying, actionMovies, boxOffice] = await Promise.all([
+	// Date range for "New This Week" — last 7 days
+	const today = new Date();
+	const weekAgo = new Date(today);
+	weekAgo.setDate(weekAgo.getDate() - 7);
+	const toDateStr = today.toISOString().slice(0, 10);
+	const fromDateStr = weekAgo.toISOString().slice(0, 10);
+
+	const [
+		trendingMovies,
+		trendingTv,
+		nowPlaying,
+		actionMovies,
+		boxOffice,
+		newThisWeekMovies,
+		newThisWeekTv,
+	] = await Promise.all([
 		getTrendingMovies("week"),
 		getTrendingTv("week"),
 		getNowPlayingMovies(),
 		discoverMovies({ withGenres: "28", sortBy: "popularity.desc" }),
 		getTraktBoxOffice().catch(() => []),
+		discoverMovies({
+			releaseDateGte: fromDateStr,
+			releaseDateLte: toDateStr,
+			sortBy: "popularity.desc",
+		}),
+		discoverTv({ airDateGte: fromDateStr, airDateLte: toDateStr, sortBy: "popularity.desc" }),
 	]);
 
 	// Enrich all hero candidates so the client can pick the first unwatched one
@@ -75,6 +96,14 @@ export default async function HomePage() {
 	const newReleaseCards = nowPlaying.results.slice(0, 20).map(movieToCard);
 	const tvCards = trendingTv.results.slice(0, 20).map(tvToCard);
 	const actionCards = actionMovies.results.slice(0, 20).map(movieToCard);
+
+	// Merge movies + TV released this week, sorted by popularity
+	const newThisWeekCards = [
+		...newThisWeekMovies.results.map(movieToCard),
+		...newThisWeekTv.results.map(tvToCard),
+	]
+		.sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+		.slice(0, 20);
 
 	// Box office — enrich with TMDB poster data
 	const boxOfficeCards: import("@/types/media").MediaCard[] = await Promise.all(
@@ -125,6 +154,7 @@ export default async function HomePage() {
 		...topRatedThisWeek,
 		...trendingCards,
 		...newReleaseCards,
+		...newThisWeekCards,
 		...tvCards,
 		...actionCards,
 		...(featuredCard ? [featuredCard] : []),
@@ -237,6 +267,20 @@ export default async function HomePage() {
 						</div>
 					</AmbientSection>
 				</AnimateIn>
+
+				{/* ── "New This Week" — released in the last 7 days ── */}
+				{newThisWeekCards.length >= 3 && (
+					<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
+						<WatchedCardRow
+							items={newThisWeekCards}
+							minItems={3}
+							title="New This Week"
+							icon="🆕"
+							iconColor="purple"
+							seeAllHref="/search"
+						/>
+					</AnimateIn>
+				)}
 
 				{/* ── "Popular TV Shows" on section-band (watched filtered) ── */}
 				<AnimateIn>

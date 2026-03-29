@@ -4,12 +4,26 @@ import { getMediaByTmdbId } from "@/lib/mdblist";
 import {
 	getMovieCredits,
 	getMovieDetails,
+	getTitleVideos,
 	getTvCredits,
 	getTvDetails,
 	searchMulti,
 } from "@/lib/tmdb";
 import { extractYear, slugify } from "@/lib/utils";
 import type { CastMember, MediaTitle } from "@/types/media";
+
+/** Pick the best YouTube trailer URL from TMDB videos */
+function pickTrailerUrl(videos: import("@/types/tmdb").TmdbVideo[]): string | null {
+	const youtube = videos.filter((v) => v.site === "YouTube");
+	// Prefer official trailers, then teasers, then any video
+	const trailer =
+		youtube.find((v) => v.type === "Trailer" && v.official) ??
+		youtube.find((v) => v.type === "Trailer") ??
+		youtube.find((v) => v.type === "Teaser" && v.official) ??
+		youtube.find((v) => v.type === "Teaser") ??
+		youtube[0];
+	return trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null;
+}
 
 // Re-export converters for backward compatibility
 export { movieToCard, multiSearchToCard, personCreditToCard, tvToCard } from "@/lib/converters";
@@ -24,10 +38,11 @@ export const enrichTitle = cache(async function enrichTitle(
 		const cachedMdb = await getCachedMdblist(titleId);
 
 		if (type === "movie") {
-			const [movie, credits, mdblistData] = await Promise.all([
+			const [movie, credits, mdblistData, videos] = await Promise.all([
 				getMovieDetails(tmdbId),
 				getMovieCredits(tmdbId),
 				cachedMdb ? Promise.resolve(null) : getMediaByTmdbId(type, tmdbId),
+				getTitleVideos(type, tmdbId).catch(() => null),
 			]);
 			const mdb = cachedMdb ?? mdblistData;
 			if (!cachedMdb && mdblistData) {
@@ -74,7 +89,7 @@ export const enrichTitle = cache(async function enrichTitle(
 				certification: mdb?.certification || null,
 				status: movie.status,
 				language: movie.original_language,
-				trailer: mdb?.trailer || null,
+				trailer: pickTrailerUrl(videos?.results ?? []) ?? mdb?.trailer ?? null,
 				directors,
 				budget: movie.budget || null,
 				revenue: movie.revenue || null,
@@ -84,10 +99,11 @@ export const enrichTitle = cache(async function enrichTitle(
 			};
 		}
 
-		const [show, tvCredits, tvMdblistData] = await Promise.all([
+		const [show, tvCredits, tvMdblistData, tvVideos] = await Promise.all([
 			getTvDetails(tmdbId),
 			getTvCredits(tmdbId),
 			cachedMdb ? Promise.resolve(null) : getMediaByTmdbId(type, tmdbId),
+			getTitleVideos(type, tmdbId).catch(() => null),
 		]);
 		const tvMdb = cachedMdb ?? tvMdblistData;
 		if (!cachedMdb && tvMdblistData) {
@@ -134,7 +150,7 @@ export const enrichTitle = cache(async function enrichTitle(
 			certification: tvMdb?.certification || null,
 			status: show.status,
 			language: show.original_language,
-			trailer: tvMdb?.trailer || null,
+			trailer: pickTrailerUrl(tvVideos?.results ?? []) ?? tvMdb?.trailer ?? null,
 			directors: creators,
 			budget: null,
 			revenue: null,
