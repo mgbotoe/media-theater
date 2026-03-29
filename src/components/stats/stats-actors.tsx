@@ -15,12 +15,12 @@ interface ActorItem {
 export function StatsActors({ actorData }: { actorData: ActorItem[] }) {
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-12">
+			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<SectionLabel label="Your Actors" />
 				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
 					The faces you love
 				</h2>
-				<div className="mt-8 scrollbar-hide flex gap-8 overflow-x-auto pb-4">
+				<div className="mt-5 md:mt-8 scrollbar-hide flex gap-8 overflow-x-auto pb-4">
 					{actorData.map(({ name, count, profilePath, personId }, i) => {
 						const photoUrl = profilePath ? tmdbProfileUrl(profilePath, "md") : null;
 						return (

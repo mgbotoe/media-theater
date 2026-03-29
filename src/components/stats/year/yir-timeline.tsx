@@ -17,7 +17,7 @@ export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirT
 
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-12">
+			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<p className="text-[11px] font-semibold uppercase tracking-[2px]" style={{ color: accent }}>
 					Month by Month
 				</p>

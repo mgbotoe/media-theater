@@ -62,7 +62,7 @@ export default function RootLayout({
 								<TraktAutoSync />
 								<RouteProgress />
 								<NavBar />
-								<main className="flex-1 pt-14 pb-16 md:pb-0">{children}</main>
+								<main className="flex-1 pt-14 pb-14 md:pb-0">{children}</main>
 								<Footer />
 								<ScrollToTop />
 								<MobileNav />

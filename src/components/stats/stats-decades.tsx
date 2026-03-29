@@ -30,7 +30,7 @@ export function StatsDecades({ decades, accent }: StatsDecadesProps) {
 
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-12">
+			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<SectionLabel label="Through the Decades" color={accent} />
 				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
 					{personality}

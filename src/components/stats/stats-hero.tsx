@@ -24,7 +24,7 @@ export function StatsHero({
 	heroBg,
 }: StatsHeroProps) {
 	return (
-		<section className="group/hero relative flex min-h-[90vh] items-center justify-center overflow-hidden">
+		<section className="group/hero relative flex min-h-[60vh] md:min-h-[80vh] items-center justify-center overflow-hidden">
 			{heroBg && (
 				<Image
 					src={`https://image.tmdb.org/t/p/original${heroBg}`}

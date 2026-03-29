@@ -188,7 +188,7 @@ export default async function HomePage() {
 
 				{/* ── EXPANDING CARDS — "Trending Now" ── */}
 				<AnimateIn>
-					<section className="relative mt-10 overflow-hidden py-12 md:mt-12 md:py-16">
+					<section className="relative mt-8 overflow-hidden py-12 md:mt-10 md:py-16">
 						{trendingAmbient && (
 							<>
 								<div
@@ -226,7 +226,7 @@ export default async function HomePage() {
 				)}
 
 				{/* ── PERSONALIZED ── */}
-				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
+				<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
 					<HomePersonalized />
 				</AnimateIn>
 
@@ -235,7 +235,7 @@ export default async function HomePage() {
 					<AnimateIn>
 						<AmbientSection
 							posterPath={boxOfficeCards[0]?.posterPath}
-							className="mt-10 py-10 md:mt-12 md:py-12"
+							className="mt-8 py-10 md:mt-10 md:py-12"
 						>
 							<div className="mx-auto max-w-[1400px] px-4 md:px-12">
 								<WatchedCardRow
@@ -253,7 +253,7 @@ export default async function HomePage() {
 				<AnimateIn>
 					<AmbientSection
 						posterPath={newReleaseCards[0]?.posterPath}
-						className="mt-10 py-10 md:mt-12 md:py-12"
+						className="mt-8 py-10 md:mt-10 md:py-12"
 					>
 						<div className="mx-auto max-w-[1400px] px-4 md:px-12">
 							<WatchedCardRow
@@ -271,7 +271,7 @@ export default async function HomePage() {
 
 				{/* ── "New This Week" — released in the last 7 days ── */}
 				{newThisWeekCards.length >= 3 && (
-					<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
+					<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
 						<WatchedCardRow
 							items={newThisWeekCards}
 							minItems={3}
@@ -285,7 +285,7 @@ export default async function HomePage() {
 
 				{/* ── "Popular TV Shows" on section-band (watched filtered) ── */}
 				<AnimateIn>
-					<div className="section-band mt-10 md:mt-12">
+					<div className="section-band mt-8 md:mt-10">
 						<div className="mx-auto max-w-[1400px] px-4 md:px-12">
 							<WatchedCardRow
 								items={tvCards}
@@ -300,7 +300,7 @@ export default async function HomePage() {
 				</AnimateIn>
 
 				{/* ── "Action & Thriller" (watched filtered) ── */}
-				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 pb-8 md:mt-12 md:px-12">
+				<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 pb-8 md:mt-10 md:px-12">
 					<WatchedCardRow
 						items={actionCards}
 						minItems={3}

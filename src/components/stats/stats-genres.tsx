@@ -18,12 +18,12 @@ export function StatsGenres({
 }) {
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-12">
+			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<SectionLabel label="Your Genres" />
 				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
 					What draws you in
 				</h2>
-				<div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
+				<div className="mt-5 md:mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
 					{genreData.map(({ genre, count, backdropPath }, i) => {
 						const percent = Math.round((count / totalEntries) * 100);
 						return (

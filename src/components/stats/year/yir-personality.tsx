@@ -35,7 +35,7 @@ export function YirPersonality({
 
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-12">
+			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				{aiLoading ? (
 					<div className="flex flex-col items-center gap-3 py-16 text-center">
 						<Sparkles className="h-10 w-10 animate-pulse" style={{ color: accent }} />

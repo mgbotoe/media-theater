@@ -21,7 +21,7 @@ export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-12">
+			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<SectionLabel label="Hidden Gems" color={accent} />
 				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
 					You saw it before the crowd
@@ -29,7 +29,7 @@ export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 				<p className="mt-1 text-sm text-text-muted">
 					Titles you loved that critics overlooked
 				</p>
-				<div className="mt-8 scrollbar-hide flex gap-4 overflow-x-auto pb-4">
+				<div className="mt-5 md:mt-8 scrollbar-hide flex gap-4 overflow-x-auto pb-4">
 					{gems.map(({ entry, imdbScore }, i) => {
 						const poster = tmdbPosterUrl(entry.posterPath, "lg");
 						return (
