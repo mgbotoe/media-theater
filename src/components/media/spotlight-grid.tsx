@@ -40,7 +40,7 @@ function SpotCard({ media, big = false }: { media: MediaCard; big?: boolean }) {
 		>
 			{/* Image */}
 			<div
-				className={`relative w-full overflow-hidden ${big ? "aspect-auto h-full min-h-[360px]" : "aspect-[2/3]"}`}
+				className={`relative w-full overflow-hidden ${big ? "aspect-[2/3] sm:aspect-auto sm:h-full sm:min-h-[360px]" : "aspect-[2/3]"}`}
 			>
 				<div className="shimmer-skeleton absolute inset-0" />
 				{posterUrl ? (

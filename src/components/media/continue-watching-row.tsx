@@ -60,7 +60,7 @@ function ContinueCard({
 	return (
 		<Link
 			href={`/title/tv-${show.tmdbId}`}
-			className="group relative w-[320px] flex-shrink-0 sm:w-[360px]"
+			className="group relative w-[280px] flex-shrink-0 sm:w-[320px] lg:w-[360px]"
 		>
 			<div className="relative overflow-hidden rounded-xl transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.6),0_0_20px_var(--accent-purple-glow)]">
 				{/* Backdrop image */}

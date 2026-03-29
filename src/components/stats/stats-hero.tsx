@@ -54,7 +54,7 @@ export function StatsHero({
 					Your CineVault
 				</p>
 				<h1
-					className="font-heading text-6xl font-bold leading-[1] text-text-primary md:text-8xl"
+					className="font-heading text-5xl font-bold leading-[1] text-text-primary sm:text-6xl md:text-8xl"
 					style={{ animation: "fadeUp 0.8s ease-out 0.15s both" }}
 				>
 					<AnimatedCounter value={totalHours} />

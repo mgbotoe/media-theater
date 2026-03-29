@@ -20,7 +20,7 @@ export function FeaturedResult({ media }: { media: MediaCard }) {
 			className="group relative block overflow-hidden rounded-2xl"
 			style={{ animation: "fadeUp 0.5s ease-out both" }}
 		>
-			<div className="relative h-[280px] md:h-[320px]">
+			<div className="relative h-[220px] sm:h-[280px] md:h-[320px]">
 				{posterUrl && (
 					<Image
 						src={posterUrl}
