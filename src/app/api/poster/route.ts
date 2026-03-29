@@ -11,13 +11,17 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
-		const data = await fetchTmdb<{ poster_path: string | null }>(
-			`/${type}/${id}`,
-			undefined,
-			86400,
-		);
-		return NextResponse.json({ posterPath: data.poster_path });
+		const data = await fetchTmdb<{
+			poster_path: string | null;
+			title?: string;
+			name?: string;
+		}>(`/${type}/${id}`, undefined, 86400);
+
+		return NextResponse.json({
+			posterPath: data.poster_path,
+			name: data.name ?? data.title ?? null,
+		});
 	} catch {
-		return NextResponse.json({ posterPath: null });
+		return NextResponse.json({ posterPath: null, name: null });
 	}
 }
