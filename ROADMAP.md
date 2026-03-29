@@ -17,15 +17,26 @@
 - **API**: TMDB `/collection/{id}`
 - **Implemented**: Collection row on title pages showing all franchise films sorted by release date.
 
+### Stats & Year in Review Cinematic Redesign
+- **Source**: Plan Phase 6
+- **What**: Transform stats from dashboard into cinematic data storytelling. Spotify Wrapped-style Year in Review.
+- **Status**: Data fixes done (enrichment cap removed, backdrops added). Visual rebuild pending.
+- **Effort**: High.
+
+### AI Guardrails & Optimization
+- **Source**: Plan Phase 7
+- **What**: Prompt injection fixes, cost monitoring, per-IP quotas, model optimization, rate limiter upgrade.
+- **Effort**: Medium — backend-only, no visual changes.
+
 ## Priority 2 — Medium Impact
 
 ### ~~Box Office Row on Homepage~~ ✅ DONE
 - **API**: Trakt `/movies/box-office`
-- **Implemented**: "Box Office This Week" row on homepage with top 10 US box office. Reuses existing movie posters from trending/now_playing when available, fetches from TMDB for the rest.
+- **Implemented**: "Box Office This Week" row on homepage with top 10 US box office.
 
 ### Personalized Calendar (Rebuild)
 - **API**: Trakt `/calendars/my/shows`
-- **What**: Rebuild the calendar page showing upcoming episodes only for shows the user watches. Much more relevant than generic "what's airing."
+- **What**: Rebuild the calendar page showing upcoming episodes only for shows the user watches.
 - **Where**: New `/calendar` page.
 - **Effort**: High — page was deleted, needs full rebuild. Best as a standalone session.
 - **Requires**: Active Trakt connection.
@@ -38,50 +49,102 @@
 
 ### Continue Watching Row
 - **API**: Trakt `/sync/playback`
-- **What**: Shows with paused playback positions. "Continue Watching" row showing where you left off (e.g., "Breaking Bad — S2E05, 34min in").
+- **What**: Shows with paused playback positions. "Continue Watching" row showing where you left off.
 - **Where**: Homepage, near top (high-intent row).
-- **Effort**: Medium — need to map Trakt playback items to TMDB for posters/metadata. Progress bar overlay on cards.
-- **Requires**: Active Trakt connection + scrobble-capable player (or manual checkin).
-- **Note**: Value depends on whether user scrobbles from a player that reports to Trakt. Without scrobble data, this row would be empty.
+- **Effort**: Medium.
+- **Requires**: Active Trakt connection + scrobble-capable player.
 
 ### Two-Way History Sync (Push to Trakt)
 - **API**: Trakt `POST /sync/history`
-- **What**: Push diary entries logged in CineVault back to Trakt. Currently one-way (Trakt → CineVault only). Users who log watches in CineVault lose them on Trakt.
+- **What**: Push diary entries logged in CineVault back to Trakt. Currently one-way only.
 - **Where**: Settings page sync section, or automatic on diary entry creation.
-- **Effort**: Medium — need to map CineVault diary entries to Trakt's expected format (TMDB IDs, timestamps). Dedup against existing Trakt history.
+- **Effort**: Medium.
+
+### Homepage Seasonal Picks Row
+- **What**: Rotating seasonal content — holiday movies in December, horror in October, summer blockbusters in June.
+- **Where**: Homepage, as a themed row that changes monthly.
+- **Effort**: Low-Medium — curated TMDB discover queries per month/season.
+
+### Weather-Aware Recommendations
+- **What**: "It's rainy and 45°F — here's some cozy watches." Browser geolocation + weather API → feeds into homepage + watchlist AI prompts.
+- **Effort**: Medium — new API integration (OpenWeatherMap), geolocation permission UX, privacy considerations.
+- **Feeds into**: Watchlist AI sections + homepage mood suggestions.
+
+### Functional Watchlist Button (Hero + Featured Pick)
+- **What**: Hero and featured pick "Watchlist" buttons currently just link to title page. Should add to MDBList watchlist via API.
+- **API**: MDBList list management endpoints.
+- **Effort**: Medium — need to pick which list to add to, handle success/error feedback.
 
 ## Priority 3 — Nice to Have
 
 ### TMDB Videos as Primary Trailer Source
 - **API**: TMDB `/movie/{id}/videos` + `/tv/{id}/videos`
-- **What**: Replace MDBList as trailer source. TMDB has multiple videos per title (trailers, teasers, featurettes).
-- **Where**: Title detail page trailer modal.
-- **Effort**: Low — swap trailer URL source in `enrichTitle()`. Could offer video selector.
-- **Decision**: Only worth doing if MDBList trailers are frequently missing.
+- **What**: Replace MDBList as trailer source. TMDB has multiple videos per title.
+- **Effort**: Low.
 
 ### ~~Rewatch Count from Diary~~ ✅ DONE
 - **Implemented**: "Watched 3x" badge on diary form when multiple watches exist.
 
-## Known Limitations to Address
+### MDBList Aggregate Scores on Homepage Cards
+- **What**: Replace TMDB vote_average with MDBList multi-source aggregate scores on homepage cards.
+- **Effort**: Medium — requires per-title enrichment API calls at page load. Currently only title detail page has MDBList data.
 
-### Stats Enrichment Cap (50 entries) ✅ DONE
-- **Source**: CLAUDE.md Known Limitations
-- **Problem**: `/api/stats/enrich` only enriches top 50 diary entries per load. With 11k entries, stats are based on a tiny sample.
-- **Fix**: Batch enrich in background (paginate through all entries), cache results in Turso. Or use MDBList batch endpoint (`POST /{provider}/{type}` — see Parked Ideas).
-- **Effort**: Medium.
+### AI Hook on Featured Pick
+- **What**: One-liner AI-generated pitch on the Editor's Pick: "If you loved Inception, this is your next obsession."
+- **Effort**: Low-Medium — new AI call during page render, cache result.
 
-### Diary Entries Missing Backdrop Paths ✅ DONE
-- **Source**: CLAUDE.md Known Limitations
-- **Problem**: `DiaryEntry` has no `backdropPath`. Year Review uses gradient hero instead of actual backdrops.
-- **Fix**: Enrich diary entries with backdrop path during Trakt import or lazily via `/api/poster` (extend to return backdrop too).
+### Genre Quick-Scroll Pill Bar
+- **What**: Small genre pill bar on homepage that auto-scrolls to the matching genre section.
+- **Effort**: Low — anchor links + scroll behavior.
+
+### "New This Week" Row
+- **What**: Titles released in the last 7 days specifically (not just "now playing").
+- **Effort**: Low — TMDB discover with date range filter.
+
+### Score Tooltips
+- **What**: Hover a score badge to see IMDb/RT/Metacritic breakdown inline.
+- **Effort**: Low — tooltip component + existing rating data.
+
+### Search Animated Placeholder
+- **What**: Search input placeholder text cycles through suggestions ("Search for 'Inception'...", "Search for 'Breaking Bad'...").
+- **Effort**: Very low — CSS animation or interval.
+
+## Technical Debt
+
+### Light Theme Full Audit
+- **Status**: CSS tokens added (`--glass-bg`, `--card-bg`, `--nav-bg`, etc.), nav uses them. But most components still hardcode dark rgba values (`bg-[rgba(18,18,38,0.55)]`, `border-white/[0.06]`, etc.).
+- **Fix**: Replace hardcoded rgba with `var()` references or Tailwind utilities (`bg-glass-bg`, `bg-card-bg`).
+- **Effort**: Medium — systematic find/replace across all rebuilt components.
+
+### Button Component Variant Extension
+- **What**: Settings pages use inline button styles (teal accent, ghost-danger) that duplicate across files. `Button` component needs new variants.
 - **Effort**: Low.
 
+### Old PosterCard/PosterRow Cleanup
+- **What**: `PosterCard`, `PosterRow`, `FilteredPosterRow` still exist but are no longer used by rebuilt pages. Only referenced by legacy code paths.
+- **Fix**: Audit usage, delete if truly unused, or mark as deprecated.
+- **Effort**: Low.
+
+### AI Year Review Caching
+- **What**: AI-generated year review regenerates on every page visit. Should cache in Turso like watchlist AI.
+- **Effort**: Low — same pattern as `/api/ai/organize-watchlist` caching.
+
+### Diary Sync Flooding ✅ DONE
+- **Problem**: 6+ independent `useDiary()` instances each triggered `/api/sync/diary` on homepage load.
+- **Fix**: DiaryProvider context wraps the app — single shared instance.
+
+## Known Limitations — Fixed
+
+### ~~Stats Enrichment Cap (50 entries)~~ ✅ DONE
+- **Fix**: Batches all unique titles (200 per request). No artificial cap.
+
+### ~~Diary Entries Missing Backdrop Paths~~ ✅ DONE
+- **Fix**: `backdropPath` column added to enrichment cache. Auto-migration via ALTER TABLE.
+
 ### "Coming Up This Week" → Personalized Calendar (Phased)
-- **Source**: UI redesign decisions (memory)
-- **Problem**: Calendar page was deleted during nav restructure. "Coming Up This Week" row was planned for homepage but not implemented.
-- **Phase 1**: Homepage row using Trakt `/calendars/my/shows` (personalized) or TMDB `/tv/on_the_air` (generic fallback). Low-medium effort.
-- **Phase 2**: Full `/calendar` page rebuild (Priority 2 "Personalized Calendar" item). High effort, standalone session.
-- **Note**: Phase 1 feeds into Phase 2 — the API call and data mapping are reusable.
+- **Source**: UI redesign decisions
+- **Phase 1**: Homepage row using Trakt `/calendars/my/shows`. Low-medium effort.
+- **Phase 2**: Full `/calendar` page rebuild. High effort, standalone session.
 
 ## Parked Ideas (Low Priority)
 
@@ -93,12 +156,12 @@
 | Smart sync invalidation | Trakt `/sync/last-activities` | Check what changed before doing full sync |
 | RD link generation | Real-Debrid `/unrestrict/link` | Actual streaming from CineVault (legal gray area in UI) |
 | RD magnet adding | Real-Debrid `/torrents/addMagnet` | One-click "Add to RD" from Torrentio results |
-| MDBList batch enrichment | MDBList `POST /{provider}/{type}` | Fewer API calls for stats enrichment — directly solves Stats Enrichment Cap limitation above |
+| MDBList batch enrichment | MDBList `POST /{provider}/{type}` | Fewer API calls for stats enrichment |
 | MDBList list changes | MDBList `/lists/{id}/changes` | More efficient than snapshot diffing |
 | Person gallery | TMDB `/person/{id}/images` | Multiple profile photos |
 | Age ratings on cards | TMDB `/movie/{id}/release_dates`, `/tv/{id}/content_ratings` | PG/R/TV-MA badges |
 | Keywords for AI recs | TMDB `/movie/{id}/keywords` | Refine mood-based recommendations |
-| RD transcoded streaming | Real-Debrid `/streaming/transcode/{id}` | HLS/DASH streams for in-app playback (pairs with `/unrestrict/link`) |
+| RD transcoded streaming | Real-Debrid `/streaming/transcode/{id}` | HLS/DASH streams for in-app playback |
 
 ## Cleanup
 
@@ -132,3 +195,15 @@
 - [x] Homepage: merged TMDB recommendations + similar
 - [x] Watchlist: MDBList multi-source ratings on cards
 - [x] Diary form: "Watch Again" button for rewatches
+- [x] Cinematic UI overhaul: homepage, title detail, search, mood, watchlist, person, settings
+- [x] RD availability fix (loosened Torrentio check, badge guard, cache bust)
+- [x] Design system: glow tokens, shimmer skeletons, glass utilities, fixed nav
+- [x] AI-curated watchlist (time/season-aware, cached, reorganize button)
+- [x] Mobile responsive (hero, cards, 3D tilt disabled on touch)
+- [x] Scroll entrance animations (AnimateIn component)
+- [x] Watched filtering on ALL homepage rows + hero + recommendations (movies hidden if watched, TV hidden only if fully completed via Trakt progress)
+- [x] DiaryProvider context (single shared instance, fixed sync flooding)
+- [x] Stats enrichment: removed 50/500 caps, backdrop paths, stable deps
+- [x] RD privacy: removed username from settings, shows days remaining
+- [x] Community picks: movie/TV interleave, diverse sampling
+- [x] Route cleanup: deleted /history, /calendar
