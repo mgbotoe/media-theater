@@ -1,77 +1,55 @@
 "use client";
 
-import { AlertTriangle, CheckCircle, Cloud, RefreshCw, User } from "lucide-react";
+import { Cloud, Database, RefreshCw, User } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/hooks/use-auth";
-import { useDiary } from "@/lib/hooks/use-diary";
+
+interface TursoCounts {
+	diary: number;
+	tvProgress: number | null;
+	traktProgress: number | null;
+}
 
 export function SyncStatus() {
 	const { isAuthenticated, username, token, logout } = useAuth();
-	const { entries, syncStatus, lastSyncResult, pushAll } = useDiary();
-	const [tursoCount, setTursoCount] = useState<number | null>(null);
+	const [counts, setCounts] = useState<TursoCounts | null>(null);
 	const [checking, setChecking] = useState(false);
-	const [message, setMessage] = useState<string | null>(null);
-	const [messageType, setMessageType] = useState<"info" | "error">("info");
 
-	const checkTursoCount = useCallback(async () => {
-		if (!token) {
-			setMessage("No auth token — try reconnecting Trakt");
-			setMessageType("error");
-			return;
-		}
+	const fetchCounts = useCallback(async () => {
+		if (!token) return;
 		setChecking(true);
 		try {
-			const res = await fetch("/api/sync/diary?count=true", {
-				headers: { Authorization: `Bearer ${token}` },
-			});
-			if (!res.ok) {
-				setMessage(`Verify failed: ${res.status} ${res.statusText}`);
-				setMessageType("error");
-				return;
-			}
-			const data = (await res.json()) as { count: number };
-			setTursoCount(data.count);
-			setMessage(null);
-		} catch (err) {
-			setMessage(`Verify failed: ${err instanceof Error ? err.message : "network error"}`);
-			setMessageType("error");
+			const [diaryRes, tvRes, traktRes] = await Promise.all([
+				fetch("/api/sync/diary?count=true", {
+					headers: { Authorization: `Bearer ${token}` },
+				}),
+				fetch("/api/sync/tv-progress?since=0", {
+					headers: { Authorization: `Bearer ${token}` },
+				}),
+				fetch("/api/sync/trakt-progress", {
+					headers: { Authorization: `Bearer ${token}` },
+				}),
+			]);
+
+			const diaryCount = diaryRes.ok ? ((await diaryRes.json()) as { count: number }).count : 0;
+			const tvCount = tvRes.ok ? ((await tvRes.json()) as { items: unknown[] }).items.length : null;
+			const traktCount = traktRes.ok
+				? ((await traktRes.json()) as { items: unknown[] }).items.length
+				: null;
+
+			setCounts({ diary: diaryCount, tvProgress: tvCount, traktProgress: traktCount });
+		} catch {
+			// Silent fail
 		} finally {
 			setChecking(false);
 		}
 	}, [token]);
 
 	useEffect(() => {
-		if (isAuthenticated) checkTursoCount();
-	}, [isAuthenticated, checkTursoCount]);
+		if (isAuthenticated) fetchCounts();
+	}, [isAuthenticated, fetchCounts]);
 
 	if (!isAuthenticated) return null;
-
-	const isSyncing = syncStatus === "syncing";
-	const localCount = entries.length;
-	const inSync = tursoCount !== null && tursoCount === localCount;
-	const outOfSync = tursoCount !== null && tursoCount !== localCount;
-
-	async function handleSyncNow() {
-		setMessage("Pushing all entries to Turso...");
-		setMessageType("info");
-		const result = await pushAll();
-		if (result) {
-			setMessage(
-				`Pushed ${result.total.toLocaleString()} entries (${result.inserted.toLocaleString()} new, ${result.updated.toLocaleString()} updated)`,
-			);
-			setMessageType("info");
-			await checkTursoCount();
-		} else {
-			setMessage("Sync failed — check console for details");
-			setMessageType("error");
-		}
-	}
-
-	async function handleVerify() {
-		setMessage("Checking Turso...");
-		setMessageType("info");
-		await checkTursoCount();
-	}
 
 	return (
 		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
@@ -87,69 +65,46 @@ export function SyncStatus() {
 					</span>
 				</div>
 
-				{/* Sync stats */}
+				{/* Turso data summary */}
 				<div className="space-y-1.5 rounded-xl border border-white/[0.04] bg-white/[0.02] px-4 py-3 text-xs">
+					<div className="flex items-center gap-2 pb-1 text-text-muted">
+						<Database className="h-3 w-3" />
+						Turso (source of truth)
+					</div>
 					<div className="flex justify-between text-text-secondary">
-						<span>Local (browser)</span>
+						<span>Diary entries</span>
 						<span className="font-heading font-bold text-text-primary">
-							{localCount.toLocaleString()}
+							{counts ? counts.diary.toLocaleString() : "—"}
 						</span>
 					</div>
 					<div className="flex justify-between text-text-secondary">
-						<span>Turso (cloud)</span>
+						<span>TV episode records</span>
 						<span className="font-heading font-bold text-text-primary">
-							{tursoCount !== null ? tursoCount.toLocaleString() : "—"}
+							{counts?.tvProgress !== null && counts?.tvProgress !== undefined
+								? counts.tvProgress.toLocaleString()
+								: "—"}
 						</span>
 					</div>
-					{inSync && (
-						<div className="flex items-center gap-1 pt-1 text-accent-teal">
-							<CheckCircle className="h-3 w-3" />
-							In sync
-						</div>
-					)}
-					{outOfSync && (
-						<div className="flex items-center gap-1 pt-1 text-accent-gold">
-							<AlertTriangle className="h-3 w-3" />
-							Out of sync — {Math.abs(localCount - (tursoCount ?? 0)).toLocaleString()}{" "}
-							{localCount > (tursoCount ?? 0)
-								? "entries not yet pushed"
-								: "entries missing locally"}
-						</div>
-					)}
+					<div className="flex justify-between text-text-secondary">
+						<span>Trakt show progress</span>
+						<span className="font-heading font-bold text-text-primary">
+							{counts?.traktProgress !== null && counts?.traktProgress !== undefined
+								? counts.traktProgress.toLocaleString()
+								: "—"}
+						</span>
+					</div>
 				</div>
-
-				{message && (
-					<p
-						className={`text-xs ${messageType === "error" ? "text-accent-red" : "text-text-muted"}`}
-					>
-						{message}
-					</p>
-				)}
-				{lastSyncResult && !message && (
-					<p className="text-xs text-text-muted">
-						Last push: {lastSyncResult.inserted.toLocaleString()} new,{" "}
-						{lastSyncResult.updated.toLocaleString()} updated
-					</p>
-				)}
 
 				{/* Action buttons */}
 				<div className="flex flex-wrap gap-2">
 					<button
 						type="button"
-						onClick={handleSyncNow}
-						disabled={isSyncing}
+						onClick={fetchCounts}
+						disabled={checking}
 						className="inline-flex items-center gap-2 rounded-[10px] bg-accent-teal/10 px-4 py-2 text-[13px] font-semibold text-accent-teal transition-all duration-200 hover:bg-accent-teal/20 disabled:opacity-50"
 					>
-						<RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-						{isSyncing ? "Syncing..." : "Sync Now"}
-					</button>
-					<button
-						type="button"
-						onClick={handleVerify}
-						disabled={checking}
-						className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-4 py-2 text-[13px] font-semibold text-text-secondary transition-all duration-200 hover:bg-white/10 disabled:opacity-50"
-					>
-						{checking ? "Checking..." : "Verify"}
+						<RefreshCw className={`h-3.5 w-3.5 ${checking ? "animate-spin" : ""}`} />
+						{checking ? "Checking..." : "Refresh Counts"}
 					</button>
 					<button
 						type="button"

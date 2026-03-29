@@ -52,7 +52,7 @@ export function PosterRow({ title, items, className, seeAllHref }: PosterRowProp
 				>
 					{items.map((item, i) => (
 						<div
-							key={item.id}
+							key={item.id || `poster-${i}`}
 							className="w-[140px] flex-shrink-0 sm:w-[160px] md:w-[180px] lg:w-[200px]"
 							style={{ scrollSnapAlign: "start" }}
 						>

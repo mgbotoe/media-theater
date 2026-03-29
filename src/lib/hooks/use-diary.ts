@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./use-auth";
-import { useSync } from "./use-sync";
 
 export interface DiaryEntry {
 	id: string;
@@ -18,71 +17,90 @@ export interface DiaryEntry {
 	deletedAt: number | null;
 }
 
-const STORAGE_KEY = "cinevault-diary";
-
-function loadEntries(): DiaryEntry[] {
-	if (typeof window === "undefined") return [];
-	try {
-		const raw = localStorage.getItem(STORAGE_KEY);
-		return raw ? (JSON.parse(raw) as DiaryEntry[]) : [];
-	} catch {
-		return [];
-	}
-}
-
-function saveEntries(entries: DiaryEntry[]) {
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-}
-
-function mergeByUpdatedAt(local: DiaryEntry[], remote: DiaryEntry[]): DiaryEntry[] {
-	const map = new Map<string, DiaryEntry>();
-	for (const item of local) map.set(item.id, item);
-	for (const item of remote) {
-		const existing = map.get(item.id);
-		if (!existing || item.updatedAt > existing.updatedAt) {
-			map.set(item.id, item);
-		}
-	}
-	return Array.from(map.values()).sort(
-		(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
-	);
-}
-
 /**
  * @internal Only used by DiaryProvider. Import `useDiary` instead.
- * Direct usage bypasses the singleton context and creates duplicate sync instances.
+ * Direct usage bypasses the singleton context and creates duplicate fetch instances.
  */
 export function useDiaryInternal() {
 	const [entries, setEntries] = useState<DiaryEntry[]>([]);
-	const [loaded, setLoaded] = useState(false);
+	const [idsLoaded, setIdsLoaded] = useState(false);
+	const [fullLoaded, setFullLoaded] = useState(false);
 	const { token, isAuthenticated } = useAuth();
+	const fullFetchedRef = useRef(false);
 
-	// Load from localStorage after hydration (single state update)
+	// On mount: fetch lightweight IDs for watchedIds Set
 	useEffect(() => {
-		const stored = loadEntries();
-		if (stored.length > 0) setEntries(stored);
-		setLoaded(true);
-	}, []);
+		if (!isAuthenticated || !token) {
+			setIdsLoaded(true);
+			return;
+		}
 
-	const { syncStatus, lastSyncResult, triggerSync, push, pushAll } = useSync<DiaryEntry>({
-		endpoint: "diary",
-		token,
-		localItems: entries,
-		getUpdatedAt: (item) => item.updatedAt,
-		mergeItems: mergeByUpdatedAt,
-		onMerged: (merged) => {
-			// Skip update if nothing changed to prevent re-render flicker
-			if (merged.length === entries.length) {
-				const hasChange = merged.some(
-					(m, i) => m.id !== entries[i]?.id || m.updatedAt !== entries[i]?.updatedAt,
-				);
-				if (!hasChange) return;
+		let cancelled = false;
+
+		async function loadIds() {
+			try {
+				const res = await fetch("/api/sync/diary?fields=ids", {
+					headers: { Authorization: `Bearer ${token}` },
+				});
+				if (!res.ok || cancelled) return;
+
+				const { items } = (await res.json()) as {
+					items: { id: string; titleId: string; mediaType: string }[];
+				};
+
+				if (!cancelled) {
+					// Create lightweight entries with just enough data for watchedIds
+					setEntries(
+						items.map((item) => ({
+							id: item.id,
+							titleId: item.titleId,
+							title: "",
+							posterPath: null,
+							mediaType: item.mediaType as "movie" | "tv",
+							year: null,
+							watchedAt: "",
+							rating: "",
+							notes: "",
+							updatedAt: 0,
+							deletedAt: null,
+						})),
+					);
+				}
+			} catch {
+				// Silent fail
+			} finally {
+				if (!cancelled) setIdsLoaded(true);
 			}
-			setEntries(merged);
-			saveEntries(merged);
-		},
-		enabled: isAuthenticated,
-	});
+		}
+
+		loadIds();
+		return () => {
+			cancelled = true;
+		};
+	}, [isAuthenticated, token]);
+
+	/** Fetch full diary entries from Turso (on-demand) */
+	const fetchFullEntries = useCallback(async (): Promise<DiaryEntry[]> => {
+		if (!token || fullFetchedRef.current) return entries;
+
+		try {
+			const res = await fetch("/api/sync/diary?since=0", {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+			if (!res.ok) return entries;
+
+			const { items } = (await res.json()) as { items: DiaryEntry[] };
+			const sorted = items.sort(
+				(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
+			);
+			setEntries(sorted);
+			setFullLoaded(true);
+			fullFetchedRef.current = true;
+			return sorted;
+		} catch {
+			return entries;
+		}
+	}, [token, entries]);
 
 	const addEntry = useCallback(
 		(entry: Omit<DiaryEntry, "id" | "updatedAt" | "deletedAt">) => {
@@ -93,35 +111,58 @@ export function useDiaryInternal() {
 				updatedAt: now,
 				deletedAt: null,
 			};
-			setEntries((prev) => {
-				const updated = [newEntry, ...prev];
-				saveEntries(updated);
-				return updated;
-			});
-			triggerSync();
+
+			// Optimistic update
+			setEntries((prev) => [newEntry, ...prev]);
+
+			// Push to Turso
+			if (token) {
+				fetch("/api/sync/diary", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({ items: [newEntry] }),
+				}).catch(() => {});
+			}
+
 			return newEntry;
 		},
-		[triggerSync],
+		[token],
 	);
 
 	const removeEntry = useCallback(
 		(id: string) => {
 			const now = Date.now();
-			setEntries((prev) => {
-				const updated = prev.map((e) =>
-					e.id === id ? { ...e, deletedAt: now, updatedAt: now } : e,
-				);
-				saveEntries(updated);
-				return updated;
-			});
-			triggerSync();
+
+			// Optimistic soft-delete
+			setEntries((prev) =>
+				prev.map((e) => (e.id === id ? { ...e, deletedAt: now, updatedAt: now } : e)),
+			);
+
+			// Push to Turso
+			if (token) {
+				const entry = entries.find((e) => e.id === id);
+				if (entry) {
+					fetch("/api/sync/diary", {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+						body: JSON.stringify({
+							items: [{ ...entry, deletedAt: now, updatedAt: now }],
+						}),
+					}).catch(() => {});
+				}
+			}
 		},
-		[triggerSync],
+		[token, entries],
 	);
 
-	const activeEntries = entries.filter((e) => !e.deletedAt);
+	const activeEntries = useMemo(() => entries.filter((e) => !e.deletedAt), [entries]);
 
-	/** Shared set of watched title IDs — avoids rebuilding in every consumer */
 	const watchedIds = useMemo(() => new Set(activeEntries.map((e) => e.titleId)), [activeEntries]);
 
 	const getEntryForTitle = useCallback(
@@ -135,43 +176,58 @@ export function useDiaryInternal() {
 	);
 
 	const importEntries = useCallback(
-		(newEntries: Omit<DiaryEntry, "id" | "updatedAt" | "deletedAt">[]) => {
+		async (newEntries: Omit<DiaryEntry, "id" | "updatedAt" | "deletedAt">[]) => {
 			const now = Date.now();
-			setEntries((prev) => {
-				const active = prev.filter((e) => !e.deletedAt);
-				const existingKeys = new Set(active.map((e) => `${e.titleId}-${e.watchedAt}`));
-				const deduped = newEntries
-					.filter((e) => !existingKeys.has(`${e.titleId}-${e.watchedAt}`))
-					.map((e, i) => ({
-						...e,
-						id: `${now + i}-${Math.random().toString(36).slice(2, 8)}`,
-						updatedAt: now,
-						deletedAt: null,
-					}));
-				const updated = [...deduped, ...prev].sort(
+
+			// Fetch full entries to properly deduplicate
+			const currentEntries = fullFetchedRef.current ? entries : await fetchFullEntries();
+			const active = currentEntries.filter((e) => !e.deletedAt);
+			const existingKeys = new Set(active.map((e) => `${e.titleId}-${e.watchedAt}`));
+
+			const deduped = newEntries
+				.filter((e) => !existingKeys.has(`${e.titleId}-${e.watchedAt}`))
+				.map((e, i) => ({
+					...e,
+					id: `${now + i}-${Math.random().toString(36).slice(2, 8)}`,
+					updatedAt: now,
+					deletedAt: null,
+				}));
+
+			if (deduped.length === 0) return;
+
+			// Optimistic update
+			setEntries((prev) =>
+				[...deduped, ...prev].sort(
 					(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
-				);
-				saveEntries(updated);
-				return updated;
-			});
-			triggerSync();
+				),
+			);
+
+			// Push to Turso
+			if (token) {
+				fetch("/api/sync/diary", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({ items: deduped }),
+				}).catch(() => {});
+			}
 		},
-		[triggerSync],
+		[token, entries, fetchFullEntries],
 	);
 
 	return {
 		entries: activeEntries,
 		watchedIds,
-		loaded,
-		syncStatus,
-		lastSyncResult,
+		loaded: idsLoaded,
+		fullLoaded,
 		addEntry,
 		removeEntry,
 		getEntryForTitle,
 		getEntriesForTitle,
 		importEntries,
-		push,
-		pushAll,
+		fetchFullEntries,
 	};
 }
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { tmdbPosterUrl } from "@/lib/constants";
 import { useEnrichedData } from "@/lib/hooks/use-enriched-data";
 import { useStatsDiary } from "@/lib/hooks/use-stats-diary";
@@ -250,9 +251,18 @@ export function YearReviewClient({ year }: YearReviewClientProps) {
 						className="mt-4 text-lg text-text-secondary"
 						style={{ animation: "fadeUp 0.6s ease-out 0.4s both" }}
 					>
-						<strong className="text-text-primary">{stats.totalPlays}</strong> titles ·{" "}
-						<strong className="text-text-primary">{stats.totalHours}</strong> hours ·{" "}
-						<strong className="text-text-primary">{stats.uniqueTitles}</strong> unique
+						<strong className="text-text-primary">
+							<AnimatedCounter value={stats.totalPlays} />
+						</strong>{" "}
+						titles ·{" "}
+						<strong className="text-text-primary">
+							<AnimatedCounter value={stats.totalHours} delay={100} />
+						</strong>{" "}
+						hours ·{" "}
+						<strong className="text-text-primary">
+							<AnimatedCounter value={stats.uniqueTitles} delay={200} />
+						</strong>{" "}
+						unique
 					</p>
 				</div>
 			</section>

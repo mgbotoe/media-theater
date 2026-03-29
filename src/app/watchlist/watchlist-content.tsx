@@ -1,11 +1,13 @@
 "use client";
 
 import { Loader2, RefreshCw, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HomeCardRow } from "@/components/media/home-card-row";
 import { SectionHeader } from "@/components/media/section-header";
 import { SpotlightGrid } from "@/components/media/spotlight-grid";
+import { RdProvider } from "@/lib/hooks/rd-context";
 import { useDiary } from "@/lib/hooks/use-diary";
+import { useRdAvailability } from "@/lib/hooks/use-rd-availability";
 import type { MediaCard } from "@/types/media";
 
 interface AiSection {
@@ -28,6 +30,16 @@ interface WatchlistContentProps {
 }
 
 export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) {
+	const uniqueCards = useMemo(() => {
+		const seen = new Set<string>();
+		return cards.filter((c) => {
+			if (seen.has(c.id)) return false;
+			seen.add(c.id);
+			return true;
+		});
+	}, [cards]);
+	const { available } = useRdAvailability(uniqueCards, true);
+
 	const [sections, setSections] = useState<AiSection[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [organized, setOrganized] = useState(false);
@@ -132,53 +144,58 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 		const resolved = resolveSections(sections);
 
 		if (resolved.length === 0) {
-			// AI returned sections but no titles matched — show flat grid
 			return (
-				<div style={{ animation: "fadeUp 0.4s ease-out both" }}>
-					<HomeCardRow title="All Titles" items={cards} />
-				</div>
+				<RdProvider available={available}>
+					<div style={{ animation: "fadeUp 0.4s ease-out both" }}>
+						<HomeCardRow title="All Titles" items={cards} />
+					</div>
+				</RdProvider>
 			);
 		}
 
 		return (
-			<div className="space-y-10" style={{ animation: "fadeUp 0.5s ease-out both" }}>
-				<div className="flex items-center justify-between">
-					<div className="flex items-center gap-2 text-[13px] text-accent-purple">
-						<Sparkles className="h-3.5 w-3.5" />
-						AI-curated sections
+			<RdProvider available={available}>
+				<div className="space-y-10" style={{ animation: "fadeUp 0.5s ease-out both" }}>
+					<div className="flex items-center justify-between">
+						<div className="flex items-center gap-2 text-[13px] text-accent-purple">
+							<Sparkles className="h-3.5 w-3.5" />
+							AI-curated sections
+						</div>
+						<button
+							type="button"
+							onClick={() => {
+								setSections([]);
+								setOrganized(false);
+								fetchSections(true);
+							}}
+							className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-accent-purple"
+						>
+							<RefreshCw className="h-3 w-3" />
+							Reorganize
+						</button>
 					</div>
-					<button
-						type="button"
-						onClick={() => {
-							setSections([]);
-							setOrganized(false);
-							fetchSections(true);
-						}}
-						className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-accent-purple"
-					>
-						<RefreshCw className="h-3 w-3" />
-						Reorganize
-					</button>
-				</div>
 
-				{resolved.map((section, i) => (
-					<section key={section.name}>
-						<HomeCardRow
-							title={`${section.emoji} ${section.name}`}
-							items={section.cards}
-							icon={i === 0 ? "★" : undefined}
-							iconColor={i === 0 ? "gold" : undefined}
-						/>
-						<p className="-mt-2 text-xs text-text-muted">{section.description}</p>
-					</section>
-				))}
-			</div>
+					{resolved.map((section, i) => (
+						<section key={section.name}>
+							<HomeCardRow
+								title={`${section.emoji} ${section.name}`}
+								items={section.cards}
+								icon={i === 0 ? "★" : undefined}
+								iconColor={i === 0 ? "gold" : undefined}
+							/>
+							<p className="-mt-2 text-xs text-text-muted">{section.description}</p>
+						</section>
+					))}
+				</div>
+			</RdProvider>
 		);
 	}
 
 	return (
-		<div style={{ animation: "fadeUp 0.4s ease-out both" }}>
-			<HomeCardRow title="All Titles" items={cards} />
-		</div>
+		<RdProvider available={available}>
+			<div style={{ animation: "fadeUp 0.4s ease-out both" }}>
+				<HomeCardRow title="All Titles" items={cards} />
+			</div>
+		</RdProvider>
 	);
 }

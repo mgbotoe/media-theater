@@ -1,3 +1,4 @@
+import { AmbientSection } from "@/components/media/ambient-section";
 import { FeaturedPick } from "@/components/media/featured-pick";
 import { HeroBanner } from "@/components/media/hero-banner";
 import { HomeContinueWatching } from "@/components/media/home-continue-watching";
@@ -200,27 +201,41 @@ export default async function HomePage() {
 
 				{/* ── BOX OFFICE ── */}
 				{boxOfficeCards.length > 0 && (
-					<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
-						<WatchedCardRow
-							title="Box Office This Week"
-							items={boxOfficeCards}
-							icon="💰"
-							iconColor="gold"
-						/>
+					<AnimateIn>
+						<AmbientSection
+							posterPath={boxOfficeCards[0]?.posterPath}
+							className="mt-10 py-10 md:mt-12 md:py-12"
+						>
+							<div className="mx-auto max-w-[1400px] px-4 md:px-12">
+								<WatchedCardRow
+									title="Box Office This Week"
+									items={boxOfficeCards}
+									icon="💰"
+									iconColor="gold"
+								/>
+							</div>
+						</AmbientSection>
 					</AnimateIn>
 				)}
 
 				{/* ── 3D TILT ROW — "New Releases" (watched filtered) ── */}
-				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:mt-12 md:px-12">
-					<WatchedCardRow
-						items={newReleaseCards}
-						minItems={3}
-						variant="tilt"
-						title="New Releases"
-						icon="✨"
-						iconColor="teal"
-						seeAllHref="/search?type=movie"
-					/>
+				<AnimateIn>
+					<AmbientSection
+						posterPath={newReleaseCards[0]?.posterPath}
+						className="mt-10 py-10 md:mt-12 md:py-12"
+					>
+						<div className="mx-auto max-w-[1400px] px-4 md:px-12">
+							<WatchedCardRow
+								items={newReleaseCards}
+								minItems={3}
+								variant="tilt"
+								title="New Releases"
+								icon="✨"
+								iconColor="teal"
+								seeAllHref="/search?type=movie"
+							/>
+						</div>
+					</AmbientSection>
 				</AnimateIn>
 
 				{/* ── "Popular TV Shows" on section-band (watched filtered) ── */}

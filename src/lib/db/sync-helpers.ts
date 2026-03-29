@@ -1,6 +1,12 @@
 import { and, count, eq, gt, type InferInsertModel, inArray, isNull } from "drizzle-orm";
 import { db } from "./client";
-import { diaryEntries, dismissedShows, listSnapshots, tvProgress } from "./schema";
+import {
+	diaryEntries,
+	dismissedShows,
+	listSnapshots,
+	traktShowProgress,
+	tvProgress,
+} from "./schema";
 
 type DiaryInsert = InferInsertModel<typeof diaryEntries>;
 type TvProgressInsert = InferInsertModel<typeof tvProgress>;
@@ -153,4 +159,43 @@ export async function getActiveDismissedIds(userId: number): Promise<number[]> {
 		.where(and(eq(dismissedShows.userId, userId), isNull(dismissedShows.deletedAt)))
 		.all();
 	return rows.map((r) => r.tmdbId);
+}
+
+// ── Trakt Show Progress ──
+
+type TraktProgressInsert = InferInsertModel<typeof traktShowProgress>;
+
+export async function pushTraktProgressItems(items: TraktProgressInsert[]) {
+	for (let i = 0; i < items.length; i += BATCH_SIZE) {
+		const chunk = items.slice(i, i + BATCH_SIZE);
+		await Promise.all(
+			chunk.map((item) =>
+				db
+					.insert(traktShowProgress)
+					.values(item)
+					.onConflictDoUpdate({
+						target: [traktShowProgress.userId, traktShowProgress.tmdbId],
+						set: { ...item },
+					}),
+			),
+		);
+	}
+}
+
+export async function pullAllTraktProgress(userId: number) {
+	return db.select().from(traktShowProgress).where(eq(traktShowProgress.userId, userId)).all();
+}
+
+// ── Lightweight diary IDs ──
+
+export async function pullDiaryIds(userId: number) {
+	return db
+		.select({
+			id: diaryEntries.id,
+			titleId: diaryEntries.titleId,
+			mediaType: diaryEntries.mediaType,
+		})
+		.from(diaryEntries)
+		.where(and(eq(diaryEntries.userId, userId), isNull(diaryEntries.deletedAt)))
+		.all();
 }

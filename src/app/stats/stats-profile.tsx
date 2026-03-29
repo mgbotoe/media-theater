@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PosterFallback } from "@/components/media/poster-fallback";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
 import { useEnrichedData } from "@/lib/hooks/use-enriched-data";
 import { useStatsDiary } from "@/lib/hooks/use-stats-diary";
@@ -196,7 +197,7 @@ export function StatsProfile() {
 						className="font-heading text-6xl font-bold leading-[1] text-text-primary md:text-8xl"
 						style={{ animation: "fadeUp 0.8s ease-out 0.15s both" }}
 					>
-						{stats.totalHours.toLocaleString()}
+						<AnimatedCounter value={stats.totalHours} />
 					</h1>
 					<p
 						className="mt-2 text-xl text-text-secondary md:text-2xl"
@@ -208,7 +209,8 @@ export function StatsProfile() {
 						className="mt-1 text-sm text-text-muted"
 						style={{ animation: "fadeUp 0.5s ease-out 0.45s both" }}
 					>
-						{stats.totalDays} full days · {stats.totalEntries.toLocaleString()} plays
+						<AnimatedCounter value={stats.totalDays} delay={100} /> full days ·{" "}
+						<AnimatedCounter value={stats.totalEntries} delay={200} /> plays
 					</p>
 					<div
 						className="mt-8 flex flex-wrap justify-center gap-3"
@@ -219,18 +221,21 @@ export function StatsProfile() {
 							value={stats.totalMovies}
 							label="movies"
 							color="gold"
+							animateDelay={300}
 						/>
 						<StatPill
 							icon={<Tv className="h-3.5 w-3.5" />}
 							value={stats.totalTv}
 							label="episodes"
 							color="teal"
+							animateDelay={400}
 						/>
 						<StatPill
 							icon={<Flame className="h-3.5 w-3.5" />}
 							value={stats.streaks.maxStreak}
 							label="day streak"
 							color="red"
+							animateDelay={500}
 						/>
 					</div>
 				</div>
@@ -503,11 +508,13 @@ function StatPill({
 	value,
 	label,
 	color,
+	animateDelay,
 }: {
 	icon: React.ReactNode;
 	value: number;
 	label: string;
 	color: "red" | "gold" | "teal" | "purple";
+	animateDelay?: number;
 }) {
 	const colors = {
 		red: "border-accent-red/20 bg-accent-red/8 text-accent-red",
@@ -518,7 +525,9 @@ function StatPill({
 	return (
 		<div className={`flex items-center gap-2 rounded-full border px-4 py-2 ${colors[color]}`}>
 			{icon}
-			<span className="font-heading text-sm font-bold">{value.toLocaleString()}</span>
+			<span className="font-heading text-sm font-bold">
+				<AnimatedCounter value={value} delay={animateDelay} duration={800} />
+			</span>
 			<span className="text-xs opacity-70">{label}</span>
 		</div>
 	);

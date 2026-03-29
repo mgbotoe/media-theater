@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
+import { CardActionsOverlay } from "./card-actions-overlay";
 import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
 import { SectionHeader } from "./section-header";
@@ -26,16 +27,36 @@ export function TiltPosterRow({ title, items, icon, iconColor, seeAllHref }: Til
 		<section>
 			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
 			<div className="scrollbar-hide flex gap-[18px] overflow-x-auto py-2 pb-5">
-				{items.map((item) => (
-					<TiltCard key={item.id} media={item} />
+				{items.map((item, i) => (
+					<TiltCard key={item.id || `tilt-${i}`} media={item} />
 				))}
 			</div>
 		</section>
 	);
 }
 
+function getRecencyLabel(releaseDate: string | null | undefined): string | null {
+	if (!releaseDate) return null;
+	const release = new Date(releaseDate);
+	const now = new Date();
+	const diffMs = now.getTime() - release.getTime();
+	if (diffMs < 0) {
+		const days = Math.ceil(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+		return days <= 7 ? `In ${days}d` : null;
+	}
+	const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+	if (days === 0) return "Today";
+	if (days === 1) return "Yesterday";
+	if (days <= 7) return `${days}d ago`;
+	if (days <= 14) return "1w ago";
+	if (days <= 21) return "2w ago";
+	if (days <= 30) return "3w ago";
+	return null;
+}
+
 function TiltCard({ media }: { media: MediaCard }) {
 	const posterUrl = tmdbPosterUrl(media.posterPath, "lg");
+	const recency = getRecencyLabel(media.releaseDate);
 
 	return (
 		<Link
@@ -57,6 +78,22 @@ function TiltCard({ media }: { media: MediaCard }) {
 					<div className="aspect-[2/3]">
 						<PosterFallback title={media.title} />
 					</div>
+				)}
+
+				{/* Quick-action overlay */}
+				<CardActionsOverlay
+					titleId={media.id}
+					title={media.title}
+					posterPath={media.posterPath}
+					mediaType={media.mediaType}
+					year={media.year}
+				/>
+
+				{/* NEW recency badge — top-right to avoid RD badge overlap */}
+				{recency && (
+					<span className="absolute top-2 right-2 z-20 rounded-md bg-accent-red px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-[0_2px_8px_var(--accent-red-glow)]">
+						{recency}
+					</span>
 				)}
 
 				{/* RD + Watched badges */}

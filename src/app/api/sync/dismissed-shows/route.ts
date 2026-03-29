@@ -24,9 +24,7 @@ export async function POST(request: NextRequest) {
 	};
 
 	// Push to Turso
-	await pushDismissedShows(
-		items.map((item) => ({ ...item, userId: auth.userId })),
-	);
+	await pushDismissedShows(items.map((item) => ({ ...item, userId: auth.userId })));
 
 	// Sync to Trakt if token provided
 	let traktErrors = 0;

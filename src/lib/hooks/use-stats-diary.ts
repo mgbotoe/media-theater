@@ -6,8 +6,7 @@ import type { DiaryEntry } from "./use-diary";
 
 /**
  * Fetches ALL diary entries from Turso for stats pages.
- * Unlike useDiary() which reads from localStorage (may be capped),
- * this always fetches the complete history from the database.
+ * Returns empty array if not authenticated.
  */
 export function useStatsDiary() {
 	const [entries, setEntries] = useState<DiaryEntry[]>([]);
@@ -16,14 +15,6 @@ export function useStatsDiary() {
 
 	useEffect(() => {
 		if (!isAuthenticated || !token) {
-			// Fall back to localStorage for unauthenticated users
-			try {
-				const raw = localStorage.getItem("cinevault-diary");
-				if (raw) {
-					const parsed = JSON.parse(raw) as DiaryEntry[];
-					setEntries(parsed.filter((e) => !e.deletedAt));
-				}
-			} catch {}
 			setLoaded(true);
 			return;
 		}
@@ -45,14 +36,7 @@ export function useStatsDiary() {
 					setEntries(active);
 				}
 			} catch {
-				// Fallback to localStorage
-				try {
-					const raw = localStorage.getItem("cinevault-diary");
-					if (raw && !cancelled) {
-						const parsed = JSON.parse(raw) as DiaryEntry[];
-						setEntries(parsed.filter((e) => !e.deletedAt));
-					}
-				} catch {}
+				// No localStorage fallback — require auth
 			} finally {
 				if (!cancelled) setLoaded(true);
 			}

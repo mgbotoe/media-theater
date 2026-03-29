@@ -9,6 +9,8 @@ import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { SwRegister } from "@/components/layout/sw-register";
 import { TraktAutoSync } from "@/components/layout/trakt-auto-sync";
 import { DiaryProvider } from "@/lib/hooks/diary-context";
+import { TraktProgressProvider } from "@/lib/hooks/trakt-progress-context";
+import { TvProgressProvider } from "@/lib/hooks/tv-progress-context";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -54,14 +56,18 @@ export default function RootLayout({
 			<body className="min-h-screen bg-background text-text-primary font-body antialiased">
 				<ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false}>
 					<DiaryProvider>
-						<SwRegister />
-						<TraktAutoSync />
-						<RouteProgress />
-						<NavBar />
-						<main className="flex-1 pt-14 pb-16 md:pb-0">{children}</main>
-						<Footer />
-						<ScrollToTop />
-						<MobileNav />
+						<TvProgressProvider>
+							<TraktProgressProvider>
+								<SwRegister />
+								<TraktAutoSync />
+								<RouteProgress />
+								<NavBar />
+								<main className="flex-1 pt-14 pb-16 md:pb-0">{children}</main>
+								<Footer />
+								<ScrollToTop />
+								<MobileNav />
+							</TraktProgressProvider>
+						</TvProgressProvider>
 					</DiaryProvider>
 				</ThemeProvider>
 			</body>

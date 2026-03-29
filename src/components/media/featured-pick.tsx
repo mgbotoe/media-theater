@@ -25,7 +25,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 						alt=""
 						fill
 						sizes="100vw"
-						className="object-cover brightness-[0.4] saturate-[1.3] transition-transform duration-[10s] ease-out group-hover/feat:scale-[1.03]"
+						className="object-cover brightness-[0.5] saturate-[1.3] transition-transform duration-[10s] ease-out group-hover/feat:scale-[1.03]"
 					/>
 				</div>
 			)}
@@ -42,11 +42,18 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 				}}
 			/>
 
-			{/* Ambient glow behind poster */}
-			<div
-				className="pointer-events-none absolute top-1/2 left-[10%] h-[500px] w-[400px] -translate-y-1/2 opacity-[0.08] blur-[60px]"
-				style={{ background: "radial-gradient(ellipse, var(--accent-gold), transparent 70%)" }}
-			/>
+			{/* Ambient glow behind poster — color-matched from the poster itself */}
+			{poster ? (
+				<div
+					className="pointer-events-none absolute top-1/2 left-[10%] h-[500px] w-[400px] -translate-y-1/2 bg-cover bg-center opacity-[0.15] blur-[60px] saturate-[1.6]"
+					style={{ backgroundImage: `url(${poster})` }}
+				/>
+			) : (
+				<div
+					className="pointer-events-none absolute top-1/2 left-[10%] h-[500px] w-[400px] -translate-y-1/2 opacity-[0.08] blur-[60px]"
+					style={{ background: "radial-gradient(ellipse, var(--accent-gold), transparent 70%)" }}
+				/>
+			)}
 
 			{/* Content */}
 			<div className="relative z-10 mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-10 md:grid-cols-[260px_1fr] md:gap-12 md:px-12 md:py-12">

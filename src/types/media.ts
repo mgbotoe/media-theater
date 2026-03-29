@@ -97,10 +97,13 @@ export interface MediaCard {
 	id: string;
 	title: string;
 	posterPath: string | null;
+	backdropPath?: string | null;
 	year: number | null;
 	mediaType: "movie" | "tv";
 	score: number | null;
 	genres: string[];
 	overview?: string;
 	ratings?: Rating[];
+	/** Full release date string (YYYY-MM-DD) for recency badges */
+	releaseDate?: string | null;
 }

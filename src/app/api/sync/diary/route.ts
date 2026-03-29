@@ -4,6 +4,7 @@ import { validateSyncRequest } from "@/lib/db/auth";
 import {
 	countDiaryItems,
 	getDistinctTvShowIds,
+	pullDiaryIds,
 	pullDiaryItems,
 	pushDiaryItems,
 } from "@/lib/db/sync-helpers";
@@ -37,6 +38,12 @@ export async function GET(request: NextRequest) {
 	if (request.nextUrl.searchParams.get("tv-shows") === "true") {
 		const ids = await getDistinctTvShowIds(auth.userId);
 		return NextResponse.json({ ids });
+	}
+
+	// Lightweight IDs-only mode for watchedIds Set
+	if (request.nextUrl.searchParams.get("fields") === "ids") {
+		const items = await pullDiaryIds(auth.userId);
+		return NextResponse.json({ items });
 	}
 
 	const since = Number(request.nextUrl.searchParams.get("since") ?? "0");

@@ -1,34 +1,9 @@
 "use client";
 
 import { Check, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useTvProgressContext } from "@/lib/hooks/tv-progress-context";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { useTraktProgressBadge } from "@/lib/hooks/use-trakt-progress";
-import type { TvProgress } from "@/lib/hooks/use-tv-progress";
-
-const TV_PROGRESS_KEY = "cinevault-tv-progress";
-
-function useTvProgressCount(titleId: string, mediaType: "movie" | "tv") {
-	const [count, setCount] = useState(0);
-
-	useEffect(() => {
-		if (mediaType !== "tv") return;
-		try {
-			const raw = localStorage.getItem(TV_PROGRESS_KEY);
-			if (!raw) return;
-			const data = JSON.parse(raw) as Record<string, TvProgress>;
-			const show = data[titleId];
-			if (show) {
-				const active = show.episodes.filter((e) => !(e as { deletedAt?: number | null }).deletedAt);
-				setCount(active.length);
-			}
-		} catch {
-			// ignore
-		}
-	}, [titleId, mediaType]);
-
-	return count;
-}
 
 function WatchedCheckmark() {
 	return (
@@ -45,12 +20,13 @@ interface WatchedBadgeProps {
 
 export function WatchedBadge({ titleId, mediaType }: WatchedBadgeProps) {
 	const { getEntryForTitle, loaded } = useDiary();
-	const episodeCount = useTvProgressCount(titleId, mediaType);
+	const { getEpisodeCount } = useTvProgressContext();
 	const traktProgress = useTraktProgressBadge(titleId, mediaType);
 
 	if (!loaded) return null;
 
 	const inDiary = !!getEntryForTitle(titleId);
+	const episodeCount = mediaType === "tv" ? getEpisodeCount(titleId) : 0;
 
 	// TV + Trakt progress: "X left" or teal checkmark when complete
 	if (mediaType === "tv" && traktProgress) {

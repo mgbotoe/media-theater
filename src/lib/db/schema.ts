@@ -78,6 +78,20 @@ export const dismissedShows = sqliteTable(
 	(table) => [primaryKey({ columns: [table.userId, table.tmdbId] })],
 );
 
+export const traktShowProgress = sqliteTable(
+	"trakt_show_progress",
+	{
+		userId: integer("user_id").notNull(),
+		tmdbId: integer("tmdb_id").notNull(),
+		progressData: text("progress_data").notNull(),
+		remaining: integer("remaining").notNull(),
+		showMeta: text("show_meta"),
+		cachedAt: integer("cached_at").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.tmdbId] })],
+);
+
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
 	imdbId: text("imdb_id"),

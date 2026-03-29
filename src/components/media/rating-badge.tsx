@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { RATING_SOURCES } from "@/lib/constants";
 import { cn, formatRating } from "@/lib/utils";
 import type { Rating } from "@/types/media";
@@ -49,6 +52,32 @@ export function RatingPills({
 	sources = ["imdb", "tomatoes", "metacritic"],
 	className,
 }: RatingPillsProps) {
+	const containerRef = useRef<HTMLDivElement>(null);
+	const [staggerVisible, setStaggerVisible] = useState(false);
+
+	useEffect(() => {
+		if (variant !== "detail") return;
+		const el = containerRef.current;
+		if (!el) return;
+
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			setStaggerVisible(true);
+			return;
+		}
+
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (entry.isIntersecting) {
+					setStaggerVisible(true);
+					observer.unobserve(el);
+				}
+			},
+			{ threshold: 0.1 },
+		);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, [variant]);
+
 	const filtered = ratings.filter(
 		(r) => sources.includes(r.source) && r.value !== null && r.value !== undefined && r.value > 0,
 	);
@@ -57,13 +86,14 @@ export function RatingPills({
 
 	return (
 		<div
+			ref={containerRef}
 			className={cn(
 				"flex flex-wrap items-center",
 				variant === "detail" ? "gap-2.5" : "gap-2",
 				className,
 			)}
 		>
-			{filtered.map((rating) => {
+			{filtered.map((rating, i) => {
 				const source = RATING_SOURCES[rating.source];
 				if (!source) return null;
 
@@ -96,6 +126,12 @@ export function RatingPills({
 							style={{
 								borderColor: `${pillColor}25`,
 								backgroundColor: `${pillColor}0a`,
+								opacity: staggerVisible ? 1 : 0,
+								transform: staggerVisible ? "translateY(0)" : "translateY(8px)",
+								transitionProperty: "opacity, transform, border-color, background-color",
+								transitionDuration: "0.4s, 0.4s, 0.2s, 0.2s",
+								transitionTimingFunction: "ease-out",
+								transitionDelay: staggerVisible ? `${i * 80}ms, ${i * 80}ms, 0ms, 0ms` : "0ms",
 							}}
 						>
 							<div className="flex items-center gap-1.5">

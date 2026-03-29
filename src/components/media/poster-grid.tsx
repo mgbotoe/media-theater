@@ -16,7 +16,7 @@ export function PosterGrid({ items, className }: PosterGridProps) {
 			)}
 		>
 			{items.map((item, i) => (
-				<PosterCard key={item.id} media={item} priority={i < 6} />
+				<PosterCard key={item.id || `grid-${i}`} media={item} priority={i < 6} />
 			))}
 		</div>
 	);

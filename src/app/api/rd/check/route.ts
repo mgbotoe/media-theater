@@ -52,6 +52,14 @@ async function getImdbId(
 	}
 }
 
+/** Quality tiers we refuse to count as "streamable" */
+const LOW_QUALITY_PATTERNS = /\b(cam|camrip|hdcam|ts|telesync|tc|telecine|scr|screener|dvdscr)\b/i;
+
+function isAcceptableQuality(stream: { name?: string; title?: string }): boolean {
+	const text = `${stream.name ?? ""} ${stream.title ?? ""}`;
+	return !LOW_QUALITY_PATTERNS.test(text);
+}
+
 async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<boolean> {
 	try {
 		const stremioType = type === "movie" ? "movie" : "series";
@@ -64,8 +72,9 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 		const data = (await res.json()) as {
 			streams?: { name?: string; title?: string }[];
 		};
-		// Any streams returned with the RD config = streamable through Real-Debrid
-		return !!data.streams && data.streams.length > 0;
+		if (!data.streams || data.streams.length === 0) return false;
+		// Only count as available if at least one stream is decent quality
+		return data.streams.some(isAcceptableQuality);
 	} catch {
 		return false;
 	}

@@ -2,9 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./use-auth";
-import { useSync } from "./use-sync";
-
-const STORAGE_KEY = "cinevault-list-snapshots";
 
 interface ListSnapshot {
 	listId: number;
@@ -13,60 +10,59 @@ interface ListSnapshot {
 	updatedAt: number;
 }
 
-function loadSnapshots(): Record<number, ListSnapshot> {
-	if (typeof window === "undefined") return {};
-	try {
-		const raw = localStorage.getItem(STORAGE_KEY);
-		return raw ? (JSON.parse(raw) as Record<number, ListSnapshot>) : {};
-	} catch {
-		return {};
-	}
-}
-
-function saveSnapshots(data: Record<number, ListSnapshot>) {
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-function mergeSnapshots(local: ListSnapshot[], remote: ListSnapshot[]): ListSnapshot[] {
-	const map = new Map<number, ListSnapshot>();
-	for (const item of local) map.set(Number(item.listId), item);
-	for (const item of remote) {
-		const id = Number(item.listId);
-		const existing = map.get(id);
-		if (!existing || item.updatedAt > existing.updatedAt) {
-			map.set(id, { ...item, listId: id });
-		}
-	}
-	return Array.from(map.values());
-}
-
 export function useListTracking(listId: number, currentTitleIds: string[]) {
 	const [snapshots, setSnapshots] = useState<Record<number, ListSnapshot>>({});
 	const [loaded, setLoaded] = useState(false);
 	const { token, isAuthenticated } = useAuth();
 
+	// Load from Turso on mount
 	useEffect(() => {
-		const stored = loadSnapshots();
-		if (Object.keys(stored).length > 0) setSnapshots(stored);
-		setLoaded(true);
-	}, []);
+		if (!isAuthenticated || !token) {
+			setLoaded(true);
+			return;
+		}
 
-	const snapshotArray = Object.values(snapshots);
+		let cancelled = false;
 
-	const { syncStatus, triggerSync } = useSync<ListSnapshot>({
-		endpoint: "list-snapshots",
-		token,
-		localItems: snapshotArray,
-		getUpdatedAt: (item) => item.updatedAt,
-		mergeItems: mergeSnapshots,
-		onMerged: (merged) => {
-			const record: Record<number, ListSnapshot> = {};
-			for (const s of merged) record[s.listId] = s;
-			setSnapshots(record);
-			saveSnapshots(record);
-		},
-		enabled: isAuthenticated,
-	});
+		async function load() {
+			try {
+				const res = await fetch("/api/sync/list-snapshots?since=0", {
+					headers: { Authorization: `Bearer ${token}` },
+				});
+				if (!res.ok || cancelled) return;
+
+				const { items } = (await res.json()) as {
+					items: {
+						listId: string;
+						titleIds: string;
+						snapshotAt: string;
+						updatedAt: number;
+					}[];
+				};
+
+				const record: Record<number, ListSnapshot> = {};
+				for (const item of items) {
+					const id = Number(item.listId);
+					record[id] = {
+						listId: id,
+						titleIds: item.titleIds.split(",").filter(Boolean),
+						snapshotAt: item.snapshotAt,
+						updatedAt: item.updatedAt,
+					};
+				}
+				if (!cancelled) setSnapshots(record);
+			} catch {
+				// Silent fail
+			} finally {
+				if (!cancelled) setLoaded(true);
+			}
+		}
+
+		load();
+		return () => {
+			cancelled = true;
+		};
+	}, [isAuthenticated, token]);
 
 	const previousSnapshot = snapshots[listId];
 	const previousIds = new Set(previousSnapshot?.titleIds || []);
@@ -77,21 +73,37 @@ export function useListTracking(listId: number, currentTitleIds: string[]) {
 
 	const updateSnapshot = useCallback(() => {
 		const now = Date.now();
-		setSnapshots((prev) => {
-			const updated = {
-				...prev,
-				[listId]: {
-					listId,
-					titleIds: currentTitleIds,
-					snapshotAt: new Date().toISOString(),
-					updatedAt: now,
+		const snapshot: ListSnapshot = {
+			listId,
+			titleIds: currentTitleIds,
+			snapshotAt: new Date().toISOString(),
+			updatedAt: now,
+		};
+
+		// Optimistic update
+		setSnapshots((prev) => ({ ...prev, [listId]: snapshot }));
+
+		// Push to Turso
+		if (token) {
+			fetch("/api/sync/list-snapshots", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`,
 				},
-			};
-			saveSnapshots(updated);
-			return updated;
-		});
-		triggerSync();
-	}, [listId, currentTitleIds, triggerSync]);
+				body: JSON.stringify({
+					items: [
+						{
+							listId: String(listId),
+							titleIds: currentTitleIds.join(","),
+							snapshotAt: snapshot.snapshotAt,
+							updatedAt: now,
+						},
+					],
+				}),
+			}).catch(() => {});
+		}
+	}, [listId, currentTitleIds, token]);
 
 	// Auto-snapshot on first visit
 	useEffect(() => {
@@ -102,7 +114,7 @@ export function useListTracking(listId: number, currentTitleIds: string[]) {
 
 	return {
 		loaded,
-		syncStatus,
+		syncStatus: "idle" as const,
 		newTitleIds: new Set(newTitleIds),
 		newCount,
 		isFirstVisit,

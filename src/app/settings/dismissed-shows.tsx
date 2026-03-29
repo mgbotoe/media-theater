@@ -73,8 +73,8 @@ export function DismissedShows() {
 			{expanded && (
 				<div className="mt-4">
 					<p className="mb-4 text-sm text-text-muted">
-						Shows hidden from Continue Watching and Pick Back Up. Restore them to make them
-						visible again.
+						Shows hidden from Continue Watching and Pick Back Up. Restore them to make them visible
+						again.
 					</p>
 					<div className="space-y-2">
 						{dismissedList.map((item) => {

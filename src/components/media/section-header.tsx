@@ -12,12 +12,23 @@ interface SectionHeaderProps {
 	icon?: string;
 	iconColor?: keyof typeof CHIP_COLORS;
 	seeAllHref?: string;
+	/** Optional RGBA color string to tint the title text (e.g. from user genre preferences) */
+	genreTint?: string | null;
 }
 
-export function SectionHeader({ title, icon, iconColor = "red", seeAllHref }: SectionHeaderProps) {
+export function SectionHeader({
+	title,
+	icon,
+	iconColor = "red",
+	seeAllHref,
+	genreTint,
+}: SectionHeaderProps) {
 	return (
 		<div className="mb-4 flex items-center justify-between px-0.5 md:mb-[22px]">
-			<h2 className="flex items-center gap-2 font-heading text-lg font-semibold text-text-primary md:gap-2.5 md:text-[21px]">
+			<h2
+				className="flex items-center gap-2 font-heading text-lg font-semibold text-text-primary md:gap-2.5 md:text-[21px]"
+				style={genreTint ? { color: genreTint } : undefined}
+			>
 				{icon && (
 					<span
 						className={`inline-flex h-[22px] w-[22px] items-center justify-center rounded-md text-[11px] ${CHIP_COLORS[iconColor]}`}

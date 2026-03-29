@@ -1,69 +1,26 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { importTvProgress } from "@/lib/hooks/tv-progress-import";
-import { updateStoredToken } from "@/lib/hooks/use-auth";
+import {
+	type CachedProgress,
+	type ShowMeta,
+	useTraktProgressContext,
+} from "@/lib/hooks/trakt-progress-context";
+import { useTvProgressContext } from "@/lib/hooks/tv-progress-context";
+import { updateStoredToken, useAuth } from "@/lib/hooks/use-auth";
 import { useDiary } from "@/lib/hooks/use-diary";
-import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
+import { convertTraktWithFallback } from "@/lib/trakt-converter";
 import { slugify } from "@/lib/utils";
-import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
+import type {
+	TraktHistoryItem,
+	TraktNextEpisode,
+	TraktOAuthToken,
+	TraktSeasonProgress,
+} from "@/types/trakt";
 
 const TOKEN_KEY = "cinevault-trakt-token";
 const LAST_SYNC_KEY = "cinevault-trakt-last-sync";
-const TV_PROGRESS_KEY = "cinevault-tv-progress";
-const TRAKT_PROGRESS_KEY = "cinevault-trakt-show-progress";
 const MIN_SYNC_INTERVAL = 15 * 60 * 1000; // 15 minutes
-
-function convertTraktToEntries(history: TraktHistoryItem[]) {
-	const entries = history
-		.filter((item) => {
-			if (item.type === "movie" && item.movie?.ids.tmdb) return true;
-			if (item.type === "episode" && item.show?.ids.tmdb) return true;
-			return false;
-		})
-		.map((item) => {
-			if (item.type === "movie" && item.movie) {
-				return {
-					titleId: slugify("movie", item.movie.ids.tmdb!),
-					title: item.movie.title,
-					posterPath: null,
-					mediaType: "movie" as const,
-					year: item.movie.year,
-					watchedAt: item.watched_at,
-					rating: DEFAULT_IMPORT_RATING,
-					notes: "Imported from Trakt",
-				};
-			}
-			const show = item.show!;
-			return {
-				titleId: slugify("tv", show.ids.tmdb!),
-				title: show.title,
-				posterPath: null,
-				mediaType: "tv" as const,
-				year: show.year,
-				watchedAt: item.watched_at,
-				rating: DEFAULT_IMPORT_RATING,
-				notes: `Imported from Trakt (S${item.episode?.season}E${item.episode?.number})`,
-			};
-		});
-
-	// Deduplicate scrobble glitches: collapse watches of the same title within 2 hours
-	const SCROBBLE_WINDOW_MS = 2 * 60 * 60 * 1000;
-	const deduped: typeof entries = [];
-	const lastSeen = new Map<string, number>();
-
-	for (const entry of entries) {
-		const prevTime = lastSeen.get(entry.titleId);
-		const entryTime = new Date(entry.watchedAt).getTime();
-		if (prevTime !== undefined && Math.abs(entryTime - prevTime) < SCROBBLE_WINDOW_MS) {
-			continue;
-		}
-		lastSeen.set(entry.titleId, entryTime);
-		deduped.push(entry);
-	}
-
-	return deduped;
-}
 
 /** Collect TMDB→Trakt ID mappings from history items and save to server. */
 function collectIdMappings(items: TraktHistoryItem[]): { tmdbId: number; traktId: number }[] {
@@ -81,99 +38,11 @@ function collectIdMappings(items: TraktHistoryItem[]): { tmdbId: number; traktId
 	return mappings;
 }
 
-/** Fetch Trakt progress for all tracked TV shows and save to localStorage. */
-async function syncTraktProgress(accessToken: string) {
-	try {
-		// Get ALL TV show IDs from Turso (not localStorage, which may be capped)
-		const tvShowRes = await fetch("/api/sync/diary?tv-shows=true", {
-			headers: { Authorization: `Bearer ${accessToken}` },
-		});
-		if (!tvShowRes.ok) return;
-
-		const { ids: showTitleIds } = (await tvShowRes.json()) as { ids: string[] };
-		const tmdbIds = showTitleIds
-			.map((id) => Number(id.replace(/^tv-/, "")))
-			.filter((n) => !Number.isNaN(n) && n > 0);
-		if (tmdbIds.length === 0) return;
-
-		// Chunk IDs to avoid URL length limits (50 per batch)
-		const CHUNK_SIZE = 50;
-		const allResults: Record<string, { progress: unknown; remaining: number }> = {};
-
-		for (let i = 0; i < tmdbIds.length; i += CHUNK_SIZE) {
-			const chunk = tmdbIds.slice(i, i + CHUNK_SIZE);
-			try {
-				const res = await fetch(`/api/trakt/show-progress?tmdbIds=${chunk.join(",")}&meta=true`, {
-					headers: { Authorization: `Bearer ${accessToken}` },
-				});
-				if (!res.ok) continue;
-
-				const data = (await res.json()) as {
-					results: Record<string, { progress: unknown; remaining: number }>;
-					newToken?: string;
-				};
-
-				if (data.newToken) {
-					updateStoredToken(data.newToken);
-				}
-
-				Object.assign(allResults, data.results);
-			} catch {
-				// continue with remaining chunks
-			}
-		}
-
-		if (Object.keys(allResults).length === 0) return;
-
-		// Only save in-progress shows — completed shows don't need caching
-		// (badge just checks remaining === 0, which is the default/absent state)
-		const now = Date.now();
-		const toSave: Record<string, unknown> = {};
-
-		for (const [tmdbId, entry] of Object.entries(allResults)) {
-			if (entry.remaining <= 0) continue;
-
-			const progress = entry.progress as {
-				aired: number;
-				completed: number;
-				last_watched_at: string | null;
-				next_episode: unknown;
-				seasons: { number: number; aired: number; completed: number }[];
-			};
-
-			toSave[tmdbId] = {
-				progress: {
-					aired: progress.aired,
-					completed: progress.completed,
-					last_watched_at: progress.last_watched_at,
-					next_episode: progress.next_episode,
-					seasons: progress.seasons.map((s) => ({
-						number: s.number,
-						aired: s.aired,
-						completed: s.completed,
-					})),
-				},
-				remaining: entry.remaining,
-				cachedAt: now,
-				...("show" in entry && entry.show ? { show: entry.show } : {}),
-			};
-		}
-
-		try {
-			localStorage.setItem(TRAKT_PROGRESS_KEY, JSON.stringify(toSave));
-		} catch {
-			console.error("[TraktSync] localStorage full, cannot save progress data");
-		}
-
-		// Dispatch storage event so mounted badges react
-		window.dispatchEvent(new StorageEvent("storage", { key: TRAKT_PROGRESS_KEY }));
-	} catch (err) {
-		console.error("[TraktSync] syncTraktProgress error:", err);
-	}
-}
-
 export function TraktAutoSync() {
 	const { importEntries, loaded } = useDiary();
+	const tvProgressCtx = useTvProgressContext();
+	const traktProgressCtx = useTraktProgressContext();
+	const { token: authToken } = useAuth();
 	const syncingRef = useRef(false);
 
 	useEffect(() => {
@@ -199,7 +68,6 @@ export function TraktAutoSync() {
 
 		async function autoSync() {
 			try {
-				// Use last sync time as start_at to only fetch new items
 				const startAt = lastSyncTime > 0 ? new Date(lastSyncTime).toISOString() : undefined;
 
 				let page = 1;
@@ -229,33 +97,43 @@ export function TraktAutoSync() {
 
 					if (data.items.length === 0) break;
 
-					// Collect TMDB→Trakt ID mappings
 					allIdMappings.push(...collectIdMappings(data.items));
 
-					// Import diary entries
-					const batch = convertTraktToEntries(data.items);
+					// Import diary entries (with IMDB→TMDB fallback)
+					const { entries: batch, resolvedImdbMap } =
+						await convertTraktWithFallback(data.items);
 					if (batch.length > 0) {
 						importEntries(batch);
 						totalImported += batch.length;
 					}
 
-					// Import TV episode progress
+					// Import TV episode progress via context
 					const episodeBatch = data.items
-						.filter((item) => item.type === "episode" && item.show?.ids.tmdb && item.episode)
-						.map((item) => ({
-							showId: slugify("tv", item.show!.ids.tmdb!),
-							seasonNumber: item.episode!.season,
-							episodeNumber: item.episode!.number,
-							watchedAt: item.watched_at,
-						}));
+						.filter((item) => {
+							if (item.type !== "episode" || !item.episode) return false;
+							return (
+								item.show?.ids.tmdb ||
+								(item.show?.ids.imdb && resolvedImdbMap.has(item.show.ids.imdb))
+							);
+						})
+						.map((item) => {
+							const tmdbId =
+								item.show!.ids.tmdb ?? resolvedImdbMap.get(item.show!.ids.imdb!)!;
+							return {
+								showId: slugify("tv", tmdbId),
+								seasonNumber: item.episode!.season,
+								episodeNumber: item.episode!.number,
+								watchedAt: item.watched_at,
+							};
+						});
 					if (episodeBatch.length > 0) {
-						importTvProgress(episodeBatch);
+						tvProgressCtx.importBatch(episodeBatch);
 					}
 
 					page++;
 				}
 
-				// Save ID mappings to server (fire-and-forget)
+				// Save ID mappings to server
 				if (allIdMappings.length > 0) {
 					fetch("/api/trakt/id-map", {
 						method: "POST",
@@ -282,8 +160,124 @@ export function TraktAutoSync() {
 			}
 		}
 
+		/** Fetch Trakt progress for all tracked TV shows and save to Turso. */
+		async function syncTraktProgress(accessToken: string) {
+			try {
+				const tvShowRes = await fetch("/api/sync/diary?tv-shows=true", {
+					headers: { Authorization: `Bearer ${accessToken}` },
+				});
+				if (!tvShowRes.ok) return;
+
+				const { ids: showTitleIds } = (await tvShowRes.json()) as { ids: string[] };
+				const tmdbIds = showTitleIds
+					.map((id) => Number(id.replace(/^tv-/, "")))
+					.filter((n) => !Number.isNaN(n) && n > 0);
+				if (tmdbIds.length === 0) return;
+
+				const CHUNK_SIZE = 50;
+				const allResults: Record<string, { progress: unknown; remaining: number; show?: unknown }> =
+					{};
+
+				for (let i = 0; i < tmdbIds.length; i += CHUNK_SIZE) {
+					const chunk = tmdbIds.slice(i, i + CHUNK_SIZE);
+					try {
+						const res = await fetch(
+							`/api/trakt/show-progress?tmdbIds=${chunk.join(",")}&meta=true`,
+							{ headers: { Authorization: `Bearer ${accessToken}` } },
+						);
+						if (!res.ok) continue;
+
+						const data = (await res.json()) as {
+							results: Record<string, { progress: unknown; remaining: number; show?: unknown }>;
+							newToken?: string;
+						};
+
+						if (data.newToken) {
+							updateStoredToken(data.newToken);
+						}
+
+						Object.assign(allResults, data.results);
+					} catch {
+						// continue with remaining chunks
+					}
+				}
+
+				if (Object.keys(allResults).length === 0) return;
+
+				// Build context update and Turso push items
+				const now = Date.now();
+				const contextBatch: Record<string, CachedProgress> = {};
+				const tursoItems: {
+					tmdbId: number;
+					progressData: string;
+					remaining: number;
+					showMeta: string | null;
+					cachedAt: number;
+					updatedAt: number;
+				}[] = [];
+
+				for (const [tmdbId, entry] of Object.entries(allResults)) {
+					const progress = entry.progress as {
+						aired: number;
+						completed: number;
+						last_watched_at: string | null;
+						next_episode: TraktNextEpisode | null;
+						seasons: TraktSeasonProgress[];
+					};
+
+					const trimmedProgress = {
+						aired: progress.aired,
+						completed: progress.completed,
+						last_watched_at: progress.last_watched_at,
+						next_episode: progress.next_episode,
+						seasons: progress.seasons.map((s) => ({
+							number: s.number,
+							title: s.title,
+							aired: s.aired,
+							completed: s.completed,
+						})),
+					};
+
+					const showMeta = entry.show as ShowMeta | undefined;
+
+					contextBatch[tmdbId] = {
+						progress: trimmedProgress,
+						remaining: entry.remaining,
+						cachedAt: now,
+						...(showMeta ? { show: showMeta } : {}),
+					};
+
+					tursoItems.push({
+						tmdbId: Number(tmdbId),
+						progressData: JSON.stringify(trimmedProgress),
+						remaining: entry.remaining,
+						showMeta: showMeta ? JSON.stringify(showMeta) : null,
+						cachedAt: now,
+						updatedAt: now,
+					});
+				}
+
+				// Update context
+				traktProgressCtx.updateBatch(contextBatch);
+
+				// Push to Turso
+				if (tursoItems.length > 0 && authToken) {
+					fetch("/api/sync/trakt-progress", {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${authToken}`,
+						},
+						body: JSON.stringify({ items: tursoItems }),
+					}).catch(() => {});
+				}
+			} catch (err) {
+				console.error("[TraktSync] syncTraktProgress error:", err);
+			}
+		}
+
 		autoSync();
-	}, [loaded, importEntries]);
+	}, [loaded, importEntries, tvProgressCtx, traktProgressCtx, authToken]);
 
 	return null;
 }

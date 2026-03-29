@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { MediaCard } from "@/types/media";
 import { HomeCardRow } from "./home-card-row";
@@ -120,6 +121,7 @@ interface BecauseYouWatchedProps {
 
 export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 	const { entries, loaded } = useDiary();
+	const { getCompletedShowIds } = useTraktProgressContext();
 	const [rows, setRows] = useState<RecommendationRow[]>([]);
 	const [fetched, setFetched] = useState(false);
 
@@ -154,20 +156,7 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 		const watchedMovieIds = new Set(
 			entries.filter((e) => e.mediaType === "movie").map((e) => e.titleId),
 		);
-		let completedShowIds = new Set<string>();
-		try {
-			const raw = localStorage.getItem("cinevault-trakt-show-progress");
-			if (raw) {
-				const data = JSON.parse(raw) as Record<string, { remaining?: number }>;
-				completedShowIds = new Set(
-					Object.entries(data)
-						.filter(([, e]) => e.remaining === 0)
-						.map(([id]) => `tv-${id}`),
-				);
-			}
-		} catch {
-			// ignore
-		}
+		const completedShowIds = getCompletedShowIds();
 		const seenIds = new Set([...watchedMovieIds, ...completedShowIds]);
 
 		async function fetchRecs() {

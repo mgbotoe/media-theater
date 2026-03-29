@@ -18,11 +18,13 @@ export function movieToCard(movie: TmdbMovieListItem): MediaCard {
 		id: slugify("movie", movie.id),
 		title: movie.title,
 		posterPath: movie.poster_path,
+		backdropPath: movie.backdrop_path,
 		year: extractYear(movie.release_date),
 		mediaType: "movie",
 		score: normalizeScore(movie.vote_average),
 		genres: movie.genre_ids.map((id) => GENRES[id]).filter(Boolean),
 		overview: movie.overview,
+		releaseDate: movie.release_date || null,
 	};
 }
 
@@ -32,11 +34,13 @@ export function tvToCard(show: TmdbTvListItem): MediaCard {
 		id: slugify("tv", show.id),
 		title: show.name,
 		posterPath: show.poster_path,
+		backdropPath: show.backdrop_path,
 		year: extractYear(show.first_air_date),
 		mediaType: "tv",
 		score: normalizeScore(show.vote_average),
 		genres: show.genre_ids.map((id) => GENRES[id]).filter(Boolean),
 		overview: show.overview,
+		releaseDate: show.first_air_date || null,
 	};
 }
 
