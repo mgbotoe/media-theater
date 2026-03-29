@@ -141,6 +141,7 @@ export function SearchClient() {
 					<button
 						type="button"
 						onClick={() => setQuery("")}
+						aria-label="Clear search"
 						className="absolute right-5 top-1/2 -translate-y-1/2 text-text-muted transition-colors hover:text-text-primary"
 					>
 						<X className="h-5 w-5" />

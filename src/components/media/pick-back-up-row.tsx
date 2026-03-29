@@ -128,7 +128,7 @@ function DormantCard({
 							e.stopPropagation();
 							onDismiss(show.tmdbId);
 						}}
-						className="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white/50 opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-accent-red/80 hover:text-white"
+						className="absolute top-2 left-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/80 opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-accent-red/80 hover:text-white"
 						title="Dismiss show"
 					>
 						<X className="h-3 w-3" />
