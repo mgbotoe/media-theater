@@ -20,6 +20,7 @@ export interface DiaryImportEntry {
 	watchedAt: string;
 	rating: string;
 	notes: string;
+	source: "trakt";
 }
 
 interface UnresolvedItem {
@@ -33,7 +34,11 @@ interface ConvertResult {
 	stats: ImportStats;
 }
 
-function itemToEntry(type: "movie" | "tv", tmdbId: number, item: TraktHistoryItem): DiaryImportEntry {
+function itemToEntry(
+	type: "movie" | "tv",
+	tmdbId: number,
+	item: TraktHistoryItem,
+): DiaryImportEntry {
 	if (type === "movie" && item.movie) {
 		return {
 			titleId: slugify("movie", tmdbId),
@@ -44,6 +49,7 @@ function itemToEntry(type: "movie" | "tv", tmdbId: number, item: TraktHistoryIte
 			watchedAt: item.watched_at,
 			rating: DEFAULT_IMPORT_RATING,
 			notes: "Imported from Trakt",
+			source: "trakt",
 		};
 	}
 	const show = item.show!;
@@ -56,11 +62,15 @@ function itemToEntry(type: "movie" | "tv", tmdbId: number, item: TraktHistoryIte
 		watchedAt: item.watched_at,
 		rating: DEFAULT_IMPORT_RATING,
 		notes: `Imported from Trakt (S${item.episode?.season}E${item.episode?.number})`,
+		source: "trakt",
 	};
 }
 
-function scrobbleDedup(entries: DiaryImportEntry[]): { deduped: DiaryImportEntry[]; removedCount: number } {
-	const SCROBBLE_WINDOW_MS = 2 * 60 * 60 * 1000;
+function scrobbleDedup(entries: DiaryImportEntry[]): {
+	deduped: DiaryImportEntry[];
+	removedCount: number;
+} {
+	const SCROBBLE_WINDOW_MS = 2 * 60 * 1000; // 2 minutes — catch true scrobble glitches only
 	const deduped: DiaryImportEntry[] = [];
 	const lastSeen = new Map<string, number>();
 	let removedCount = 0;
@@ -97,7 +107,7 @@ export function convertTraktBatch(history: TraktHistoryItem[]): ConvertResult {
 		const imdbId = item.type === "movie" ? item.movie?.ids.imdb : item.show?.ids.imdb;
 
 		if (tmdbId) {
-			const type = item.type === "movie" ? "movie" as const : "tv" as const;
+			const type = item.type === "movie" ? ("movie" as const) : ("tv" as const);
 			entries.push(itemToEntry(type, tmdbId, item));
 			stats.converted++;
 		} else if (imdbId) {
@@ -115,9 +125,11 @@ export function convertTraktBatch(history: TraktHistoryItem[]): ConvertResult {
 }
 
 /** Resolve IMDB IDs → TMDB IDs via server API, then convert to diary entries. */
-export async function resolveImdbItems(
-	unresolved: UnresolvedItem[],
-): Promise<{ entries: DiaryImportEntry[]; resolvedMap: Map<string, number>; resolvedCount: number }> {
+export async function resolveImdbItems(unresolved: UnresolvedItem[]): Promise<{
+	entries: DiaryImportEntry[];
+	resolvedMap: Map<string, number>;
+	resolvedCount: number;
+}> {
 	if (unresolved.length === 0) return { entries: [], resolvedMap: new Map(), resolvedCount: 0 };
 
 	const uniqueImdbIds = [...new Set(unresolved.map((u) => u.imdbId))];
@@ -155,15 +167,20 @@ export async function resolveImdbItems(
 }
 
 /** Full pipeline: convert + resolve IMDB fallbacks + log diagnostics. */
-export async function convertTraktWithFallback(
-	history: TraktHistoryItem[],
-): Promise<{ entries: DiaryImportEntry[]; resolvedImdbMap: Map<string, number>; stats: ImportStats }> {
+export async function convertTraktWithFallback(history: TraktHistoryItem[]): Promise<{
+	entries: DiaryImportEntry[];
+	resolvedImdbMap: Map<string, number>;
+	stats: ImportStats;
+}> {
 	const result = convertTraktBatch(history);
 	let resolvedImdbMap = new Map<string, number>();
 
 	if (result.unresolved.length > 0) {
-		const { entries: resolvedEntries, resolvedMap, resolvedCount } =
-			await resolveImdbItems(result.unresolved);
+		const {
+			entries: resolvedEntries,
+			resolvedMap,
+			resolvedCount,
+		} = await resolveImdbItems(result.unresolved);
 		result.entries.push(...resolvedEntries);
 		result.stats.resolvedViaImdb = resolvedCount;
 		resolvedImdbMap = resolvedMap;

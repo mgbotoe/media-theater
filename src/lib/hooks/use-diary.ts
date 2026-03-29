@@ -15,6 +15,10 @@ export interface DiaryEntry {
 	notes: string;
 	updatedAt: number;
 	deletedAt: number | null;
+	/** Entry origin: 'cinevault' (created in-app) or 'trakt' (imported) */
+	source?: string | null;
+	/** Timestamp when successfully pushed to Trakt */
+	traktSyncedAt?: number | null;
 }
 
 /**
@@ -110,6 +114,7 @@ export function useDiaryInternal() {
 				id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
 				updatedAt: now,
 				deletedAt: null,
+				source: entry.source ?? "cinevault",
 			};
 
 			// Optimistic update

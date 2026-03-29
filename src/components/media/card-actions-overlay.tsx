@@ -4,6 +4,7 @@ import { ArrowRight, Check, RefreshCw, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useDiary } from "@/lib/hooks/use-diary";
+import { EMOJI_RATINGS } from "@/lib/ratings";
 
 interface CardActionsOverlayProps {
 	titleId: string;
@@ -17,8 +18,8 @@ interface CardActionsOverlayProps {
 
 /**
  * Frosted hover overlay with quick-action buttons on poster cards.
- * Shows contextual actions based on watched state.
- * Desktop: hover. Mobile: tap (toggles).
+ * Unwatched: "Mark Watched" + "Details" (+ "Hide" in BYW rows).
+ * Watched: emoji quick-rate row + "Details".
  */
 export function CardActionsOverlay({
 	titleId,
@@ -31,8 +32,10 @@ export function CardActionsOverlay({
 	const router = useRouter();
 	const { getEntryForTitle, addEntry } = useDiary();
 	const [justMarked, setJustMarked] = useState(false);
+	const [justRated, setJustRated] = useState(false);
 
-	const isWatched = !!getEntryForTitle(titleId);
+	const existingEntry = getEntryForTitle(titleId);
+	const isWatched = !!existingEntry;
 
 	const handleMarkWatched = useCallback(
 		(e: React.MouseEvent) => {
@@ -50,6 +53,27 @@ export function CardActionsOverlay({
 			});
 			setJustMarked(true);
 			setTimeout(() => setJustMarked(false), 1200);
+		},
+		[titleId, title, posterPath, mediaType, year, addEntry],
+	);
+
+	const handleQuickRate = useCallback(
+		(e: React.MouseEvent, emoji: string) => {
+			e.preventDefault();
+			e.stopPropagation();
+			// Add a new diary entry with the rating (logs as a rewatch with rating)
+			addEntry({
+				titleId,
+				title,
+				posterPath,
+				mediaType,
+				year,
+				watchedAt: new Date().toISOString(),
+				rating: emoji,
+				notes: "",
+			});
+			setJustRated(true);
+			setTimeout(() => setJustRated(false), 1200);
 		},
 		[titleId, title, posterPath, mediaType, year, addEntry],
 	);
@@ -72,44 +96,77 @@ export function CardActionsOverlay({
 		[onDismiss],
 	);
 
+	const showSuccess = justMarked || justRated;
+
 	return (
-		<div className="absolute inset-0 z-10 flex items-center justify-center gap-3 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+		<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
 			{/* Success flash */}
-			{justMarked && (
+			{showSuccess && (
 				<div className="absolute inset-0 flex items-center justify-center bg-accent-teal/20">
 					<Check className="h-8 w-8 text-accent-teal" strokeWidth={3} />
 				</div>
 			)}
 
-			{!justMarked && (
+			{!showSuccess && isWatched && (
 				<>
-					{/* Primary action */}
-					{isWatched ? (
+					{/* Quick-rate emoji row */}
+					<div className="flex gap-1.5">
+						{EMOJI_RATINGS.slice(0, 5).map((r) => (
+							<button
+								key={r.emoji}
+								type="button"
+								onClick={(e) => handleQuickRate(e, r.emoji)}
+								className={`flex h-8 w-8 items-center justify-center rounded-full text-base transition-all duration-150 hover:scale-125 ${
+									existingEntry?.rating === r.emoji
+										? "bg-white/25 ring-2 ring-accent-teal"
+										: "bg-white/10 hover:bg-white/20"
+								}`}
+								title={r.label}
+							>
+								{r.emoji}
+							</button>
+						))}
+					</div>
+
+					{/* Action buttons row */}
+					<div className="flex gap-3">
 						<OverlayButton
 							icon={<RefreshCw className="h-4 w-4" />}
-							label="Watch Again"
+							label="Rewatch"
 							onClick={handleMarkWatched}
 						/>
-					) : (
 						<OverlayButton
-							icon={<Check className="h-4 w-4" />}
-							label="Watched"
-							onClick={handleMarkWatched}
+							icon={<ArrowRight className="h-4 w-4" />}
+							label="Details"
+							onClick={handleDetails}
 						/>
-					)}
+						{onDismiss && (
+							<OverlayButton
+								icon={<X className="h-4 w-4" />}
+								label="Hide"
+								onClick={handleDismiss}
+							/>
+						)}
+					</div>
+				</>
+			)}
 
-					{/* Details */}
+			{!showSuccess && !isWatched && (
+				<div className="flex gap-3">
+					<OverlayButton
+						icon={<Check className="h-4 w-4" />}
+						label="Watched"
+						onClick={handleMarkWatched}
+					/>
 					<OverlayButton
 						icon={<ArrowRight className="h-4 w-4" />}
 						label="Details"
 						onClick={handleDetails}
 					/>
-
-					{/* Dismiss — only in recommendation rows */}
 					{onDismiss && (
 						<OverlayButton icon={<X className="h-4 w-4" />} label="Hide" onClick={handleDismiss} />
 					)}
-				</>
+				</div>
 			)}
 		</div>
 	);

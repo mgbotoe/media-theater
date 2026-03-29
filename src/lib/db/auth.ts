@@ -6,7 +6,7 @@ import { traktUsers } from "./schema";
 
 export async function validateSyncRequest(
 	request: NextRequest,
-): Promise<{ userId: number; newToken?: string } | null> {
+): Promise<{ userId: number; accessToken: string; newToken?: string } | null> {
 	const authHeader = request.headers.get("Authorization");
 	if (!authHeader?.startsWith("Bearer ")) return null;
 
@@ -41,6 +41,7 @@ export async function validateSyncRequest(
 
 			return {
 				userId: user.id,
+				accessToken: newToken.access_token,
 				newToken: newToken.access_token,
 			};
 		} catch {
@@ -48,5 +49,5 @@ export async function validateSyncRequest(
 		}
 	}
 
-	return { userId: user.id };
+	return { userId: user.id, accessToken };
 }

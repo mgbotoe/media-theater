@@ -87,7 +87,9 @@ export async function POST(request: NextRequest) {
 			titles: TitleCheck[];
 			force?: boolean;
 		};
-		console.log(`[RD Check] Received ${titles?.length ?? 0} titles to check${force ? " (forced)" : ""}`);
+		console.log(
+			`[RD Check] Received ${titles?.length ?? 0} titles to check${force ? " (forced)" : ""}`,
+		);
 		if (!titles || titles.length === 0) {
 			return NextResponse.json({ results: [] });
 		}
@@ -113,8 +115,7 @@ export async function POST(request: NextRequest) {
 					.get();
 
 				if (cached?.rdCheckedAt) {
-					const ttl =
-						cached.rdAvailable === 1 ? RD_AVAILABLE_TTL_MS : RD_UNAVAILABLE_TTL_MS;
+					const ttl = cached.rdAvailable === 1 ? RD_AVAILABLE_TTL_MS : RD_UNAVAILABLE_TTL_MS;
 					if (now - cached.rdCheckedAt < ttl) {
 						results.push({
 							titleId: title.titleId,

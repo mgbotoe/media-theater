@@ -1,3 +1,4 @@
+import { EMOJI_SCORES } from "@/lib/ratings";
 import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
 
 const TRAKT_BASE = "https://api.trakt.tv";
@@ -160,4 +161,156 @@ export async function getTraktHistory(
 	const totalPages = Number(res.headers.get("x-pagination-page-count") || "1");
 	const items = (await res.json()) as TraktHistoryItem[];
 	return { items, totalPages };
+}
+
+// ── Two-Way Sync: Push to Trakt ──
+
+interface TraktSyncEntry {
+	titleId: string;
+	mediaType: "movie" | "tv";
+	watchedAt: string;
+	rating?: string | null;
+}
+
+interface TraktSyncResult {
+	added: { movies: number; episodes: number };
+	notFound: { movies: number; episodes: number };
+}
+
+/** Extract numeric TMDB ID from slug like "movie-550" or "tv-1396" */
+function tmdbIdFromSlug(titleId: string): number {
+	const parts = titleId.split("-");
+	return Number(parts.slice(1).join("-"));
+}
+
+/**
+ * Push watch history to Trakt. Accepts batch of entries.
+ * Trakt is idempotent — pushing the same watch twice is a no-op.
+ */
+export async function pushToTraktHistory(
+	accessToken: string,
+	entries: TraktSyncEntry[],
+): Promise<TraktSyncResult> {
+	const movies = entries
+		.filter((e) => e.mediaType === "movie")
+		.map((e) => ({
+			watched_at: e.watchedAt,
+			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+		}));
+
+	const shows = entries
+		.filter((e) => e.mediaType === "tv")
+		.map((e) => ({
+			watched_at: e.watchedAt,
+			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+		}));
+
+	const res = await fetch(`${TRAKT_BASE}/sync/history`, {
+		method: "POST",
+		headers: traktHeaders(accessToken),
+		body: JSON.stringify({ movies, shows }),
+		signal: AbortSignal.timeout(10000),
+	});
+
+	if (!res.ok) {
+		throw new Error(`Trakt push history error: ${res.status}`);
+	}
+
+	const data = (await res.json()) as {
+		added: { movies: number; episodes: number };
+		not_found: { movies: { ids: { tmdb: number } }[]; shows: { ids: { tmdb: number } }[] };
+	};
+
+	return {
+		added: data.added,
+		notFound: {
+			movies: data.not_found.movies.length,
+			episodes: data.not_found.shows.length,
+		},
+	};
+}
+
+/**
+ * Push ratings to Trakt. Maps emoji → 1-10 scale.
+ * Only pushes entries that have a non-empty rating.
+ */
+export async function pushToTraktRatings(
+	accessToken: string,
+	entries: TraktSyncEntry[],
+): Promise<{ added: number; notFound: number }> {
+	const rated = entries.filter((e) => e.rating && EMOJI_SCORES[e.rating] !== undefined);
+	if (rated.length === 0) return { added: 0, notFound: 0 };
+
+	const movies = rated
+		.filter((e) => e.mediaType === "movie")
+		.map((e) => ({
+			rating: EMOJI_SCORES[e.rating!],
+			rated_at: e.watchedAt,
+			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+		}));
+
+	const shows = rated
+		.filter((e) => e.mediaType === "tv")
+		.map((e) => ({
+			rating: EMOJI_SCORES[e.rating!],
+			rated_at: e.watchedAt,
+			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+		}));
+
+	const res = await fetch(`${TRAKT_BASE}/sync/ratings`, {
+		method: "POST",
+		headers: traktHeaders(accessToken),
+		body: JSON.stringify({ movies, shows }),
+		signal: AbortSignal.timeout(10000),
+	});
+
+	if (!res.ok) {
+		throw new Error(`Trakt push ratings error: ${res.status}`);
+	}
+
+	const data = (await res.json()) as {
+		added: { movies: number; shows: number };
+		not_found: { movies: unknown[]; shows: unknown[] };
+	};
+
+	return {
+		added: data.added.movies + data.added.shows,
+		notFound: data.not_found.movies.length + data.not_found.shows.length,
+	};
+}
+
+/** Reverse mapping: Trakt 1-10 score → closest emoji */
+export function traktScoreToEmoji(score: number): string | null {
+	if (score >= 9) return "🤩";
+	if (score === 8) return "😍";
+	if (score >= 6) return "😊";
+	if (score === 5) return "😐";
+	if (score >= 3) return "😴";
+	if (score >= 1) return "😤";
+	return null;
+}
+
+export interface TraktRatingItem {
+	rated_at: string;
+	rating: number;
+	type: "movie" | "show";
+	movie?: { title: string; year: number; ids: { tmdb: number; imdb: string } };
+	show?: { title: string; year: number; ids: { tmdb: number; imdb: string } };
+}
+
+/** Pull user ratings from Trakt for movies and shows. */
+export async function getTraktRatings(
+	accessToken: string,
+	type: "movies" | "shows",
+): Promise<TraktRatingItem[]> {
+	const res = await fetch(`${TRAKT_BASE}/users/me/ratings/${type}`, {
+		headers: traktHeaders(accessToken),
+		signal: AbortSignal.timeout(15000),
+	});
+
+	if (!res.ok) {
+		throw new Error(`Trakt get ratings error: ${res.status}`);
+	}
+
+	return (await res.json()) as TraktRatingItem[];
 }

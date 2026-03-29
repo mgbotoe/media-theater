@@ -1,6 +1,6 @@
+import { NextResponse } from "next/server";
 import { getMediaByImdbId } from "@/lib/mdblist";
 import { findByExternalId } from "@/lib/tmdb";
-import { NextResponse } from "next/server";
 
 const MAX_IDS_PER_REQUEST = 100;
 const CONCURRENT_BATCH = 8;

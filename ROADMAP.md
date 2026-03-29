@@ -37,11 +37,26 @@
 - **Effort**: High — page was deleted, needs full rebuild. Best as a standalone session.
 - **Requires**: Active Trakt connection.
 
-### Two-Way Rating Sync with Trakt
-- **API**: Trakt `/sync/ratings` (GET + POST)
-- **What**: Push CineVault emoji ratings to Trakt, pull Trakt ratings into CineVault.
-- **Complexity**: Emoji-to-number mapping (e.g., fire=9, meh=5). Conflict resolution (last-write-wins by timestamp?).
-- **Effort**: Medium — mapping logic + bidirectional sync + edge cases.
+### Two-Way Trakt Sync (History + Ratings)
+- **API**: Trakt `POST /sync/history`, `POST /sync/ratings`, `GET /users/me/ratings/{type}`
+- **What**: Full bidirectional sync — diary entries push to Trakt, Trakt ratings pull into CineVault.
+- **History push**: Server-side in `/api/sync/diary` POST route. After Turso write, fire-and-forget push to Trakt `/sync/history` for entries with `source='cinevault'`. Retry unsynced entries via `TraktAutoSync` 15-min cycle.
+- **Rating push**: Map emoji → 1-10 (🤩=10, 😍=8, 😊=7, 😐=5, 😴=3, 😤=2). Push via `/sync/ratings`.
+- **Rating pull**: During auto-sync, pull `GET /users/me/ratings/movies` + `/shows`. Map 1-10 back to emoji (9-10→🤩, 8→😍, 6-7→😊, 5→😐, 3-4→😴, 1-2→😤). Only fill empty ratings — CineVault rating wins if already set.
+- **Schema**: Add `source` column (`'cinevault'`|`'trakt'`) + `traktSyncedAt` (nullable) to `diary_entries`. Entries imported from Trakt tagged `source='trakt'` → never pushed back.
+- **No removal sync**: Deleting from CineVault does NOT delete from Trakt (too destructive). Can add later as explicit opt-in.
+- **Effort**: Medium.
+
+### Two-Way Simkl Sync
+- **API**: Simkl `POST /sync/history`, `POST /sync/ratings`, `GET /sync/all-items/{type}`
+- **What**: Same bidirectional sync as Trakt but for Simkl. Push CineVault watches/ratings to Simkl, pull Simkl ratings back.
+- **Auth**: Simkl OAuth2 (similar flow to Trakt). New `simkl_users` table in Turso.
+- **IDs**: Simkl accepts TMDB IDs natively — no ID mapping needed (simpler than Trakt).
+- **Schema**: Extend `source` column to include `'simkl'`. Add `simklSyncedAt` column to `diary_entries`.
+- **Shared pattern**: Same outbox/retry pattern as Trakt — fire-and-forget push in diary route, retry via auto-sync cycle.
+- **Rating mapping**: Simkl uses 1-10 scale — same emoji mapping as Trakt.
+- **Effort**: Medium — mostly mirrors Trakt sync with different API endpoints. OAuth flow + new API routes + settings UI.
+- **Requires**: Simkl API key (free for personal use).
 
 ### ~~Continue Watching + Pick Back Up Rows~~ ✅ DONE
 - **Implemented**: Two homepage rows based on Trakt watched progress data:
@@ -49,12 +64,6 @@
   - "Pick Back Up" — poster cards for dormant shows (30+ days) with gold "NEW SEASON" badge for returning series
 - **Where**: Homepage, immediately after hero banner.
 - **Data**: Trakt progress API + TMDB show metadata (title, backdrop, poster, runtime, status).
-
-### Two-Way History Sync (Push to Trakt)
-- **API**: Trakt `POST /sync/history`
-- **What**: Push diary entries logged in CineVault back to Trakt. Currently one-way only.
-- **Where**: Settings page sync section, or automatic on diary entry creation.
-- **Effort**: Medium.
 
 ### Homepage Seasonal Picks Row
 - **What**: Rotating seasonal content — holiday movies in December, horror in October, summer blockbusters in June.
@@ -107,11 +116,8 @@
 
 ## Technical Debt
 
-### localStorage → Turso Migration for Large Data
-- **Problem**: Diary (11k+ entries) and tv-progress (500+ shows) fill the 5MB localStorage limit, blocking new features like Trakt progress caching. Currently capped at 2,000 diary entries and 200 shows locally — full data in Turso.
-- **Fix**: Move diary and tv-progress reads to Turso API calls instead of localStorage. Use localStorage only as a write-ahead cache for offline/instant reads of recent data. After Trakt sync, verify Turso received the data, then trim local to minimal cache.
-- **Impact**: Unblocks unlimited watch history, removes "Out of sync — X entries missing locally" warning on settings page.
-- **Effort**: High — refactor `useDiary`, `useTvProgress`, and `useSync` to be Turso-first with local fallback.
+### ~~localStorage → Turso Migration for Large Data~~ ✅ DONE
+- **Fix**: All data reads from Turso via React contexts. localStorage only holds auth token.
 
 ### Light Theme Full Audit
 - **Status**: CSS tokens added (`--glass-bg`, `--card-bg`, `--nav-bg`, etc.), nav uses them. But most components still hardcode dark rgba values (`bg-[rgba(18,18,38,0.55)]`, `border-white/[0.06]`, etc.).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { MediaCard } from "@/types/media";
@@ -124,6 +124,7 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 	const { getCompletedShowIds } = useTraktProgressContext();
 	const [rows, setRows] = useState<RecommendationRow[]>([]);
 	const [fetched, setFetched] = useState(false);
+	const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
 	const seedEntries = useMemo(() => {
 		if (!loaded || entries.length === 0) return [];
@@ -191,19 +192,38 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 		fetchRecs();
 	}, [seedEntries, entries, fetched, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-	if (rows.length === 0) return null;
+	const handleDismiss = useCallback((titleId: string) => {
+		setDismissed((prev) => {
+			const next = new Set(prev);
+			next.add(titleId);
+			return next;
+		});
+	}, []);
+
+	// Filter out dismissed cards
+	const visibleRows = useMemo(
+		() =>
+			rows
+				.map((row) => ({
+					...row,
+					cards: row.cards.filter((c) => !dismissed.has(c.id)),
+				}))
+				.filter((row) => row.cards.length >= 3),
+		[rows, dismissed],
+	);
+
+	if (visibleRows.length === 0) return null;
 
 	return (
 		<>
-			{rows.map((row) =>
-				row.cards.length >= 3 ? (
-					<HomeCardRow
-						key={row.sourceTitle}
-						title={`Because You Watched ${row.sourceTitle}`}
-						items={row.cards}
-					/>
-				) : null,
-			)}
+			{visibleRows.map((row) => (
+				<HomeCardRow
+					key={row.sourceTitle}
+					title={`Because You Watched ${row.sourceTitle}`}
+					items={row.cards}
+					onDismiss={handleDismiss}
+				/>
+			))}
 		</>
 	);
 }

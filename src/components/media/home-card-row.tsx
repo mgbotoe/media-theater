@@ -16,13 +16,22 @@ interface HomeCardRowProps {
 	icon?: string;
 	iconColor?: "red" | "teal" | "gold" | "purple";
 	seeAllHref?: string;
+	/** Per-card dismiss callback (used by BYW rows) */
+	onDismiss?: (titleId: string) => void;
 }
 
 /**
  * Standard homepage card row — horizontal scroll with lift + shadow + purple glow.
  * Matches prototype's `.card` / `.card-scroll` sections.
  */
-export function HomeCardRow({ title, items, icon, iconColor, seeAllHref }: HomeCardRowProps) {
+export function HomeCardRow({
+	title,
+	items,
+	icon,
+	iconColor,
+	seeAllHref,
+	onDismiss,
+}: HomeCardRowProps) {
 	if (items.length === 0) return null;
 
 	return (
@@ -30,14 +39,18 @@ export function HomeCardRow({ title, items, icon, iconColor, seeAllHref }: HomeC
 			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
 			<div className="scrollbar-hide flex gap-3.5 overflow-x-auto py-1 pb-4">
 				{items.map((item, i) => (
-					<HomeCard key={item.id || `card-${i}`} media={item} />
+					<HomeCard
+						key={item.id || `card-${i}`}
+						media={item}
+						onDismiss={onDismiss ? () => onDismiss(item.id) : undefined}
+					/>
 				))}
 			</div>
 		</section>
 	);
 }
 
-function HomeCard({ media }: { media: MediaCard }) {
+function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => void }) {
 	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
 
 	return (
@@ -67,6 +80,7 @@ function HomeCard({ media }: { media: MediaCard }) {
 					posterPath={media.posterPath}
 					mediaType={media.mediaType}
 					year={media.year}
+					onDismiss={onDismiss}
 				/>
 
 				{/* Media type indicator */}

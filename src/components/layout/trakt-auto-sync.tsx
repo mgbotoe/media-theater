@@ -100,8 +100,7 @@ export function TraktAutoSync() {
 					allIdMappings.push(...collectIdMappings(data.items));
 
 					// Import diary entries (with IMDB→TMDB fallback)
-					const { entries: batch, resolvedImdbMap } =
-						await convertTraktWithFallback(data.items);
+					const { entries: batch, resolvedImdbMap } = await convertTraktWithFallback(data.items);
 					if (batch.length > 0) {
 						importEntries(batch);
 						totalImported += batch.length;
@@ -117,8 +116,7 @@ export function TraktAutoSync() {
 							);
 						})
 						.map((item) => {
-							const tmdbId =
-								item.show!.ids.tmdb ?? resolvedImdbMap.get(item.show!.ids.imdb!)!;
+							const tmdbId = item.show!.ids.tmdb ?? resolvedImdbMap.get(item.show!.ids.imdb!)!;
 							return {
 								showId: slugify("tv", tmdbId),
 								seasonNumber: item.episode!.season,
@@ -153,6 +151,12 @@ export function TraktAutoSync() {
 
 				// Sync Trakt progress for tracked shows
 				await syncTraktProgress(token.access_token);
+
+				// Push unsynced CineVault entries to Trakt
+				await pushUnsyncedToTrakt(token.access_token);
+
+				// Pull Trakt ratings into empty diary entries
+				await pullTraktRatings(token.access_token);
 			} catch (error) {
 				console.error("[TraktAutoSync] Error:", error);
 			} finally {
@@ -273,6 +277,40 @@ export function TraktAutoSync() {
 				}
 			} catch (err) {
 				console.error("[TraktSync] syncTraktProgress error:", err);
+			}
+		}
+
+		/** Push unsynced CineVault-origin entries to Trakt. */
+		async function pushUnsyncedToTrakt(accessToken: string) {
+			try {
+				const res = await fetch("/api/sync/trakt-push", {
+					method: "POST",
+					headers: { Authorization: `Bearer ${accessToken}` },
+				});
+				if (!res.ok) return;
+				const data = (await res.json()) as { pushed: number };
+				if (data.pushed > 0) {
+					console.log(`[TraktAutoSync] Pushed ${data.pushed} entries to Trakt`);
+				}
+			} catch (err) {
+				console.error("[TraktAutoSync] trakt-push error:", err);
+			}
+		}
+
+		/** Pull Trakt ratings into diary entries with empty ratings. */
+		async function pullTraktRatings(accessToken: string) {
+			try {
+				const res = await fetch("/api/sync/trakt-ratings", {
+					method: "POST",
+					headers: { Authorization: `Bearer ${accessToken}` },
+				});
+				if (!res.ok) return;
+				const data = (await res.json()) as { updated: number };
+				if (data.updated > 0) {
+					console.log(`[TraktAutoSync] Pulled ${data.updated} ratings from Trakt`);
+				}
+			} catch (err) {
+				console.error("[TraktAutoSync] trakt-ratings error:", err);
 			}
 		}
 
