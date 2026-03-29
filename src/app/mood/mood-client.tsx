@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { PosterFallback } from "@/components/media/poster-fallback";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbPosterUrl } from "@/lib/constants";
+import { useDiary } from "@/lib/hooks/use-diary";
 import { MOODS } from "@/lib/moods";
 import { cn, isValidSlug } from "@/lib/utils";
 import type { MediaCard } from "@/types/media";
@@ -48,6 +49,7 @@ interface MoodClientProps {
 }
 
 export function MoodClient({ initialMood }: MoodClientProps) {
+	const { entries } = useDiary();
 	const [selectedMood, setSelectedMood] = useState<string | null>(null);
 	const [recommendations, setRecommendations] = useState<RecommendationCard[]>([]);
 	const [roulettePick, setRoulettePick] = useState<RoulettePick | null>(null);
@@ -83,7 +85,11 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 			});
 			if (!res.ok) throw new Error("Failed");
 			const data = await res.json();
-			setRecommendations(data.recommendations ?? []);
+			const watchedIds = new Set(entries.map((e) => e.titleId));
+			const filtered = (data.recommendations ?? []).filter(
+				(r: RecommendationCard) => !watchedIds.has(r.id),
+			);
+			setRecommendations(filtered);
 		} catch {
 			setError("Couldn't get recommendations. Try again!");
 			setRecommendations([]);
@@ -97,14 +103,24 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 		setError(null);
 
 		try {
-			const res = await fetch("/api/ai/roulette", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ mood: selectedMood }),
-			});
-			if (!res.ok) throw new Error("Failed");
-			const data = await res.json();
-			setRoulettePick(data.pick ?? null);
+			const watchedIds = new Set(entries.map((e) => e.titleId));
+
+			// Try up to 2 times to get an unwatched pick
+			for (let attempt = 0; attempt < 2; attempt++) {
+				const res = await fetch("/api/ai/roulette", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ mood: selectedMood }),
+				});
+				if (!res.ok) throw new Error("Failed");
+				const data = await res.json();
+				const pick = data.pick ?? null;
+				if (!pick || !watchedIds.has(pick.id)) {
+					setRoulettePick(pick);
+					break;
+				}
+				if (attempt === 1) setRoulettePick(pick); // give up, show it anyway
+			}
 		} catch {
 			setError("AI couldn't pick a title. Try again!");
 		} finally {
