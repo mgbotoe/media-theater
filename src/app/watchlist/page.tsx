@@ -1,5 +1,6 @@
 import { AlertCircle, Bookmark } from "lucide-react";
 import type { Metadata } from "next";
+import { CACHE_TMDB_LONG } from "@/lib/config";
 import { GENRES } from "@/lib/constants";
 import { getListItems, getUserLists } from "@/lib/mdblist";
 import { fetchTmdb } from "@/lib/tmdb";
@@ -122,7 +123,7 @@ export default async function WatchlistPage() {
 					genres?: { id: number; name: string }[];
 					genre_ids?: number[];
 					vote_average: number;
-				}>(`/${item.type}/${item.tmdbId}`, undefined, 86400);
+				}>(`/${item.type}/${item.tmdbId}`, undefined, CACHE_TMDB_LONG);
 
 				const genres = data.genres
 					? data.genres.map((g) => g.name)

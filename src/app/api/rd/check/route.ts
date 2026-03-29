@@ -5,9 +5,12 @@ import { db } from "@/lib/db/client";
 import { enrichmentCache } from "@/lib/db/schema";
 import { fetchTmdb } from "@/lib/tmdb";
 
-const RD_AVAILABLE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days — streams rarely disappear
-const RD_UNAVAILABLE_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours — recheck sooner for new uploads
-const TORRENTIO_BASE = "https://torrentio.strem.fun";
+import {
+	CACHE_TMDB_DEFAULT,
+	RD_AVAILABLE_TTL_MS,
+	RD_UNAVAILABLE_TTL_MS,
+	TORRENTIO_BASE_URL,
+} from "@/lib/config";
 
 interface TitleCheck {
 	titleId: string;
@@ -66,8 +69,8 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 		const stremioType = type === "movie" ? "movie" : "series";
 		const rdKey = getRdApiKey();
 		const res = await fetch(
-			`${TORRENTIO_BASE}/realdebrid=${rdKey}/stream/${stremioType}/${imdbId}.json`,
-			{ next: { revalidate: 3600 } },
+			`${TORRENTIO_BASE_URL}/realdebrid=${rdKey}/stream/${stremioType}/${imdbId}.json`,
+			{ next: { revalidate: CACHE_TMDB_DEFAULT } },
 		);
 		if (!res.ok) return false;
 		const data = (await res.json()) as {

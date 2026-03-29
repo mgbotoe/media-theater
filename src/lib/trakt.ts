@@ -1,3 +1,4 @@
+import { CACHE_TRAKT, TRAKT_TIMEOUT_LONG_MS, TRAKT_TIMEOUT_MS } from "@/lib/config";
 import { EMOJI_SCORES } from "@/lib/ratings";
 import { parseSlug } from "@/lib/utils";
 import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
@@ -135,7 +136,7 @@ export interface TraktBoxOfficeMovie {
 export async function getTraktBoxOffice(): Promise<TraktBoxOfficeMovie[]> {
 	const res = await fetch(`${TRAKT_BASE}/movies/boxoffice`, {
 		headers: traktHeaders(),
-		next: { revalidate: 3600 },
+		next: { revalidate: CACHE_TRAKT },
 	});
 
 	if (!res.ok) {
@@ -206,7 +207,7 @@ export async function pushToTraktHistory(
 		method: "POST",
 		headers: traktHeaders(accessToken),
 		body: JSON.stringify({ movies, shows }),
-		signal: AbortSignal.timeout(10000),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
 	});
 
 	if (!res.ok) {
@@ -258,7 +259,7 @@ export async function pushToTraktRatings(
 		method: "POST",
 		headers: traktHeaders(accessToken),
 		body: JSON.stringify({ movies, shows }),
-		signal: AbortSignal.timeout(10000),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
 	});
 
 	if (!res.ok) {
@@ -302,7 +303,7 @@ export async function getTraktRatings(
 ): Promise<TraktRatingItem[]> {
 	const res = await fetch(`${TRAKT_BASE}/users/me/ratings/${type}`, {
 		headers: traktHeaders(accessToken),
-		signal: AbortSignal.timeout(15000),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
 	});
 
 	if (!res.ok) {

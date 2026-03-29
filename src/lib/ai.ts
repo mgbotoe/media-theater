@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { AI_MODEL } from "@/lib/config";
 import { VALID_MOODS } from "@/lib/moods";
 
 const anthropic = new Anthropic({
@@ -59,7 +60,7 @@ export async function getAiRecommendations(
 		: "";
 
 	const message = await anthropic.messages.create({
-		model: "claude-sonnet-4-20250514",
+		model: AI_MODEL,
 		max_tokens: 1024,
 		system: SYSTEM_PROMPT,
 		messages: [
@@ -102,7 +103,7 @@ export async function getAiRoulette(filters?: {
 			: "No preferences — surprise me with something great.";
 
 	const message = await anthropic.messages.create({
-		model: "claude-sonnet-4-20250514",
+		model: AI_MODEL,
 		max_tokens: 512,
 		system: SYSTEM_PROMPT,
 		messages: [
@@ -138,7 +139,7 @@ export async function getAiSummary(
 	const safeOverview = overview.slice(0, 500);
 
 	const message = await anthropic.messages.create({
-		model: "claude-sonnet-4-20250514",
+		model: AI_MODEL,
 		max_tokens: 512,
 		system: SYSTEM_PROMPT,
 		messages: [
@@ -251,7 +252,7 @@ export async function getAiWatchlistOrganization(
 					: "fall";
 
 	const message = await anthropic.messages.create({
-		model: "claude-sonnet-4-20250514",
+		model: AI_MODEL,
 		max_tokens: 1500,
 		system: SYSTEM_PROMPT,
 		messages: [
@@ -356,7 +357,7 @@ export interface YearReviewInput {
 /** Generate AI year-in-review based on rich diary data */
 export async function getAiYearReview(data: YearReviewInput): Promise<AiYearReview | null> {
 	const message = await anthropic.messages.create({
-		model: "claude-sonnet-4-20250514",
+		model: AI_MODEL,
 		max_tokens: 1024,
 		system: `You are a film critic writing a personal viewing profile. Be specific — reference actual titles by name. Have opinions. Mild roasting is encouraged. Never use these words: "impressive", "eclectic taste", "quite the cinephile", "fascinating journey", "diverse palette."`,
 		messages: [

@@ -127,7 +127,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 						alt=""
 						fill
 						sizes="100vw"
-						className="object-cover blur-[3px] brightness-[0.2] saturate-[1.3] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
+						className="object-cover blur-[3px] brightness-[0.35] saturate-[1.3] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
 					/>
 				)}
 				<div

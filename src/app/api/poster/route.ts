@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { CACHE_TMDB_LONG } from "@/lib/config";
 import { fetchTmdb } from "@/lib/tmdb";
 
 export async function GET(request: NextRequest) {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
 			poster_path: string | null;
 			title?: string;
 			name?: string;
-		}>(`/${type}/${id}`, undefined, 86400);
+		}>(`/${type}/${id}`, undefined, CACHE_TMDB_LONG);
 
 		return NextResponse.json({
 			posterPath: data.poster_path,

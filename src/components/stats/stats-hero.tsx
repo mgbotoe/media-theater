@@ -31,7 +31,7 @@ export function StatsHero({
 					alt=""
 					fill
 					sizes="100vw"
-					className="object-cover brightness-[0.15] saturate-[1.3] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
+					className="object-cover brightness-[0.25] saturate-[1.3] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
 					priority
 				/>
 			)}

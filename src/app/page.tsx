@@ -20,9 +20,10 @@ import {
 } from "@/lib/tmdb";
 import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { getTraktBoxOffice } from "@/lib/trakt";
+import { CACHE_HOMEPAGE } from "@/lib/config";
 import { slugify } from "@/lib/utils";
 
-export const revalidate = 300;
+export const revalidate = CACHE_HOMEPAGE;
 
 export default async function HomePage() {
 	// Date range for "New This Week" — last 7 days

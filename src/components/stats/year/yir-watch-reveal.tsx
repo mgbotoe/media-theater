@@ -37,7 +37,7 @@ export function WatchReveal({ entry, enrichedMap, label, accentColor }: WatchRev
 						alt=""
 						fill
 						sizes="100vw"
-						className="object-cover brightness-[0.25] saturate-[1.3]"
+						className="object-cover brightness-[0.35] saturate-[1.3]"
 					/>
 					<div
 						className="absolute inset-0"

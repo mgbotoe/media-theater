@@ -27,7 +27,7 @@ export function FeaturedResult({ media }: { media: MediaCard }) {
 						alt=""
 						fill
 						sizes="100vw"
-						className="object-cover blur-[2px] brightness-[0.3] saturate-[1.4] transition-transform duration-[6s] ease-out group-hover:scale-[1.03]"
+						className="object-cover blur-[2px] brightness-[0.4] saturate-[1.4] transition-transform duration-[6s] ease-out group-hover:scale-[1.03]"
 					/>
 				)}
 				<div
