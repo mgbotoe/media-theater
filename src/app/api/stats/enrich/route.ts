@@ -12,29 +12,35 @@ export interface EnrichedDiaryEntry {
 	genres: string[];
 	cast: { name: string; id: number; profilePath?: string | null }[];
 	voteAverage: number;
+	posterPath: string | null;
 	backdropPath: string | null;
 }
 
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const BATCH_SIZE = 5; // concurrent TMDB calls per batch to avoid rate limits
 
-/** Ensure backdrop_path column exists (migration for existing DBs) */
-async function ensureBackdropColumn() {
+/** Ensure new columns exist (migration for existing DBs) */
+async function ensureColumns() {
 	try {
 		await db.run(sql`ALTER TABLE enrichment_cache ADD COLUMN backdrop_path TEXT`);
 	} catch {
 		// column already exists
 	}
+	try {
+		await db.run(sql`ALTER TABLE enrichment_cache ADD COLUMN poster_path TEXT`);
+	} catch {
+		// column already exists
+	}
 }
 
-let backdropColumnChecked = false;
+let columnsChecked = false;
 
 export async function POST(request: NextRequest) {
 	try {
 		// One-time migration for backdrop column
-		if (!backdropColumnChecked) {
-			await ensureBackdropColumn();
-			backdropColumnChecked = true;
+		if (!columnsChecked) {
+			await ensureColumns();
+			columnsChecked = true;
 		}
 
 		const body: { titleIds: string[] } = await request.json();
@@ -59,16 +65,18 @@ export async function POST(request: NextRequest) {
 				const castData = cached.cast
 					? (JSON.parse(cached.cast) as { name: string; id: number; profilePath?: string | null }[])
 					: [];
-				// If cast is missing profilePath, treat as stale — re-fetch
+				// Treat as stale if missing profilePath or posterPath
 				const hasProfiles =
 					castData.length === 0 || castData.some((c) => c.profilePath !== undefined);
-				if (hasProfiles) {
+				const hasPoster = cached.posterPath !== undefined && cached.posterPath !== null;
+				if (hasProfiles && hasPoster) {
 					results.push({
 						titleId,
 						runtime: cached.runtime,
 						genres: cached.genres ? (JSON.parse(cached.genres) as string[]) : [],
 						cast: castData,
 						voteAverage: (cached.voteAverage ?? 0) / 10,
+						posterPath: cached.posterPath ?? null,
 						backdropPath: cached.backdropPath ?? null,
 					});
 				} else {
@@ -92,6 +100,7 @@ export async function POST(request: NextRequest) {
 							genres: [] as string[],
 							cast: [] as { name: string; id: number }[],
 							voteAverage: 0,
+							posterPath: null,
 							backdropPath: null,
 						};
 					}
@@ -114,6 +123,7 @@ export async function POST(request: NextRequest) {
 									.slice(0, 5)
 									.map((c) => ({ name: c.name, id: c.id, profilePath: c.profile_path })),
 								voteAverage: details.vote_average,
+								posterPath: details.poster_path ?? null,
 								backdropPath: details.backdrop_path ?? null,
 							};
 						} else {
@@ -129,6 +139,7 @@ export async function POST(request: NextRequest) {
 									.slice(0, 5)
 									.map((c) => ({ name: c.name, id: c.id, profilePath: c.profile_path })),
 								voteAverage: details.vote_average,
+								posterPath: details.poster_path ?? null,
 								backdropPath: details.backdrop_path ?? null,
 							};
 						}
@@ -139,6 +150,7 @@ export async function POST(request: NextRequest) {
 							genres: JSON.stringify(result.genres),
 							cast: JSON.stringify(result.cast),
 							voteAverage: Math.round(result.voteAverage * 10),
+							posterPath: result.posterPath,
 							backdropPath: result.backdropPath,
 							cachedAt: now,
 							...(imdbId ? { imdbId } : {}),
@@ -159,6 +171,7 @@ export async function POST(request: NextRequest) {
 							genres: [] as string[],
 							cast: [] as { name: string; id: number }[],
 							voteAverage: 0,
+							posterPath: null,
 							backdropPath: null,
 						};
 					}
