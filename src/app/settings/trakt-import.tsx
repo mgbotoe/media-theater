@@ -124,7 +124,7 @@ export function TraktImport() {
 				// Import diary entries (with IMDB→TMDB fallback)
 				const { entries: batch, resolvedImdbMap } = await convertTraktWithFallback(data.items);
 				if (batch.length > 0) {
-					importEntries(batch);
+					await importEntries(batch);
 					totalImported += batch.length;
 				}
 
