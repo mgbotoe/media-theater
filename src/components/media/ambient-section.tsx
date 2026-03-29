@@ -19,7 +19,7 @@ export function AmbientSection({ posterPath, children, className = "" }: Ambient
 			{imageUrl && (
 				<>
 					<div
-						className="absolute inset-[-40px] bg-cover bg-center opacity-40 blur-[60px] brightness-[0.25] saturate-[1.3]"
+						className="absolute inset-[-40px] bg-cover bg-center opacity-40 blur-[60px] brightness-[0.35] saturate-[1.3]"
 						style={{ backgroundImage: `url(${imageUrl})` }}
 					/>
 					<div

@@ -240,7 +240,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 										src={tmdbPosterUrl(roulettePick.posterPath, "lg")!}
 										alt=""
 										fill
-										className="object-cover blur-[3px] brightness-[0.2] saturate-[1.3]"
+										className="object-cover blur-[3px] brightness-[0.3] saturate-[1.3]"
 									/>
 								)}
 								<div className="absolute inset-0 bg-gradient-to-r from-[rgba(10,10,22,0.9)] via-[rgba(10,10,22,0.6)] to-[rgba(10,10,22,0.8)]" />

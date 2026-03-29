@@ -53,7 +53,7 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 					alt=""
 					fill
 					sizes="(max-width: 768px) 100vw, 80vw"
-					className="object-cover brightness-[0.35] saturate-[1.2] transition-transform duration-[8s] ease-out group-hover:scale-[1.04]"
+					className="object-cover brightness-[0.45] saturate-[1.2] transition-transform duration-[8s] ease-out group-hover:scale-[1.04]"
 				/>
 			) : (
 				<div className="absolute inset-0 bg-surface" />
