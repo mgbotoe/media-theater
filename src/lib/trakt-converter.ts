@@ -1,4 +1,3 @@
-import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 import { slugify } from "@/lib/utils";
 import type { TraktHistoryItem } from "@/types/trakt";
 
@@ -47,7 +46,7 @@ function itemToEntry(
 			mediaType: "movie",
 			year: item.movie.year,
 			watchedAt: item.watched_at,
-			rating: DEFAULT_IMPORT_RATING,
+			rating: "",
 			notes: "Imported from Trakt",
 			source: "trakt",
 		};
@@ -60,7 +59,7 @@ function itemToEntry(
 		mediaType: "tv",
 		year: show.year,
 		watchedAt: item.watched_at,
-		rating: DEFAULT_IMPORT_RATING,
+		rating: "",
 		notes: `Imported from Trakt (S${item.episode?.season}E${item.episode?.number})`,
 		source: "trakt",
 	};
