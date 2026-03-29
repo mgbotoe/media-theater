@@ -150,10 +150,25 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 			return;
 		}
 
-		// Only filter out watched movies — TV shows stay (user may be in progress)
-		const seenIds = new Set(
+		// Movies: filter all watched. TV: filter only fully completed shows.
+		const watchedMovieIds = new Set(
 			entries.filter((e) => e.mediaType === "movie").map((e) => e.titleId),
 		);
+		let completedShowIds = new Set<string>();
+		try {
+			const raw = localStorage.getItem("cinevault-trakt-show-progress");
+			if (raw) {
+				const data = JSON.parse(raw) as Record<string, { remaining?: number }>;
+				completedShowIds = new Set(
+					Object.entries(data)
+						.filter(([, e]) => e.remaining === 0)
+						.map(([id]) => `tv-${id}`),
+				);
+			}
+		} catch {
+			// ignore
+		}
+		const seenIds = new Set([...watchedMovieIds, ...completedShowIds]);
 
 		async function fetchRecs() {
 			const responses = await Promise.allSettled(
