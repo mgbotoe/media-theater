@@ -38,7 +38,7 @@ export function StatsGenres({
 										alt={genre}
 										fill
 										sizes="(max-width: 768px) 50vw, 33vw"
-										className="object-cover brightness-[0.4] saturate-[1.2] transition-transform duration-600 group-hover:scale-[1.08]"
+										className="object-cover brightness-[0.55] saturate-[1.2] transition-transform duration-600 group-hover:scale-[1.08]"
 									/>
 								) : (
 									<div className="absolute inset-0 bg-surface" />
