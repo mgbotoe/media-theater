@@ -7,8 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { tmdbPosterUrl } from "@/lib/constants";
-import { useDiary } from "@/lib/hooks/use-diary";
 import { useEnrichedData } from "@/lib/hooks/use-enriched-data";
+import { useStatsDiary } from "@/lib/hooks/use-stats-diary";
 import { EMOJI_SCORES } from "@/lib/ratings";
 import { aggregateGenres, getTopGenres } from "@/lib/stats-utils";
 
@@ -33,7 +33,7 @@ interface YearReviewClientProps {
 }
 
 export function YearReviewClient({ year }: YearReviewClientProps) {
-	const { entries, loaded } = useDiary();
+	const { entries, loaded } = useStatsDiary();
 	const theme = getTheme(year);
 
 	const yearEntries = useMemo(
@@ -284,11 +284,8 @@ export function YearReviewClient({ year }: YearReviewClientProps) {
 					<div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
 						{stats.top10.map(({ entry, count }, i) => {
 							const enriched = stats.enrichedMap.get(entry.titleId);
-							const poster = tmdbPosterUrl(entry.posterPath, "lg");
-							const backdrop = enriched?.backdropPath
-								? `https://image.tmdb.org/t/p/w780${enriched.backdropPath}`
-								: null;
-							const imgSrc = poster || backdrop;
+							const poster = tmdbPosterUrl(enriched?.posterPath || entry.posterPath, "lg");
+							const imgSrc = poster;
 							return (
 								<Link
 									key={entry.titleId}

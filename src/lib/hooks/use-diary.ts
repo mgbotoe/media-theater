@@ -30,12 +30,8 @@ function loadEntries(): DiaryEntry[] {
 	}
 }
 
-// Cap local cache — full history lives in Turso, localStorage is just a read cache
-const LOCAL_CACHE_LIMIT = 2000;
-
 function saveEntries(entries: DiaryEntry[]) {
-	const toSave = entries.length > LOCAL_CACHE_LIMIT ? entries.slice(0, LOCAL_CACHE_LIMIT) : entries;
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
 }
 
 function mergeByUpdatedAt(local: DiaryEntry[], remote: DiaryEntry[]): DiaryEntry[] {

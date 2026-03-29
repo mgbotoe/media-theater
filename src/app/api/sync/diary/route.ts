@@ -1,7 +1,12 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { validateSyncRequest } from "@/lib/db/auth";
-import { countDiaryItems, pullDiaryItems, pushDiaryItems } from "@/lib/db/sync-helpers";
+import {
+	countDiaryItems,
+	getDistinctTvShowIds,
+	pullDiaryItems,
+	pushDiaryItems,
+} from "@/lib/db/sync-helpers";
 
 export async function POST(request: NextRequest) {
 	const auth = await validateSyncRequest(request);
@@ -26,6 +31,12 @@ export async function GET(request: NextRequest) {
 	if (request.nextUrl.searchParams.get("count") === "true") {
 		const total = await countDiaryItems(auth.userId);
 		return NextResponse.json({ count: total });
+	}
+
+	// Distinct TV show IDs from Turso (for progress sync)
+	if (request.nextUrl.searchParams.get("tv-shows") === "true") {
+		const ids = await getDistinctTvShowIds(auth.userId);
+		return NextResponse.json({ ids });
 	}
 
 	const since = Number(request.nextUrl.searchParams.get("since") ?? "0");

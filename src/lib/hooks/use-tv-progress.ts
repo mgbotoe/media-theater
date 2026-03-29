@@ -29,25 +29,7 @@ function loadProgress(): Record<string, TvProgress> {
 	}
 }
 
-// Cap local cache — full history lives in Turso, localStorage is just a read cache
-const LOCAL_SHOW_LIMIT = 200;
-
 function saveProgress(data: Record<string, TvProgress>) {
-	const keys = Object.keys(data);
-	if (keys.length > LOCAL_SHOW_LIMIT) {
-		// Keep shows with most recent episode activity
-		const sorted = keys.sort((a, b) => {
-			const aMax = Math.max(0, ...data[a].episodes.map((e) => e.updatedAt));
-			const bMax = Math.max(0, ...data[b].episodes.map((e) => e.updatedAt));
-			return bMax - aMax;
-		});
-		const trimmed: Record<string, TvProgress> = {};
-		for (const key of sorted.slice(0, LOCAL_SHOW_LIMIT)) {
-			trimmed[key] = data[key];
-		}
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
-		return;
-	}
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 

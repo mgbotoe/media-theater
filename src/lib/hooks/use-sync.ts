@@ -34,7 +34,10 @@ export function useSync<T>({
 	enabled,
 }: UseSyncOptions<T>) {
 	const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
-	const [lastSyncAt, setLastSyncAt] = useState<number>(0);
+	const [lastSyncAt, setLastSyncAt] = useState<number>(() => {
+		if (typeof window === "undefined") return 0;
+		return Number(localStorage.getItem(LAST_SYNC_PREFIX + endpoint) ?? "0");
+	});
 	const [lastSyncResult, setLastSyncResult] = useState<SyncResult | null>(null);
 	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const isSyncingRef = useRef(false);
@@ -46,12 +49,6 @@ export function useSync<T>({
 	mergeItemsRef.current = mergeItems;
 	const onMergedRef = useRef(onMerged);
 	onMergedRef.current = onMerged;
-
-	useEffect(() => {
-		if (typeof window === "undefined") return;
-		const stored = localStorage.getItem(LAST_SYNC_PREFIX + endpoint);
-		if (stored) setLastSyncAt(Number(stored));
-	}, [endpoint]);
 
 	const pull = useCallback(async () => {
 		if (!token || !enabled) return;

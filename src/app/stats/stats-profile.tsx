@@ -7,8 +7,8 @@ import { useMemo, useState } from "react";
 import { PosterFallback } from "@/components/media/poster-fallback";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
-import { useDiary } from "@/lib/hooks/use-diary";
 import { useEnrichedData } from "@/lib/hooks/use-enriched-data";
+import { useStatsDiary } from "@/lib/hooks/use-stats-diary";
 import {
 	aggregateActors,
 	aggregateGenres,
@@ -17,7 +17,7 @@ import {
 } from "@/lib/stats-utils";
 
 export function StatsProfile() {
-	const { entries, loaded } = useDiary();
+	const { entries, loaded } = useStatsDiary();
 	const { enrichedData, enrichLoading } = useEnrichedData(entries, loaded);
 	const [hoveredHour, setHoveredHour] = useState<number | null>(null);
 
@@ -38,11 +38,16 @@ export function StatsProfile() {
 		const streaks = calculateStreaks(entries);
 		const timeGroups = groupEntriesByTime(entries);
 
-		// Hero backdrop — single best-rated with backdrop
+		// Hero backdrop — most-played title that has a backdrop (most relevant to the user)
+		const playCountMap = new Map<string, number>();
+		for (const e of entries) {
+			playCountMap.set(e.titleId, (playCountMap.get(e.titleId) || 0) + 1);
+		}
 		const heroBg =
 			enrichedData
-				.filter((e) => e.backdropPath && e.voteAverage > 7)
-				.sort((a, b) => b.voteAverage - a.voteAverage)[0]?.backdropPath ?? null;
+				.filter((e) => e.backdropPath)
+				.sort((a, b) => (playCountMap.get(b.titleId) ?? 0) - (playCountMap.get(a.titleId) ?? 0))[0]
+				?.backdropPath ?? null;
 
 		// Top 10 most-played titles with posters
 		const titleCounts = new Map<
@@ -68,16 +73,12 @@ export function StatsProfile() {
 				});
 		}
 		const topTitlesRaw = [...titleCounts.values()].sort((a, b) => b.count - a.count).slice(0, 10);
-		// Enrich poster paths from enrichment data if diary entry is missing them
+		// Use posterPath from enrichment (has actual TMDB poster), fallback to diary, then backdrop
 		const enrichedLookup = new Map(enrichedData.map((e) => [e.titleId, e]));
 		const topTitles = topTitlesRaw.map((t) => {
-			if (!t.posterPath) {
-				const enriched = enrichedLookup.get(t.titleId);
-				if (enriched?.backdropPath) {
-					return { ...t, posterPath: enriched.backdropPath, isBackdrop: true };
-				}
-			}
-			return { ...t, isBackdrop: false };
+			const enriched = enrichedLookup.get(t.titleId);
+			const poster = enriched?.posterPath || t.posterPath || null;
+			return { ...t, posterPath: poster };
 		});
 
 		// Genre cards with backdrop
@@ -243,10 +244,8 @@ export function StatsProfile() {
 						Your all-time favorites
 					</h2>
 					<div className="mt-8 scrollbar-hide flex gap-4 overflow-x-auto pb-4">
-						{stats.topTitles.map(({ titleId, title, posterPath, count, isBackdrop }, i) => {
-							const poster = isBackdrop
-								? `https://image.tmdb.org/t/p/w780${posterPath}`
-								: tmdbPosterUrl(posterPath, "lg");
+						{stats.topTitles.map(({ titleId, title, posterPath, count }, i) => {
+							const poster = tmdbPosterUrl(posterPath, "lg");
 							return (
 								<Link
 									key={titleId}
@@ -305,7 +304,7 @@ export function StatsProfile() {
 								>
 									{backdropPath ? (
 										<Image
-											src={`https://image.tmdb.org/t/p/w780${backdropPath}`}
+											src={`https://image.tmdb.org/t/p/w1280${backdropPath}`}
 											alt={genre}
 											fill
 											sizes="(max-width: 768px) 50vw, 33vw"

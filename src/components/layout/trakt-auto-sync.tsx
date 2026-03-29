@@ -84,35 +84,16 @@ function collectIdMappings(items: TraktHistoryItem[]): { tmdbId: number; traktId
 /** Fetch Trakt progress for all tracked TV shows and save to localStorage. */
 async function syncTraktProgress(accessToken: string) {
 	try {
-		// Collect TV show IDs from both tv-progress and diary
-		const tmdbIdSet = new Set<number>();
+		// Get ALL TV show IDs from Turso (not localStorage, which may be capped)
+		const tvShowRes = await fetch("/api/sync/diary?tv-shows=true", {
+			headers: { Authorization: `Bearer ${accessToken}` },
+		});
+		if (!tvShowRes.ok) return;
 
-		// From tv-progress (episode-level tracking)
-		try {
-			const raw = localStorage.getItem(TV_PROGRESS_KEY);
-			if (raw) {
-				for (const key of Object.keys(JSON.parse(raw) as Record<string, unknown>)) {
-					const id = Number(key.replace(/^tv-/, ""));
-					if (!Number.isNaN(id) && id > 0) tmdbIdSet.add(id);
-				}
-			}
-		} catch {}
-
-		// From diary (watched TV shows)
-		try {
-			const raw = localStorage.getItem("cinevault-diary");
-			if (raw) {
-				const entries = JSON.parse(raw) as { titleId: string; mediaType: string }[];
-				for (const e of entries) {
-					if (e.mediaType === "tv") {
-						const id = Number(e.titleId.replace(/^tv-/, ""));
-						if (!Number.isNaN(id) && id > 0) tmdbIdSet.add(id);
-					}
-				}
-			}
-		} catch {}
-
-		const tmdbIds = Array.from(tmdbIdSet);
+		const { ids: showTitleIds } = (await tvShowRes.json()) as { ids: string[] };
+		const tmdbIds = showTitleIds
+			.map((id) => Number(id.replace(/^tv-/, "")))
+			.filter((n) => !Number.isNaN(n) && n > 0);
 		if (tmdbIds.length === 0) return;
 
 		// Chunk IDs to avoid URL length limits (50 per batch)

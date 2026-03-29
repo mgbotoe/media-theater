@@ -44,23 +44,7 @@ export function importTvProgress(episodes: EpisodeImport[]) {
 		}
 	}
 
-	// Cap local cache — keep most recently updated shows (full history in Turso)
-	const LOCAL_SHOW_LIMIT = 200;
-	const keys = Object.keys(existing);
-	if (keys.length > LOCAL_SHOW_LIMIT) {
-		const sorted = keys.sort((a, b) => {
-			const aMax = Math.max(0, ...existing[a].episodes.map((e) => e.updatedAt));
-			const bMax = Math.max(0, ...existing[b].episodes.map((e) => e.updatedAt));
-			return bMax - aMax;
-		});
-		const trimmed: Record<string, TvProgress> = {};
-		for (const key of sorted.slice(0, LOCAL_SHOW_LIMIT)) {
-			trimmed[key] = existing[key];
-		}
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
-	} else {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
-	}
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
 
 	// Notify any mounted useTvProgress hooks of the change
 	window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));

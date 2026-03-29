@@ -64,6 +64,21 @@ export async function countDiaryItems(userId: number) {
 	return result?.count ?? 0;
 }
 
+export async function getDistinctTvShowIds(userId: number): Promise<string[]> {
+	const rows = await db
+		.selectDistinct({ titleId: diaryEntries.titleId })
+		.from(diaryEntries)
+		.where(
+			and(
+				eq(diaryEntries.userId, userId),
+				eq(diaryEntries.mediaType, "tv"),
+				isNull(diaryEntries.deletedAt),
+			),
+		)
+		.all();
+	return rows.map((r) => r.titleId);
+}
+
 export async function pushTvProgressItems(items: TvProgressInsert[]) {
 	for (let i = 0; i < items.length; i += BATCH_SIZE) {
 		const chunk = items.slice(i, i + BATCH_SIZE);
