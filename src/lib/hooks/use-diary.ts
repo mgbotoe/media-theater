@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAuth } from "./use-auth";
+import { updateStoredToken, useAuth } from "./use-auth";
 
 /** Normalize timestamps to second precision for consistent dedup across CineVault (ms) and Trakt (s) */
 function normalizeTimestamp(ts: string): string {
@@ -64,9 +64,16 @@ export function useDiaryInternal() {
 				});
 				if (!res.ok || cancelled) return;
 
-				const { items } = (await res.json()) as {
+				const data = (await res.json()) as {
 					items: { id: string; titleId: string; mediaType: string }[];
+					newToken?: string;
 				};
+				const { items } = data;
+
+				// Token was refreshed/recovered server-side — update client
+				if (data.newToken) {
+					updateStoredToken(data.newToken);
+				}
 
 				if (!cancelled && !fullFetchedRef.current) {
 					// Create lightweight entries with just enough data for watchedIds

@@ -11,9 +11,12 @@ export function getPublicUserId(): number | null {
 }
 
 /** Validate auth for read-only public access (GET routes) */
-export async function validatePublicRead(
-	request: NextRequest,
-): Promise<{ userId: number; accessToken: string | null; isPublic: boolean; newToken?: string } | null> {
+export async function validatePublicRead(request: NextRequest): Promise<{
+	userId: number;
+	accessToken: string | null;
+	isPublic: boolean;
+	newToken?: string;
+} | null> {
 	// Try authenticated first
 	const auth = await validateSyncRequest(request);
 	if (auth) return { ...auth, isPublic: false };
@@ -34,9 +37,10 @@ export async function validateSyncRequest(
 	if (!authHeader?.startsWith("Bearer ")) return null;
 
 	const accessToken = authHeader.slice(7);
-	const user = await db
+	let user = await db
 		.select({
 			id: traktUsers.id,
+			accessToken: traktUsers.accessToken,
 			refreshToken: traktUsers.refreshToken,
 			tokenExpiresAt: traktUsers.tokenExpiresAt,
 		})
@@ -44,13 +48,38 @@ export async function validateSyncRequest(
 		.where(eq(traktUsers.accessToken, accessToken))
 		.get();
 
-	if (!user) return null;
+	// Token mismatch recovery: if the server refreshed the token but the client
+	// still has the old one, look up by the single user in the DB.
+	// This prevents permanent 401 lockouts after server-side token rotation.
+	if (!user) {
+		const allUsers = await db
+			.select({
+				id: traktUsers.id,
+				accessToken: traktUsers.accessToken,
+				refreshToken: traktUsers.refreshToken,
+				tokenExpiresAt: traktUsers.tokenExpiresAt,
+			})
+			.from(traktUsers);
+		if (allUsers.length === 1) {
+			user = allUsers[0];
+			// Return the current valid token so the client can update localStorage
+			return {
+				userId: user.id,
+				accessToken: user.accessToken,
+				newToken: user.accessToken,
+			};
+		}
+		return null;
+	}
 
 	// Check if token is expired and refresh if needed
 	const now = Math.floor(Date.now() / 1000);
 	if (user.tokenExpiresAt < now) {
+		// Derive redirect URI from request for production compatibility
+		const redirectUri = new URL("/api/trakt/callback", request.url).toString();
+
 		try {
-			const newToken = await refreshTraktToken(user.refreshToken);
+			const newToken = await refreshTraktToken(user.refreshToken, redirectUri);
 			const newExpiresAt = newToken.created_at + newToken.expires_in;
 
 			await db
@@ -68,7 +97,26 @@ export async function validateSyncRequest(
 				newToken: newToken.access_token,
 			};
 		} catch {
-			return null; // Refresh failed — treat as unauthorized
+			// Refresh failed — check if a concurrent request already refreshed
+			const freshUser = await db
+				.select({
+					id: traktUsers.id,
+					accessToken: traktUsers.accessToken,
+					tokenExpiresAt: traktUsers.tokenExpiresAt,
+				})
+				.from(traktUsers)
+				.where(eq(traktUsers.id, user.id))
+				.get();
+
+			if (freshUser && freshUser.tokenExpiresAt >= now) {
+				return {
+					userId: freshUser.id,
+					accessToken: freshUser.accessToken,
+					newToken: freshUser.accessToken,
+				};
+			}
+
+			return null; // Refresh truly failed
 		}
 	}
 

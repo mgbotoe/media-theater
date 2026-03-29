@@ -66,27 +66,26 @@ async function pushToTrakt(
 		pushToTraktRatings(accessToken, syncEntries),
 	]);
 
-	// Mark only items Trakt actually accepted (exclude not_found)
+	// Mark synced on fulfilled (even when added=0 — idempotent success still means Trakt has it)
+	// Exclude not_found items that Trakt couldn't match
 	if (historyResult.status === "fulfilled") {
 		const { added, notFoundTmdbIds } = historyResult.value;
 		console.log("[TraktPush] history:", added);
 
-		if (added.movies > 0 || added.episodes > 0) {
-			const notFoundSet = new Set(notFoundTmdbIds);
-			const syncedIds = items
-				.filter((item) => {
-					const parsed = parseSlug(item.titleId);
-					return parsed !== null && !notFoundSet.has(parsed.tmdbId);
-				})
-				.map((item) => item.id);
+		const notFoundSet = new Set(notFoundTmdbIds);
+		const syncedIds = items
+			.filter((item) => {
+				const parsed = parseSlug(item.titleId);
+				return parsed !== null && !notFoundSet.has(parsed.tmdbId);
+			})
+			.map((item) => item.id);
 
-			if (syncedIds.length > 0) {
-				const now = Date.now();
-				await db
-					.update(diaryEntries)
-					.set({ traktSyncedAt: now })
-					.where(inArray(diaryEntries.id, syncedIds));
-			}
+		if (syncedIds.length > 0) {
+			const now = Date.now();
+			await db
+				.update(diaryEntries)
+				.set({ traktSyncedAt: now })
+				.where(inArray(diaryEntries.id, syncedIds));
 		}
 	}
 
@@ -113,13 +112,16 @@ export async function GET(request: NextRequest) {
 		return NextResponse.json({ ids });
 	}
 
+	// Include newToken in response if token was recovered/refreshed
+	const tokenPayload = auth.newToken ? { newToken: auth.newToken } : {};
+
 	// Lightweight IDs-only mode for watchedIds Set
 	if (request.nextUrl.searchParams.get("fields") === "ids") {
 		const items = await pullDiaryIds(auth.userId);
-		return NextResponse.json({ items });
+		return NextResponse.json({ items, ...tokenPayload });
 	}
 
 	const since = Number(request.nextUrl.searchParams.get("since") ?? "0");
 	const items = await pullDiaryItems(auth.userId, since);
-	return NextResponse.json({ items });
+	return NextResponse.json({ items, ...tokenPayload });
 }

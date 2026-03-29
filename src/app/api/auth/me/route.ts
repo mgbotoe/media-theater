@@ -26,7 +26,8 @@ export async function GET(request: NextRequest) {
 	const now = Math.floor(Date.now() / 1000);
 	if (user.tokenExpiresAt < now) {
 		try {
-			const newToken = await refreshTraktToken(user.refreshToken);
+			const redirectUri = new URL("/api/trakt/callback", request.url).toString();
+			const newToken = await refreshTraktToken(user.refreshToken, redirectUri);
 			const newExpiresAt = newToken.created_at + newToken.expires_in;
 
 			await db
