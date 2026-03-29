@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { tmdbPosterUrl } from "@/lib/constants";
@@ -9,6 +10,7 @@ import { SectionHeader } from "./section-header";
 
 interface PickBackUpRowProps {
 	shows: ContinueWatchingShow[];
+	onDismiss?: (tmdbId: string) => void;
 }
 
 function timeAgo(dateStr: string | null): string {
@@ -22,7 +24,7 @@ function timeAgo(dateStr: string | null): string {
 	return `${years}y ago`;
 }
 
-export function PickBackUpRow({ shows }: PickBackUpRowProps) {
+export function PickBackUpRow({ shows, onDismiss }: PickBackUpRowProps) {
 	if (shows.length === 0) return null;
 
 	// Sort: new-season first, then dormant — both by last_watched_at desc
@@ -39,14 +41,20 @@ export function PickBackUpRow({ shows }: PickBackUpRowProps) {
 			<SectionHeader title="Pick Back Up" icon="↩" iconColor="gold" />
 			<div className="scrollbar-hide flex gap-3.5 overflow-x-auto py-1 pb-4">
 				{sorted.map((show) => (
-					<DormantCard key={show.tmdbId} show={show} />
+					<DormantCard key={show.tmdbId} show={show} onDismiss={onDismiss} />
 				))}
 			</div>
 		</section>
 	);
 }
 
-function DormantCard({ show }: { show: ContinueWatchingShow }) {
+function DormantCard({
+	show,
+	onDismiss,
+}: {
+	show: ContinueWatchingShow;
+	onDismiss?: (tmdbId: string) => void;
+}) {
 	const posterUrl = tmdbPosterUrl(show.show?.posterPath ?? null, "md");
 	const title = show.show?.title ?? `Show ${show.tmdbId}`;
 	const isNewSeason = show.category === "new-season";
@@ -109,6 +117,22 @@ function DormantCard({ show }: { show: ContinueWatchingShow }) {
 					<div className="absolute top-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-medium text-accent-gold backdrop-blur-sm">
 						{timeAgo(show.progress.last_watched_at)}
 					</div>
+				)}
+
+				{/* Dismiss button — hover reveal */}
+				{onDismiss && (
+					<button
+						type="button"
+						onClick={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							onDismiss(show.tmdbId);
+						}}
+						className="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white/50 opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-accent-red/80 hover:text-white"
+						title="Dismiss show"
+					>
+						<X className="h-3 w-3" />
+					</button>
 				)}
 
 				{/* Progress arc — small remaining count */}

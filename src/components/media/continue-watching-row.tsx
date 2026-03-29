@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { tmdbBackdropUrl } from "@/lib/constants";
@@ -8,6 +9,7 @@ import { SectionHeader } from "./section-header";
 
 interface ContinueWatchingRowProps {
 	shows: ContinueWatchingShow[];
+	onDismiss?: (tmdbId: string) => void;
 }
 
 function formatRuntime(minutes: number): string {
@@ -31,7 +33,7 @@ function formatTotalRemaining(remaining: number, runtimeMin: number | null): str
 	return m > 0 ? `${h}h ${m}m` : `${h}h`;
 }
 
-export function ContinueWatchingRow({ shows }: ContinueWatchingRowProps) {
+export function ContinueWatchingRow({ shows, onDismiss }: ContinueWatchingRowProps) {
 	if (shows.length === 0) return null;
 
 	return (
@@ -39,14 +41,20 @@ export function ContinueWatchingRow({ shows }: ContinueWatchingRowProps) {
 			<SectionHeader title="Continue Watching" icon="▶" iconColor="purple" />
 			<div className="scrollbar-hide flex gap-4 overflow-x-auto pb-4">
 				{shows.map((show) => (
-					<ContinueCard key={show.tmdbId} show={show} />
+					<ContinueCard key={show.tmdbId} show={show} onDismiss={onDismiss} />
 				))}
 			</div>
 		</section>
 	);
 }
 
-function ContinueCard({ show }: { show: ContinueWatchingShow }) {
+function ContinueCard({
+	show,
+	onDismiss,
+}: {
+	show: ContinueWatchingShow;
+	onDismiss?: (tmdbId: string) => void;
+}) {
 	const { progress, remaining } = show;
 	const nextEp = progress.next_episode;
 	const runtime = show.show?.episodeRuntime ?? null;
@@ -108,11 +116,25 @@ function ContinueCard({ show }: { show: ContinueWatchingShow }) {
 						</div>
 					</div>
 
-					{/* Hover detail — episode synopsis placeholder */}
-					<div className="absolute inset-x-0 top-0 flex items-start p-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+					{/* Hover detail — progress + dismiss */}
+					<div className="absolute inset-x-0 top-0 flex items-start justify-between p-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
 						<span className="rounded-full bg-accent-purple/90 px-2.5 py-1 text-[10px] font-bold text-white shadow-lg backdrop-blur-sm">
 							{Math.round(percent)}% complete
 						</span>
+						{onDismiss && (
+							<button
+								type="button"
+								onClick={(e) => {
+									e.preventDefault();
+									e.stopPropagation();
+									onDismiss(show.tmdbId);
+								}}
+								className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white/60 backdrop-blur-sm transition-colors hover:bg-accent-red/80 hover:text-white"
+								title="Dismiss show"
+							>
+								<X className="h-3.5 w-3.5" />
+							</button>
+						)}
 					</div>
 				</div>
 

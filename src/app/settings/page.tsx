@@ -2,6 +2,7 @@ import { Settings } from "lucide-react";
 import type { Metadata } from "next";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { DataExport } from "./data-export";
+import { DismissedShows } from "./dismissed-shows";
 import { IntegrationStatus } from "./integration-status";
 import { SyncStatus } from "./sync-status";
 import { TraktImport } from "./trakt-import";
@@ -36,6 +37,9 @@ export default function SettingsPage() {
 					<SyncStatus />
 				</AnimateIn>
 				<AnimateIn delay={0.3}>
+					<DismissedShows />
+				</AnimateIn>
+				<AnimateIn delay={0.4}>
 					<DataExport />
 				</AnimateIn>
 			</div>

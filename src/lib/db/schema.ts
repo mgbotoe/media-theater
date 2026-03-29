@@ -66,6 +66,18 @@ export const tmdbTraktMap = sqliteTable("tmdb_trakt_map", {
 	updatedAt: integer("updated_at").notNull(),
 });
 
+export const dismissedShows = sqliteTable(
+	"dismissed_shows",
+	{
+		userId: integer("user_id").notNull(),
+		tmdbId: integer("tmdb_id").notNull(),
+		dismissedAt: integer("dismissed_at").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+		deletedAt: integer("deleted_at"),
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.tmdbId] })],
+);
+
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
 	imdbId: text("imdb_id"),
@@ -73,6 +85,7 @@ export const enrichmentCache = sqliteTable("enrichment_cache", {
 	genres: text("genres"),
 	cast: text("cast"),
 	voteAverage: integer("vote_average"),
+	posterPath: text("poster_path"),
 	backdropPath: text("backdrop_path"),
 	cachedAt: integer("cached_at").notNull(),
 	rdAvailable: integer("rd_available"),

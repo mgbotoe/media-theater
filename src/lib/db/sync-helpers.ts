@@ -1,6 +1,6 @@
 import { and, count, eq, gt, type InferInsertModel, inArray, isNull } from "drizzle-orm";
 import { db } from "./client";
-import { diaryEntries, listSnapshots, tvProgress } from "./schema";
+import { diaryEntries, dismissedShows, listSnapshots, tvProgress } from "./schema";
 
 type DiaryInsert = InferInsertModel<typeof diaryEntries>;
 type TvProgressInsert = InferInsertModel<typeof tvProgress>;
@@ -122,4 +122,35 @@ export async function pullListSnapshotItems(userId: number, since: number) {
 		.from(listSnapshots)
 		.where(and(eq(listSnapshots.userId, userId), gt(listSnapshots.updatedAt, since)))
 		.all();
+}
+
+type DismissedInsert = InferInsertModel<typeof dismissedShows>;
+
+export async function pushDismissedShows(items: DismissedInsert[]) {
+	for (const item of items) {
+		await db
+			.insert(dismissedShows)
+			.values(item)
+			.onConflictDoUpdate({
+				target: [dismissedShows.userId, dismissedShows.tmdbId],
+				set: { ...item },
+			});
+	}
+}
+
+export async function pullDismissedShows(userId: number, since: number) {
+	return db
+		.select()
+		.from(dismissedShows)
+		.where(and(eq(dismissedShows.userId, userId), gt(dismissedShows.updatedAt, since)))
+		.all();
+}
+
+export async function getActiveDismissedIds(userId: number): Promise<number[]> {
+	const rows = await db
+		.select({ tmdbId: dismissedShows.tmdbId })
+		.from(dismissedShows)
+		.where(and(eq(dismissedShows.userId, userId), isNull(dismissedShows.deletedAt)))
+		.all();
+	return rows.map((r) => r.tmdbId);
 }
