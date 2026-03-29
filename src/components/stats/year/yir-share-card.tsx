@@ -21,7 +21,7 @@ export function YirShareCard({
 }: YirShareCardProps) {
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[600px] px-4 pt-20 md:px-12">
+			<section className="mx-auto max-w-[600px] px-4 pt-10 md:pt-16 md:px-12">
 				<div
 					className="overflow-hidden rounded-3xl border p-8 text-center md:p-12"
 					style={{

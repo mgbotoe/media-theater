@@ -145,7 +145,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 
 			<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
 				{/* ── Header with animated gradient accent ── */}
-				<div className="relative mb-12 overflow-hidden rounded-3xl border border-white/[0.04] bg-white/[0.02] px-6 py-14 text-center md:px-12 md:py-20">
+				<div className="relative mb-12 overflow-hidden rounded-3xl border border-white/[0.04] bg-white/[0.02] px-6 py-8 text-center md:px-12 md:py-14">
 					{/* Subtle animated gradient behind header */}
 					<div
 						className="pointer-events-none absolute inset-0 opacity-30"
@@ -201,7 +201,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 				</div>
 
 				{/* ── Roulette ── */}
-				<div className="mb-12 text-center">
+				<div className="mb-8 text-center">
 					<button
 						type="button"
 						onClick={handleRoulette}
