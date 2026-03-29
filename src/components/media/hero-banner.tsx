@@ -90,8 +90,8 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 			/>
 
 			{/* Glass info panel */}
-			<div className="absolute bottom-12 left-4 right-4 z-10 max-w-[540px] rounded-[20px] border border-white/[0.06] bg-[rgba(18,18,38,0.55)] px-5 py-6 shadow-[0_20px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-[36px] backdrop-saturate-[1.3] transition-all duration-[400ms] ease-out hover:-translate-y-1 hover:shadow-[0_28px_72px_rgba(0,0,0,0.5),0_0_40px_var(--accent-purple-glow),inset_0_1px_0_rgba(255,255,255,0.04)] md:bottom-[72px] md:left-12 md:right-auto md:px-8 md:py-7">
-				<div className="mb-3 flex flex-wrap items-center gap-2">
+			<div className="absolute bottom-8 left-4 z-10 max-w-[calc(100%-2rem)] rounded-[20px] border border-white/[0.06] bg-[rgba(18,18,38,0.55)] px-5 py-5 shadow-[0_20px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-[36px] backdrop-saturate-[1.3] transition-all duration-[400ms] ease-out hover:-translate-y-1 hover:shadow-[0_28px_72px_rgba(0,0,0,0.5),0_0_40px_var(--accent-purple-glow),inset_0_1px_0_rgba(255,255,255,0.04)] sm:max-w-[380px] md:bottom-[72px] md:left-12 md:max-w-[540px] md:px-8 md:py-7">
+				<div className="mb-2 flex flex-wrap items-center gap-1.5 md:mb-3 md:gap-2">
 					<span className="rounded-md bg-accent-red px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.5px] text-white">
 						★ Trending
 					</span>
@@ -122,16 +122,16 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 					</h1>
 				)}
 
-				<p className="mt-1.5 text-[13px] text-text-muted">{hero.genreNames.join(", ")}</p>
+				<p className="mt-1 text-[13px] text-text-muted md:mt-1.5">{hero.genreNames.join(", ")}</p>
 
 				{/* Multi-source ratings */}
-				<RatingPills ratings={hero.ratings} className="mt-2.5" />
+				<RatingPills ratings={hero.ratings} className="mt-2 md:mt-2.5" />
 
-				<p className="mt-3 line-clamp-2 text-sm leading-[1.65] text-text-secondary md:line-clamp-3">
+				<p className="mt-2 line-clamp-2 text-[13px] leading-[1.6] text-text-secondary md:mt-3 md:text-sm md:leading-[1.65] md:line-clamp-3">
 					{hero.overview}
 				</p>
 
-				<div className="mt-4 flex gap-2.5 md:mt-5">
+				<div className="mt-3 flex gap-2.5 md:mt-5">
 					<Link
 						href={`/title/${hero.titleId}`}
 						className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#ff6b75] hover:shadow-[0_8px_28px_var(--accent-red-glow)] active:scale-[0.97] md:px-[26px] md:py-[11px]"
