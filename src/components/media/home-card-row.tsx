@@ -28,8 +28,8 @@ export function HomeCardRow({ title, items, icon, iconColor, seeAllHref }: HomeC
 		<section>
 			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
 			<div className="scrollbar-hide flex gap-3.5 overflow-x-auto py-1 pb-4">
-				{items.map((item) => (
-					<HomeCard key={item.id} media={item} />
+				{items.map((item, i) => (
+					<HomeCard key={item.id || `card-${i}`} media={item} />
 				))}
 			</div>
 		</section>

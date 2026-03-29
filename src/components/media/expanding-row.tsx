@@ -16,7 +16,7 @@ export function ExpandingRow({ items }: ExpandingRowProps) {
 	return (
 		<div className="scrollbar-hide flex gap-2.5 overflow-x-auto py-1 pb-3">
 			{items.slice(0, 10).map((item, i) => (
-				<ExpandingCard key={item.id} media={item} index={i} />
+				<ExpandingCard key={item.id || `expand-${i}`} media={item} index={i} />
 			))}
 		</div>
 	);

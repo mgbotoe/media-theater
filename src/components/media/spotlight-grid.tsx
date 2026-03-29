@@ -23,8 +23,8 @@ export function SpotlightGrid({ items }: SpotlightGridProps) {
 			<SpotCard media={featured} big />
 
 			{/* Small cards */}
-			{small.map((item) => (
-				<SpotCard key={item.id} media={item} />
+			{small.map((item, i) => (
+				<SpotCard key={item.id || `spot-${i}`} media={item} />
 			))}
 		</div>
 	);
