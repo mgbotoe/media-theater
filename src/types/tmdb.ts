@@ -60,6 +60,7 @@ export interface TmdbMovieDetails {
 	revenue: number;
 	status: string;
 	original_language: string;
+	production_countries: { iso_3166_1: string; name: string }[];
 	adult: boolean;
 	imdb_id: string | null;
 	belongs_to_collection: {
@@ -90,6 +91,7 @@ export interface TmdbTvDetails {
 	number_of_seasons: number;
 	number_of_episodes: number;
 	original_language: string;
+	origin_country: string[];
 	type: string;
 	created_by: { id: number; name: string; profile_path: string | null }[];
 }

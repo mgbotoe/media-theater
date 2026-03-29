@@ -11,9 +11,18 @@ export interface EnrichedDiaryEntry {
 	runtime: number | null;
 	genres: string[];
 	cast: { name: string; id: number; profilePath?: string | null }[];
+	directors: { name: string; id: number; profilePath?: string | null }[];
+	countries: string[];
 	voteAverage: number;
 	posterPath: string | null;
 	backdropPath: string | null;
+	mdblistRatings: {
+		imdb?: number | null;
+		tmdb?: number | null;
+		rt?: number | null;
+		metacritic?: number | null;
+		letterboxd?: number | null;
+	} | null;
 }
 
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -21,23 +30,58 @@ const BATCH_SIZE = 5; // concurrent TMDB calls per batch to avoid rate limits
 
 /** Ensure new columns exist (migration for existing DBs) */
 async function ensureColumns() {
-	try {
-		await db.run(sql`ALTER TABLE enrichment_cache ADD COLUMN backdrop_path TEXT`);
-	} catch {
-		// column already exists
+	const cols = ["backdrop_path", "poster_path", "directors", "countries"];
+	for (const col of cols) {
+		try {
+			await db.run(sql.raw(`ALTER TABLE enrichment_cache ADD COLUMN ${col} TEXT`));
+		} catch {
+			// column already exists
+		}
 	}
+}
+
+/** Extract ratings from cached MDBList JSON */
+function parseMdblistRatings(raw: string | null): EnrichedDiaryEntry["mdblistRatings"] {
+	if (!raw) return null;
 	try {
-		await db.run(sql`ALTER TABLE enrichment_cache ADD COLUMN poster_path TEXT`);
+		const data = JSON.parse(raw) as {
+			ratings?: { source: string; value: number; score: number }[];
+		};
+		if (!data.ratings?.length) return null;
+		const lookup = new Map(data.ratings.map((r) => [r.source, r]));
+		return {
+			imdb: lookup.get("imdb")?.value ?? null,
+			tmdb: lookup.get("tmdb")?.value ?? null,
+			rt: lookup.get("tomatoes")?.value ?? null,
+			metacritic: lookup.get("metacritic")?.value ?? null,
+			letterboxd: lookup.get("letterboxd")?.value ?? null,
+		};
 	} catch {
-		// column already exists
+		return null;
 	}
+}
+
+/** Empty result for unparseable or failed titles */
+function emptyResult(titleId: string): EnrichedDiaryEntry {
+	return {
+		titleId,
+		runtime: null,
+		genres: [],
+		cast: [],
+		directors: [],
+		countries: [],
+		voteAverage: 0,
+		posterPath: null,
+		backdropPath: null,
+		mdblistRatings: null,
+	};
 }
 
 let columnsChecked = false;
 
 export async function POST(request: NextRequest) {
 	try {
-		// One-time migration for backdrop column
+		// One-time migration for new columns
 		if (!columnsChecked) {
 			await ensureColumns();
 			columnsChecked = true;
@@ -65,19 +109,25 @@ export async function POST(request: NextRequest) {
 				const castData = cached.cast
 					? (JSON.parse(cached.cast) as { name: string; id: number; profilePath?: string | null }[])
 					: [];
-				// Treat as stale if missing profilePath or posterPath
+				// Treat as stale if missing profilePath, posterPath, or directors
 				const hasProfiles =
 					castData.length === 0 || castData.some((c) => c.profilePath !== undefined);
 				const hasPoster = cached.posterPath !== undefined && cached.posterPath !== null;
-				if (hasProfiles && hasPoster) {
+				const hasDirectors = cached.directors !== null && cached.directors !== undefined;
+				if (hasProfiles && hasPoster && hasDirectors) {
 					results.push({
 						titleId,
 						runtime: cached.runtime,
-						genres: cached.genres ? (JSON.parse(cached.genres) as string[]) : [],
+						genres: JSON.parse(cached.genres) as string[],
 						cast: castData,
+						directors: cached.directors
+							? (JSON.parse(cached.directors) as EnrichedDiaryEntry["directors"])
+							: [],
+						countries: cached.countries ? (JSON.parse(cached.countries) as string[]) : [],
 						voteAverage: (cached.voteAverage ?? 0) / 10,
 						posterPath: cached.posterPath ?? null,
 						backdropPath: cached.backdropPath ?? null,
+						mdblistRatings: parseMdblistRatings(cached.mdblistData ?? null),
 					});
 				} else {
 					toFetch.push(titleId);
@@ -93,17 +143,7 @@ export async function POST(request: NextRequest) {
 			const batchResults = await Promise.all(
 				batch.map(async (titleId) => {
 					const parsed = parseSlug(titleId);
-					if (!parsed) {
-						return {
-							titleId,
-							runtime: null,
-							genres: [] as string[],
-							cast: [] as { name: string; id: number }[],
-							voteAverage: 0,
-							posterPath: null,
-							backdropPath: null,
-						};
-					}
+					if (!parsed) return emptyResult(titleId);
 
 					try {
 						let result: EnrichedDiaryEntry;
@@ -115,6 +155,11 @@ export async function POST(request: NextRequest) {
 								getMovieCredits(parsed.tmdbId),
 							]);
 							imdbId = details.imdb_id || null;
+							const directors = credits.crew
+								.filter((c) => c.job === "Director")
+								.slice(0, 3)
+								.map((c) => ({ name: c.name, id: c.id, profilePath: c.profile_path }));
+							const countries = (details.production_countries || []).map((c) => c.iso_3166_1);
 							result = {
 								titleId,
 								runtime: details.runtime,
@@ -122,15 +167,29 @@ export async function POST(request: NextRequest) {
 								cast: credits.cast
 									.slice(0, 5)
 									.map((c) => ({ name: c.name, id: c.id, profilePath: c.profile_path })),
+								directors,
+								countries,
 								voteAverage: details.vote_average,
 								posterPath: details.poster_path ?? null,
 								backdropPath: details.backdrop_path ?? null,
+								mdblistRatings: null,
 							};
 						} else {
 							const [details, credits] = await Promise.all([
 								getTvDetails(parsed.tmdbId),
 								getTvCredits(parsed.tmdbId),
 							]);
+							// TV: use created_by as directors, fall back to crew directors
+							let directors = (details.created_by || [])
+								.slice(0, 3)
+								.map((c) => ({ name: c.name, id: c.id, profilePath: c.profile_path }));
+							if (directors.length === 0) {
+								directors = credits.crew
+									.filter((c) => c.job === "Director")
+									.slice(0, 3)
+									.map((c) => ({ name: c.name, id: c.id, profilePath: c.profile_path }));
+							}
+							const countries = details.origin_country || [];
 							result = {
 								titleId,
 								runtime: details.episode_run_time[0] || null,
@@ -138,10 +197,19 @@ export async function POST(request: NextRequest) {
 								cast: credits.cast
 									.slice(0, 5)
 									.map((c) => ({ name: c.name, id: c.id, profilePath: c.profile_path })),
+								directors,
+								countries,
 								voteAverage: details.vote_average,
 								posterPath: details.poster_path ?? null,
 								backdropPath: details.backdrop_path ?? null,
+								mdblistRatings: null,
 							};
+						}
+
+						// Read MDBList ratings from existing cache (if available)
+						const existingCache = cachedMap.get(titleId);
+						if (existingCache?.mdblistData) {
+							result.mdblistRatings = parseMdblistRatings(existingCache.mdblistData);
 						}
 
 						// Cache the result
@@ -149,6 +217,8 @@ export async function POST(request: NextRequest) {
 							runtime: result.runtime,
 							genres: JSON.stringify(result.genres),
 							cast: JSON.stringify(result.cast),
+							directors: JSON.stringify(result.directors),
+							countries: JSON.stringify(result.countries),
 							voteAverage: Math.round(result.voteAverage * 10),
 							posterPath: result.posterPath,
 							backdropPath: result.backdropPath,
@@ -165,15 +235,7 @@ export async function POST(request: NextRequest) {
 
 						return result;
 					} catch {
-						return {
-							titleId,
-							runtime: null,
-							genres: [] as string[],
-							cast: [] as { name: string; id: number }[],
-							voteAverage: 0,
-							posterPath: null,
-							backdropPath: null,
-						};
+						return emptyResult(titleId);
 					}
 				}),
 			);

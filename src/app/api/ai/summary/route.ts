@@ -1,7 +1,12 @@
+import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getAiSummary } from "@/lib/ai";
 import { validateAiRequest } from "@/lib/ai-guard";
+import { db } from "@/lib/db/client";
+import { aiCache } from "@/lib/db/schema";
+
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days — title summaries don't change
 
 export async function POST(request: NextRequest) {
 	const guardResponse = validateAiRequest(request);
@@ -20,9 +25,40 @@ export async function POST(request: NextRequest) {
 			return NextResponse.json({ error: "Title is required" }, { status: 400 });
 		}
 
+		const cacheKey = `summary-${title}-${year ?? ""}`;
+		const now = Date.now();
+
+		// Check cache
+		try {
+			const cached = await db.select().from(aiCache).where(eq(aiCache.key, cacheKey)).get();
+			if (cached && now - cached.cachedAt < CACHE_TTL_MS) {
+				return NextResponse.json({ summary: JSON.parse(cached.data), cached: true });
+			}
+		} catch {
+			// cache miss
+		}
+
 		const summary = await getAiSummary(title, year, overview, genres);
 		if (!summary) {
 			return NextResponse.json({ error: "Failed to generate summary" }, { status: 500 });
+		}
+
+		// Store in cache
+		try {
+			await db
+				.insert(aiCache)
+				.values({
+					key: cacheKey,
+					data: JSON.stringify(summary),
+					contentHash: cacheKey,
+					cachedAt: now,
+				})
+				.onConflictDoUpdate({
+					target: aiCache.key,
+					set: { data: JSON.stringify(summary), cachedAt: now },
+				});
+		} catch {
+			// cache write failure is non-fatal
 		}
 
 		return NextResponse.json({ summary });

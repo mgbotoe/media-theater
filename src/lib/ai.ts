@@ -300,47 +300,93 @@ Return ONLY a JSON array:
 }
 
 export interface AiYearReview {
-	narrative: string;
 	personality_type: string;
-	fun_facts: string[];
+	one_liner: string;
+	deep_read: string;
+	superlatives: string[];
+	prediction: string;
+	/** @deprecated kept for backward compat with cached reviews */
+	narrative?: string;
+	/** @deprecated kept for backward compat with cached reviews */
+	fun_facts?: string[];
 }
+
+const YEAR_REVIEW_ARCHETYPES = [
+	"The Auteur Chaser",
+	"The Binge Machine",
+	"The Genre Wanderer",
+	"The Comfort Rewatcher",
+	"The Midnight Philosopher",
+	"The Prestige Seeker",
+	"The Cult Classic Hunter",
+	"The Global Explorer",
+	"The Nostalgic",
+	"The Completionist",
+];
 
 function isValidYearReview(x: unknown): x is AiYearReview {
 	if (typeof x !== "object" || x === null) return false;
 	const obj = x as Record<string, unknown>;
-	return (
-		typeof obj.narrative === "string" &&
-		typeof obj.personality_type === "string" &&
-		Array.isArray(obj.fun_facts)
-	);
+	// Support both old format (narrative + fun_facts) and new format
+	const hasOld = typeof obj.narrative === "string" && Array.isArray(obj.fun_facts);
+	const hasNew =
+		typeof obj.one_liner === "string" &&
+		typeof obj.deep_read === "string" &&
+		Array.isArray(obj.superlatives);
+	return typeof obj.personality_type === "string" && (hasOld || hasNew);
 }
 
-/** Generate AI year-in-review based on diary data */
-export async function getAiYearReview(diaryData: {
+export interface YearReviewInput {
 	totalWatched: number;
 	movies: number;
 	tvShows: number;
+	totalHours: number;
 	topGenres: string[];
+	topDirectors: string[];
 	topRated: string[];
+	hiddenGems: string[];
+	ratingBreakdown: string;
+	decadeTop: string;
+	countries: string[];
+	peakMonth: string;
+	movieTvSplit: string;
 	avgRating: string;
-}): Promise<AiYearReview | null> {
+}
+
+/** Generate AI year-in-review based on rich diary data */
+export async function getAiYearReview(data: YearReviewInput): Promise<AiYearReview | null> {
 	const message = await anthropic.messages.create({
 		model: "claude-sonnet-4-20250514",
 		max_tokens: 1024,
-		system: SYSTEM_PROMPT,
+		system: `You are a film critic writing a personal viewing profile. Be specific — reference actual titles by name. Have opinions. Mild roasting is encouraged. Never use these words: "impressive", "eclectic taste", "quite the cinephile", "fascinating journey", "diverse palette."`,
 		messages: [
 			{
 				role: "user",
-				content: `Based on this viewer's stats, write them a fun, personalized "Year in Review":
+				content: `Write a Year in Review personality profile based on this data:
 
-Stats:
-- Total watched: ${diaryData.totalWatched} (${diaryData.movies} movies, ${diaryData.tvShows} TV shows)
-- Top genres: ${diaryData.topGenres.join(", ") || "varied"}
-- Highest rated: ${diaryData.topRated.join(", ") || "none yet"}
-- Average rating vibe: ${diaryData.avgRating}
+STATS:
+- Total: ${data.totalWatched} titles (${data.movies} movies, ${data.tvShows} TV), ${data.totalHours} hours
+- Top genres: ${data.topGenres.join(", ") || "varied"}
+- Top directors: ${data.topDirectors.join(", ") || "none standout"}
+- Highest rated: ${data.topRated.join(", ") || "none yet"}
+- Hidden gems (loved but underrated): ${data.hiddenGems.join(", ") || "none"}
+- Rating breakdown: ${data.ratingBreakdown}
+- Decade preference: ${data.decadeTop || "mixed"}
+- Countries: ${data.countries.join(", ") || "mostly domestic"}
+- Peak month: ${data.peakMonth || "steady"}
+- Movie vs TV split: ${data.movieTvSplit}
+- Rating tendency: ${data.avgRating}
 
-Return ONLY JSON:
-{"narrative": "A fun 3-4 sentence narrative about their viewing personality and taste", "personality_type": "A creative title like 'The Genre Hopper' or 'The Prestige Chaser'", "fun_facts": ["Fact 1 about their watching habits", "Fact 2", "Fact 3"]}`,
+ARCHETYPES (pick the best match): ${YEAR_REVIEW_ARCHETYPES.join(", ")}
+
+Return ONLY JSON with these exact fields:
+{
+  "personality_type": "One of the archetypes above that best fits",
+  "one_liner": "A single shareable sentence capturing their viewing personality",
+  "deep_read": "2-3 sentences of genuine insight about their patterns. Reference specific titles. Have an opinion.",
+  "superlatives": ["Award 1 (e.g. 'Most Likely to Start a Series at 2am')", "Award 2", "Award 3"],
+  "prediction": "One sentence predicting what they'll watch next based on trends"
+}`,
 			},
 		],
 	});

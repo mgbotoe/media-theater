@@ -25,7 +25,11 @@ export async function POST(request: NextRequest) {
 
 	try {
 		const body = await request.json();
-		const { totalWatched, movies, tvShows, topGenres, topRated, avgRating } = body;
+		const {
+			totalWatched, movies, tvShows, totalHours, topGenres, topDirectors,
+			topRated, hiddenGems, ratingBreakdown, decadeTop, countries,
+			peakMonth, movieTvSplit, avgRating,
+		} = body;
 
 		if (!totalWatched || totalWatched < 5) {
 			return NextResponse.json(
@@ -34,7 +38,11 @@ export async function POST(request: NextRequest) {
 			);
 		}
 
-		const stats = { totalWatched, movies, tvShows, topGenres, topRated, avgRating };
+		const stats = {
+			totalWatched, movies, tvShows, totalHours, topGenres, topDirectors,
+			topRated, hiddenGems, ratingBreakdown, decadeTop, countries,
+			peakMonth, movieTvSplit, avgRating,
+		};
 		const contentHash = hashStats(stats);
 		const cacheKey = `year-review-${body.year ?? "all"}`;
 		const now = Date.now();
@@ -57,8 +65,16 @@ export async function POST(request: NextRequest) {
 			totalWatched,
 			movies,
 			tvShows,
+			totalHours: totalHours || 0,
 			topGenres: topGenres || [],
+			topDirectors: topDirectors || [],
 			topRated: topRated || [],
+			hiddenGems: hiddenGems || [],
+			ratingBreakdown: ratingBreakdown || "mixed",
+			decadeTop: decadeTop || "mixed",
+			countries: countries || [],
+			peakMonth: peakMonth || "",
+			movieTvSplit: movieTvSplit || "",
 			avgRating: avgRating || "mixed",
 		});
 

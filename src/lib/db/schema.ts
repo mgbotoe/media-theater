@@ -21,6 +21,10 @@ export const diaryEntries = sqliteTable("diary_entries", {
 	notes: text("notes"),
 	updatedAt: integer("updated_at").notNull(),
 	deletedAt: integer("deleted_at"),
+	/** Entry origin: 'cinevault' (created in-app) or 'trakt' (imported from Trakt) */
+	source: text("source").default("cinevault"),
+	/** Timestamp when this entry was successfully pushed to Trakt. Null = not yet synced. */
+	traktSyncedAt: integer("trakt_synced_at"),
 });
 
 export const tvProgress = sqliteTable(
@@ -101,6 +105,8 @@ export const enrichmentCache = sqliteTable("enrichment_cache", {
 	voteAverage: integer("vote_average"),
 	posterPath: text("poster_path"),
 	backdropPath: text("backdrop_path"),
+	directors: text("directors"),
+	countries: text("countries"),
 	cachedAt: integer("cached_at").notNull(),
 	rdAvailable: integer("rd_available"),
 	rdCheckedAt: integer("rd_checked_at"),
