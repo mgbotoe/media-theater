@@ -4,6 +4,7 @@ import { Film, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { ActDivider } from "@/components/stats/animated-bar";
 import { StatsActors } from "@/components/stats/stats-actors";
 import { StatsDecades } from "@/components/stats/stats-decades";
 import { StatsDirectors } from "@/components/stats/stats-directors";
@@ -187,19 +188,32 @@ export function StatsProfile() {
 				maxStreak={stats.streaks.maxStreak}
 				heroBg={stats.heroBg}
 			/>
+			{/* Act 1: The Overview */}
 			<StatsTopWatched topTitles={stats.topTitles} />
-			<StatsDirectors directors={stats.directorData} />
+
+			<ActDivider color="var(--accent-teal)" />
+
+			{/* Act 2: Your Taste */}
+			<StatsDirectors directors={stats.directorData} accent="var(--accent-teal)" />
 			<StatsGenres genreData={stats.genreData} totalEntries={stats.totalEntries} />
 			<StatsActors actorData={stats.actorData} />
+
+			<ActDivider color="var(--accent-gold)" />
+
+			{/* Act 3: The Numbers */}
 			<StatsMediaSplit
 				movieHours={stats.mediaSplit.movieHours}
 				tvHours={stats.mediaSplit.tvHours}
 				movieCount={stats.mediaSplit.movieCount}
 				tvCount={stats.mediaSplit.tvCount}
 			/>
-			<StatsRatingDistribution distribution={stats.ratingDistribution} />
-			<StatsDecades decades={stats.decades} />
-			<StatsHiddenGems gems={stats.hiddenGems} />
+			<StatsRatingDistribution distribution={stats.ratingDistribution} accent="var(--accent-gold)" />
+			<StatsDecades decades={stats.decades} accent="var(--accent-teal)" />
+
+			<ActDivider color="var(--accent-red)" />
+
+			{/* Act 4: Hidden Discoveries */}
+			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--accent-red)" />
 			<StatsPatterns
 				peakHour={stats.peakHour}
 				peakDay={stats.peakDay}
@@ -207,6 +221,10 @@ export function StatsProfile() {
 				currentStreak={stats.streaks.currentStreak}
 				hourCounts={stats.hourCounts}
 			/>
+
+			<ActDivider />
+
+			{/* Act 5: The Journey */}
 			<StatsYearLinks years={stats.years} />
 		</div>
 	);

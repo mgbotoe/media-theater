@@ -1,4 +1,5 @@
 import { AnimateIn } from "@/components/ui/animate-in";
+import { AnimatedBar } from "./animated-bar";
 import { SectionLabel } from "./shared";
 
 interface RatingItem {
@@ -41,23 +42,20 @@ export function StatsRatingDistribution({ distribution, accent }: StatsRatingDis
 					{distribution.map(({ emoji, label, count }, i) => {
 						const width = (count / max) * 100;
 						return (
-							<div
-								key={emoji}
-								className="flex items-center gap-3"
-								style={{ animation: `fadeUp 0.3s ease-out ${0.05 + i * 0.04}s both` }}
-							>
+							<div key={emoji} className="flex items-center gap-3">
 								<span className="w-8 text-center text-xl">{emoji}</span>
 								<span className="w-24 text-right text-sm text-text-secondary">{label}</span>
 								<div className="h-8 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
-									<div
-										className="flex h-full items-center rounded-full px-3 text-xs font-bold text-white transition-all duration-700"
-										style={{
-											width: count > 0 ? `${Math.max(width, 6)}%` : "0%",
-											background: accent || "var(--accent-purple)",
-										}}
-									>
-										{count > 0 ? count : ""}
-									</div>
+									{count > 0 && (
+										<AnimatedBar
+											width={width}
+											color={accent || "var(--accent-purple)"}
+											delay={i * 0.08}
+											heightClass="h-8"
+										>
+											{count}
+										</AnimatedBar>
+									)}
 								</div>
 							</div>
 						);

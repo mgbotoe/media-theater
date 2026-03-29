@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import { AnimateIn } from "@/components/ui/animate-in";
 
 interface YirTimelineProps {
@@ -9,6 +13,7 @@ interface YirTimelineProps {
 
 export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirTimelineProps) {
 	const max = Math.max(...monthCounts, 1);
+	const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
 
 	return (
 		<AnimateIn>
@@ -19,26 +24,57 @@ export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirT
 				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary">
 					{peakMonth} was your peak
 				</h2>
-				<div className="mt-6 flex gap-1.5 md:gap-2" style={{ height: 160 }}>
+
+				{/* Hover info */}
+				{hoveredMonth !== null && (
+					<p className="mt-2 text-sm text-text-secondary">
+						<span className="font-bold" style={{ color: accent }}>
+							{monthNames[hoveredMonth]}
+						</span>
+						{" · "}
+						{monthCounts[hoveredMonth]} {monthCounts[hoveredMonth] === 1 ? "title" : "titles"}
+						{monthCounts[hoveredMonth] === max && monthCounts[hoveredMonth] > 0 && (
+							<span className="ml-1.5 text-xs text-text-muted">— your biggest month</span>
+						)}
+					</p>
+				)}
+
+				<div className="mt-4 flex gap-1.5 md:gap-2" style={{ height: 220 }}>
 					{monthCounts.map((count, i) => {
 						const barHeight = Math.max((count / max) * 100, 4);
-						const isPeak = count === max && count > 0;
+						const intensity = count > 0 ? 0.2 + (count / max) * 0.8 : 0.06;
+						const isHovered = i === hoveredMonth;
 						return (
-							<div key={monthNames[i]} className="relative flex-1">
+							<button
+								type="button"
+								key={monthNames[i]}
+								className="relative flex-1 cursor-pointer"
+								style={{ height: "100%" }}
+								onMouseEnter={() => setHoveredMonth(i)}
+								onMouseLeave={() => setHoveredMonth(null)}
+							>
+								{/* Count label */}
 								<span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-text-muted">
 									{count || ""}
 								</span>
+								{/* Bar */}
 								<div
 									className="absolute bottom-5 left-0 right-0 rounded-t transition-all duration-500"
 									style={{
 										height: `${barHeight}%`,
-										background: isPeak ? accent : "rgba(255,255,255,0.06)",
+										background: accent,
+										opacity: isHovered ? 1 : intensity,
+										transform: isHovered ? "scaleX(1.15)" : "scaleX(1)",
 									}}
 								/>
-								<span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] text-text-muted">
+								{/* Month label */}
+								<span
+									className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] transition-colors"
+									style={{ color: isHovered ? accent : undefined }}
+								>
 									{monthNames[i]}
 								</span>
-							</div>
+							</button>
 						);
 					})}
 				</div>

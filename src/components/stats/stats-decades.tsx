@@ -1,4 +1,5 @@
 import { AnimateIn } from "@/components/ui/animate-in";
+import { AnimatedBar } from "./animated-bar";
 import { SectionLabel } from "./shared";
 
 interface DecadeItem {
@@ -38,24 +39,18 @@ export function StatsDecades({ decades, accent }: StatsDecadesProps) {
 					{decades.slice(0, 8).map(({ decade, count }, i) => {
 						const width = (count / max) * 100;
 						return (
-							<div
-								key={decade}
-								className="flex items-center gap-4"
-								style={{ animation: `fadeUp 0.3s ease-out ${0.05 + i * 0.04}s both` }}
-							>
+							<div key={decade} className="flex items-center gap-4">
 								<span className="w-16 text-right font-heading text-sm font-bold text-text-secondary">
 									{decade}
 								</span>
 								<div className="h-7 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
-									<div
-										className="flex h-full items-center rounded-full px-3 text-xs font-bold text-white transition-all duration-700"
-										style={{
-											width: `${Math.max(width, 6)}%`,
-											background: accent || "var(--accent-purple)",
-										}}
+									<AnimatedBar
+										width={width}
+										color={accent || "var(--accent-purple)"}
+										delay={i * 0.06}
 									>
 										{count}
-									</div>
+									</AnimatedBar>
 								</div>
 							</div>
 						);

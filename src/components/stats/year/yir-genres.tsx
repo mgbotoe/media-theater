@@ -1,3 +1,4 @@
+import { AnimatedBar } from "@/components/stats/animated-bar";
 import { AnimateIn } from "@/components/ui/animate-in";
 
 interface YirGenresProps {
@@ -7,6 +8,8 @@ interface YirGenresProps {
 }
 
 export function YirGenres({ sortedGenres, accent, year }: YirGenresProps) {
+	const max = sortedGenres[0]?.[1] ?? 1;
+
 	return (
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-20 md:px-12">
@@ -18,24 +21,16 @@ export function YirGenres({ sortedGenres, accent, year }: YirGenresProps) {
 				</h2>
 				<div className="mt-6 space-y-2">
 					{sortedGenres.map(([genre, count], i) => {
-						const max = sortedGenres[0][1];
 						const width = (count / max) * 100;
 						return (
-							<div
-								key={genre}
-								className="flex items-center gap-4"
-								style={{ animation: `fadeUp 0.3s ease-out ${0.05 + i * 0.04}s both` }}
-							>
+							<div key={genre} className="flex items-center gap-4">
 								<span className="w-24 text-right text-sm text-text-secondary md:w-28">
 									{genre}
 								</span>
 								<div className="h-7 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
-									<div
-										className="flex h-full items-center rounded-full px-3 text-xs font-bold text-white transition-all duration-700"
-										style={{ width: `${width}%`, background: accent }}
-									>
+									<AnimatedBar width={width} color={accent} delay={i * 0.06}>
 										{count}
-									</div>
+									</AnimatedBar>
 								</div>
 							</div>
 						);
