@@ -9,6 +9,7 @@ import type {
 	TmdbTvListItem,
 	TmdbWatchProvidersResponse,
 } from "@/types/tmdb";
+import { CACHE_TMDB_DEFAULT, CACHE_TMDB_LONG, TMDB_LANGUAGE } from "@/lib/config";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 
@@ -24,11 +25,11 @@ function getApiKey(): string {
 export async function fetchTmdb<T>(
 	path: string,
 	params?: Record<string, string>,
-	revalidate: number = 3600,
+	revalidate: number = CACHE_TMDB_DEFAULT,
 ): Promise<T> {
 	const url = new URL(`${TMDB_BASE}${path}`);
 	url.searchParams.set("api_key", getApiKey());
-	url.searchParams.set("language", "en-US");
+	url.searchParams.set("language", TMDB_LANGUAGE);
 	if (params) {
 		for (const [key, value] of Object.entries(params)) {
 			url.searchParams.set(key, value);
@@ -128,12 +129,12 @@ export async function getTvSeasonDetails(
 
 /** Get movie details */
 export async function getMovieDetails(id: number): Promise<TmdbMovieDetails> {
-	return fetchTmdb(`/movie/${id}`, undefined, 86400);
+	return fetchTmdb(`/movie/${id}`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Get TV show details */
 export async function getTvDetails(id: number): Promise<TmdbTvDetails> {
-	return fetchTmdb(`/tv/${id}`, undefined, 86400);
+	return fetchTmdb(`/tv/${id}`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Get title images (logos, posters, backdrops) */
@@ -141,17 +142,17 @@ export async function getTitleImages(
 	type: "movie" | "tv",
 	id: number,
 ): Promise<TmdbImagesResponse> {
-	return fetchTmdb(`/${type}/${id}/images`, { include_image_language: "en,null" }, 86400);
+	return fetchTmdb(`/${type}/${id}/images`, { include_image_language: "en,null" }, CACHE_TMDB_LONG);
 }
 
 /** Get movie credits (cast + crew) */
 export async function getMovieCredits(id: number): Promise<TmdbCreditsResponse> {
-	return fetchTmdb(`/movie/${id}/credits`, undefined, 86400);
+	return fetchTmdb(`/movie/${id}/credits`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Get TV show credits */
 export async function getTvCredits(id: number): Promise<TmdbCreditsResponse> {
-	return fetchTmdb(`/tv/${id}/credits`, undefined, 86400);
+	return fetchTmdb(`/tv/${id}/credits`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Find TMDB entry by external ID (e.g., IMDb) */
@@ -201,14 +202,14 @@ export async function getTvRecommendations(
 export async function getPersonDetails(
 	id: number,
 ): Promise<import("@/types/tmdb").TmdbPersonDetails> {
-	return fetchTmdb(`/person/${id}`, undefined, 86400);
+	return fetchTmdb(`/person/${id}`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Get person combined credits (movies + TV) */
 export async function getPersonCombinedCredits(
 	id: number,
 ): Promise<import("@/types/tmdb").TmdbCombinedCreditsResponse> {
-	return fetchTmdb(`/person/${id}/combined_credits`, undefined, 86400);
+	return fetchTmdb(`/person/${id}/combined_credits`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Get videos (trailers, teasers, etc.) for a title */
@@ -216,15 +217,15 @@ export async function getTitleVideos(
 	type: "movie" | "tv",
 	id: number,
 ): Promise<import("@/types/tmdb").TmdbVideosResponse> {
-	return fetchTmdb(`/${type}/${id}/videos`, undefined, 86400);
+	return fetchTmdb(`/${type}/${id}/videos`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Get watch providers for a movie */
 export async function getMovieWatchProviders(id: number): Promise<TmdbWatchProvidersResponse> {
-	return fetchTmdb(`/movie/${id}/watch/providers`, undefined, 86400);
+	return fetchTmdb(`/movie/${id}/watch/providers`, undefined, CACHE_TMDB_LONG);
 }
 
 /** Get watch providers for a TV show */
 export async function getTvWatchProviders(id: number): Promise<TmdbWatchProvidersResponse> {
-	return fetchTmdb(`/tv/${id}/watch/providers`, undefined, 86400);
+	return fetchTmdb(`/tv/${id}/watch/providers`, undefined, CACHE_TMDB_LONG);
 }

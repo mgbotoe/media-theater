@@ -5,6 +5,7 @@ import type {
 	MdblistUserList,
 	MdblistWatchlistItem,
 } from "@/types/mdblist";
+import { CACHE_MDBLIST } from "@/lib/config";
 
 const MDBLIST_BASE = "https://api.mdblist.com";
 
@@ -28,7 +29,7 @@ function buildUrl(path: string, params?: Record<string, string>): string {
 async function fetchMdblist<T>(path: string, params?: Record<string, string>): Promise<T | null> {
 	try {
 		const url = buildUrl(path, params);
-		const res = await fetch(url, { next: { revalidate: 3600 } });
+		const res = await fetch(url, { next: { revalidate: CACHE_MDBLIST } });
 
 		if (!res.ok) {
 			console.error(`MDBList error ${res.status}: ${path}`);

@@ -11,6 +11,7 @@ import { TvProgressTracker } from "@/components/media/tv-progress";
 import { TitleHero } from "@/components/title/title-hero";
 import { TitleInfo } from "@/components/title/title-info";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { CACHE_TMDB_LONG } from "@/lib/config";
 import { tmdbPosterUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/converters";
 import { enrichTitle } from "@/lib/enrich";
@@ -118,7 +119,7 @@ export default async function TitlePage({ params }: TitlePageProps) {
 				id: number;
 				name: string;
 				parts: import("@/types/tmdb").TmdbMovieListItem[];
-			}>(`/collection/${title.collection.id}`, undefined, 86400);
+			}>(`/collection/${title.collection.id}`, undefined, CACHE_TMDB_LONG);
 			collectionCards = col.parts
 				.sort((a, b) => (a.release_date ?? "").localeCompare(b.release_date ?? ""))
 				.map((m) => movieToCard(m));
