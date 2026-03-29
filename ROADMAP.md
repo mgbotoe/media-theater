@@ -13,16 +13,11 @@
 - **API**: TMDB `/collection/{id}`
 - **Implemented**: Collection row on title pages showing all franchise films sorted by release date.
 
-### Stats & Year in Review Cinematic Redesign
-- **Source**: Plan Phase 6
-- **What**: Transform stats from dashboard into cinematic data storytelling. Spotify Wrapped-style Year in Review.
-- **Status**: Data fixes done (enrichment cap removed, backdrops added). Visual rebuild pending.
-- **Effort**: High.
+### ~~Stats & Year in Review Cinematic Redesign~~ ✅ DONE
+- **Implemented**: Full visual elevation — enrichment pipeline (directors, countries, MDBList ratings), file splits (574+678→20+ components under 200 lines), 5 new sections (directors, rating distribution, hidden gems, movie/TV split, decades), AI narrative V2 (structured prompt, hardcoded archetypes, anti-slop guardrails), animated bars, act dividers, section-specific accent colors, sessionStorage caching.
 
-### AI Guardrails & Optimization
-- **Source**: Plan Phase 7
-- **What**: Prompt injection fixes, cost monitoring, per-IP quotas, model optimization, rate limiter upgrade.
-- **Effort**: Medium — backend-only, no visual changes.
+### ~~AI Guardrails & Optimization~~ ✅ DONE
+- **Implemented**: Per-IP rate limiting (10/min), AI summary caching (7-day TTL in Turso), AI year review caching (24h TTL with content hash invalidation), structured AI prompts with anti-slop guardrails.
 
 ## Priority 2 — Medium Impact
 
@@ -90,6 +85,18 @@
 ### ~~Rewatch Count from Diary~~ ✅ DONE
 - **Implemented**: "Watched 3x" badge on diary form when multiple watches exist.
 
+### Stats Calendar Heatmap
+- **What**: GitHub-contribution style daily activity grid on YIR page, replacing or supplementing monthly bar chart.
+- **Effort**: Medium — pure CSS grid, data already available from diary entries.
+
+### Stats Bar Chart Hover States
+- **What**: Add hover interaction to genres, decades, and rating distribution bar charts (like the 24h activity chart already has).
+- **Effort**: Low — pattern already exists in stats-patterns.tsx.
+
+### Stats Taste Profile Radar
+- **What**: Pentagon/radar chart showing viewing personality axes (critic score, obscurity, diversity, commitment, recency).
+- **Effort**: Medium — SVG radar chart component, data derivable from enrichment.
+
 ### MDBList Aggregate Scores on Homepage Cards
 - **What**: Replace TMDB vote_average with MDBList multi-source aggregate scores on homepage cards.
 - **Effort**: Medium — requires per-title enrichment API calls at page load. Currently only title detail page has MDBList data.
@@ -133,9 +140,8 @@
 - **Fix**: Audit usage, delete if truly unused, or mark as deprecated.
 - **Effort**: Low.
 
-### AI Year Review Caching
-- **What**: AI-generated year review regenerates on every page visit. Should cache in Turso like watchlist AI.
-- **Effort**: Low — same pattern as `/api/ai/organize-watchlist` caching.
+### ~~AI Year Review Caching~~ ✅ DONE
+- **Implemented**: Cached in Turso `aiCache` table with 24h TTL and content hash invalidation. AI summary also cached (7-day TTL).
 
 ### Diary Sync Flooding ✅ DONE
 - **Problem**: 6+ independent `useDiary()` instances each triggered `/api/sync/diary` on homepage load.
