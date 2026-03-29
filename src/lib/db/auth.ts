@@ -4,6 +4,29 @@ import { refreshTraktToken } from "@/lib/trakt";
 import { db } from "./client";
 import { traktUsers } from "./schema";
 
+/** For GET requests without auth, fall back to the public demo user */
+export function getPublicUserId(): number | null {
+	const id = process.env.PUBLIC_USER_ID;
+	return id ? Number(id) : null;
+}
+
+/** Validate auth for read-only public access (GET routes) */
+export async function validatePublicRead(
+	request: NextRequest,
+): Promise<{ userId: number; accessToken: string | null; isPublic: boolean; newToken?: string } | null> {
+	// Try authenticated first
+	const auth = await validateSyncRequest(request);
+	if (auth) return { ...auth, isPublic: false };
+
+	// Fall back to public user for GET requests only
+	if (request.method === "GET") {
+		const publicId = getPublicUserId();
+		if (publicId) return { userId: publicId, accessToken: null, isPublic: true };
+	}
+
+	return null;
+}
+
 export async function validateSyncRequest(
 	request: NextRequest,
 ): Promise<{ userId: number; accessToken: string; newToken?: string } | null> {

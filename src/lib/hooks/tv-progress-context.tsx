@@ -39,28 +39,27 @@ function unflattenProgress(items: FlatEpisode[]): Record<string, TvProgress> {
 		if (!result[item.showId]) {
 			result[item.showId] = { showId: item.showId, episodes: [] };
 		}
-		result[item.showId].episodes.push({
+		const show = result[item.showId];
+		const episode: WatchedEpisode = {
 			seasonNumber: item.seasonNumber,
 			episodeNumber: item.episodeNumber,
 			watchedAt: item.watchedAt,
 			updatedAt: item.updatedAt,
 			deletedAt: item.deletedAt,
-		});
+		};
+		// Dedup: keep latest version by updatedAt for same season+episode
+		const existingIdx = show.episodes.findIndex(
+			(e) => e.seasonNumber === item.seasonNumber && e.episodeNumber === item.episodeNumber,
+		);
+		if (existingIdx >= 0) {
+			if (item.updatedAt >= show.episodes[existingIdx].updatedAt) {
+				show.episodes[existingIdx] = episode;
+			}
+		} else {
+			show.episodes.push(episode);
+		}
 	}
 	return result;
-}
-
-function flattenProgress(data: Record<string, TvProgress>): FlatEpisode[] {
-	return Object.values(data).flatMap((show) =>
-		show.episodes.map((ep) => ({
-			showId: show.showId,
-			seasonNumber: ep.seasonNumber,
-			episodeNumber: ep.episodeNumber,
-			watchedAt: ep.watchedAt,
-			updatedAt: ep.updatedAt ?? Date.now(),
-			deletedAt: ep.deletedAt ?? null,
-		})),
-	);
 }
 
 interface TvProgressContextValue {
@@ -156,7 +155,18 @@ export function TvProgressProvider({ children }: { children: ReactNode }) {
 	const toggleEpisode = useCallback(
 		(showId: string, seasonNumber: number, episodeNumber: number) => {
 			const now = Date.now();
+			let pushItem:
+				| {
+						showId: string;
+						season: number;
+						episode: number;
+						watchedAt: string;
+						updatedAt: number;
+						deletedAt: number | null;
+				  }
+				| undefined;
 
+			// Capture push payload from current state inside the updater (avoids stale closure)
 			setProgressData((prev) => {
 				const current = prev[showId]?.episodes || [];
 				const existing = current.find(
@@ -171,19 +181,30 @@ export function TvProgressProvider({ children }: { children: ReactNode }) {
 							? { ...e, deletedAt: now, updatedAt: now }
 							: e,
 					);
+					pushItem = {
+						showId,
+						season: seasonNumber,
+						episode: episodeNumber,
+						watchedAt: existing.watchedAt,
+						updatedAt: now,
+						deletedAt: now,
+					};
 				} else {
+					const watchedAt = new Date().toISOString();
 					updatedEpisodes = [
 						...current.filter(
 							(e) => !(e.seasonNumber === seasonNumber && e.episodeNumber === episodeNumber),
 						),
-						{
-							seasonNumber,
-							episodeNumber,
-							watchedAt: new Date().toISOString(),
-							updatedAt: now,
-							deletedAt: null,
-						},
+						{ seasonNumber, episodeNumber, watchedAt, updatedAt: now, deletedAt: null },
 					];
+					pushItem = {
+						showId,
+						season: seasonNumber,
+						episode: episodeNumber,
+						watchedAt,
+						updatedAt: now,
+						deletedAt: null,
+					};
 				}
 
 				return {
@@ -192,43 +213,19 @@ export function TvProgressProvider({ children }: { children: ReactNode }) {
 				};
 			});
 
-			// Push to Turso in background
-			if (token) {
-				const current = progressData[showId]?.episodes || [];
-				const existing = current.find(
-					(e) =>
-						e.seasonNumber === seasonNumber && e.episodeNumber === episodeNumber && !e.deletedAt,
-				);
-
-				const item = existing
-					? {
-							showId,
-							season: seasonNumber,
-							episode: episodeNumber,
-							watchedAt: existing.watchedAt,
-							updatedAt: now,
-							deletedAt: now,
-						}
-					: {
-							showId,
-							season: seasonNumber,
-							episode: episodeNumber,
-							watchedAt: new Date().toISOString(),
-							updatedAt: now,
-							deletedAt: null,
-						};
-
+			// Push captured payload to Turso (outside updater)
+			if (token && pushItem) {
 				fetch("/api/sync/tv-progress", {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						Authorization: `Bearer ${token}`,
 					},
-					body: JSON.stringify({ items: [item] }),
-				}).catch(() => {});
+					body: JSON.stringify({ items: [pushItem] }),
+				}).catch((err) => console.error("[TvProgress] toggle push failed:", err));
 			}
 		},
-		[token, progressData],
+		[token],
 	);
 
 	const importBatch = useCallback(
@@ -242,10 +239,12 @@ export function TvProgressProvider({ children }: { children: ReactNode }) {
 		) => {
 			if (episodes.length === 0) return;
 			const now = Date.now();
+			let pushItems: FlatEpisode[] = [];
 
+			// Compute state update (no side effects inside updater)
 			setProgressData((prev) => {
 				const next = { ...prev };
-				const pushItems: FlatEpisode[] = [];
+				const newItems: FlatEpisode[] = [];
 
 				for (const ep of episodes) {
 					if (!next[ep.showId]) {
@@ -253,14 +252,22 @@ export function TvProgressProvider({ children }: { children: ReactNode }) {
 					}
 
 					const show = next[ep.showId];
-					const alreadyTracked = show.episodes.some(
+					const alreadyActive = show.episodes.some(
 						(e) =>
 							e.seasonNumber === ep.seasonNumber &&
 							e.episodeNumber === ep.episodeNumber &&
 							!e.deletedAt,
 					);
 
-					if (!alreadyTracked) {
+					if (!alreadyActive) {
+						// Check for soft-deleted version to reactivate
+						const deletedIdx = show.episodes.findIndex(
+							(e) =>
+								e.seasonNumber === ep.seasonNumber &&
+								e.episodeNumber === ep.episodeNumber &&
+								e.deletedAt,
+						);
+
 						const newEp: WatchedEpisode = {
 							seasonNumber: ep.seasonNumber,
 							episodeNumber: ep.episodeNumber,
@@ -268,37 +275,42 @@ export function TvProgressProvider({ children }: { children: ReactNode }) {
 							updatedAt: now,
 							deletedAt: null,
 						};
-						show.episodes = [...show.episodes, newEp];
-						pushItems.push({
-							showId: ep.showId,
-							...newEp,
-						});
+
+						if (deletedIdx >= 0) {
+							// Reactivate soft-deleted episode
+							show.episodes = show.episodes.map((e, i) => (i === deletedIdx ? newEp : e));
+						} else {
+							show.episodes = [...show.episodes, newEp];
+						}
+
+						newItems.push({ showId: ep.showId, ...newEp });
 					}
 				}
 
-				// Push new items to Turso
-				if (pushItems.length > 0 && token) {
-					const items = pushItems.map((p) => ({
-						showId: p.showId,
-						season: p.seasonNumber,
-						episode: p.episodeNumber,
-						watchedAt: p.watchedAt,
-						updatedAt: p.updatedAt,
-						deletedAt: p.deletedAt,
-					}));
-
-					fetch("/api/sync/tv-progress", {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/json",
-							Authorization: `Bearer ${token}`,
-						},
-						body: JSON.stringify({ items }),
-					}).catch(() => {});
-				}
-
+				pushItems = newItems;
 				return next;
 			});
+
+			// Push outside updater to avoid StrictMode double-fire
+			if (pushItems.length > 0 && token) {
+				const items = pushItems.map((p) => ({
+					showId: p.showId,
+					season: p.seasonNumber,
+					episode: p.episodeNumber,
+					watchedAt: p.watchedAt,
+					updatedAt: p.updatedAt,
+					deletedAt: p.deletedAt,
+				}));
+
+				fetch("/api/sync/tv-progress", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({ items }),
+				}).catch((err) => console.error("[TvProgress] import push failed:", err));
+			}
 		},
 		[token],
 	);

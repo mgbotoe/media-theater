@@ -6,26 +6,22 @@ import type { DiaryEntry } from "./use-diary";
 
 /**
  * Fetches ALL diary entries from Turso for stats pages.
- * Returns empty array if not authenticated.
+ * Works for authenticated users (own data) and public visitors (owner's data via PUBLIC_USER_ID).
  */
 export function useStatsDiary() {
 	const [entries, setEntries] = useState<DiaryEntry[]>([]);
 	const [loaded, setLoaded] = useState(false);
-	const { token, isAuthenticated } = useAuth();
+	const { token } = useAuth();
 
 	useEffect(() => {
-		if (!isAuthenticated || !token) {
-			setLoaded(true);
-			return;
-		}
-
 		let cancelled = false;
 
 		async function fetchFromTurso() {
 			try {
-				const res = await fetch("/api/sync/diary?since=0", {
-					headers: { Authorization: `Bearer ${token}` },
-				});
+				const headers: Record<string, string> = {};
+				if (token) headers.Authorization = `Bearer ${token}`;
+
+				const res = await fetch("/api/sync/diary?since=0", { headers });
 				if (!res.ok) throw new Error("fetch failed");
 
 				const { items } = (await res.json()) as { items: DiaryEntry[] };
@@ -36,7 +32,7 @@ export function useStatsDiary() {
 					setEntries(active);
 				}
 			} catch {
-				// No localStorage fallback — require auth
+				// silent — public mode may not have data
 			} finally {
 				if (!cancelled) setLoaded(true);
 			}
@@ -46,7 +42,7 @@ export function useStatsDiary() {
 		return () => {
 			cancelled = true;
 		};
-	}, [isAuthenticated, token]);
+	}, [token]);
 
 	return { entries, loaded };
 }

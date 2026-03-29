@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
 	type CachedProgress,
 	type ContinueWatchingShow,
@@ -23,14 +23,16 @@ export function useTraktProgress(tmdbShowId: string) {
 	const tmdbIdStr = tmdbShowId.replace(/^tv-/, "");
 
 	const data = ctx.getProgress(tmdbIdStr);
+	const cachedAt = data?.cachedAt ?? 0;
+	const hasData = data !== null;
 
 	// Fetch if stale or missing
 	useEffect(() => {
 		if (!isAuthenticated || !token) return;
 
-		if (data && Date.now() - data.cachedAt < STALE_MS) return;
+		if (hasData && Date.now() - cachedAt < STALE_MS) return;
 
-		if (!data && !ctx.loaded) return;
+		if (!hasData && !ctx.loaded) return;
 
 		setLoading(true);
 		const tmdbIdNum = Number(tmdbIdStr);
@@ -43,13 +45,21 @@ export function useTraktProgress(tmdbShowId: string) {
 
 		async function fetchProgress() {
 			try {
-				const res = await fetch(`/api/trakt/show-progress?tmdbIds=${tmdbIdStr}`, {
+				// Include meta=true so showMeta is persisted for cross-device use
+				const res = await fetch(`/api/trakt/show-progress?tmdbIds=${tmdbIdStr}&meta=true`, {
 					headers: { Authorization: `Bearer ${token}` },
 				});
 				if (!res.ok || cancelled) return;
 
 				const json = (await res.json()) as {
-					results: Record<string, { progress: CachedProgress["progress"]; remaining: number }>;
+					results: Record<
+						string,
+						{
+							progress: CachedProgress["progress"];
+							remaining: number;
+							show?: ShowMeta;
+						}
+					>;
 					newToken?: string;
 				};
 
@@ -62,7 +72,7 @@ export function useTraktProgress(tmdbShowId: string) {
 					const cached: CachedProgress = { ...entry, cachedAt: Date.now() };
 					ctx.updateProgress(tmdbIdStr, cached);
 
-					// Persist to Turso
+					// Persist to Turso (including showMeta for cross-device)
 					fetch("/api/sync/trakt-progress", {
 						method: "POST",
 						headers: {
@@ -75,13 +85,13 @@ export function useTraktProgress(tmdbShowId: string) {
 									tmdbId: Number(tmdbIdStr),
 									progressData: JSON.stringify(cached.progress),
 									remaining: cached.remaining,
-									showMeta: null,
+									showMeta: cached.show ? JSON.stringify(cached.show) : null,
 									cachedAt: cached.cachedAt,
 									updatedAt: cached.cachedAt,
 								},
 							],
 						}),
-					}).catch(() => {});
+					}).catch((err) => console.error("[TraktProgress] persist failed:", err));
 				}
 			} catch {
 				// silent fail
@@ -94,7 +104,7 @@ export function useTraktProgress(tmdbShowId: string) {
 		return () => {
 			cancelled = true;
 		};
-	}, [tmdbIdStr, isAuthenticated, token, ctx.loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [tmdbIdStr, isAuthenticated, token, ctx.loaded, ctx.updateProgress, cachedAt, hasData]);
 
 	return {
 		progress: data,
@@ -121,20 +131,22 @@ export function useContinueWatching(): {
 } {
 	const ctx = useTraktProgressContext();
 	const { token, isAuthenticated } = useAuth();
-	const [metaFetched, setMetaFetched] = useState(false);
+
+	// Derive which show IDs need metadata — used as effect dependency
+	// When new shows appear in progressMap, this key changes and triggers re-fetch
+	const needsMetaKey = useMemo(() => {
+		const ids: string[] = [];
+		for (const [id, v] of Object.entries(ctx.progressMap)) {
+			if (v.remaining > 0 && !v.show) ids.push(id);
+		}
+		return ids.sort().join(",");
+	}, [ctx.progressMap]);
 
 	// Fetch metadata for shows missing it
 	useEffect(() => {
-		if (!ctx.loaded || !isAuthenticated || !token || metaFetched) return;
+		if (!ctx.loaded || !isAuthenticated || !token || !needsMetaKey) return;
 
-		const entries = Object.entries(ctx.progressMap);
-		const needsMeta = entries.filter(([, v]) => v.remaining > 0 && !v.show).map(([id]) => id);
-
-		if (needsMeta.length === 0) {
-			setMetaFetched(true);
-			return;
-		}
-
+		const needsMeta = needsMetaKey.split(",");
 		let cancelled = false;
 
 		async function fetchMeta() {
@@ -158,8 +170,6 @@ export function useContinueWatching(): {
 				}
 			} catch {
 				// silent fail
-			} finally {
-				if (!cancelled) setMetaFetched(true);
 			}
 		}
 
@@ -167,7 +177,7 @@ export function useContinueWatching(): {
 		return () => {
 			cancelled = true;
 		};
-	}, [ctx.loaded, isAuthenticated, token, metaFetched]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [ctx.loaded, isAuthenticated, token, needsMetaKey, ctx.updateBatch]);
 
 	const { active, dormant } = ctx.getContinueWatching();
 

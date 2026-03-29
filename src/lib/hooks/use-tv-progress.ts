@@ -60,7 +60,7 @@ export function useTvProgress(showId: string) {
 
 	return {
 		loaded: ctx.loaded,
-		syncStatus: "idle" as const,
+		syncStatus: "idle" as "idle" | "syncing",
 		watchedEpisodes: activeEpisodes,
 		isEpisodeWatched,
 		toggleEpisode,

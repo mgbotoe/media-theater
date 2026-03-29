@@ -85,11 +85,15 @@ export async function getTraktUserProfile(accessToken: string): Promise<TraktUse
 	}
 
 	const data = (await res.json()) as {
-		ids: { slug: string; trakt?: number };
+		ids: { slug: string; trakt?: number; uuid?: string };
 		username: string;
 	};
+	const traktId = data.ids?.trakt;
+	if (!traktId) {
+		console.error("[Trakt] User profile missing numeric ID, full ids:", JSON.stringify(data.ids));
+	}
 	return {
-		id: data.ids?.trakt ?? 0,
+		id: traktId ?? 0,
 		username: data.username,
 	};
 }
@@ -179,6 +183,7 @@ interface TraktSyncEntry {
 interface TraktSyncResult {
 	added: { movies: number; episodes: number };
 	notFound: { movies: number; episodes: number };
+	notFoundTmdbIds: number[];
 }
 
 /**
@@ -191,17 +196,25 @@ export async function pushToTraktHistory(
 ): Promise<TraktSyncResult> {
 	const movies = entries
 		.filter((e) => e.mediaType === "movie")
-		.map((e) => ({
-			watched_at: e.watchedAt,
-			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
-		}));
+		.flatMap((e) => {
+			const parsed = parseSlug(e.titleId);
+			if (!parsed) {
+				console.warn(`[TraktPush] Skipping invalid titleId: ${e.titleId}`);
+				return [];
+			}
+			return [{ watched_at: e.watchedAt, ids: { tmdb: parsed.tmdbId } }];
+		});
 
 	const shows = entries
 		.filter((e) => e.mediaType === "tv")
-		.map((e) => ({
-			watched_at: e.watchedAt,
-			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
-		}));
+		.flatMap((e) => {
+			const parsed = parseSlug(e.titleId);
+			if (!parsed) {
+				console.warn(`[TraktPush] Skipping invalid titleId: ${e.titleId}`);
+				return [];
+			}
+			return [{ watched_at: e.watchedAt, ids: { tmdb: parsed.tmdbId } }];
+		});
 
 	const res = await fetch(`${TRAKT_BASE}/sync/history`, {
 		method: "POST",
@@ -225,6 +238,10 @@ export async function pushToTraktHistory(
 			movies: data.not_found.movies.length,
 			episodes: data.not_found.shows.length,
 		},
+		notFoundTmdbIds: [
+			...data.not_found.movies.map((m) => m.ids.tmdb),
+			...data.not_found.shows.map((s) => s.ids.tmdb),
+		],
 	};
 }
 
@@ -241,19 +258,23 @@ export async function pushToTraktRatings(
 
 	const movies = rated
 		.filter((e) => e.mediaType === "movie")
-		.map((e) => ({
-			rating: EMOJI_SCORES[e.rating!],
-			rated_at: e.watchedAt,
-			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
-		}));
+		.flatMap((e) => {
+			const parsed = parseSlug(e.titleId);
+			if (!parsed) return [];
+			return [
+				{ rating: EMOJI_SCORES[e.rating!], rated_at: e.watchedAt, ids: { tmdb: parsed.tmdbId } },
+			];
+		});
 
 	const shows = rated
 		.filter((e) => e.mediaType === "tv")
-		.map((e) => ({
-			rating: EMOJI_SCORES[e.rating!],
-			rated_at: e.watchedAt,
-			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
-		}));
+		.flatMap((e) => {
+			const parsed = parseSlug(e.titleId);
+			if (!parsed) return [];
+			return [
+				{ rating: EMOJI_SCORES[e.rating!], rated_at: e.watchedAt, ids: { tmdb: parsed.tmdbId } },
+			];
+		});
 
 	const res = await fetch(`${TRAKT_BASE}/sync/ratings`, {
 		method: "POST",

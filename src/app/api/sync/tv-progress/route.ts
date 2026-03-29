@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { validateSyncRequest } from "@/lib/db/auth";
+import { validatePublicRead, validateSyncRequest } from "@/lib/db/auth";
 import { pullTvProgressItems, pushTvProgressItems } from "@/lib/db/sync-helpers";
 
 export async function POST(request: NextRequest) {
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-	const auth = await validateSyncRequest(request);
+	const auth = await validatePublicRead(request);
 	if (!auth) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}

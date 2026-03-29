@@ -11,14 +11,8 @@ import { updateStoredToken, useAuth } from "@/lib/hooks/use-auth";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { convertTraktWithFallback } from "@/lib/trakt-converter";
 import { slugify } from "@/lib/utils";
-import type {
-	TraktHistoryItem,
-	TraktNextEpisode,
-	TraktOAuthToken,
-	TraktSeasonProgress,
-} from "@/types/trakt";
+import type { TraktHistoryItem, TraktNextEpisode, TraktSeasonProgress } from "@/types/trakt";
 
-const TOKEN_KEY = "cinevault-trakt-token";
 const LAST_SYNC_KEY = "cinevault-trakt-last-sync";
 const MIN_SYNC_INTERVAL = 15 * 60 * 1000; // 15 minutes
 
@@ -46,17 +40,7 @@ export function TraktAutoSync() {
 	const syncingRef = useRef(false);
 
 	useEffect(() => {
-		if (!loaded || syncingRef.current) return;
-
-		const tokenRaw = localStorage.getItem(TOKEN_KEY);
-		if (!tokenRaw) return;
-
-		let token: TraktOAuthToken;
-		try {
-			token = JSON.parse(tokenRaw) as TraktOAuthToken;
-		} catch {
-			return;
-		}
+		if (!loaded || syncingRef.current || !authToken) return;
 
 		// Check if enough time has passed since last sync
 		const lastSync = localStorage.getItem(LAST_SYNC_KEY);
@@ -65,6 +49,8 @@ export function TraktAutoSync() {
 		if (now - lastSyncTime < MIN_SYNC_INTERVAL) return;
 
 		syncingRef.current = true;
+		// Capture token for stable async use (avoids stale closure from re-renders)
+		const accessToken = authToken;
 
 		async function autoSync() {
 			try {
@@ -74,13 +60,19 @@ export function TraktAutoSync() {
 				let totalPages = 1;
 				let totalImported = 0;
 				const allIdMappings: { tmdbId: number; traktId: number }[] = [];
+				const allEpisodes: {
+					showId: string;
+					seasonNumber: number;
+					episodeNumber: number;
+					watchedAt: string;
+				}[] = [];
 
 				while (page <= totalPages) {
 					const res = await fetch("/api/trakt/history", {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
 						body: JSON.stringify({
-							accessToken: token.access_token,
+							accessToken,
 							page,
 							limit: 500,
 							startAt,
@@ -102,33 +94,31 @@ export function TraktAutoSync() {
 					// Import diary entries (with IMDB→TMDB fallback)
 					const { entries: batch, resolvedImdbMap } = await convertTraktWithFallback(data.items);
 					if (batch.length > 0) {
-						importEntries(batch);
+						await importEntries(batch);
 						totalImported += batch.length;
 					}
 
-					// Import TV episode progress via context
-					const episodeBatch = data.items
-						.filter((item) => {
-							if (item.type !== "episode" || !item.episode) return false;
-							return (
-								item.show?.ids.tmdb ||
-								(item.show?.ids.imdb && resolvedImdbMap.has(item.show.ids.imdb))
-							);
-						})
-						.map((item) => {
-							const tmdbId = item.show!.ids.tmdb ?? resolvedImdbMap.get(item.show!.ids.imdb!)!;
-							return {
-								showId: slugify("tv", tmdbId),
-								seasonNumber: item.episode!.season,
-								episodeNumber: item.episode!.number,
-								watchedAt: item.watched_at,
-							};
+					// Accumulate TV episode progress (single batch import after loop)
+					for (const item of data.items) {
+						if (item.type !== "episode" || !item.episode) continue;
+						const tmdbId =
+							item.show?.ids.tmdb ??
+							(item.show?.ids.imdb ? resolvedImdbMap.get(item.show.ids.imdb) : undefined);
+						if (!tmdbId) continue;
+						allEpisodes.push({
+							showId: slugify("tv", tmdbId),
+							seasonNumber: item.episode.season,
+							episodeNumber: item.episode.number,
+							watchedAt: item.watched_at,
 						});
-					if (episodeBatch.length > 0) {
-						tvProgressCtx.importBatch(episodeBatch);
 					}
 
 					page++;
+				}
+
+				// Single batch import for all episodes (avoids N context re-renders)
+				if (allEpisodes.length > 0) {
+					tvProgressCtx.importBatch(allEpisodes);
 				}
 
 				// Save ID mappings to server
@@ -137,7 +127,7 @@ export function TraktAutoSync() {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/json",
-							Authorization: `Bearer ${token.access_token}`,
+							Authorization: `Bearer ${accessToken}`,
 						},
 						body: JSON.stringify({ mappings: allIdMappings }),
 					}).catch(() => {});
@@ -150,13 +140,13 @@ export function TraktAutoSync() {
 				}
 
 				// Sync Trakt progress for tracked shows
-				await syncTraktProgress(token.access_token);
+				await syncTraktProgress(accessToken);
 
 				// Push unsynced CineVault entries to Trakt
-				await pushUnsyncedToTrakt(token.access_token);
+				await pushUnsyncedToTrakt(accessToken);
 
 				// Pull Trakt ratings into empty diary entries
-				await pullTraktRatings(token.access_token);
+				await pullTraktRatings(accessToken);
 			} catch (error) {
 				console.error("[TraktAutoSync] Error:", error);
 			} finally {
@@ -264,13 +254,13 @@ export function TraktAutoSync() {
 				// Update context
 				traktProgressCtx.updateBatch(contextBatch);
 
-				// Push to Turso
-				if (tursoItems.length > 0 && authToken) {
+				// Push to Turso (use accessToken param, not closure-captured authToken)
+				if (tursoItems.length > 0) {
 					fetch("/api/sync/trakt-progress", {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/json",
-							Authorization: `Bearer ${authToken}`,
+							Authorization: `Bearer ${accessToken}`,
 						},
 						body: JSON.stringify({ items: tursoItems }),
 					}).catch(() => {});
@@ -314,7 +304,10 @@ export function TraktAutoSync() {
 			}
 		}
 
-		autoSync();
+		autoSync().catch((err) => {
+			console.error("[TraktAutoSync] Uncaught error:", err);
+			syncingRef.current = false;
+		});
 	}, [loaded, importEntries, tvProgressCtx, traktProgressCtx, authToken]);
 
 	return null;

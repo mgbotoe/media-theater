@@ -161,8 +161,8 @@ export function TraktProgressProvider({ children }: { children: ReactNode }) {
 	const getContinueWatching = useCallback(() => {
 		const shows = categorizeShows(progressMap);
 		return {
-			active: shows.filter((s) => s.category === "active"),
-			dormant: shows.filter((s) => s.category === "dormant" || s.category === "new-season"),
+			active: shows.filter((s) => s.category === "active" || s.category === "new-season"),
+			dormant: shows.filter((s) => s.category === "dormant"),
 		};
 	}, [progressMap]);
 
@@ -178,19 +178,43 @@ export function TraktProgressProvider({ children }: { children: ReactNode }) {
 		async (tmdbId: string) => {
 			if (!token) return;
 			try {
-				const res = await fetch(`/api/trakt/show-progress?tmdbIds=${tmdbId}`, {
+				const res = await fetch(`/api/trakt/show-progress?tmdbIds=${tmdbId}&meta=true`, {
 					headers: { Authorization: `Bearer ${token}` },
 				});
 				if (!res.ok) return;
 
 				const json = (await res.json()) as {
-					results: Record<string, { progress: TraktWatchedProgress; remaining: number }>;
+					results: Record<
+						string,
+						{ progress: TraktWatchedProgress; remaining: number; show?: ShowMeta }
+					>;
 				};
 
 				const entry = json.results[tmdbId];
 				if (entry) {
 					const cached: CachedProgress = { ...entry, cachedAt: Date.now() };
 					setProgressMap((prev) => ({ ...prev, [tmdbId]: cached }));
+
+					// Persist to Turso so other devices see refreshed data
+					fetch("/api/sync/trakt-progress", {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${token}`,
+						},
+						body: JSON.stringify({
+							items: [
+								{
+									tmdbId: Number(tmdbId),
+									progressData: JSON.stringify(cached.progress),
+									remaining: cached.remaining,
+									showMeta: cached.show ? JSON.stringify(cached.show) : null,
+									cachedAt: cached.cachedAt,
+									updatedAt: cached.cachedAt,
+								},
+							],
+						}),
+					}).catch((err) => console.error("[TraktProgress] refresh persist failed:", err));
 				}
 			} catch {
 				// Silent fail

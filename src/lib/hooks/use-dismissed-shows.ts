@@ -80,7 +80,7 @@ export function useDismissedShows() {
 						"Content-Type": "application/json",
 						Authorization: `Bearer ${token}`,
 					},
-					body: JSON.stringify({ items: [entry], accessToken: token }),
+					body: JSON.stringify({ items: [entry] }),
 				}).catch(() => {});
 			}
 		},

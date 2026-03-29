@@ -1,8 +1,9 @@
 "use client";
 
-import { Film, Settings } from "lucide-react";
+import { Check, Film, Settings, Share2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCallback, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
@@ -62,6 +63,7 @@ export function NavBar() {
 			<div className="flex-1" />
 
 			{/* Right side */}
+			<ShareButton />
 			<Link
 				href="/settings"
 				className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 hover:border-white/10 hover:text-text-primary"
@@ -71,5 +73,42 @@ export function NavBar() {
 			</Link>
 			<ThemeToggle />
 		</nav>
+	);
+}
+
+function ShareButton() {
+	const [copied, setCopied] = useState(false);
+	const pathname = usePathname();
+
+	const handleShare = useCallback(async () => {
+		const url = `${window.location.origin}${pathname}`;
+
+		if (navigator.share) {
+			try {
+				await navigator.share({ title: "CineVault", url });
+				return;
+			} catch {
+				// User cancelled or share API failed — fall back to clipboard
+			}
+		}
+
+		try {
+			await navigator.clipboard.writeText(url);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch {
+			// clipboard failed
+		}
+	}, [pathname]);
+
+	return (
+		<button
+			type="button"
+			onClick={handleShare}
+			className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 hover:border-accent-teal/30 hover:text-accent-teal"
+			aria-label="Share"
+		>
+			{copied ? <Check className="h-3.5 w-3.5 text-accent-teal" /> : <Share2 className="h-3.5 w-3.5" />}
+		</button>
 	);
 }

@@ -1,4 +1,4 @@
-import { and, count, eq, gt, type InferInsertModel, inArray, isNull } from "drizzle-orm";
+import { and, count, eq, gt, type InferInsertModel, isNull } from "drizzle-orm";
 import { db } from "./client";
 import {
 	diaryEntries,
@@ -15,21 +15,6 @@ type ListSnapshotInsert = InferInsertModel<typeof listSnapshots>;
 const BATCH_SIZE = 100;
 
 export async function pushDiaryItems(items: DiaryInsert[]) {
-	// Check which IDs already exist to distinguish inserts from updates
-	const existingIds = new Set<string>();
-	for (let i = 0; i < items.length; i += BATCH_SIZE) {
-		const chunk = items.slice(i, i + BATCH_SIZE);
-		const ids = chunk.map((item) => item.id);
-		const rows = await db
-			.select({ id: diaryEntries.id })
-			.from(diaryEntries)
-			.where(inArray(diaryEntries.id, ids))
-			.all();
-		for (const row of rows) existingIds.add(row.id);
-	}
-
-	let inserted = 0;
-	let updated = 0;
 	for (let i = 0; i < items.length; i += BATCH_SIZE) {
 		const chunk = items.slice(i, i + BATCH_SIZE);
 		await Promise.all(
@@ -43,15 +28,8 @@ export async function pushDiaryItems(items: DiaryInsert[]) {
 					}),
 			),
 		);
-		for (const item of chunk) {
-			if (existingIds.has(item.id)) {
-				updated++;
-			} else {
-				inserted++;
-			}
-		}
 	}
-	return { inserted, updated, total: items.length };
+	return { total: items.length };
 }
 
 export async function pullDiaryItems(userId: number, since: number) {

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { validateSyncRequest } from "@/lib/db/auth";
+import { validatePublicRead, validateSyncRequest } from "@/lib/db/auth";
 import { pullAllTraktProgress, pushTraktProgressItems } from "@/lib/db/sync-helpers";
 
 export async function POST(request: NextRequest) {
@@ -26,22 +26,36 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-	const auth = await validateSyncRequest(request);
+	const auth = await validatePublicRead(request);
 	if (!auth) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
 	const rows = await pullAllTraktProgress(auth.userId);
 
-	// Parse JSON fields for client consumption
-	const items = rows.map((row) => ({
-		tmdbId: row.tmdbId,
-		progress: JSON.parse(row.progressData),
-		remaining: row.remaining,
-		show: row.showMeta ? JSON.parse(row.showMeta) : undefined,
-		cachedAt: row.cachedAt,
-		updatedAt: row.updatedAt,
-	}));
+	// Parse JSON fields for client consumption — skip rows with corrupt data
+	const items: {
+		tmdbId: number;
+		progress: unknown;
+		remaining: number;
+		show: unknown;
+		cachedAt: number;
+		updatedAt: number;
+	}[] = [];
+	for (const row of rows) {
+		try {
+			items.push({
+				tmdbId: row.tmdbId,
+				progress: JSON.parse(row.progressData),
+				remaining: row.remaining,
+				show: row.showMeta ? JSON.parse(row.showMeta) : undefined,
+				cachedAt: row.cachedAt,
+				updatedAt: row.updatedAt,
+			});
+		} catch {
+			console.error(`[TraktProgress] Corrupt data for tmdbId ${row.tmdbId}, skipping`);
+		}
+	}
 
 	return NextResponse.json({ items });
 }

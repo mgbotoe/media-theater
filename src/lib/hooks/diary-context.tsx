@@ -16,7 +16,7 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
 
 /**
  * Read diary from the shared context.
- * Falls back to a standalone instance if no provider (shouldn't happen in practice).
+ * Throws if no DiaryProvider is found — ensure layout.tsx wraps at the root.
  */
 export function useDiaryFromContext(): DiaryReturn {
 	const ctx = useContext(DiaryContext);

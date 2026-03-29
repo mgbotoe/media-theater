@@ -1,7 +1,7 @@
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
-import { validateSyncRequest } from "@/lib/db/auth";
+import { after, NextResponse } from "next/server";
+import { validatePublicRead, validateSyncRequest } from "@/lib/db/auth";
 import { db } from "@/lib/db/client";
 import { diaryEntries } from "@/lib/db/schema";
 import {
@@ -12,6 +12,7 @@ import {
 	pushDiaryItems,
 } from "@/lib/db/sync-helpers";
 import { pushToTraktHistory, pushToTraktRatings } from "@/lib/trakt";
+import { parseSlug } from "@/lib/utils";
 
 export async function POST(request: NextRequest) {
 	const auth = await validateSyncRequest(request);
@@ -24,14 +25,19 @@ export async function POST(request: NextRequest) {
 	};
 	const result = await pushDiaryItems(items.map((item) => ({ ...item, userId: auth.userId })));
 
-	// Fire-and-forget: push CineVault-origin entries to Trakt
+	// Bug 13 fix: use after() so the push survives after response is sent in serverless
 	const traktItems = items.filter(
 		(item) => (item.source === "cinevault" || !item.source) && !item.deletedAt,
 	);
 	if (traktItems.length > 0 && auth.accessToken) {
-		pushToTrakt(auth.accessToken, traktItems).catch((err) =>
-			console.error("[TraktPush] inline push failed:", err),
-		);
+		const accessToken = auth.accessToken;
+		after(async () => {
+			try {
+				await pushToTrakt(accessToken, traktItems);
+			} catch (err) {
+				console.error("[TraktPush] inline push failed:", err);
+			}
+		});
 	}
 
 	return NextResponse.json(result);
@@ -60,29 +66,37 @@ async function pushToTrakt(
 		pushToTraktRatings(accessToken, syncEntries),
 	]);
 
-	// Mark successfully synced entries (only if Trakt actually added some)
-	if (
-		historyResult.status === "fulfilled" &&
-		(historyResult.value.added.movies > 0 || historyResult.value.added.episodes > 0)
-	) {
-		const now = Date.now();
-		const syncedIds = items.map((item) => item.id);
-		await db
-			.update(diaryEntries)
-			.set({ traktSyncedAt: now })
-			.where(inArray(diaryEntries.id, syncedIds));
+	// Mark only items Trakt actually accepted (exclude not_found)
+	if (historyResult.status === "fulfilled") {
+		const { added, notFoundTmdbIds } = historyResult.value;
+		console.log("[TraktPush] history:", added);
+
+		if (added.movies > 0 || added.episodes > 0) {
+			const notFoundSet = new Set(notFoundTmdbIds);
+			const syncedIds = items
+				.filter((item) => {
+					const parsed = parseSlug(item.titleId);
+					return parsed !== null && !notFoundSet.has(parsed.tmdbId);
+				})
+				.map((item) => item.id);
+
+			if (syncedIds.length > 0) {
+				const now = Date.now();
+				await db
+					.update(diaryEntries)
+					.set({ traktSyncedAt: now })
+					.where(inArray(diaryEntries.id, syncedIds));
+			}
+		}
 	}
 
-	if (historyResult.status === "fulfilled") {
-		console.log("[TraktPush] history:", historyResult.value.added);
-	}
 	if (ratingsResult.status === "fulfilled" && ratingsResult.value.added > 0) {
 		console.log("[TraktPush] ratings:", ratingsResult.value);
 	}
 }
 
 export async function GET(request: NextRequest) {
-	const auth = await validateSyncRequest(request);
+	const auth = await validatePublicRead(request);
 	if (!auth) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}

@@ -3,6 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./use-auth";
 
+/** Normalize timestamps to second precision for consistent dedup across CineVault (ms) and Trakt (s) */
+function normalizeTimestamp(ts: string): string {
+	if (!ts) return ts;
+	return ts.replace(/\.\d+Z$/, ".000Z");
+}
+
+/** Safe sort comparator that handles empty/invalid watchedAt (skeleton entries have watchedAt: "") */
+function watchedAtComparator(a: { watchedAt: string }, b: { watchedAt: string }): number {
+	const timeA = a.watchedAt ? new Date(a.watchedAt).getTime() : 0;
+	const timeB = b.watchedAt ? new Date(b.watchedAt).getTime() : 0;
+	return (timeB || 0) - (timeA || 0);
+}
+
 export type DiaryEntrySource = "cinevault" | "trakt";
 
 export interface DiaryEntry {
@@ -33,6 +46,7 @@ export function useDiaryInternal() {
 	const [fullLoaded, setFullLoaded] = useState(false);
 	const { token, isAuthenticated } = useAuth();
 	const fullFetchedRef = useRef(false);
+	const fetchPromiseRef = useRef<Promise<DiaryEntry[]> | null>(null);
 
 	// On mount: fetch lightweight IDs for watchedIds Set
 	useEffect(() => {
@@ -54,8 +68,9 @@ export function useDiaryInternal() {
 					items: { id: string; titleId: string; mediaType: string }[];
 				};
 
-				if (!cancelled) {
+				if (!cancelled && !fullFetchedRef.current) {
 					// Create lightweight entries with just enough data for watchedIds
+					// Skip if full entries were already fetched (e.g. by concurrent importEntries)
 					setEntries(
 						items.map((item) => ({
 							id: item.id,
@@ -89,27 +104,35 @@ export function useDiaryInternal() {
 	const entriesRef = useRef(entries);
 	entriesRef.current = entries;
 
-	/** Fetch full diary entries from Turso (on-demand) */
+	/** Fetch full diary entries from Turso (on-demand, deduplicated) */
 	const fetchFullEntries = useCallback(async (): Promise<DiaryEntry[]> => {
 		if (!token || fullFetchedRef.current) return entriesRef.current;
 
-		try {
-			const res = await fetch("/api/sync/diary?since=0", {
-				headers: { Authorization: `Bearer ${token}` },
-			});
-			if (!res.ok) return entriesRef.current;
+		// Deduplicate concurrent in-flight requests
+		if (fetchPromiseRef.current) return fetchPromiseRef.current;
 
-			const { items } = (await res.json()) as { items: DiaryEntry[] };
-			const sorted = items.sort(
-				(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
-			);
-			setEntries(sorted);
-			setFullLoaded(true);
-			fullFetchedRef.current = true;
-			return sorted;
-		} catch {
-			return entriesRef.current;
-		}
+		const promise = (async () => {
+			try {
+				const res = await fetch("/api/sync/diary?since=0", {
+					headers: { Authorization: `Bearer ${token}` },
+				});
+				if (!res.ok) return entriesRef.current;
+
+				const { items } = (await res.json()) as { items: DiaryEntry[] };
+				const sorted = items.sort(watchedAtComparator);
+				setEntries(sorted);
+				setFullLoaded(true);
+				fullFetchedRef.current = true;
+				return sorted;
+			} catch {
+				return entriesRef.current;
+			} finally {
+				fetchPromiseRef.current = null;
+			}
+		})();
+
+		fetchPromiseRef.current = promise;
+		return promise;
 	}, [token]);
 
 	const addEntry = useCallback(
@@ -117,16 +140,14 @@ export function useDiaryInternal() {
 			const now = Date.now();
 			const newEntry: DiaryEntry = {
 				...entry,
-				id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+				id: crypto.randomUUID(),
 				updatedAt: now,
 				deletedAt: null,
 				source: entry.source ?? "cinevault",
 			};
 
-			// Optimistic update
 			setEntries((prev) => [newEntry, ...prev]);
 
-			// Push to Turso
 			if (token) {
 				fetch("/api/sync/diary", {
 					method: "POST",
@@ -135,7 +156,7 @@ export function useDiaryInternal() {
 						Authorization: `Bearer ${token}`,
 					},
 					body: JSON.stringify({ items: [newEntry] }),
-				}).catch(() => {});
+				}).catch((err) => console.error("[Diary] push failed:", err));
 			}
 
 			return newEntry;
@@ -146,27 +167,28 @@ export function useDiaryInternal() {
 	const removeEntry = useCallback(
 		(id: string) => {
 			const now = Date.now();
+			let entryToSync: DiaryEntry | undefined;
 
-			// Optimistic soft-delete
+			// Capture the updated entry from the state updater (runs synchronously)
 			setEntries((prev) =>
-				prev.map((e) => (e.id === id ? { ...e, deletedAt: now, updatedAt: now } : e)),
+				prev.map((e) => {
+					if (e.id === id) {
+						entryToSync = { ...e, deletedAt: now, updatedAt: now };
+						return entryToSync;
+					}
+					return e;
+				}),
 			);
 
-			// Push to Turso
-			if (token) {
-				const entry = entriesRef.current.find((e) => e.id === id);
-				if (entry) {
-					fetch("/api/sync/diary", {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/json",
-							Authorization: `Bearer ${token}`,
-						},
-						body: JSON.stringify({
-							items: [{ ...entry, deletedAt: now, updatedAt: now }],
-						}),
-					}).catch(() => {});
-				}
+			if (token && entryToSync) {
+				fetch("/api/sync/diary", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({ items: [entryToSync] }),
+				}).catch((err) => console.error("[Diary] delete push failed:", err));
 			}
 		},
 		[token],
@@ -177,12 +199,13 @@ export function useDiaryInternal() {
 	const watchedIds = useMemo(() => new Set(activeEntries.map((e) => e.titleId)), [activeEntries]);
 
 	const getEntryForTitle = useCallback(
-		(titleId: string) => activeEntries.find((e) => e.titleId === titleId) ?? null,
+		(titleId: string) =>
+			activeEntries.find((e) => e.titleId === titleId && e.watchedAt !== "") ?? null,
 		[activeEntries],
 	);
 
 	const getEntriesForTitle = useCallback(
-		(titleId: string) => activeEntries.filter((e) => e.titleId === titleId),
+		(titleId: string) => activeEntries.filter((e) => e.titleId === titleId && e.watchedAt !== ""),
 		[activeEntries],
 	);
 
@@ -193,27 +216,25 @@ export function useDiaryInternal() {
 			// Fetch full entries to properly deduplicate
 			const currentEntries = fullFetchedRef.current ? entriesRef.current : await fetchFullEntries();
 			const active = currentEntries.filter((e) => !e.deletedAt);
-			const existingKeys = new Set(active.map((e) => `${e.titleId}-${e.watchedAt}`));
+			// Normalize timestamps for consistent dedup (CineVault uses ms, Trakt uses seconds)
+			const existingKeys = new Set(
+				active.map((e) => `${e.titleId}-${normalizeTimestamp(e.watchedAt)}`),
+			);
 
 			const deduped = newEntries
-				.filter((e) => !existingKeys.has(`${e.titleId}-${e.watchedAt}`))
-				.map((e, i) => ({
+				.filter((e) => !existingKeys.has(`${e.titleId}-${normalizeTimestamp(e.watchedAt)}`))
+				.map((e) => ({
 					...e,
-					id: `${now + i}-${Math.random().toString(36).slice(2, 8)}`,
+					id: crypto.randomUUID(),
 					updatedAt: now,
 					deletedAt: null,
+					source: e.source ?? ("trakt" as DiaryEntrySource),
 				}));
 
 			if (deduped.length === 0) return;
 
-			// Optimistic update
-			setEntries((prev) =>
-				[...deduped, ...prev].sort(
-					(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
-				),
-			);
+			setEntries((prev) => [...deduped, ...prev].sort(watchedAtComparator));
 
-			// Push to Turso
 			if (token) {
 				fetch("/api/sync/diary", {
 					method: "POST",
@@ -222,7 +243,7 @@ export function useDiaryInternal() {
 						Authorization: `Bearer ${token}`,
 					},
 					body: JSON.stringify({ items: deduped }),
-				}).catch(() => {});
+				}).catch((err) => console.error("[Diary] import push failed:", err));
 			}
 		},
 		[token, fetchFullEntries],
