@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html><head><title>CineVault Admin</title>
+<style>
+body { font-family: monospace; background: #1a1a2e; color: #eee; padding: 20px; }
+button { background: #a855f7; color: white; border: none; padding: 8px 16px; margin: 4px; cursor: pointer; border-radius: 4px; }
+button:hover { background: #9333ea; }
+button.danger { background: #e63946; }
+button.danger:hover { background: #c1121f; }
+pre { background: #0a0a16; padding: 12px; border-radius: 8px; overflow-x: auto; max-height: 400px; overflow-y: auto; }
+.section { margin: 20px 0; padding: 16px; border: 1px solid #333; border-radius: 8px; }
+h2 { color: #a855f7; margin-top: 0; }
+#log { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>CineVault Admin Tools</h1>
+
+<div class="section">
+<h2>1. Diagnostics</h2>
+<button onclick="checkStorage()">Check localStorage Usage</button>
+<button onclick="checkTursoSync()">Check Turso Sync Status</button>
+<button onclick="checkProgressCache()">Check Progress Cache</button>
+</div>
+
+<div class="section">
+<h2>2. Dedup (Turso)</h2>
+<button onclick="dedupDryRun()">Dry Run — Count Duplicates</button>
+<button class="danger" onclick="dedupExecute()">Execute Dedup (deletes duplicates)</button>
+</div>
+
+<div class="section">
+<h2>3. Progress Sync</h2>
+<button onclick="triggerProgressSync()">Force Progress Sync (all TV shows from Turso)</button>
+</div>
+
+<pre id="log">Ready. Click a button above.</pre>
+
+<script>
+function log(msg) {
+  document.getElementById('log').textContent = typeof msg === 'string' ? msg : JSON.stringify(msg, null, 2);
+}
+
+function getToken() {
+  var t = JSON.parse(localStorage.getItem('cinevault-trakt-token'));
+  if (!t) { log('ERROR: No Trakt token found. Log in first.'); return null; }
+  return t.access_token;
+}
+
+function checkStorage() {
+  var items = [];
+  for (var i = 0; i < localStorage.length; i++) {
+    var key = localStorage.key(i);
+    var val = localStorage.getItem(key);
+    items.push({ key: key, sizeKB: (val.length / 1024).toFixed(1) + ' KB' });
+  }
+  items.sort(function(a, b) { return parseFloat(b.sizeKB) - parseFloat(a.sizeKB); });
+  log(items);
+}
+
+function checkTursoSync() {
+  var token = getToken();
+  if (!token) return;
+  log('Fetching from Turso...');
+
+  Promise.all([
+    fetch('/api/sync/diary?count=true', { headers: { Authorization: 'Bearer ' + token } }).then(function(r) { return r.json(); }),
+    fetch('/api/sync/diary?tv-shows=true', { headers: { Authorization: 'Bearer ' + token } }).then(function(r) { return r.json(); })
+  ]).then(function(results) {
+    var diaryLocal = 0;
+    try { diaryLocal = JSON.parse(localStorage.getItem('cinevault-diary')).length; } catch(e) {}
+    var tvLocal = 0;
+    try { tvLocal = Object.keys(JSON.parse(localStorage.getItem('cinevault-tv-progress'))).length; } catch(e) {}
+
+    log({
+      diary: {
+        turso: results[0].count,
+        local: diaryLocal,
+        diff: results[0].count - diaryLocal
+      },
+      tvShows: {
+        tursoDistinct: results[1].ids.length,
+        localTvProgress: tvLocal
+      }
+    });
+  });
+}
+
+function checkProgressCache() {
+  try {
+    var raw = localStorage.getItem('cinevault-trakt-show-progress');
+    if (!raw || raw === '{}') { log('Progress cache is EMPTY. Run progress sync.'); return; }
+    var data = JSON.parse(raw);
+    var entries = Object.entries(data);
+    var result = entries.map(function(e) {
+      return {
+        tmdbId: e[0],
+        title: e[1].show ? e[1].show.title : '?',
+        remaining: e[1].remaining,
+        lastWatched: e[1].progress.last_watched_at,
+        status: e[1].show ? e[1].show.status : '?'
+      };
+    }).sort(function(a, b) {
+      var at = a.lastWatched ? new Date(a.lastWatched).getTime() : 0;
+      var bt = b.lastWatched ? new Date(b.lastWatched).getTime() : 0;
+      return bt - at;
+    });
+    log({ totalCached: entries.length, inProgress: result.filter(function(r) { return r.remaining > 0; }).length, shows: result });
+  } catch(e) { log('Error: ' + e.message); }
+}
+
+function dedupDryRun() {
+  var token = getToken();
+  if (!token) return;
+  log('Scanning for duplicates... (this may take a moment)');
+
+  fetch('/api/sync/diary/dedup', { headers: { Authorization: 'Bearer ' + token } })
+    .then(function(r) {
+      if (!r.ok) return r.text().then(function(t) { throw new Error('HTTP ' + r.status + ': ' + t); });
+      return r.json();
+    })
+    .then(function(d) { log(d); })
+    .catch(function(e) { log('Error: ' + e.message); });
+}
+
+function dedupExecute() {
+  var token = getToken();
+  if (!token) return;
+  if (!confirm('This will DELETE duplicate diary entries from Turso. Are you sure?')) return;
+  log('Deleting duplicates...');
+
+  fetch('/api/sync/diary/dedup', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ confirm: true })
+  })
+    .then(function(r) {
+      if (!r.ok) return r.text().then(function(t) { throw new Error('HTTP ' + r.status + ': ' + t); });
+      return r.json();
+    })
+    .then(function(d) { log(d); })
+    .catch(function(e) { log('Error: ' + e.message); });
+}
+
+function triggerProgressSync() {
+  var token = getToken();
+  if (!token) return;
+  log('Step 1: Getting TV show IDs from Turso...');
+
+  fetch('/api/sync/diary?tv-shows=true', { headers: { Authorization: 'Bearer ' + token } })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var ids = data.ids.map(function(id) { return id.replace(/^tv-/, ''); });
+      log('Found ' + ids.length + ' TV shows. Fetching progress in batches of 50...');
+
+      var allResults = {};
+      var batches = [];
+      for (var i = 0; i < ids.length; i += 50) {
+        batches.push(ids.slice(i, i + 50));
+      }
+
+      var chain = Promise.resolve();
+      batches.forEach(function(batch, idx) {
+        chain = chain.then(function() {
+          return fetch('/api/trakt/show-progress?tmdbIds=' + batch.join(',') + '&meta=true', {
+            headers: { Authorization: 'Bearer ' + token }
+          }).then(function(r) { return r.ok ? r.json() : { results: {} }; })
+            .then(function(d) {
+              Object.assign(allResults, d.results);
+              document.getElementById('log').textContent = 'Batch ' + (idx + 1) + '/' + batches.length + ': ' + Object.keys(allResults).length + ' total results';
+            });
+        });
+      });
+
+      return chain.then(function() {
+        // Save only in-progress shows
+        var toSave = {};
+        var now = Date.now();
+        for (var id in allResults) {
+          var entry = allResults[id];
+          if (entry.remaining > 0) {
+            toSave[id] = {
+              progress: {
+                aired: entry.progress.aired,
+                completed: entry.progress.completed,
+                last_watched_at: entry.progress.last_watched_at,
+                next_episode: entry.progress.next_episode,
+                seasons: entry.progress.seasons.map(function(s) {
+                  return { number: s.number, aired: s.aired, completed: s.completed };
+                })
+              },
+              remaining: entry.remaining,
+              cachedAt: now,
+              show: entry.show || null
+            };
+          }
+        }
+
+        try {
+          localStorage.setItem('cinevault-trakt-show-progress', JSON.stringify(toSave));
+          log({
+            success: true,
+            totalFromTrakt: Object.keys(allResults).length,
+            inProgressSaved: Object.keys(toSave).length,
+            message: 'Progress saved! Reload homepage to see Continue Watching rows.'
+          });
+        } catch(e) {
+          log('ERROR: localStorage full. Saved 0 shows. Free space first.');
+        }
+      });
+    })
+    .catch(function(e) { log('Error: ' + e.message); });
+}
+</script>
+</body></html>
