@@ -6,12 +6,8 @@
 - **API**: TMDB `/movie/{id}/images` + `/tv/{id}/images`
 - **Implemented**: Homepage hero + title detail page. Falls back to plain text when no logo available.
 
-### TV Watch Progress + Next Episode
-- **API**: Trakt `/shows/{id}/watched-progress` + `/shows/{id}/next-episode`
-- **What**: "5 episodes left — next: S3E04" badge on TV poster cards. Progress bar overlay. Combine progress count with next-episode info for a complete "Up Next" experience.
-- **Where**: Title detail page first, then homepage cards for in-progress shows only.
-- **Effort**: Medium — per-show API calls need batching. Start with title page, expand to homepage for recently watched TV.
-- **Note**: Only call for shows the user is actively watching (check diary for recent TV entries).
+### ~~TV Watch Progress + Next Episode~~ ✅ DONE
+- **Implemented**: Trakt progress bar on title pages (overall + per-season + next episode). "X left" badges on poster cards. Batch API endpoint with concurrency limit. TMDB→Trakt ID mapping table in Turso. Module-level caches. Background auto-sync populates progress on app load.
 
 ### ~~Franchise / Collection Browsing~~ ✅ DONE
 - **API**: TMDB `/collection/{id}`
@@ -47,12 +43,12 @@
 - **Complexity**: Emoji-to-number mapping (e.g., fire=9, meh=5). Conflict resolution (last-write-wins by timestamp?).
 - **Effort**: Medium — mapping logic + bidirectional sync + edge cases.
 
-### Continue Watching Row
-- **API**: Trakt `/sync/playback`
-- **What**: Shows with paused playback positions. "Continue Watching" row showing where you left off.
-- **Where**: Homepage, near top (high-intent row).
-- **Effort**: Medium.
-- **Requires**: Active Trakt connection + scrobble-capable player.
+### ~~Continue Watching + Pick Back Up Rows~~ ✅ DONE
+- **Implemented**: Two homepage rows based on Trakt watched progress data:
+  - "Continue Watching" — wide 16:9 backdrop cards for shows watched in last 30 days (runtime, remaining count, total time left)
+  - "Pick Back Up" — poster cards for dormant shows (30+ days) with gold "NEW SEASON" badge for returning series
+- **Where**: Homepage, immediately after hero banner.
+- **Data**: Trakt progress API + TMDB show metadata (title, backdrop, poster, runtime, status).
 
 ### Two-Way History Sync (Push to Trakt)
 - **API**: Trakt `POST /sync/history`
@@ -110,6 +106,12 @@
 - **Effort**: Very low — CSS animation or interval.
 
 ## Technical Debt
+
+### localStorage → Turso Migration for Large Data
+- **Problem**: Diary (11k+ entries) and tv-progress (500+ shows) fill the 5MB localStorage limit, blocking new features like Trakt progress caching. Currently capped at 2,000 diary entries and 200 shows locally — full data in Turso.
+- **Fix**: Move diary and tv-progress reads to Turso API calls instead of localStorage. Use localStorage only as a write-ahead cache for offline/instant reads of recent data. After Trakt sync, verify Turso received the data, then trim local to minimal cache.
+- **Impact**: Unblocks unlimited watch history, removes "Out of sync — X entries missing locally" warning on settings page.
+- **Effort**: High — refactor `useDiary`, `useTvProgress`, and `useSync` to be Turso-first with local fallback.
 
 ### Light Theme Full Audit
 - **Status**: CSS tokens added (`--glass-bg`, `--card-bg`, `--nav-bg`, etc.), nav uses them. But most components still hardcode dark rgba values (`bg-[rgba(18,18,38,0.55)]`, `border-white/[0.06]`, etc.).

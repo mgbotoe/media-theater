@@ -10,6 +10,7 @@ import { RatingPills } from "@/components/media/rating-badge";
 import { RdWatchOption } from "@/components/media/rd-watch-option";
 import { StreamingBadges } from "@/components/media/streaming-badge";
 import { TrailerEmbed } from "@/components/media/trailer-embed";
+import { TraktProgressBar } from "@/components/media/trakt-progress-bar";
 import { TvProgressTracker } from "@/components/media/tv-progress";
 import { WatchProviders } from "@/components/media/watch-providers";
 import { WatchedCardRow } from "@/components/media/watched-filter";
@@ -19,6 +20,7 @@ import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/converters";
 import { enrichTitle } from "@/lib/enrich";
 import {
+	fetchTmdb,
 	getMovieWatchProviders,
 	getSimilarMovies,
 	getSimilarTv,
@@ -26,7 +28,6 @@ import {
 	getTvDetails,
 	getTvSeasonDetails,
 	getTvWatchProviders,
-	fetchTmdb,
 } from "@/lib/tmdb";
 import { parseSlug } from "@/lib/utils";
 
@@ -397,6 +398,13 @@ export default async function TitlePage({ params }: TitlePageProps) {
 					</div>
 				</div>
 			</div>
+
+			{/* ── TRAKT PROGRESS (overall + next episode) ── */}
+			{parsed.type === "tv" && (
+				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
+					<TraktProgressBar showId={title.id} />
+				</AnimateIn>
+			)}
 
 			{/* ── TV EPISODE TRACKER ── */}
 			{parsed.type === "tv" && tvSeasons.length > 0 && (

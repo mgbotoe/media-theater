@@ -30,8 +30,12 @@ function loadEntries(): DiaryEntry[] {
 	}
 }
 
+// Cap local cache — full history lives in Turso, localStorage is just a read cache
+const LOCAL_CACHE_LIMIT = 2000;
+
 function saveEntries(entries: DiaryEntry[]) {
-	localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+	const toSave = entries.length > LOCAL_CACHE_LIMIT ? entries.slice(0, LOCAL_CACHE_LIMIT) : entries;
+	localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
 }
 
 function mergeByUpdatedAt(local: DiaryEntry[], remote: DiaryEntry[]): DiaryEntry[] {
@@ -48,7 +52,11 @@ function mergeByUpdatedAt(local: DiaryEntry[], remote: DiaryEntry[]): DiaryEntry
 	);
 }
 
-export function useDiary() {
+/**
+ * @internal Only used by DiaryProvider. Import `useDiary` instead.
+ * Direct usage bypasses the singleton context and creates duplicate sync instances.
+ */
+export function useDiaryInternal() {
 	const [entries, setEntries] = useState<DiaryEntry[]>([]);
 	const [loaded, setLoaded] = useState(false);
 	const { token, isAuthenticated } = useAuth();
@@ -170,3 +178,8 @@ export function useDiary() {
 		pushAll,
 	};
 }
+
+export type DiaryReturn = ReturnType<typeof useDiaryInternal>;
+
+// Re-export useDiary as the context-based version
+export { useDiaryFromContext as useDiary } from "./diary-context";

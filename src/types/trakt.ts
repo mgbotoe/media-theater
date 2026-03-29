@@ -7,6 +7,38 @@ export interface TraktOAuthToken {
 	created_at: number;
 }
 
+export interface TraktSeasonProgress {
+	number: number;
+	title: string;
+	aired: number;
+	completed: number;
+}
+
+export interface TraktNextEpisode {
+	season: number;
+	number: number;
+	title: string;
+	ids: {
+		trakt: number;
+		tvdb: number | null;
+		imdb: string | null;
+		tmdb: number | null;
+	};
+}
+
+export interface TraktWatchedProgress {
+	aired: number;
+	completed: number;
+	last_watched_at: string | null;
+	next_episode: TraktNextEpisode | null;
+	seasons: TraktSeasonProgress[];
+}
+
+export interface TraktIdMapping {
+	tmdbId: number;
+	traktId: number;
+}
+
 export interface TraktHistoryItem {
 	id: number;
 	watched_at: string;

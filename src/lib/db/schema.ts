@@ -60,6 +60,12 @@ export const aiCache = sqliteTable("ai_cache", {
 	cachedAt: integer("cached_at").notNull(),
 });
 
+export const tmdbTraktMap = sqliteTable("tmdb_trakt_map", {
+	tmdbId: integer("tmdb_id").primaryKey(),
+	traktId: integer("trakt_id").notNull(),
+	updatedAt: integer("updated_at").notNull(),
+});
+
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
 	imdbId: text("imdb_id"),
@@ -67,6 +73,7 @@ export const enrichmentCache = sqliteTable("enrichment_cache", {
 	genres: text("genres"),
 	cast: text("cast"),
 	voteAverage: integer("vote_average"),
+	backdropPath: text("backdrop_path"),
 	cachedAt: integer("cached_at").notNull(),
 	rdAvailable: integer("rd_available"),
 	rdCheckedAt: integer("rd_checked_at"),

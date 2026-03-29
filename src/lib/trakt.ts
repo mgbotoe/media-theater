@@ -2,10 +2,22 @@ import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
 
 const TRAKT_BASE = "https://api.trakt.tv";
 
-function getClientId(): string {
+export function getClientId(): string {
 	const id = process.env.TRAKT_CLIENT_ID;
 	if (!id) throw new Error("TRAKT_CLIENT_ID is not set");
 	return id;
+}
+
+/** Shared Trakt API headers. Pass accessToken for authenticated endpoints, omit for public. */
+export function traktHeaders(accessToken?: string): Record<string, string> {
+	const headers: Record<string, string> = {
+		"Content-Type": "application/json",
+		"User-Agent": "CineVault/1.0",
+		"trakt-api-version": "2",
+		"trakt-api-key": getClientId(),
+	};
+	if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+	return headers;
 }
 
 function getClientSecret(): string {
@@ -29,12 +41,7 @@ export async function exchangeTraktCode(
 ): Promise<TraktOAuthToken> {
 	const res = await fetch(`${TRAKT_BASE}/oauth/token`, {
 		method: "POST",
-		headers: {
-			"Content-Type": "application/json",
-			"User-Agent": "CineVault/1.0",
-			"trakt-api-version": "2",
-			"trakt-api-key": getClientId(),
-		},
+		headers: traktHeaders(),
 		body: JSON.stringify({
 			code,
 			client_id: getClientId(),
@@ -65,13 +72,7 @@ export interface TraktUserProfile {
 
 export async function getTraktUserProfile(accessToken: string): Promise<TraktUserProfile> {
 	const res = await fetch(`${TRAKT_BASE}/users/me`, {
-		headers: {
-			"Content-Type": "application/json",
-			"User-Agent": "CineVault/1.0",
-			Authorization: `Bearer ${accessToken}`,
-			"trakt-api-version": "2",
-			"trakt-api-key": getClientId(),
-		},
+		headers: traktHeaders(accessToken),
 	});
 
 	if (!res.ok) {
@@ -91,12 +92,7 @@ export async function getTraktUserProfile(accessToken: string): Promise<TraktUse
 export async function refreshTraktToken(refreshToken: string): Promise<TraktOAuthToken> {
 	const res = await fetch(`${TRAKT_BASE}/oauth/token`, {
 		method: "POST",
-		headers: {
-			"Content-Type": "application/json",
-			"User-Agent": "CineVault/1.0",
-			"trakt-api-version": "2",
-			"trakt-api-key": getClientId(),
-		},
+		headers: traktHeaders(),
 		body: JSON.stringify({
 			refresh_token: refreshToken,
 			client_id: getClientId(),
@@ -133,14 +129,8 @@ export interface TraktBoxOfficeMovie {
 }
 
 export async function getTraktBoxOffice(): Promise<TraktBoxOfficeMovie[]> {
-	const clientId = getClientId();
 	const res = await fetch(`${TRAKT_BASE}/movies/boxoffice`, {
-		headers: {
-			"Content-Type": "application/json",
-			"User-Agent": "CineVault/1.0",
-			"trakt-api-version": "2",
-			"trakt-api-key": clientId,
-		},
+		headers: traktHeaders(),
 		next: { revalidate: 3600 },
 	});
 
@@ -157,17 +147,10 @@ export async function getTraktHistory(
 	limit: number = 50,
 	startAt?: string,
 ): Promise<{ items: TraktHistoryItem[]; totalPages: number }> {
-	const clientId = getClientId();
 	const params = new URLSearchParams({ page: String(page), limit: String(limit) });
 	if (startAt) params.set("start_at", startAt);
 	const res = await fetch(`${TRAKT_BASE}/users/me/history?${params.toString()}`, {
-		headers: {
-			"Content-Type": "application/json",
-			"User-Agent": "CineVault/1.0",
-			Authorization: `Bearer ${accessToken}`,
-			"trakt-api-version": "2",
-			"trakt-api-key": clientId,
-		},
+		headers: traktHeaders(accessToken),
 	});
 
 	if (!res.ok) {

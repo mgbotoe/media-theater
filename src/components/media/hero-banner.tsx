@@ -122,9 +122,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 					</h1>
 				)}
 
-				<p className="mt-1.5 text-[13px] text-text-muted">
-					{hero.genreNames.join(", ")}
-				</p>
+				<p className="mt-1.5 text-[13px] text-text-muted">{hero.genreNames.join(", ")}</p>
 
 				{/* Multi-source ratings */}
 				<RatingPills ratings={hero.ratings} className="mt-2.5" />

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { StatsClient } from "./stats-client";
+import { StatsProfile } from "./stats-profile";
 
 export const metadata: Metadata = {
-	title: "Stats",
-	description: "Your personal watch statistics and insights",
+	title: "Your CineVault",
+	description: "Your cinematic profile — all-time watching stats and patterns",
 };
 
 export default function StatsPage() {
-	return <StatsClient />;
+	return <StatsProfile />;
 }

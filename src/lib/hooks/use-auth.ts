@@ -69,6 +69,20 @@ function invalidateAuth() {
 	for (const l of listeners) l();
 }
 
+/** Update the stored access token and notify all useAuth subscribers. */
+export function updateStoredToken(newAccessToken: string) {
+	const stored = localStorage.getItem(TOKEN_KEY);
+	if (!stored) return;
+	try {
+		const tokenData = JSON.parse(stored) as Record<string, unknown>;
+		tokenData.access_token = newAccessToken;
+		localStorage.setItem(TOKEN_KEY, JSON.stringify(tokenData));
+		invalidateAuth();
+	} catch {
+		// corrupt token data — ignore
+	}
+}
+
 export function useAuth() {
 	const auth = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
