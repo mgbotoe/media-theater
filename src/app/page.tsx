@@ -1,5 +1,6 @@
 import { FeaturedPick } from "@/components/media/featured-pick";
 import { HeroBanner } from "@/components/media/hero-banner";
+import { HomeContinueWatching } from "@/components/media/home-continue-watching";
 import { HomePersonalized } from "@/components/media/home-personalized";
 import { HomeRdWrapper } from "@/components/media/home-rd-wrapper";
 import { MoodPicks } from "@/components/media/mood-picks";
@@ -69,9 +70,7 @@ export default async function HomePage() {
 		.map(movieToCard);
 
 	// Fetch more than displayed — client-side watched filtering will reduce the count
-	const trendingCards = trendingMovies.results
-		.slice(0, 20)
-		.map(movieToCard);
+	const trendingCards = trendingMovies.results.slice(0, 20).map(movieToCard);
 	const newReleaseCards = nowPlaying.results.slice(0, 20).map(movieToCard);
 	const tvCards = trendingTv.results.slice(0, 20).map(tvToCard);
 	const actionCards = actionMovies.results.slice(0, 20).map(movieToCard);
@@ -87,19 +86,18 @@ export default async function HomePage() {
 			if (existing) {
 				return movieToCard(existing);
 			}
-			// Fetch minimal TMDB data for poster
+			// Fetch TMDB details for poster
 			try {
-				const { fetchTmdb } = await import("@/lib/tmdb");
-				const data = await fetchTmdb<{
-					id: number;
-					title: string;
-					poster_path: string | null;
-					vote_average: number;
-					genre_ids: number[];
-					release_date: string;
-					overview: string;
-				}>(`/movie/${tmdbId}`, undefined, 86400);
-				return movieToCard(data as import("@/types/tmdb").TmdbMovieListItem);
+				const details = await getMovieDetails(tmdbId);
+				return {
+					id: slugify("movie", tmdbId),
+					title: details.title,
+					posterPath: details.poster_path,
+					year: details.release_date ? Number(details.release_date.slice(0, 4)) : item.movie.year,
+					mediaType: "movie" as const,
+					score: details.vote_average ? Math.round(details.vote_average * 10) : null,
+					genres: details.genres.map((g) => g.name),
+				};
 			} catch {
 				return {
 					id: slugify("movie", tmdbId),
@@ -114,9 +112,7 @@ export default async function HomePage() {
 		}),
 	);
 
-	const featuredSource = trendingMovies.results.find(
-		(m) => m.backdrop_path && m.vote_average >= 7,
-	);
+	const featuredSource = trendingMovies.results.find((m) => m.backdrop_path && m.vote_average >= 7);
 	const featuredCard = featuredSource ? movieToCard(featuredSource) : null;
 	const featuredBackdrop = featuredSource?.backdrop_path ?? null;
 
@@ -138,6 +134,9 @@ export default async function HomePage() {
 			<div className="-mt-14 pb-8">
 				{/* ── HERO — client component picks first unwatched from pool ── */}
 				<HeroBanner candidates={heroData} />
+
+				{/* ── CONTINUE WATCHING + PICK BACK UP (Trakt progress) ── */}
+				<HomeContinueWatching />
 
 				{/* ── MOOD QUICK-PICKS ── */}
 				<div className="mx-auto max-w-[1400px] px-4 pt-6 md:px-12 md:pt-8">
