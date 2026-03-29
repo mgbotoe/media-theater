@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, Tv } from "lucide-react";
+import { ChevronDown, RotateCcw, Tv } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { tmdbPosterUrl } from "@/lib/constants";
@@ -14,6 +14,7 @@ interface ShowMeta {
 export function DismissedShows() {
 	const { dismissedList, restore, loaded } = useDismissedShows();
 	const [meta, setMeta] = useState<Record<number, ShowMeta>>({});
+	const [expanded, setExpanded] = useState(false);
 
 	// Fetch show names/posters for dismissed IDs
 	useEffect(() => {
@@ -56,58 +57,72 @@ export function DismissedShows() {
 
 	return (
 		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
-			<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">
-				Dismissed Shows ({dismissedList.length})
-			</h2>
-			<p className="mb-4 text-sm text-text-muted">
-				Shows hidden from Continue Watching and Pick Back Up. Restore them to make them visible
-				again.
-			</p>
-			<div className="space-y-2">
-				{dismissedList.map((item) => {
-					const show = meta[item.tmdbId];
-					const posterUrl = tmdbPosterUrl(show?.posterPath ?? null, "sm");
+			<button
+				type="button"
+				onClick={() => setExpanded((v) => !v)}
+				className="flex w-full items-center justify-between"
+			>
+				<h2 className="font-heading text-lg font-semibold text-text-primary">
+					Dismissed Shows ({dismissedList.length})
+				</h2>
+				<ChevronDown
+					className={`h-5 w-5 text-text-muted transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+				/>
+			</button>
 
-					return (
-						<div
-							key={item.tmdbId}
-							className="flex items-center justify-between rounded-lg bg-surface-raised px-4 py-3"
-						>
-							<div className="flex items-center gap-3">
-								{posterUrl ? (
-									<Image
-										src={posterUrl}
-										alt={show?.name ?? ""}
-										width={32}
-										height={48}
-										className="h-10 w-7 rounded object-cover"
-									/>
-								) : (
-									<div className="flex h-10 w-7 items-center justify-center rounded bg-surface">
-										<Tv className="h-3.5 w-3.5 text-text-muted" />
+			{expanded && (
+				<div className="mt-4">
+					<p className="mb-4 text-sm text-text-muted">
+						Shows hidden from Continue Watching and Pick Back Up. Restore them to make them
+						visible again.
+					</p>
+					<div className="space-y-2">
+						{dismissedList.map((item) => {
+							const show = meta[item.tmdbId];
+							const posterUrl = tmdbPosterUrl(show?.posterPath ?? null, "sm");
+
+							return (
+								<div
+									key={item.tmdbId}
+									className="flex items-center justify-between rounded-lg bg-surface-raised px-4 py-3"
+								>
+									<div className="flex items-center gap-3">
+										{posterUrl ? (
+											<Image
+												src={posterUrl}
+												alt={show?.name ?? ""}
+												width={32}
+												height={48}
+												className="h-10 w-7 rounded object-cover"
+											/>
+										) : (
+											<div className="flex h-10 w-7 items-center justify-center rounded bg-surface">
+												<Tv className="h-3.5 w-3.5 text-text-muted" />
+											</div>
+										)}
+										<div>
+											<span className="text-sm font-medium text-text-primary">
+												{show?.name ?? `Show #${item.tmdbId}`}
+											</span>
+											<span className="ml-2 text-xs text-text-muted">
+												Dismissed {new Date(item.dismissedAt).toLocaleDateString()}
+											</span>
+										</div>
 									</div>
-								)}
-								<div>
-									<span className="text-sm font-medium text-text-primary">
-										{show?.name ?? `Show #${item.tmdbId}`}
-									</span>
-									<span className="ml-2 text-xs text-text-muted">
-										Dismissed {new Date(item.dismissedAt).toLocaleDateString()}
-									</span>
+									<button
+										type="button"
+										onClick={() => restore(item.tmdbId)}
+										className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-teal transition-colors hover:bg-accent-teal/10"
+									>
+										<RotateCcw className="h-3 w-3" />
+										Restore
+									</button>
 								</div>
-							</div>
-							<button
-								type="button"
-								onClick={() => restore(item.tmdbId)}
-								className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-teal transition-colors hover:bg-accent-teal/10"
-							>
-								<RotateCcw className="h-3 w-3" />
-								Restore
-							</button>
-						</div>
-					);
-				})}
-			</div>
+							);
+						})}
+					</div>
+				</div>
+			)}
 		</section>
 	);
 }
