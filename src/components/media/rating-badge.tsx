@@ -122,7 +122,7 @@ export function RatingPills({
 					return (
 						<div
 							key={rating.source}
-							className="flex h-[60px] min-w-[90px] flex-col items-center justify-center rounded-xl border px-4 transition-all duration-200 hover:-translate-y-0.5"
+							className="flex h-[48px] min-w-[72px] flex-col items-center justify-center rounded-xl border px-3 transition-all duration-200 hover:-translate-y-0.5 sm:h-[60px] sm:min-w-[90px] sm:px-4"
 							style={{
 								borderColor: `${pillColor}25`,
 								backgroundColor: `${pillColor}0a`,

@@ -44,7 +44,7 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group relative flex min-h-[200px] items-end overflow-hidden rounded-2xl md:min-h-[260px]"
+			className="group relative flex min-h-[160px] items-end overflow-hidden rounded-2xl sm:min-h-[200px] md:min-h-[260px]"
 		>
 			{/* Backdrop */}
 			{backdrop ? (

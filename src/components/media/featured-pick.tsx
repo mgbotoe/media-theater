@@ -16,7 +16,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 	const poster = tmdbPosterUrl(media.posterPath, "lg");
 
 	return (
-		<section className="relative min-h-[520px] overflow-hidden">
+		<section className="relative min-h-[420px] overflow-hidden md:min-h-[520px]">
 			{/* Backdrop image */}
 			{backdrop && (
 				<div className="group/feat absolute inset-0">
@@ -59,7 +59,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 			<div className="relative z-10 mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-10 md:grid-cols-[260px_1fr] md:gap-12 md:px-12 md:py-12">
 				{/* Poster */}
 				<Link href={`/title/${media.id}`} className="group/poster mx-auto block md:mx-0">
-					<div className="relative w-[200px] md:w-[260px]">
+					<div className="relative w-[140px] sm:w-[200px] md:w-[260px]">
 						{poster ? (
 							<Image
 								src={poster}

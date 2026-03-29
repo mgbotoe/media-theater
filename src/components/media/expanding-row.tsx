@@ -28,7 +28,7 @@ function ExpandingCard({ media, index }: { media: MediaCard; index: number }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group relative h-[360px] w-[140px] flex-shrink-0 overflow-hidden rounded-[14px] transition-[width,box-shadow] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] md:h-[400px] md:w-[160px] md:hover:w-[340px] md:hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_24px_var(--accent-purple-glow)]"
+			className="group relative h-[300px] w-[140px] flex-shrink-0 overflow-hidden rounded-[14px] transition-[width,box-shadow] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:h-[360px] md:h-[400px] md:w-[160px] md:hover:w-[340px] md:hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_24px_var(--accent-purple-glow)]"
 		>
 			{/* Poster image */}
 			{posterUrl ? (
