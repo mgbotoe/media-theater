@@ -74,7 +74,7 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 									<h3 className="line-clamp-2 text-[13px] font-semibold text-white">
 										{entry.title}
 									</h3>
-									<div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/60">
+									<div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/80">
 										{entry.mediaType === "tv" ? (
 											<Tv className="h-2.5 w-2.5" />
 										) : (

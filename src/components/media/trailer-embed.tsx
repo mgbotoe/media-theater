@@ -54,6 +54,8 @@ export function TrailerEmbed({ trailerUrl }: TrailerEmbedProps) {
 			{/* Modal */}
 			{open && (
 				<div
+					role="dialog"
+					aria-modal="true"
 					className="fixed inset-0 z-50 flex items-center justify-center p-4"
 					onClick={close}
 					onKeyDown={(e) => {
@@ -73,6 +75,7 @@ export function TrailerEmbed({ trailerUrl }: TrailerEmbedProps) {
 						<button
 							type="button"
 							onClick={close}
+							aria-label="Close trailer"
 							className="absolute -top-12 right-0 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
 						>
 							<X className="h-5 w-5" />

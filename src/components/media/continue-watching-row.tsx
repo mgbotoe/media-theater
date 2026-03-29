@@ -103,7 +103,7 @@ function ContinueCard({
 								{remaining} remaining
 							</span>
 							{runtime && remaining > 0 && (
-								<span className="rounded bg-white/10 px-1.5 py-0.5 text-white/60 backdrop-blur-sm">
+								<span className="rounded bg-white/10 px-1.5 py-0.5 text-white/80 backdrop-blur-sm">
 									{formatTotalRemaining(remaining, runtime)}
 								</span>
 							)}
@@ -123,7 +123,7 @@ function ContinueCard({
 									e.stopPropagation();
 									onDismiss(show.tmdbId);
 								}}
-								className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white/60 backdrop-blur-sm transition-colors hover:bg-accent-red/80 hover:text-white"
+								className="flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/80 backdrop-blur-sm transition-colors hover:bg-accent-red/80 hover:text-white"
 								title="Dismiss show"
 							>
 								<X className="h-3.5 w-3.5" />
