@@ -33,7 +33,7 @@ async function ensureColumns() {
 	const cols = ["backdrop_path", "poster_path", "directors", "countries"];
 	for (const col of cols) {
 		try {
-			await db.run(sql.raw(`ALTER TABLE enrichment_cache ADD COLUMN ${col} TEXT`));
+			await db.run(sql`ALTER TABLE enrichment_cache ADD COLUMN ${sql.raw(col)} TEXT`);
 		} catch {
 			// column already exists
 		}
@@ -109,12 +109,11 @@ export async function POST(request: NextRequest) {
 				const castData = cached.cast
 					? (JSON.parse(cached.cast) as { name: string; id: number; profilePath?: string | null }[])
 					: [];
-				// Treat as stale if missing profilePath, posterPath, or directors
+				// Treat as stale if missing profilePath or posterPath
 				const hasProfiles =
 					castData.length === 0 || castData.some((c) => c.profilePath !== undefined);
 				const hasPoster = cached.posterPath !== undefined && cached.posterPath !== null;
-				const hasDirectors = cached.directors !== null && cached.directors !== undefined;
-				if (hasProfiles && hasPoster && hasDirectors) {
+				if (hasProfiles && hasPoster) {
 					results.push({
 						titleId,
 						runtime: cached.runtime,
