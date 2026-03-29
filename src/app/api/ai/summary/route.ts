@@ -45,17 +45,18 @@ export async function POST(request: NextRequest) {
 
 		// Store in cache
 		try {
+			const serialized = JSON.stringify(summary);
 			await db
 				.insert(aiCache)
 				.values({
 					key: cacheKey,
-					data: JSON.stringify(summary),
+					data: serialized,
 					contentHash: cacheKey,
 					cachedAt: now,
 				})
 				.onConflictDoUpdate({
 					target: aiCache.key,
-					set: { data: JSON.stringify(summary), cachedAt: now },
+					set: { data: serialized, cachedAt: now },
 				});
 		} catch {
 			// cache write failure is non-fatal

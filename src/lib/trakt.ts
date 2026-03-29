@@ -1,7 +1,10 @@
 import { EMOJI_SCORES } from "@/lib/ratings";
+import { parseSlug } from "@/lib/utils";
 import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
 
 const TRAKT_BASE = "https://api.trakt.tv";
+const TRAKT_REDIRECT_URI =
+	process.env.TRAKT_REDIRECT_URI || "http://localhost:3000/api/trakt/callback";
 
 export function getClientId(): string {
 	const id = process.env.TRAKT_CLIENT_ID;
@@ -98,7 +101,7 @@ export async function refreshTraktToken(refreshToken: string): Promise<TraktOAut
 			refresh_token: refreshToken,
 			client_id: getClientId(),
 			client_secret: getClientSecret(),
-			redirect_uri: "http://localhost:3000/api/trakt/callback",
+			redirect_uri: TRAKT_REDIRECT_URI,
 			grant_type: "refresh_token",
 		}),
 	});
@@ -177,12 +180,6 @@ interface TraktSyncResult {
 	notFound: { movies: number; episodes: number };
 }
 
-/** Extract numeric TMDB ID from slug like "movie-550" or "tv-1396" */
-function tmdbIdFromSlug(titleId: string): number {
-	const parts = titleId.split("-");
-	return Number(parts.slice(1).join("-"));
-}
-
 /**
  * Push watch history to Trakt. Accepts batch of entries.
  * Trakt is idempotent — pushing the same watch twice is a no-op.
@@ -195,14 +192,14 @@ export async function pushToTraktHistory(
 		.filter((e) => e.mediaType === "movie")
 		.map((e) => ({
 			watched_at: e.watchedAt,
-			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
 		}));
 
 	const shows = entries
 		.filter((e) => e.mediaType === "tv")
 		.map((e) => ({
 			watched_at: e.watchedAt,
-			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
 		}));
 
 	const res = await fetch(`${TRAKT_BASE}/sync/history`, {
@@ -246,7 +243,7 @@ export async function pushToTraktRatings(
 		.map((e) => ({
 			rating: EMOJI_SCORES[e.rating!],
 			rated_at: e.watchedAt,
-			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
 		}));
 
 	const shows = rated
@@ -254,7 +251,7 @@ export async function pushToTraktRatings(
 		.map((e) => ({
 			rating: EMOJI_SCORES[e.rating!],
 			rated_at: e.watchedAt,
-			ids: { tmdb: tmdbIdFromSlug(e.titleId) },
+			ids: { tmdb: parseSlug(e.titleId)!.tmdbId },
 		}));
 
 	const res = await fetch(`${TRAKT_BASE}/sync/ratings`, {

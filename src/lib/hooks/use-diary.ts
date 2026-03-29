@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./use-auth";
 
+export type DiaryEntrySource = "cinevault" | "trakt";
+
 export interface DiaryEntry {
 	id: string;
 	titleId: string;
@@ -16,7 +18,7 @@ export interface DiaryEntry {
 	updatedAt: number;
 	deletedAt: number | null;
 	/** Entry origin: 'cinevault' (created in-app) or 'trakt' (imported) */
-	source?: string | null;
+	source?: DiaryEntrySource | null;
 	/** Timestamp when successfully pushed to Trakt */
 	traktSyncedAt?: number | null;
 }
@@ -83,15 +85,19 @@ export function useDiaryInternal() {
 		};
 	}, [isAuthenticated, token]);
 
+	// Ref to always access current entries without stale closures
+	const entriesRef = useRef(entries);
+	entriesRef.current = entries;
+
 	/** Fetch full diary entries from Turso (on-demand) */
 	const fetchFullEntries = useCallback(async (): Promise<DiaryEntry[]> => {
-		if (!token || fullFetchedRef.current) return entries;
+		if (!token || fullFetchedRef.current) return entriesRef.current;
 
 		try {
 			const res = await fetch("/api/sync/diary?since=0", {
 				headers: { Authorization: `Bearer ${token}` },
 			});
-			if (!res.ok) return entries;
+			if (!res.ok) return entriesRef.current;
 
 			const { items } = (await res.json()) as { items: DiaryEntry[] };
 			const sorted = items.sort(
@@ -102,9 +108,9 @@ export function useDiaryInternal() {
 			fullFetchedRef.current = true;
 			return sorted;
 		} catch {
-			return entries;
+			return entriesRef.current;
 		}
-	}, [token, entries]);
+	}, [token]);
 
 	const addEntry = useCallback(
 		(entry: Omit<DiaryEntry, "id" | "updatedAt" | "deletedAt">) => {
@@ -148,7 +154,7 @@ export function useDiaryInternal() {
 
 			// Push to Turso
 			if (token) {
-				const entry = entries.find((e) => e.id === id);
+				const entry = entriesRef.current.find((e) => e.id === id);
 				if (entry) {
 					fetch("/api/sync/diary", {
 						method: "POST",
@@ -163,7 +169,7 @@ export function useDiaryInternal() {
 				}
 			}
 		},
-		[token, entries],
+		[token],
 	);
 
 	const activeEntries = useMemo(() => entries.filter((e) => !e.deletedAt), [entries]);
@@ -185,7 +191,7 @@ export function useDiaryInternal() {
 			const now = Date.now();
 
 			// Fetch full entries to properly deduplicate
-			const currentEntries = fullFetchedRef.current ? entries : await fetchFullEntries();
+			const currentEntries = fullFetchedRef.current ? entriesRef.current : await fetchFullEntries();
 			const active = currentEntries.filter((e) => !e.deletedAt);
 			const existingKeys = new Set(active.map((e) => `${e.titleId}-${e.watchedAt}`));
 
@@ -219,7 +225,7 @@ export function useDiaryInternal() {
 				}).catch(() => {});
 			}
 		},
-		[token, entries, fetchFullEntries],
+		[token, fetchFullEntries],
 	);
 
 	return {

@@ -5,18 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { tmdbBackdropUrl } from "@/lib/constants";
 import type { ContinueWatchingShow } from "@/lib/hooks/use-trakt-progress";
+import { formatRuntime } from "@/lib/utils";
 import { SectionHeader } from "./section-header";
 
 interface ContinueWatchingRowProps {
 	shows: ContinueWatchingShow[];
 	onDismiss?: (tmdbId: string) => void;
-}
-
-function formatRuntime(minutes: number): string {
-	if (minutes < 60) return `${minutes}m`;
-	const h = Math.floor(minutes / 60);
-	const m = minutes % 60;
-	return m > 0 ? `${h}h ${m}m` : `${h}h`;
 }
 
 function formatTotalRemaining(remaining: number, runtimeMin: number | null): string {

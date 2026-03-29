@@ -11,8 +11,19 @@ interface RecommendationRow {
 	cards: MediaCard[];
 }
 
-// Module-level cache — keyed by joined seed IDs, survives client navigations
+// Module-level cache — keyed by joined seed IDs, survives client navigations.
+// Bounded to 5 entries to prevent unbounded memory growth.
+const ROW_CACHE_MAX = 5;
 const rowCache = new Map<string, RecommendationRow[]>();
+
+function setRowCache(key: string, value: RecommendationRow[]) {
+	if (rowCache.size >= ROW_CACHE_MAX && !rowCache.has(key)) {
+		// Evict oldest entry (first key in insertion order)
+		const oldest = rowCache.keys().next().value;
+		if (oldest !== undefined) rowCache.delete(oldest);
+	}
+	rowCache.set(key, value);
+}
 
 /**
  * Seeded PRNG — deterministic within an hour so cache key is stable,
@@ -182,7 +193,7 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 				}
 			}
 
-			rowCache.set(cacheKey, results);
+			setRowCache(cacheKey, results);
 			setRows(results);
 			setFetched(true);
 			const allCards = results.flatMap((r) => r.cards);

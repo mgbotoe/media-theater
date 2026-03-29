@@ -60,10 +60,13 @@ async function pushToTrakt(
 		pushToTraktRatings(accessToken, syncEntries),
 	]);
 
-	// Mark successfully synced entries
-	const syncedIds = items.map((item) => item.id);
-	if (historyResult.status === "fulfilled" && syncedIds.length > 0) {
+	// Mark successfully synced entries (only if Trakt actually added some)
+	if (
+		historyResult.status === "fulfilled" &&
+		(historyResult.value.added.movies > 0 || historyResult.value.added.episodes > 0)
+	) {
 		const now = Date.now();
+		const syncedIds = items.map((item) => item.id);
 		await db
 			.update(diaryEntries)
 			.set({ traktSyncedAt: now })

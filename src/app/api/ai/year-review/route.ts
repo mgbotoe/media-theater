@@ -26,9 +26,20 @@ export async function POST(request: NextRequest) {
 	try {
 		const body = await request.json();
 		const {
-			totalWatched, movies, tvShows, totalHours, topGenres, topDirectors,
-			topRated, hiddenGems, ratingBreakdown, decadeTop, countries,
-			peakMonth, movieTvSplit, avgRating,
+			totalWatched,
+			movies,
+			tvShows,
+			totalHours,
+			topGenres,
+			topDirectors,
+			topRated,
+			hiddenGems,
+			ratingBreakdown,
+			decadeTop,
+			countries,
+			peakMonth,
+			movieTvSplit,
+			avgRating,
 		} = body;
 
 		if (!totalWatched || totalWatched < 5) {
@@ -39,9 +50,20 @@ export async function POST(request: NextRequest) {
 		}
 
 		const stats = {
-			totalWatched, movies, tvShows, totalHours, topGenres, topDirectors,
-			topRated, hiddenGems, ratingBreakdown, decadeTop, countries,
-			peakMonth, movieTvSplit, avgRating,
+			totalWatched,
+			movies,
+			tvShows,
+			totalHours,
+			topGenres,
+			topDirectors,
+			topRated,
+			hiddenGems,
+			ratingBreakdown,
+			decadeTop,
+			countries,
+			peakMonth,
+			movieTvSplit,
+			avgRating,
 		};
 		const contentHash = hashStats(stats);
 		const cacheKey = `year-review-${body.year ?? "all"}`;
@@ -84,18 +106,19 @@ export async function POST(request: NextRequest) {
 
 		// Store in cache
 		try {
+			const serialized = JSON.stringify(review);
 			await db
 				.insert(aiCache)
 				.values({
 					key: cacheKey,
-					data: JSON.stringify(review),
+					data: serialized,
 					contentHash,
 					cachedAt: now,
 				})
 				.onConflictDoUpdate({
 					target: aiCache.key,
 					set: {
-						data: JSON.stringify(review),
+						data: serialized,
 						contentHash,
 						cachedAt: now,
 					},

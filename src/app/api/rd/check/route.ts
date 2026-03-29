@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db/client";
@@ -102,44 +102,56 @@ export async function POST(request: NextRequest) {
 			type: "movie" | "tv";
 		}[] = [];
 
-		// Phase 1: Check Turso cache for recent RD checks (skip if forced)
-		for (const title of titles.slice(0, 50)) {
-			if (!force) {
-				const cached = await db
+		const batch = titles.slice(0, 50);
+		const batchIds = batch.map((t) => t.titleId);
+
+		// Phase 1: Batch-load cache rows for all titles in one query
+		const cachedRows = !force
+			? await db
 					.select({
+						titleId: enrichmentCache.titleId,
+						imdbId: enrichmentCache.imdbId,
 						rdAvailable: enrichmentCache.rdAvailable,
 						rdCheckedAt: enrichmentCache.rdCheckedAt,
 					})
 					.from(enrichmentCache)
-					.where(eq(enrichmentCache.titleId, title.titleId))
-					.get();
+					.where(inArray(enrichmentCache.titleId, batchIds))
+			: [];
+		const cacheMap = new Map(cachedRows.map((r) => [r.titleId, r]));
 
-				if (cached?.rdCheckedAt) {
-					const ttl = cached.rdAvailable === 1 ? RD_AVAILABLE_TTL_MS : RD_UNAVAILABLE_TTL_MS;
-					if (now - cached.rdCheckedAt < ttl) {
-						results.push({
-							titleId: title.titleId,
-							available: cached.rdAvailable === 1,
-						});
-						continue;
-					}
+		const needImdbLookup: TitleCheck[] = [];
+		for (const title of batch) {
+			const cached = cacheMap.get(title.titleId);
+			if (!force && cached?.rdCheckedAt) {
+				const ttl = cached.rdAvailable === 1 ? RD_AVAILABLE_TTL_MS : RD_UNAVAILABLE_TTL_MS;
+				if (now - cached.rdCheckedAt < ttl) {
+					results.push({ titleId: title.titleId, available: cached.rdAvailable === 1 });
+					continue;
 				}
 			}
 
+			// Use cached imdbId if available, otherwise need to look up
+			const cachedImdb = cached?.imdbId;
+			if (cachedImdb) {
+				toCheck.push({ titleId: title.titleId, imdbId: cachedImdb, type: title.type });
+			} else {
+				needImdbLookup.push(title);
+			}
+		}
+
+		// Fetch missing IMDb IDs (these are cache misses — still sequential for TMDB rate limiting)
+		for (const title of needImdbLookup) {
 			const imdbId = await getImdbId(title.titleId, title.type, title.tmdbId);
 			if (imdbId) {
-				toCheck.push({
-					titleId: title.titleId,
-					imdbId,
-					type: title.type,
-				});
+				toCheck.push({ titleId: title.titleId, imdbId, type: title.type });
 			} else {
 				results.push({ titleId: title.titleId, available: false });
 			}
 		}
 
 		// Phase 2: Check Torrentio with RD config for cache misses
-		for (const item of toCheck) {
+		for (let i = 0; i < toCheck.length; i++) {
+			const item = toCheck[i];
 			const available = await checkTorrentioRd(item.type, item.imdbId);
 			results.push({ titleId: item.titleId, available });
 
@@ -162,7 +174,7 @@ export async function POST(request: NextRequest) {
 				});
 
 			// Respect Torrentio — small delay between calls
-			if (toCheck.indexOf(item) < toCheck.length - 1) {
+			if (i < toCheck.length - 1) {
 				await new Promise((r) => setTimeout(r, 100));
 			}
 		}
