@@ -5,7 +5,8 @@ import { db } from "@/lib/db/client";
 import { enrichmentCache } from "@/lib/db/schema";
 import { fetchTmdb } from "@/lib/tmdb";
 
-const RD_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const RD_AVAILABLE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days — streams rarely disappear
+const RD_UNAVAILABLE_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours — recheck sooner for new uploads
 const TORRENTIO_BASE = "https://torrentio.strem.fun";
 
 interface TitleCheck {
@@ -82,8 +83,11 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 
 export async function POST(request: NextRequest) {
 	try {
-		const { titles } = (await request.json()) as { titles: TitleCheck[] };
-		console.log(`[RD Check] Received ${titles?.length ?? 0} titles to check`);
+		const { titles, force } = (await request.json()) as {
+			titles: TitleCheck[];
+			force?: boolean;
+		};
+		console.log(`[RD Check] Received ${titles?.length ?? 0} titles to check${force ? " (forced)" : ""}`);
 		if (!titles || titles.length === 0) {
 			return NextResponse.json({ results: [] });
 		}
@@ -96,23 +100,29 @@ export async function POST(request: NextRequest) {
 			type: "movie" | "tv";
 		}[] = [];
 
-		// Phase 1: Check Turso cache for recent RD checks
+		// Phase 1: Check Turso cache for recent RD checks (skip if forced)
 		for (const title of titles.slice(0, 50)) {
-			const cached = await db
-				.select({
-					rdAvailable: enrichmentCache.rdAvailable,
-					rdCheckedAt: enrichmentCache.rdCheckedAt,
-				})
-				.from(enrichmentCache)
-				.where(eq(enrichmentCache.titleId, title.titleId))
-				.get();
+			if (!force) {
+				const cached = await db
+					.select({
+						rdAvailable: enrichmentCache.rdAvailable,
+						rdCheckedAt: enrichmentCache.rdCheckedAt,
+					})
+					.from(enrichmentCache)
+					.where(eq(enrichmentCache.titleId, title.titleId))
+					.get();
 
-			if (cached?.rdCheckedAt && now - cached.rdCheckedAt < RD_CACHE_TTL_MS) {
-				results.push({
-					titleId: title.titleId,
-					available: cached.rdAvailable === 1,
-				});
-				continue;
+				if (cached?.rdCheckedAt) {
+					const ttl =
+						cached.rdAvailable === 1 ? RD_AVAILABLE_TTL_MS : RD_UNAVAILABLE_TTL_MS;
+					if (now - cached.rdCheckedAt < ttl) {
+						results.push({
+							titleId: title.titleId,
+							available: cached.rdAvailable === 1,
+						});
+						continue;
+					}
+				}
 			}
 
 			const imdbId = await getImdbId(title.titleId, title.type, title.tmdbId);
