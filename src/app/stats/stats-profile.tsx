@@ -127,7 +127,14 @@ export function StatsProfile() {
 		// New stats (C.3)
 		const directorData = aggregateDirectors(enrichedData);
 		const ratingDistribution = computeRatingDistribution(entries);
-		const hiddenGems = findHiddenGems(entries, enrichedData);
+		const hiddenGemsRaw = findHiddenGems(entries, enrichedData);
+		const hiddenGems = hiddenGemsRaw.map((gem) => {
+			const enriched = enrichedLookup.get(gem.entry.titleId);
+			return {
+				...gem,
+				entry: { ...gem.entry, posterPath: enriched?.posterPath || gem.entry.posterPath || null },
+			};
+		});
 		const mediaSplit = computeMediaSplit(entries, enrichedData);
 		const decades = computeDecadeBreakdown(entries);
 
