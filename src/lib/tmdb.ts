@@ -130,12 +130,12 @@ export async function getTvSeasonDetails(
 
 /** Get movie details */
 export async function getMovieDetails(id: number): Promise<TmdbMovieDetails> {
-	return fetchTmdb(`/movie/${id}`, undefined, CACHE_TMDB_LONG);
+	return fetchTmdb(`/movie/${id}`, { append_to_response: "release_dates" }, CACHE_TMDB_LONG);
 }
 
 /** Get TV show details */
 export async function getTvDetails(id: number): Promise<TmdbTvDetails> {
-	return fetchTmdb(`/tv/${id}`, undefined, CACHE_TMDB_LONG);
+	return fetchTmdb(`/tv/${id}`, { append_to_response: "content_ratings" }, CACHE_TMDB_LONG);
 }
 
 /** Get title images (logos, posters, backdrops) */

@@ -111,7 +111,16 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-text-primary transition-colors duration-200 group-hover:text-accent-red">
 				{media.title}
 			</h4>
-			{media.year && <span className="mt-0.5 block text-[11px] text-text-muted">{media.year}</span>}
+			{(media.year || media.certification) && (
+				<span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-text-muted">
+					{media.year}
+					{media.certification && (
+						<span className="rounded border border-white/15 px-1 py-px text-[9px] font-bold leading-none">
+							{media.certification}
+						</span>
+					)}
+				</span>
+			)}
 			{media.ratings && media.ratings.length > 0 && (
 				<RatingPills ratings={media.ratings} className="mt-1.5" />
 			)}

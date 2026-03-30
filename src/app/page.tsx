@@ -108,6 +108,9 @@ export default async function HomePage() {
 			}
 			try {
 				const details = await getMovieDetails(tmdbId);
+				const usCert = details.release_dates?.results
+					.find((r) => r.iso_3166_1 === "US")
+					?.release_dates.find((rd) => rd.certification)?.certification;
 				return {
 					id: slugify("movie", tmdbId),
 					title: details.title,
@@ -116,6 +119,7 @@ export default async function HomePage() {
 					mediaType: "movie" as const,
 					score: details.vote_average ? Math.round(details.vote_average * 10) : null,
 					genres: details.genres.map((g) => g.name),
+					certification: usCert || null,
 				};
 			} catch {
 				return {

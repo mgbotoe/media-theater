@@ -25,6 +25,22 @@ function pickTrailerUrl(videos: import("@/types/tmdb").TmdbVideo[]): string | nu
 	return trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null;
 }
 
+/** Extract US certification from TMDB release_dates (movies) */
+function extractMovieCertification(releaseDates?: {
+	results: { iso_3166_1: string; release_dates: { certification: string }[] }[];
+}): string | null {
+	const us = releaseDates?.results.find((r) => r.iso_3166_1 === "US");
+	const cert = us?.release_dates.find((rd) => rd.certification)?.certification;
+	return cert || null;
+}
+
+/** Extract US content rating from TMDB content_ratings (TV) */
+function extractTvCertification(contentRatings?: {
+	results: { iso_3166_1: string; rating: string }[];
+}): string | null {
+	return contentRatings?.results.find((r) => r.iso_3166_1 === "US")?.rating || null;
+}
+
 // Re-export converters for backward compatibility
 export { movieToCard, multiSearchToCard, personCreditToCard, tvToCard } from "@/lib/converters";
 
@@ -95,7 +111,7 @@ export const enrichTitle = cache(async function enrichTitle(
 				scoreAverage: mdb?.score_average ?? null,
 				cast,
 				streams: mdb?.streams || [],
-				certification: mdb?.certification || null,
+				certification: extractMovieCertification(movie.release_dates) || mdb?.certification || null,
 				status: movie.status,
 				language: movie.original_language,
 				trailer: pickTrailerUrl(videos?.results ?? []) ?? mdb?.trailer ?? null,
@@ -164,7 +180,7 @@ export const enrichTitle = cache(async function enrichTitle(
 			scoreAverage: tvMdb?.score_average ?? null,
 			cast: tvCast,
 			streams: tvMdb?.streams || [],
-			certification: tvMdb?.certification || null,
+			certification: extractTvCertification(show.content_ratings) || tvMdb?.certification || null,
 			status: show.status,
 			language: show.original_language,
 			trailer: pickTrailerUrl(tvVideos?.results ?? []) ?? tvMdb?.trailer ?? null,

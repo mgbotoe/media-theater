@@ -128,8 +128,9 @@
 | Idea | API | Effort | Notes |
 |------|-----|--------|-------|
 | Most anticipated movies/TV | Trakt `/movies/anticipated`, `/shows/anticipated` | Low | New homepage row — trending titles people are waiting for |
-| Smart sync invalidation | Trakt `/sync/last-activities` | Low | Check what changed before full sync — saves API calls on every app load |
-| Age ratings on cards | TMDB `/movie/{id}/release_dates`, `/tv/{id}/content_ratings` | Low | PG/R/TV-MA badges on poster cards — useful for family filtering |
+| ~~Smart sync invalidation~~ | ~~Trakt `/sync/last-activities`~~ | ~~Done~~ | ~~Checks Trakt for new activity before running full sync — skips if nothing changed~~ |
+| ~~Age ratings on cards~~ | ~~TMDB release_dates / content_ratings~~ | ~~Done~~ | ~~Certification badge (PG-13, R, TV-MA) on cards + title detail. TMDB append_to_response at zero extra API cost~~ |
+| ~~Trakt user stats~~ | ~~Trakt `/users/me/stats`~~ | ~~Done~~ | ~~Global Trakt stats card on stats page (movies/shows/episodes watched, minutes, ratings, collected)~~ |
 | Trakt personalized recs | Trakt `/recommendations/movies`, `/recommendations/shows` | Low | Alternative to TMDB recs — worth A/B testing quality |
 | Simkl two-way sync | Simkl API | Medium | Mirrors Trakt sync for Simkl users (see Priority 2 spec above) |
 | Score tooltips | Existing data | Low | Hover score badge to see IMDb/RT/MC breakdown inline |

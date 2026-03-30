@@ -1,7 +1,12 @@
 import { CACHE_TRAKT, TRAKT_TIMEOUT_LONG_MS, TRAKT_TIMEOUT_MS } from "@/lib/config";
 import { EMOJI_SCORES } from "@/lib/ratings";
 import { parseSlug } from "@/lib/utils";
-import type { TraktHistoryItem, TraktOAuthToken } from "@/types/trakt";
+import type {
+	TraktHistoryItem,
+	TraktLastActivities,
+	TraktOAuthToken,
+	TraktUserStats,
+} from "@/types/trakt";
 
 const TRAKT_BASE = "https://api.trakt.tv";
 const TRAKT_REDIRECT_URI =
@@ -473,4 +478,28 @@ export async function getTraktCollection(
 	if (!res.ok) throw new Error(`Trakt collection error: ${res.status}`);
 
 	return (await res.json()) as TraktCollectionItem[];
+}
+
+/** Get timestamps of last activity across Trakt sync categories. */
+export async function getTraktLastActivities(accessToken: string): Promise<TraktLastActivities> {
+	const res = await fetch(`${TRAKT_BASE}/sync/last-activities`, {
+		headers: traktHeaders(accessToken),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
+	});
+
+	if (!res.ok) throw new Error(`Trakt last-activities error: ${res.status}`);
+
+	return (await res.json()) as TraktLastActivities;
+}
+
+/** Get user's overall Trakt stats (movies/shows/episodes watched, minutes, ratings). */
+export async function getTraktUserStats(accessToken: string): Promise<TraktUserStats> {
+	const res = await fetch(`${TRAKT_BASE}/users/me/stats`, {
+		headers: traktHeaders(accessToken),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
+	});
+
+	if (!res.ok) throw new Error(`Trakt user stats error: ${res.status}`);
+
+	return (await res.json()) as TraktUserStats;
 }

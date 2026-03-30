@@ -55,6 +55,28 @@ export function TraktAutoSync() {
 
 		async function autoSync() {
 			try {
+				// Smart sync: check if Trakt has new activity since last sync
+				if (lastSyncTime > 0) {
+					try {
+						const actRes = await fetch("/api/trakt/last-activities", {
+							headers: { Authorization: `Bearer ${accessToken}` },
+						});
+						if (actRes.ok) {
+							const { activities } = (await actRes.json()) as {
+								activities: { all: string };
+							};
+							const lastTraktActivity = new Date(activities.all).getTime();
+							if (lastTraktActivity <= lastSyncTime) {
+								console.log("[TraktAutoSync] No new Trakt activity — skipping sync");
+								localStorage.setItem(LAST_SYNC_KEY, String(Date.now()));
+								return;
+							}
+						}
+					} catch {
+						// If last-activities fails, proceed with normal sync
+					}
+				}
+
 				const startAt = lastSyncTime > 0 ? new Date(lastSyncTime).toISOString() : undefined;
 
 				let page = 1;

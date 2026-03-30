@@ -106,4 +106,6 @@ export interface MediaCard {
 	ratings?: Rating[];
 	/** Full release date string (YYYY-MM-DD) for recency badges */
 	releaseDate?: string | null;
+	/** Content rating (PG-13, R, TV-MA, etc.) */
+	certification?: string | null;
 }

@@ -17,6 +17,7 @@ import { StatsRadar } from "@/components/stats/stats-radar";
 import { StatsRatingDistribution } from "@/components/stats/stats-rating-distribution";
 import { StatsScrollProgress } from "@/components/stats/stats-scroll-progress";
 import { StatsTopWatched } from "@/components/stats/stats-top-watched";
+import { StatsTraktProfile } from "@/components/stats/stats-trakt";
 import { StatsYearLinks } from "@/components/stats/stats-year-links";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useEnrichedData } from "@/lib/hooks/use-enriched-data";
@@ -262,6 +263,8 @@ export function StatsProfile() {
 				accent="var(--accent-teal)"
 				totalEntries={stats.totalEntries}
 			/>
+
+			<StatsTraktProfile />
 
 			<ActDivider color="var(--accent-red)" label="Act IV — Hidden Discoveries" />
 

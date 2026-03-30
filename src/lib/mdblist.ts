@@ -1,7 +1,6 @@
 import { CACHE_MDBLIST } from "@/lib/config";
 import type {
 	MdblistMediaInfo,
-	MdblistSearchResponse,
 	MdblistTopList,
 	MdblistUserList,
 	MdblistWatchlistItem,
@@ -55,14 +54,6 @@ export async function getMediaByTmdbId(
 /** Get media info by IMDb ID */
 export async function getMediaByImdbId(imdbId: string): Promise<MdblistMediaInfo | null> {
 	return fetchMdblist<MdblistMediaInfo>(`/imdb/any/${imdbId}`);
-}
-
-/** Search MDBList for titles */
-export async function searchTitles(
-	query: string,
-	type: "movie" | "show" | "any" = "any",
-): Promise<MdblistSearchResponse | null> {
-	return fetchMdblist<MdblistSearchResponse>(`/search/${type}`, { query });
 }
 
 /** Get all user's lists */

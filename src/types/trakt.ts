@@ -76,3 +76,33 @@ export interface TraktHistoryItem {
 		};
 	};
 }
+
+/** Trakt `/users/{id}/stats` response */
+export interface TraktUserStats {
+	movies: { plays: number; watched: number; minutes: number; collected: number; ratings: number };
+	shows: { watched: number; collected: number; ratings: number };
+	seasons: { ratings: number };
+	episodes: { plays: number; watched: number; minutes: number; collected: number; ratings: number };
+	ratings: { total: number };
+}
+
+/** Trakt `/sync/last-activities` response — timestamps of last activity per category */
+export interface TraktLastActivities {
+	all: string;
+	movies: {
+		watched_at: string;
+		collected_at: string;
+		rated_at: string;
+		watchlisted_at: string;
+	};
+	episodes: {
+		watched_at: string;
+		collected_at: string;
+		rated_at: string;
+		watchlisted_at: string;
+	};
+	shows: {
+		rated_at: string;
+		watchlisted_at: string;
+	};
+}

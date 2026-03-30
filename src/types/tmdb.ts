@@ -63,6 +63,13 @@ export interface TmdbMovieDetails {
 	production_countries: { iso_3166_1: string; name: string }[];
 	adult: boolean;
 	imdb_id: string | null;
+	/** Appended via append_to_response=release_dates */
+	release_dates?: {
+		results: {
+			iso_3166_1: string;
+			release_dates: { certification: string; type: number }[];
+		}[];
+	};
 	belongs_to_collection: {
 		id: number;
 		name: string;
@@ -94,6 +101,10 @@ export interface TmdbTvDetails {
 	origin_country: string[];
 	type: string;
 	created_by: { id: number; name: string; profile_path: string | null }[];
+	/** Appended via append_to_response=content_ratings */
+	content_ratings?: {
+		results: { iso_3166_1: string; rating: string }[];
+	};
 }
 
 /** TMDB credits response */
