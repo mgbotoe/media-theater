@@ -99,7 +99,7 @@ export function CardActionsOverlay({
 	const showSuccess = justMarked || justRated;
 
 	return (
-		<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+		<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity duration-200 [@media(hover:hover)]:group-hover:opacity-100">
 			{/* Success flash */}
 			{showSuccess && (
 				<div className="absolute inset-0 flex items-center justify-center bg-accent-teal/20">
