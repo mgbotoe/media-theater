@@ -121,15 +121,41 @@
 - **What**: Search input placeholder text cycles through suggestions ("Search for 'Inception'...", "Search for 'Breaking Bad'...").
 - **Effort**: Very low — CSS animation or interval.
 
+## Production Readiness — Full Product Gaps
+
+### Testing Infrastructure (Incremental)
+- **Phase 1**: Install Vitest + config. Test pure utility functions (rating mappers, URL builders, date helpers, enrichment logic).
+- **Phase 2**: API route integration tests. Mock external APIs (TMDB, MDBList, Trakt, Claude), test all 28 routes for success/error/validation.
+- **Phase 3**: Hook tests. Auth token refresh + lockout recovery, diary sync (push/pull/conflict), TV progress sync, RD availability.
+- **Phase 4**: Component tests. Key UI components render with loading/empty/error states.
+- **Phase 5**: E2E with Playwright. Critical user flows — homepage load, search + filters, title detail, auth flow.
+- **Effort**: Each phase is one session. No phase depends on completing all prior phases (but order is recommended).
+
+### Error Boundaries & User-Facing Error States
+- **What**: Add React error boundaries at component level (not just global `error.tsx`). Replace silent failures with actionable error messages.
+- **Gaps**: Stats page shows infinite spinner on enrichment failure. Watchlist silently falls back. Search has no "no results" message. Mood page minimal error UI.
+- **Effort**: Medium — systematic audit of all data-fetching components.
+
+### Observability & Monitoring
+- **What**: Add error tracking (Sentry or similar), structured request logging, and health monitoring for production.
+- **Why**: Currently only `console.error` — no visibility into production failures.
+- **Effort**: Medium — Sentry SDK + Next.js integration, instrument API routes.
+
+### Security Hardening
+- **CSP headers**: Add Content-Security-Policy via Next.js middleware.
+- **Rate limiting on public routes**: Currently only AI routes (10/min). Search, recommendations, sync routes unprotected.
+- **CORS configuration**: Explicit CORS middleware for API routes.
+- **Effort**: Medium.
+
+### Light Theme Completion
+- **Status**: CSS tokens exist but most components hardcode dark rgba values.
+- **Fix**: Replace hardcoded rgba with CSS variable references across all components.
+- **Effort**: Medium — systematic find/replace. (Moved from Tech Debt for visibility.)
+
 ## Technical Debt
 
 ### ~~localStorage → Turso Migration for Large Data~~ ✅ DONE
 - **Fix**: All data reads from Turso via React contexts. localStorage only holds auth token.
-
-### Light Theme Full Audit
-- **Status**: CSS tokens added (`--glass-bg`, `--card-bg`, `--nav-bg`, etc.), nav uses them. But most components still hardcode dark rgba values (`bg-[rgba(18,18,38,0.55)]`, `border-white/[0.06]`, etc.).
-- **Fix**: Replace hardcoded rgba with `var()` references or Tailwind utilities (`bg-glass-bg`, `bg-card-bg`).
-- **Effort**: Medium — systematic find/replace across all rebuilt components.
 
 ### Button Component Variant Extension
 - **What**: Settings pages use inline button styles (teal accent, ghost-danger) that duplicate across files. `Button` component needs new variants.
