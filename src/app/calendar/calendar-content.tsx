@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Loader2, LogIn, Tv } from "lucide-react";
+import { Loader2, Tv } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CalendarEpisode } from "@/app/api/trakt/calendar/route";
@@ -58,13 +58,14 @@ export function CalendarContent() {
 	const dismissedIds = useDismissedShowIds(token);
 
 	const fetchCalendar = useCallback(async () => {
-		if (!token) return;
 		setLoading(true);
 		setError(null);
 		try {
 			const cfg = RANGE_CONFIG[range];
+			const headers: Record<string, string> = {};
+			if (token) headers.Authorization = `Bearer ${token}`;
 			const res = await fetch(`/api/trakt/calendar?past=${cfg.past}&future=${cfg.future}`, {
-				headers: { Authorization: `Bearer ${token}` },
+				headers,
 			});
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			const data = await res.json();
@@ -78,18 +79,14 @@ export function CalendarContent() {
 	}, [token, range]);
 
 	useEffect(() => {
-		if (!isAuthenticated || !token) {
-			setLoading(false);
-			return;
-		}
 		if (fetchedRef.current) return;
 		fetchedRef.current = true;
 		fetchCalendar();
-	}, [isAuthenticated, token, fetchCalendar]);
+	}, [fetchCalendar]);
 
 	// Re-fetch when range changes (after initial load)
 	useEffect(() => {
-		if (!isAuthenticated || !token || !fetchedRef.current) return;
+		if (!fetchedRef.current) return;
 		fetchedRef.current = false;
 		fetchCalendar();
 	}, [range]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,27 +111,7 @@ export function CalendarContent() {
 		return [...shows.entries()].sort((a, b) => a[1].localeCompare(b[1]));
 	}, [episodes]);
 
-	// Not authenticated
-	if (!isAuthenticated) {
-		return (
-			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 pt-14 text-center">
-				<div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-teal/10">
-					<CalendarDays className="h-8 w-8 text-accent-teal" />
-				</div>
-				<h1 className="font-heading text-2xl font-bold text-text-primary">Track your shows</h1>
-				<p className="max-w-md text-sm text-text-secondary">
-					Connect your Trakt account to see upcoming episodes for shows you watch.
-				</p>
-				<Link
-					href="/settings"
-					className="mt-2 inline-flex items-center gap-2 rounded-lg bg-accent-teal px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-teal/80"
-				>
-					<LogIn className="h-4 w-4" />
-					Go to Settings
-				</Link>
-			</div>
-		);
-	}
+	const isPublicView = !isAuthenticated;
 
 	return (
 		<div className="mx-auto max-w-[1000px] px-4 pt-20 pb-24 md:px-8">

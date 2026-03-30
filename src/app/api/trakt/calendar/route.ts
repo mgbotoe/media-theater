@@ -1,7 +1,7 @@
 import { and, eq, gt } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { validateSyncRequest } from "@/lib/db/auth";
+import { validatePublicRead } from "@/lib/db/auth";
 import { db } from "@/lib/db/client";
 import { calendarEpisodes } from "@/lib/db/schema";
 import { getTraktCalendar } from "@/lib/trakt";
@@ -22,7 +22,7 @@ export interface CalendarEpisode {
 }
 
 export async function GET(request: NextRequest) {
-	const auth = await validateSyncRequest(request);
+	const auth = await validatePublicRead(request);
 	if (!auth) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
@@ -76,8 +76,8 @@ export async function GET(request: NextRequest) {
 			// cache miss — fetch fresh
 		}
 
-		// Cache miss or stale — fetch from Trakt
-		if (episodes.length === 0) {
+		// Cache miss or stale — fetch from Trakt (requires auth token)
+		if (episodes.length === 0 && auth.accessToken) {
 			const raw = await getTraktCalendar(auth.accessToken, startStr, totalDays);
 			cachedAt = now;
 
