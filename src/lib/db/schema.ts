@@ -125,6 +125,27 @@ export const traktCollection = sqliteTable(
 	(table) => [primaryKey({ columns: [table.userId, table.titleId] })],
 );
 
+export const calendarEpisodes = sqliteTable(
+	"calendar_episodes",
+	{
+		userId: integer("user_id").notNull(),
+		showTmdbId: integer("show_tmdb_id").notNull(),
+		showTitle: text("show_title").notNull(),
+		posterPath: text("poster_path"),
+		seasonNumber: integer("season_number").notNull(),
+		episodeNumber: integer("episode_number").notNull(),
+		episodeTitle: text("episode_title"),
+		airsAt: text("airs_at").notNull(),
+		runtime: integer("runtime"),
+		cachedAt: integer("cached_at").notNull(),
+	},
+	(table) => [
+		primaryKey({
+			columns: [table.userId, table.showTmdbId, table.seasonNumber, table.episodeNumber],
+		}),
+	],
+);
+
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
 	imdbId: text("imdb_id"),

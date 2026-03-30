@@ -187,6 +187,37 @@ export async function getTraktHistory(
 	return { items, totalPages };
 }
 
+// ── Calendar ──
+
+export interface TraktCalendarEpisode {
+	first_aired: string;
+	episode: {
+		season: number;
+		number: number;
+		title: string;
+		runtime: number | null;
+		ids: { trakt: number; tvdb: number | null; imdb: string | null; tmdb: number | null };
+	};
+	show: {
+		title: string;
+		year: number;
+		ids: { trakt: number; slug: string; imdb: string | null; tmdb: number | null };
+	};
+}
+
+export async function getTraktCalendar(
+	accessToken: string,
+	startDate: string,
+	days: number,
+): Promise<TraktCalendarEpisode[]> {
+	const res = await fetch(`${TRAKT_BASE}/calendars/my/shows/${startDate}/${days}`, {
+		headers: traktHeaders(accessToken),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
+	});
+	if (!res.ok) throw new Error(`Trakt calendar error: ${res.status}`);
+	return (await res.json()) as TraktCalendarEpisode[];
+}
+
 // ── Two-Way Sync: Push to Trakt ──
 
 interface TraktSyncEntry {

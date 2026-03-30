@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Bookmark, Film, Search, Sparkles } from "lucide-react";
+import { BarChart3, Bookmark, CalendarDays, Film, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,7 +10,7 @@ const NAV_ITEMS = [
 	{ href: "/", label: "Home", icon: Film },
 	{ href: "/search", label: "Search", icon: Search },
 	{ href: "/mood", label: "Mood", icon: Sparkles },
-	{ href: "/watchlist", label: "Watchlist", icon: Bookmark },
+	{ href: "/calendar", label: "Calendar", icon: CalendarDays },
 	{ href: "/stats", label: "Stats", icon: BarChart3 },
 ] as const;
 

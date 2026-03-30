@@ -13,6 +13,7 @@ const NAV_LINKS = [
 	{ href: "/search", label: "Search" },
 	{ href: "/platforms", label: "Platforms" },
 	{ href: "/watchlist", label: "Watchlist" },
+	{ href: "/calendar", label: "Calendar" },
 	{ href: "/mood", label: "Mood" },
 	{ href: "/stats", label: "Stats" },
 ] as const;
