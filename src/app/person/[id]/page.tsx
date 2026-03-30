@@ -24,9 +24,25 @@ export async function generateMetadata({ params }: PersonPageProps): Promise<Met
 
 	try {
 		const person = await getPersonDetails(personId);
+		const description = person.biography?.slice(0, 160) || `Filmography for ${person.name}`;
+		const ogImage = person.profile_path
+			? `https://image.tmdb.org/t/p/w780${person.profile_path}`
+			: undefined;
+
 		return {
 			title: person.name,
-			description: person.biography?.slice(0, 160) || `Filmography for ${person.name}`,
+			description,
+			openGraph: {
+				title: person.name,
+				description,
+				...(ogImage ? { images: [{ url: ogImage, width: 780, height: 1170 }] } : {}),
+			},
+			twitter: {
+				card: "summary_large_image",
+				title: person.name,
+				description,
+				...(ogImage ? { images: [ogImage] } : {}),
+			},
 		};
 	} catch {
 		return { title: "Not Found" };

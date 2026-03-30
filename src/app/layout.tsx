@@ -26,6 +26,8 @@ const spaceGrotesk = Space_Grotesk({
 	display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://media-theater.vercel.app";
+
 export const metadata: Metadata = {
 	title: {
 		default: "CineVault",
@@ -33,6 +35,20 @@ export const metadata: Metadata = {
 	},
 	description: "Your personal AI-powered media theater",
 	manifest: "/manifest.json",
+	metadataBase: new URL(SITE_URL),
+	openGraph: {
+		type: "website",
+		siteName: "CineVault",
+		title: "CineVault",
+		description: "Your personal AI-powered media theater",
+		images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "CineVault" }],
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: "CineVault",
+		description: "Your personal AI-powered media theater",
+		images: ["/og-image.png"],
+	},
 };
 
 export const viewport: Viewport = {

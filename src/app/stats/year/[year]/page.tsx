@@ -7,9 +7,14 @@ interface YearPageProps {
 
 export async function generateMetadata({ params }: YearPageProps): Promise<Metadata> {
 	const { year } = await params;
+	const title = `${year} Year in Review`;
+	const description = `Your ${year} watching story — see what you watched, your top genres, and your viewing personality.`;
+
 	return {
-		title: `${year} Year in Review`,
-		description: `Your ${year} watching story`,
+		title,
+		description,
+		openGraph: { title, description },
+		twitter: { card: "summary_large_image", title, description },
 	};
 }
 

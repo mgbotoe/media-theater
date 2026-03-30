@@ -39,9 +39,27 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
 	const title = await enrichTitle(parsed.type, parsed.tmdbId);
 	if (!title) return { title: "Not Found" };
 
+	const description = (title.overview ?? "").slice(0, 160);
+	const ogImage = title.backdropPath
+		? `https://image.tmdb.org/t/p/w1280${title.backdropPath}`
+		: title.posterPath
+			? `https://image.tmdb.org/t/p/w780${title.posterPath}`
+			: undefined;
+
 	return {
 		title: title.title,
-		description: (title.overview ?? "").slice(0, 160),
+		description,
+		openGraph: {
+			title: title.title,
+			description,
+			...(ogImage ? { images: [{ url: ogImage, width: 1280, height: 720 }] } : {}),
+		},
+		twitter: {
+			card: "summary_large_image",
+			title: title.title,
+			description,
+			...(ogImage ? { images: [ogImage] } : {}),
+		},
 	};
 }
 
