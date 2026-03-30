@@ -32,15 +32,12 @@
 - **Effort**: High — page was deleted, needs full rebuild. Best as a standalone session.
 - **Requires**: Active Trakt connection.
 
-### Two-Way Trakt Sync (History + Ratings)
-- **API**: Trakt `POST /sync/history`, `POST /sync/ratings`, `GET /users/me/ratings/{type}`
-- **What**: Full bidirectional sync — diary entries push to Trakt, Trakt ratings pull into CineVault.
-- **History push**: Server-side in `/api/sync/diary` POST route. After Turso write, fire-and-forget push to Trakt `/sync/history` for entries with `source='cinevault'`. Retry unsynced entries via `TraktAutoSync` 15-min cycle.
-- **Rating push**: Map emoji → 1-10 (🤩=10, 😍=8, 😊=7, 😐=5, 😴=3, 😤=2). Push via `/sync/ratings`.
-- **Rating pull**: During auto-sync, pull `GET /users/me/ratings/movies` + `/shows`. Map 1-10 back to emoji (9-10→🤩, 8→😍, 6-7→😊, 5→😐, 3-4→😴, 1-2→😤). Only fill empty ratings — CineVault rating wins if already set.
-- **Schema**: Add `source` column (`'cinevault'`|`'trakt'`) + `traktSyncedAt` (nullable) to `diary_entries`. Entries imported from Trakt tagged `source='trakt'` → never pushed back.
-- **No removal sync**: Deleting from CineVault does NOT delete from Trakt (too destructive). Can add later as explicit opt-in.
-- **Effort**: Medium.
+### Two-Way Trakt Sync (Ratings Push)
+- **Status**: History push ✅ and rating pull ✅ are done. Rating PUSH to Trakt is the remaining piece.
+- **What**: Push CineVault emoji ratings to Trakt as 1-10 scores via `POST /sync/ratings`.
+- **Mapping**: 🤩=10, 😍=8, 😊=7, 😐=5, 😴=3, 😤=2.
+- **Trigger**: Fire-and-forget in diary POST route (same pattern as history push). Retry via `/api/sync/trakt-push`.
+- **Effort**: Low-Medium — infrastructure exists, just need to wire push logic.
 
 ### Two-Way Simkl Sync
 - **API**: Simkl `POST /sync/history`, `POST /sync/ratings`, `GET /sync/all-items/{type}`
@@ -65,11 +62,6 @@
 - **Where**: Homepage, as a themed row that changes monthly.
 - **Effort**: Low-Medium — curated TMDB discover queries per month/season.
 
-### Weather-Aware Recommendations
-- **What**: "It's rainy and 45°F — here's some cozy watches." Browser geolocation + weather API → feeds into homepage + watchlist AI prompts.
-- **Effort**: Medium — new API integration (OpenWeatherMap), geolocation permission UX, privacy considerations.
-- **Feeds into**: Watchlist AI sections + homepage mood suggestions.
-
 ### Functional Watchlist Button (Hero + Featured Pick)
 - **What**: Hero and featured pick "Watchlist" buttons currently just link to title page. Should add to MDBList watchlist via API.
 - **API**: MDBList list management endpoints.
@@ -77,13 +69,14 @@
 
 ## Priority 3 — Nice to Have
 
-### TMDB Videos as Primary Trailer Source
-- **API**: TMDB `/movie/{id}/videos` + `/tv/{id}/videos`
-- **What**: Replace MDBList as trailer source. TMDB has multiple videos per title.
-- **Effort**: Low.
-
 ### ~~Rewatch Count from Diary~~ ✅ DONE
 - **Implemented**: "Watched 3x" badge on diary form when multiple watches exist.
+
+### ~~TMDB Videos as Primary Trailer Source~~ ✅ DONE
+- **Implemented**: `pickTrailerUrl()` in enrich.ts prioritizes TMDB official trailers → teasers → any video. MDBList trailer is fallback only.
+
+### ~~Search Animated Placeholder~~ ✅ DONE
+- **Implemented**: 8-title rotation every 3 seconds in search-client.tsx.
 
 ### Stats Calendar Heatmap
 - **What**: GitHub-contribution style daily activity grid on YIR page, replacing or supplementing monthly bar chart.
@@ -109,27 +102,23 @@
 - **What**: Small genre pill bar on homepage that auto-scrolls to the matching genre section.
 - **Effort**: Low — anchor links + scroll behavior.
 
-### "New This Week" Row
-- **What**: Titles released in the last 7 days specifically (not just "now playing").
-- **Effort**: Low — TMDB discover with date range filter.
-
 ### Score Tooltips
 - **What**: Hover a score badge to see IMDb/RT/Metacritic breakdown inline.
 - **Effort**: Low — tooltip component + existing rating data.
-
-### Search Animated Placeholder
-- **What**: Search input placeholder text cycles through suggestions ("Search for 'Inception'...", "Search for 'Breaking Bad'...").
-- **Effort**: Very low — CSS animation or interval.
 
 ## Production Readiness — Full Product Gaps
 
 ### ~~Testing Infrastructure (Incremental)~~ ✅ DONE
 - **Implemented**: 196 unit/integration tests (Vitest) + 22 E2E tests (Playwright). Covers utilities, API routes (search, recommendations, AI, auth, poster, community-picks), hook logic (diary, TV progress, auth snapshot, db/auth validation + lockout recovery), 5 UI components (RatingPills, RdToggle, SectionHeader, StreamingBadges, PosterFallback), and E2E flows (homepage, search, navigation, responsive design).
 
+### ~~Light Theme~~ ✅ DONE
+- **Implemented**: Full "Matinee" light theme with CSS variables in globals.css. Theme toggle via next-themes. All components use `var(--*)` tokens — no hardcoded dark values.
+
 ### Error Boundaries & User-Facing Error States
-- **What**: Add React error boundaries at component level (not just global `error.tsx`). Replace silent failures with actionable error messages.
-- **Gaps**: Stats page shows infinite spinner on enrichment failure. Watchlist silently falls back. Search has no "no results" message. Mood page minimal error UI.
-- **Effort**: Medium — systematic audit of all data-fetching components.
+- **What**: Add error states for remaining data-fetching components.
+- **Already done**: Search "no results" message ✅, Watchlist "Couldn't load lists" with API key guidance ✅, global `error.tsx` ✅, title detail `error.tsx` ✅.
+- **Remaining gaps**: Stats page infinite spinner on enrichment failure. Mood page limited error UI for recommendation failures.
+- **Effort**: Low — only 2 pages need work.
 
 ### Observability & Monitoring
 - **What**: Add error tracking (Sentry or similar), structured request logging, and health monitoring for production.
@@ -142,31 +131,27 @@
 - **CORS configuration**: Explicit CORS middleware for API routes.
 - **Effort**: Medium.
 
-### Light Theme Completion
-- **Status**: CSS tokens exist but most components hardcode dark rgba values.
-- **Fix**: Replace hardcoded rgba with CSS variable references across all components.
-- **Effort**: Medium — systematic find/replace. (Moved from Tech Debt for visibility.)
-
 ## Technical Debt
 
 ### ~~localStorage → Turso Migration for Large Data~~ ✅ DONE
 - **Fix**: All data reads from Turso via React contexts. localStorage only holds auth token.
 
-### Button Component Variant Extension
-- **What**: Settings pages use inline button styles (teal accent, ghost-danger) that duplicate across files. `Button` component needs new variants.
-- **Effort**: Low.
+### ~~Button Component Variant Extension~~ ✅ DONE
+- **Implemented**: 7 variants (primary, secondary, ghost, teal, purple, ghost-danger, outline) + 3 sizes. Used throughout settings and all pages.
 
-### Old PosterCard/PosterRow Cleanup
-- **What**: `PosterCard`, `PosterRow`, `FilteredPosterRow` still exist but are no longer used by rebuilt pages. Only referenced by legacy code paths.
-- **Fix**: Audit usage, delete if truly unused, or mark as deprecated.
-- **Effort**: Low.
+### ~~Old PosterCard/PosterRow Cleanup~~ ✅ DONE
+- **Fix**: Components no longer exist in codebase. All poster rendering uses GridCard, SpotlightCard, HomeCardRow.
 
 ### ~~AI Year Review Caching~~ ✅ DONE
 - **Implemented**: Cached in Turso `aiCache` table with 24h TTL and content hash invalidation. AI summary also cached (7-day TTL).
 
-### Diary Sync Flooding ✅ DONE
+### ~~Diary Sync Flooding~~ ✅ DONE
 - **Problem**: 6+ independent `useDiary()` instances each triggered `/api/sync/diary` on homepage load.
 - **Fix**: DiaryProvider context wraps the app — single shared instance.
+
+## Cleanup
+
+- **Dead export in `mdblist.ts`**: `searchTitles()` is exported but never called. `getMediaByImdbId()` is used by `/api/tmdb/resolve-ids` as IMDB fallback.
 
 ## Known Limitations — Fixed
 
@@ -197,48 +182,4 @@
 | Age ratings on cards | TMDB `/movie/{id}/release_dates`, `/tv/{id}/content_ratings` | PG/R/TV-MA badges |
 | Keywords for AI recs | TMDB `/movie/{id}/keywords` | Refine mood-based recommendations |
 | RD transcoded streaming | Real-Debrid `/streaming/transcode/{id}` | HLS/DASH streams for in-app playback |
-
-## Cleanup
-
-- **Dead exports in `mdblist.ts`**: `getMediaByImdbId()` and `searchTitles()` are exported but never called. Either wire them into a feature or remove them.
-
-## Completed (This Session)
-
-- [x] Trakt full history sync (every watch event, not just unique titles)
-- [x] 2-hour scrobble dedup window
-- [x] Delta sync + chunked push for 11k+ entries
-- [x] Batched DB inserts (100 concurrent)
-- [x] Sync status UI with local/cloud verification
-- [x] Universal RatingPills component (IMDb/RT/MC with brand colors + icons)
-- [x] Homepage hero: multi-source ratings, runtime, RD badge
-- [x] Title page: director/creator, budget/revenue, collection info, TV status, season/episode counts
-- [x] Title page: all seasons in episode tracker (removed 3-season limit)
-- [x] Title page: RD in Where to Watch section
-- [x] Title page: trailer moved to modal
-- [x] Title page: removed ScoreRing, unified rating pills
-- [x] Title page: empty state for Where to Watch
-- [x] Person page: character names, crew credits, IMDb link
-- [x] Person page: career stats, age, aliases
-- [x] Person page: filterable filmography (type/credit/sort)
-- [x] Person page: "You've watched X of Y" with per-card checkmarks
-- [x] Person page: fixed info column alignment
-- [x] Homepage: spotlight grid 7 tiles (1 big + 6 small)
-- [x] Homepage: mood pills centered + wrapping
-- [x] Homepage: shimmer skeleton loading on poster cards
-- [x] Homepage: recently watched deduplication + poster fetch
-- [x] Homepage: recommendations seeded from recent watches (30 days)
-- [x] Homepage: merged TMDB recommendations + similar
-- [x] Watchlist: MDBList multi-source ratings on cards
-- [x] Diary form: "Watch Again" button for rewatches
-- [x] Cinematic UI overhaul: homepage, title detail, search, mood, watchlist, person, settings
-- [x] RD availability fix (loosened Torrentio check, badge guard, cache bust)
-- [x] Design system: glow tokens, shimmer skeletons, glass utilities, fixed nav
-- [x] AI-curated watchlist (time/season-aware, cached, reorganize button)
-- [x] Mobile responsive (hero, cards, 3D tilt disabled on touch)
-- [x] Scroll entrance animations (AnimateIn component)
-- [x] Watched filtering on ALL homepage rows + hero + recommendations (movies hidden if watched, TV hidden only if fully completed via Trakt progress)
-- [x] DiaryProvider context (single shared instance, fixed sync flooding)
-- [x] Stats enrichment: removed 50/500 caps, backdrop paths, stable deps
-- [x] RD privacy: removed username from settings, shows days remaining
-- [x] Community picks: movie/TV interleave, diverse sampling
-- [x] Route cleanup: deleted /history, /calendar
+| Weather-aware recommendations | OpenWeatherMap + geolocation | "It's rainy — cozy watches." Fun but gimmicky, privacy concerns |
