@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { AnimateIn } from "@/components/ui/animate-in";
+import { useInView } from "@/lib/hooks/use-in-view";
 
 interface YirTimelineProps {
 	monthCounts: number[];
@@ -12,30 +13,10 @@ interface YirTimelineProps {
 }
 
 export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirTimelineProps) {
-	const max = Math.max(...monthCounts, 1);
+	const max = useMemo(() => Math.max(...monthCounts, 1), [monthCounts]);
 	const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
 	const chartRef = useRef<HTMLDivElement>(null);
-	const [visible, setVisible] = useState(false);
-
-	useEffect(() => {
-		const el = chartRef.current;
-		if (!el) return;
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setVisible(true);
-			return;
-		}
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (entry.isIntersecting) {
-					setVisible(true);
-					observer.unobserve(el);
-				}
-			},
-			{ threshold: 0.2 },
-		);
-		observer.observe(el);
-		return () => observer.disconnect();
-	}, []);
+	const visible = useInView(chartRef, { threshold: 0.2 });
 
 	return (
 		<AnimateIn>
@@ -61,7 +42,7 @@ export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirT
 					</p>
 				)}
 
-				<div ref={chartRef} className="mt-4 flex gap-1.5 md:gap-2" style={{ height: 220 }}>
+				<div ref={chartRef} className="mt-4 flex h-[220px] gap-1.5 md:gap-2">
 					{monthCounts.map((count, i) => {
 						const barHeight = Math.max((count / max) * 100, 4);
 						const intensity = count > 0 ? 0.2 + (count / max) * 0.8 : 0.06;

@@ -26,7 +26,11 @@ interface StatsDecadesProps {
 	totalEntries?: number;
 }
 
-export function StatsDecades({ decades, accent, totalEntries }: StatsDecadesProps) {
+export function StatsDecades({
+	decades,
+	accent = "var(--accent-purple)",
+	totalEntries,
+}: StatsDecadesProps) {
 	const [hovered, setHovered] = useState<number | null>(null);
 
 	if (decades.length === 0) return null;
@@ -45,7 +49,7 @@ export function StatsDecades({ decades, accent, totalEntries }: StatsDecadesProp
 					</h2>
 					{hovered !== null && (
 						<p className="text-sm text-text-secondary">
-							<span className="font-bold" style={{ color: accent || "var(--accent-purple)" }}>
+							<span className="font-bold" style={{ color: accent }}>
 								{Math.round((decades[hovered].count / total) * 100)}%
 							</span>
 							{" · "}
@@ -68,17 +72,12 @@ export function StatsDecades({ decades, accent, totalEntries }: StatsDecadesProp
 							>
 								<span
 									className="w-16 text-right font-heading text-sm font-bold transition-colors duration-200"
-									style={{ color: isHovered ? accent || "var(--accent-purple)" : undefined }}
+									style={{ color: isHovered ? accent : undefined }}
 								>
 									{decade}
 								</span>
 								<div className="h-7 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
-									<AnimatedBar
-										width={width}
-										color={accent || "var(--accent-purple)"}
-										delay={i * 0.06}
-										brighten={isHovered}
-									>
+									<AnimatedBar width={width} color={accent} delay={i * 0.06} brighten={isHovered}>
 										{count}
 									</AnimatedBar>
 								</div>

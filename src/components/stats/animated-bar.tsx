@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { useInView } from "@/lib/hooks/use-in-view";
 
 interface AnimatedBarProps {
 	/** Target width as percentage (0-100) */
@@ -30,30 +31,7 @@ export function AnimatedBar({
 	brighten,
 }: AnimatedBarProps) {
 	const ref = useRef<HTMLDivElement>(null);
-	const [visible, setVisible] = useState(false);
-
-	useEffect(() => {
-		const el = ref.current;
-		if (!el) return;
-
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setVisible(true);
-			return;
-		}
-
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (entry.isIntersecting) {
-					setVisible(true);
-					observer.unobserve(el);
-				}
-			},
-			{ threshold: 0.2 },
-		);
-
-		observer.observe(el);
-		return () => observer.disconnect();
-	}, []);
+	const visible = useInView(ref, { threshold: 0.2 });
 
 	return (
 		<div

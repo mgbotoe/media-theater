@@ -1,10 +1,11 @@
 "use client";
 
 import { Film, Tv } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { AnimateIn } from "@/components/ui/animate-in";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
+import { useInView } from "@/lib/hooks/use-in-view";
 import { SectionLabel } from "./shared";
 
 interface StatsMediaSplitProps {
@@ -23,27 +24,7 @@ export function StatsMediaSplit({
 	accent,
 }: StatsMediaSplitProps) {
 	const barRef = useRef<HTMLDivElement>(null);
-	const [visible, setVisible] = useState(false);
-
-	useEffect(() => {
-		const el = barRef.current;
-		if (!el) return;
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setVisible(true);
-			return;
-		}
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (entry.isIntersecting) {
-					setVisible(true);
-					observer.unobserve(el);
-				}
-			},
-			{ threshold: 0.3 },
-		);
-		observer.observe(el);
-		return () => observer.disconnect();
-	}, []);
+	const visible = useInView(barRef, { threshold: 0.3 });
 
 	const totalHours = movieHours + tvHours;
 	if (totalHours === 0) return null;
@@ -64,7 +45,7 @@ export function StatsMediaSplit({
 				</h2>
 
 				{/* Animated split bar */}
-				<div ref={barRef} className="mt-8 overflow-hidden rounded-full" style={{ height: 24 }}>
+				<div ref={barRef} className="mt-8 h-6 overflow-hidden rounded-full">
 					<div className="flex h-full">
 						<div
 							className="flex items-center justify-center text-[10px] font-bold text-white"

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { AnimatedCounter } from "@/components/ui/animated-counter";
+import { tmdbBackdropUrl } from "@/lib/constants";
 
 interface YirHeroProps {
 	year: number;
@@ -33,7 +34,7 @@ export function YirHero({
 			/>
 			{backdropPath && (
 				<Image
-					src={`https://image.tmdb.org/t/p/original${backdropPath}`}
+					src={tmdbBackdropUrl(backdropPath, "original")!}
 					alt=""
 					fill
 					sizes="100vw"

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { useInView } from "@/lib/hooks/use-in-view";
 import { SectionLabel } from "./shared";
 
 export interface TasteProfile {
@@ -76,32 +77,15 @@ function buildGridPolygon(fraction: number): string {
 
 export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRadarProps) {
 	const ref = useRef<HTMLDivElement>(null);
-	const [visible, setVisible] = useState(false);
-	const personality = getPersonality(profile);
-	const values = AXES.map((a) => profile[a.key]);
-	const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
-
-	useEffect(() => {
-		const el = ref.current;
-		if (!el) return;
-
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			setVisible(true);
-			return;
-		}
-
-		const observer = new IntersectionObserver(
-			([entry]) => {
-				if (entry.isIntersecting) {
-					setVisible(true);
-					observer.unobserve(el);
-				}
-			},
-			{ threshold: 0.3 },
-		);
-		observer.observe(el);
-		return () => observer.disconnect();
-	}, []);
+	const visible = useInView(ref, { threshold: 0.3 });
+	const { personality, values, avg } = useMemo(() => {
+		const vals = AXES.map((a) => profile[a.key]);
+		return {
+			personality: getPersonality(profile),
+			values: vals,
+			avg: Math.round(vals.reduce((a, b) => a + b, 0) / vals.length),
+		};
+	}, [profile]);
 
 	return (
 		<AnimateIn>

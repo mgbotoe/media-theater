@@ -197,52 +197,65 @@ export function computeTasteProfile(
 		return { explorer: 0, critic: 0, deepCut: 0, marathon: 0, timeTraveler: 0 };
 	}
 
-	// Explorer: genre diversity (unique genres / max possible variety)
+	// Explorer: genre diversity from enriched data
 	const allGenres = new Set<string>();
+	let obscureCount = 0;
+	let imdbRatedCount = 0;
 	for (const e of enrichedData) {
 		for (const g of e.genres) allGenres.add(g);
-	}
-	const explorer = Math.min(100, Math.round((allGenres.size / 15) * 100));
-
-	// Critic: inverted average rating (harsh rater = high critic score)
-	const ratedEntries = entries.filter((e) => e.rating && EMOJI_SCORES[e.rating] !== undefined);
-	let critic = 50;
-	if (ratedEntries.length > 0) {
-		const avgScore =
-			ratedEntries.reduce((sum, e) => sum + (EMOJI_SCORES[e.rating] ?? 5), 0) / ratedEntries.length;
-		// avgScore 2-10 → critic 100-0 (lower avg = higher critic)
-		critic = Math.round(Math.max(0, Math.min(100, ((10 - avgScore) / 8) * 100)));
-	}
-
-	// Deep Cut: % of titles with low IMDb (< 6.5) or low vote count
-	let obscureCount = 0;
-	let ratedCount = 0;
-	for (const e of enrichedData) {
 		const imdb = e.mdblistRatings?.imdb;
 		if (imdb !== undefined && imdb !== null) {
-			ratedCount++;
+			imdbRatedCount++;
 			if (imdb < 6.5) obscureCount++;
 		}
 	}
-	const deepCut = ratedCount > 0 ? Math.round((obscureCount / ratedCount) * 100) : 0;
+	const explorer = Math.min(100, Math.round((allGenres.size / 15) * 100));
+	const deepCut = imdbRatedCount > 0 ? Math.round((obscureCount / imdbRatedCount) * 100) : 0;
 
-	// Marathon: TV ratio weighted by entry count
-	const tvEntries = entries.filter((e) => e.mediaType === "tv").length;
-	const marathon = Math.round((tvEntries / entries.length) * 100);
-
-	// Time Traveler: % of titles from pre-2010
-	const seenTitles = new Set<string>();
+	// Single pass over entries for critic, marathon, timeTraveler
+	let ratingSum = 0;
+	let ratingCount = 0;
+	let tvCount = 0;
 	let preModernCount = 0;
 	let totalWithYear = 0;
+	const seenTitles = new Set<string>();
+
 	for (const e of entries) {
-		if (seenTitles.has(e.titleId) || !e.year) continue;
-		seenTitles.add(e.titleId);
-		totalWithYear++;
-		if (e.year < 2010) preModernCount++;
+		// Critic
+		if (e.rating && EMOJI_SCORES[e.rating] !== undefined) {
+			ratingSum += EMOJI_SCORES[e.rating] ?? 5;
+			ratingCount++;
+		}
+		// Marathon
+		if (e.mediaType === "tv") tvCount++;
+		// Time Traveler (unique titles only)
+		if (!seenTitles.has(e.titleId) && e.year) {
+			seenTitles.add(e.titleId);
+			totalWithYear++;
+			if (e.year < 2010) preModernCount++;
+		}
 	}
+
+	let critic = 50;
+	if (ratingCount > 0) {
+		const avgScore = ratingSum / ratingCount;
+		critic = Math.round(Math.max(0, Math.min(100, ((10 - avgScore) / 8) * 100)));
+	}
+	const marathon = Math.round((tvCount / entries.length) * 100);
 	const timeTraveler = totalWithYear > 0 ? Math.round((preModernCount / totalWithYear) * 100) : 0;
 
 	return { explorer, critic, deepCut, marathon, timeTraveler };
+}
+
+/** Build a map of YYYY-MM-DD → watch count */
+export function computeDayCounts(entries: { watchedAt: string }[]): Map<string, number> {
+	const counts = new Map<string, number>();
+	for (const e of entries) {
+		if (!e.watchedAt) continue;
+		const day = e.watchedAt.slice(0, 10);
+		counts.set(day, (counts.get(day) || 0) + 1);
+	}
+	return counts;
 }
 
 /** Group diary entries by time dimensions */

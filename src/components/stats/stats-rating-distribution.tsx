@@ -26,7 +26,10 @@ interface StatsRatingDistributionProps {
 	accent?: string;
 }
 
-export function StatsRatingDistribution({ distribution, accent }: StatsRatingDistributionProps) {
+export function StatsRatingDistribution({
+	distribution,
+	accent = "var(--accent-purple)",
+}: StatsRatingDistributionProps) {
 	const [hovered, setHovered] = useState<number | null>(null);
 	const max = Math.max(...distribution.map((r) => r.count), 1);
 	const total = distribution.reduce((sum, r) => sum + r.count, 0);
@@ -44,7 +47,7 @@ export function StatsRatingDistribution({ distribution, accent }: StatsRatingDis
 					</h2>
 					{hovered !== null && distribution[hovered].count > 0 && (
 						<p className="text-sm text-text-secondary">
-							<span className="font-bold" style={{ color: accent || "var(--accent-purple)" }}>
+							<span className="font-bold" style={{ color: accent }}>
 								{Math.round((distribution[hovered].count / total) * 100)}%
 							</span>
 							{" · "}
@@ -69,7 +72,7 @@ export function StatsRatingDistribution({ distribution, accent }: StatsRatingDis
 								<span className="w-8 text-center text-xl">{emoji}</span>
 								<span
 									className="w-24 text-right text-sm transition-colors duration-200"
-									style={{ color: isHovered ? accent || "var(--accent-purple)" : undefined }}
+									style={{ color: isHovered ? accent : undefined }}
 								>
 									{label}
 								</span>
@@ -77,7 +80,7 @@ export function StatsRatingDistribution({ distribution, accent }: StatsRatingDis
 									{count > 0 && (
 										<AnimatedBar
 											width={width}
-											color={accent || "var(--accent-purple)"}
+											color={accent}
 											delay={i * 0.08}
 											heightClass="h-8"
 											brighten={isHovered}

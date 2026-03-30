@@ -2,23 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { computeDayCounts } from "@/lib/stats-utils";
 import { SectionLabel } from "./shared";
 
 interface StatsHeatmapProps {
-	/** Diary entries with watchedAt dates */
 	entries: { watchedAt: string }[];
 	accent?: string;
-}
-
-/** Build a map of YYYY-MM-DD → watch count */
-function buildDayCounts(entries: { watchedAt: string }[]): Map<string, number> {
-	const counts = new Map<string, number>();
-	for (const e of entries) {
-		if (!e.watchedAt) continue;
-		const day = e.watchedAt.slice(0, 10); // YYYY-MM-DD
-		counts.set(day, (counts.get(day) || 0) + 1);
-	}
-	return counts;
 }
 
 /** Get intensity level (0-3) from count */
@@ -28,6 +17,16 @@ function getIntensity(count: number): number {
 	if (count <= 3) return 2;
 	return 3;
 }
+
+/** Map intensity level (0-3) to a CSS background color */
+function intensityColor(level: number, accent: string): string {
+	if (level === 0) return "rgba(255,255,255,0.04)";
+	if (level === 1) return `color-mix(in srgb, ${accent} 25%, transparent)`;
+	if (level === 2) return `color-mix(in srgb, ${accent} 55%, transparent)`;
+	return accent;
+}
+
+type DayCell = { date: string; count: number } | null;
 
 const MONTH_LABELS = [
 	"Jan",
@@ -50,17 +49,16 @@ export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: Stats
 	const { weeks, monthPositions, totalDays } = useMemo(() => {
 		if (entries.length === 0) return { weeks: [], monthPositions: [], totalDays: 0 };
 
-		// Build 52 weeks ending today
 		const today = new Date();
 		const startDate = new Date(today);
-		startDate.setDate(startDate.getDate() - 364); // 52 weeks back
-		// Align to Sunday
+		startDate.setDate(startDate.getDate() - 364);
 		startDate.setDate(startDate.getDate() - startDate.getDay());
 
-		const dayCounts = buildDayCounts(entries);
-		const result: { date: string; count: number; dayOfWeek: number }[][] = [];
+		const dayCounts = computeDayCounts(entries);
+		const result: DayCell[][] = [];
 		const months: { label: string; weekIdx: number }[] = [];
-		let currentWeek: { date: string; count: number; dayOfWeek: number }[] = [];
+		// Pre-indexed by dayOfWeek (0=Sun..6=Sat)
+		let currentWeek: DayCell[] = Array(7).fill(null) as DayCell[];
 		let lastMonth = -1;
 
 		const cursor = new Date(startDate);
@@ -69,35 +67,35 @@ export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: Stats
 		while (cursor <= today) {
 			const dateStr = cursor.toISOString().slice(0, 10);
 			const month = cursor.getMonth();
+			const dow = cursor.getDay();
 
 			if (month !== lastMonth) {
 				months.push({ label: MONTH_LABELS[month], weekIdx });
 				lastMonth = month;
 			}
 
-			currentWeek.push({
+			currentWeek[dow] = {
 				date: dateStr,
 				count: dayCounts.get(dateStr) || 0,
-				dayOfWeek: cursor.getDay(),
-			});
+			};
 
-			if (cursor.getDay() === 6 || cursor.getTime() === today.getTime()) {
+			if (dow === 6 || cursor.getTime() === today.getTime()) {
 				result.push(currentWeek);
-				currentWeek = [];
+				currentWeek = Array(7).fill(null) as DayCell[];
 				weekIdx++;
 			}
 
 			cursor.setDate(cursor.getDate() + 1);
 		}
 
-		if (currentWeek.length > 0) {
+		if (currentWeek.some(Boolean)) {
 			result.push(currentWeek);
 		}
 
 		return {
 			weeks: result,
 			monthPositions: months,
-			totalDays: [...dayCounts.values()].filter((c) => c > 0).length,
+			totalDays: dayCounts.size,
 		};
 	}, [entries]);
 
@@ -127,10 +125,9 @@ export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: Stats
 					)}
 				</div>
 
-				{/* Month labels */}
 				<div className="mt-6 overflow-x-auto">
 					<div className="min-w-[700px]">
-						<div className="mb-1 flex" style={{ paddingLeft: 0 }}>
+						<div className="mb-1 flex">
 							{monthPositions.map((m, i) => {
 								const nextPos = monthPositions[i + 1]?.weekIdx ?? weeks.length;
 								const span = nextPos - m.weekIdx;
@@ -146,12 +143,10 @@ export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: Stats
 							})}
 						</div>
 
-						{/* Heatmap grid */}
 						<div className="flex gap-[3px]">
 							{weeks.map((week, wi) => (
 								<div key={wi} className="flex flex-1 flex-col gap-[3px]">
-									{Array.from({ length: 7 }, (_, dayIdx) => {
-										const day = week.find((d) => d.dayOfWeek === dayIdx);
+									{week.map((day, dayIdx) => {
 										if (!day) {
 											return <div key={dayIdx} className="aspect-square rounded-sm" />;
 										}
@@ -162,14 +157,7 @@ export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: Stats
 												key={dayIdx}
 												className="aspect-square cursor-default rounded-sm transition-all duration-150"
 												style={{
-													backgroundColor:
-														intensity === 0
-															? "rgba(255,255,255,0.04)"
-															: intensity === 1
-																? `color-mix(in srgb, ${accent} 25%, transparent)`
-																: intensity === 2
-																	? `color-mix(in srgb, ${accent} 55%, transparent)`
-																	: accent,
+													backgroundColor: intensityColor(intensity, accent),
 													transform: hoveredDay?.date === day.date ? "scale(1.4)" : undefined,
 													zIndex: hoveredDay?.date === day.date ? 10 : undefined,
 												}}
@@ -182,23 +170,13 @@ export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: Stats
 							))}
 						</div>
 
-						{/* Legend */}
 						<div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] text-text-muted">
 							<span>Less</span>
 							{[0, 1, 2, 3].map((level) => (
 								<div
 									key={level}
 									className="h-3 w-3 rounded-sm"
-									style={{
-										backgroundColor:
-											level === 0
-												? "rgba(255,255,255,0.04)"
-												: level === 1
-													? `color-mix(in srgb, ${accent} 25%, transparent)`
-													: level === 2
-														? `color-mix(in srgb, ${accent} 55%, transparent)`
-														: accent,
-									}}
+									style={{ backgroundColor: intensityColor(level, accent) }}
 								/>
 							))}
 							<span>More</span>
