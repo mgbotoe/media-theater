@@ -50,7 +50,7 @@
 - **Data**: Trakt progress API + TMDB show metadata (title, backdrop, poster, runtime, status).
 
 ### ~~Homepage Seasonal Picks Row~~ ✅ DONE
-- **Implemented**: Monthly rotating themed row via `seasonal-picks.ts` config. 12 monthly themes (horror in October, holiday in December, etc.) using TMDB discover queries with genre + rating filters.
+- **Implemented**: Seasonal themed row via `seasonal-picks.ts` config. 7 months with genuine seasonal ties (awards season, Valentine's, summer blockbusters, Halloween, holidays). Row hidden for months without a connection.
 
 ## Priority 3 — Nice to Have
 
@@ -72,10 +72,6 @@
 ### ~~Stats Taste Profile Radar~~ ✅ DONE
 - **Implemented**: SVG pentagon chart with 5 axes — Explorer (genre diversity), Critic (rating harshness), Deep Cut (obscure taste), Marathon (TV commitment), Time Traveler (pre-2010 preference). Animated on scroll with personality one-liner. Placed in Act 2.
 
-### MDBList Aggregate Scores on Homepage Cards
-- **What**: Replace TMDB vote_average with MDBList multi-source aggregate scores on homepage cards.
-- **Effort**: Medium — requires per-title enrichment API calls at page load. Currently only title detail page has MDBList data.
-
 
 ## Production Readiness — Full Product Gaps
 
@@ -88,16 +84,11 @@
 ### ~~Error Boundaries & User-Facing Error States~~ ✅ DONE
 - **Implemented**: All pages covered — global `error.tsx`, title detail, stats, and mood error boundaries. Search "no results" and watchlist error states.
 
-### Observability & Monitoring
-- **What**: Add error tracking (Sentry or similar), structured request logging, and health monitoring for production.
-- **Why**: Currently only `console.error` — no visibility into production failures.
-- **Effort**: Medium — Sentry SDK + Next.js integration, instrument API routes.
+### ~~Observability & Monitoring~~ ✅ DONE
+- **Implemented**: Structured logger (`src/lib/logger.ts`) with JSON output, levels (info/warn/error), route/method/duration/IP metadata, and `withLogging` wrapper for API routes. Health check already exists at `/api/integrations/check`.
 
-### Security Hardening
-- **CSP headers**: Add Content-Security-Policy via Next.js middleware.
-- **Rate limiting on public routes**: Currently only AI routes (10/min). Search, recommendations, sync routes unprotected.
-- **CORS configuration**: Explicit CORS middleware for API routes.
-- **Effort**: Medium.
+### ~~Security Hardening~~ ✅ DONE
+- **Implemented**: Next.js 16 proxy (`src/proxy.ts`) with CSP headers (TMDB images, YouTube embeds, API domains), X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy, Permissions-Policy. General API rate limiting (60/min per IP, separate from AI 10/min). Same-origin CORS with preflight handling.
 
 ## Technical Debt
 
@@ -117,9 +108,9 @@
 - **Problem**: 6+ independent `useDiary()` instances each triggered `/api/sync/diary` on homepage load.
 - **Fix**: DiaryProvider context wraps the app — single shared instance.
 
-## Cleanup
+## ~~Cleanup~~ ✅ DONE
 
-- **Dead export in `mdblist.ts`**: `searchTitles()` is exported but never called. `getMediaByImdbId()` is used by `/api/tmdb/resolve-ids` as IMDB fallback.
+- ~~**Dead export in `mdblist.ts`**: `searchTitles()` removed.~~
 
 ## Known Limitations — Fixed
 
@@ -129,25 +120,16 @@
 ### ~~Diary Entries Missing Backdrop Paths~~ ✅ DONE
 - **Fix**: `backdropPath` column added to enrichment cache. Auto-migration via ALTER TABLE.
 
-### "Coming Up This Week" → Personalized Calendar (Phased)
-- **Source**: UI redesign decisions
-- **Phase 1**: Homepage row using Trakt `/calendars/my/shows`. Low-medium effort.
-- **Phase 2**: Full `/calendar` page rebuild. High effort, standalone session.
+### ~~"Coming Up This Week" → Personalized Calendar~~ ✅ DONE
+- **Implemented**: Full `/calendar` page with Trakt-powered upcoming episodes. See Priority 2 entry.
 
-## Parked Ideas (Low Priority)
+## Future Ideas
 
-| Idea | API | Notes |
-|------|-----|-------|
-| Trakt personalized recommendations | `/recommendations/movies`, `/recommendations/shows` | Alternative to TMDB recs, worth testing quality |
-| Trakt user stats | `/users/{id}/stats` | Total hours watched, top genres — could enrich stats page |
-| Most anticipated movies/TV | Trakt `/movies/anticipated`, `/shows/anticipated` | New homepage row |
-| Smart sync invalidation | Trakt `/sync/last-activities` | Check what changed before doing full sync |
-| RD link generation | Real-Debrid `/unrestrict/link` | Actual streaming from CineVault (legal gray area in UI) |
-| RD magnet adding | Real-Debrid `/torrents/addMagnet` | One-click "Add to RD" from Torrentio results |
-| MDBList batch enrichment | MDBList `POST /{provider}/{type}` | Fewer API calls for stats enrichment |
-| MDBList list changes | MDBList `/lists/{id}/changes` | More efficient than snapshot diffing |
-| Person gallery | TMDB `/person/{id}/images` | Multiple profile photos |
-| Age ratings on cards | TMDB `/movie/{id}/release_dates`, `/tv/{id}/content_ratings` | PG/R/TV-MA badges |
-| Keywords for AI recs | TMDB `/movie/{id}/keywords` | Refine mood-based recommendations |
-| RD transcoded streaming | Real-Debrid `/streaming/transcode/{id}` | HLS/DASH streams for in-app playback |
-| Weather-aware recommendations | OpenWeatherMap + geolocation | "It's rainy — cozy watches." Fun but gimmicky, privacy concerns |
+| Idea | API | Effort | Notes |
+|------|-----|--------|-------|
+| Most anticipated movies/TV | Trakt `/movies/anticipated`, `/shows/anticipated` | Low | New homepage row — trending titles people are waiting for |
+| Smart sync invalidation | Trakt `/sync/last-activities` | Low | Check what changed before full sync — saves API calls on every app load |
+| Age ratings on cards | TMDB `/movie/{id}/release_dates`, `/tv/{id}/content_ratings` | Low | PG/R/TV-MA badges on poster cards — useful for family filtering |
+| Trakt personalized recs | Trakt `/recommendations/movies`, `/recommendations/shows` | Low | Alternative to TMDB recs — worth A/B testing quality |
+| Simkl two-way sync | Simkl API | Medium | Mirrors Trakt sync for Simkl users (see Priority 2 spec above) |
+| Score tooltips | Existing data | Low | Hover score badge to see IMDb/RT/MC breakdown inline |
