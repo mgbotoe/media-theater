@@ -43,6 +43,9 @@ export function TraktAutoSync() {
 	useEffect(() => {
 		if (!loaded || syncingRef.current || !authToken) return;
 
+		// Skip auto-sync in development to prevent token conflicts with production
+		if (process.env.NODE_ENV === "development") return;
+
 		// Check if enough time has passed since last sync
 		const lastSync = localStorage.getItem(LAST_SYNC_KEY);
 		const lastSyncTime = lastSync ? Number(lastSync) : 0;
