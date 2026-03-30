@@ -78,17 +78,14 @@
 ### ~~Search Animated Placeholder~~ ✅ DONE
 - **Implemented**: 8-title rotation every 3 seconds in search-client.tsx.
 
-### Stats Calendar Heatmap
-- **What**: GitHub-contribution style daily activity grid on YIR page, replacing or supplementing monthly bar chart.
-- **Effort**: Medium — pure CSS grid, data already available from diary entries.
+### ~~Stats Calendar Heatmap~~ ✅ DONE
+- **Implemented**: 52-week daily activity grid with 4 intensity levels, accent-colored cells, hover detail (date + count), and legend. Placed in Act 4 after Patterns.
 
-### Stats Bar Chart Hover States
-- **What**: Add hover interaction to genres, decades, and rating distribution bar charts (like the 24h activity chart already has).
-- **Effort**: Low — pattern already exists in stats-patterns.tsx.
+### ~~Stats Bar Chart Hover States~~ ✅ DONE
+- **Implemented**: Rating distribution and decades bars show percentage + count inline on hover, with brightness and scaleY effects. Follows same pattern as existing hourly activity chart.
 
-### Stats Taste Profile Radar
-- **What**: Pentagon/radar chart showing viewing personality axes (critic score, obscurity, diversity, commitment, recency).
-- **Effort**: Medium — SVG radar chart component, data derivable from enrichment.
+### ~~Stats Taste Profile Radar~~ ✅ DONE
+- **Implemented**: SVG pentagon chart with 5 axes — Explorer (genre diversity), Critic (rating harshness), Deep Cut (obscure taste), Marathon (TV commitment), Time Traveler (pre-2010 preference). Animated on scroll with personality one-liner. Placed in Act 2.
 
 ### MDBList Aggregate Scores on Homepage Cards
 - **What**: Replace TMDB vote_average with MDBList multi-source aggregate scores on homepage cards.
