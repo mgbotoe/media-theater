@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AnimateIn } from "@/components/ui/animate-in";
 
@@ -14,6 +14,28 @@ interface YirTimelineProps {
 export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirTimelineProps) {
 	const max = Math.max(...monthCounts, 1);
 	const [hoveredMonth, setHoveredMonth] = useState<number | null>(null);
+	const chartRef = useRef<HTMLDivElement>(null);
+	const [visible, setVisible] = useState(false);
+
+	useEffect(() => {
+		const el = chartRef.current;
+		if (!el) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			setVisible(true);
+			return;
+		}
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (entry.isIntersecting) {
+					setVisible(true);
+					observer.unobserve(el);
+				}
+			},
+			{ threshold: 0.2 },
+		);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
 
 	return (
 		<AnimateIn>
@@ -39,7 +61,7 @@ export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirT
 					</p>
 				)}
 
-				<div className="mt-4 flex gap-1.5 md:gap-2" style={{ height: 220 }}>
+				<div ref={chartRef} className="mt-4 flex gap-1.5 md:gap-2" style={{ height: 220 }}>
 					{monthCounts.map((count, i) => {
 						const barHeight = Math.max((count / max) * 100, 4);
 						const intensity = count > 0 ? 0.2 + (count / max) * 0.8 : 0.06;
@@ -61,10 +83,11 @@ export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirT
 								<div
 									className="absolute bottom-5 left-0 right-0 rounded-t transition-all duration-500"
 									style={{
-										height: `${barHeight}%`,
+										height: visible ? `${barHeight}%` : "0%",
 										background: accent,
 										opacity: isHovered ? 1 : intensity,
 										transform: isHovered ? "scaleX(1.15)" : "scaleX(1)",
+										transitionDelay: visible ? `${i * 60}ms` : "0ms",
 									}}
 								/>
 								{/* Month label */}

@@ -3,12 +3,13 @@
 import { Film, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
+import { ActDivider } from "@/components/stats/animated-bar";
 import { StatsDecades } from "@/components/stats/stats-decades";
 import { StatsDirectors } from "@/components/stats/stats-directors";
 import { StatsHiddenGems } from "@/components/stats/stats-hidden-gems";
 import { StatsMediaSplit } from "@/components/stats/stats-media-split";
 import { StatsRatingDistribution } from "@/components/stats/stats-rating-distribution";
+import { StatsScrollProgress } from "@/components/stats/stats-scroll-progress";
 import { computeYearStats } from "@/components/stats/year/compute-year-stats";
 import { getYearTheme } from "@/components/stats/year/year-themes";
 import { YirGenres } from "@/components/stats/year/yir-genres";
@@ -32,7 +33,10 @@ export function YearReviewClient({ year }: { year: number }) {
 	);
 
 	const { enrichedData, enrichLoading } = useEnrichedData(yearEntries, yearEntries.length > 0);
-	const stats = useMemo(() => computeYearStats(yearEntries, enrichedData), [yearEntries, enrichedData]);
+	const stats = useMemo(
+		() => computeYearStats(yearEntries, enrichedData),
+		[yearEntries, enrichedData],
+	);
 
 	// AI review
 	const [aiReview, setAiReview] = useState<{
@@ -123,11 +127,12 @@ export function YearReviewClient({ year }: { year: number }) {
 	}
 
 	const firstBackdrop = stats.firstWatch
-		? stats.enrichedMap.get(stats.firstWatch.titleId)?.backdropPath ?? null
+		? (stats.enrichedMap.get(stats.firstWatch.titleId)?.backdropPath ?? null)
 		: null;
 
 	return (
 		<div className="-mt-14 pb-16">
+			<StatsScrollProgress color={theme.accent} />
 			<YirHero
 				year={year}
 				accent={theme.accent}
@@ -149,6 +154,8 @@ export function YearReviewClient({ year }: { year: number }) {
 				</AnimateIn>
 			)}
 
+			<ActDivider color={theme.accent} label="Act I — Most Played" />
+
 			<YirTopTen
 				top10={stats.top10}
 				enrichedMap={stats.enrichedMap}
@@ -162,6 +169,9 @@ export function YearReviewClient({ year }: { year: number }) {
 				heading="The minds behind your year"
 			/>
 			<YirGenres sortedGenres={stats.sortedGenres} accent={theme.accent} year={year} />
+
+			<ActDivider color={theme.accent} label="Act II — The Numbers" />
+
 			<StatsMediaSplit
 				movieHours={stats.mediaSplit.movieHours}
 				tvHours={stats.mediaSplit.tvHours}
@@ -171,6 +181,9 @@ export function YearReviewClient({ year }: { year: number }) {
 			/>
 			<StatsRatingDistribution distribution={stats.ratingDistribution} accent={theme.accent} />
 			<StatsDecades decades={stats.decades} accent={theme.accent} />
+
+			<ActDivider color={theme.accent} label="Act III — Discoveries" />
+
 			<StatsHiddenGems gems={stats.hiddenGems} accent={theme.accent} />
 			<YirTimeline
 				monthCounts={stats.monthCounts}
@@ -191,6 +204,8 @@ export function YearReviewClient({ year }: { year: number }) {
 					</div>
 				</AnimateIn>
 			)}
+
+			<ActDivider color={theme.accent} label="Act IV — The Verdict" />
 
 			<YirPersonality
 				aiReview={aiReview}

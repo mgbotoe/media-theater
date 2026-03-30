@@ -24,7 +24,7 @@ export function YirHero({
 	backdropPath,
 }: YirHeroProps) {
 	return (
-		<section className="relative flex min-h-[90vh] items-center justify-center overflow-hidden">
+		<section className="group/hero relative flex min-h-[90vh] items-center justify-center overflow-hidden">
 			<div
 				className="pointer-events-none absolute inset-0"
 				style={{
@@ -37,7 +37,7 @@ export function YirHero({
 					alt=""
 					fill
 					sizes="100vw"
-					className="object-cover opacity-[0.08] blur-[2px]"
+					className="object-cover opacity-[0.08] blur-[2px] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
 				/>
 			)}
 			<div className="relative z-10 px-4 text-center">

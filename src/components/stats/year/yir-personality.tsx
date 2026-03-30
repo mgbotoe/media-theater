@@ -76,20 +76,29 @@ export function YirPersonality({
 									</p>
 								)}
 
-								{/* Superlatives */}
+								{/* Superlatives — staggered entrance */}
 								{aiReview.superlatives && aiReview.superlatives.length > 0 && (
 									<div className="mx-auto mt-8 max-w-lg space-y-2.5">
-										{aiReview.superlatives.map((award) => (
-											<p key={award} className="text-sm text-text-muted">
+										{aiReview.superlatives.map((award, i) => (
+											<p
+												key={award}
+												className="text-sm text-text-muted"
+												style={{ animation: `fadeUp 0.4s ease-out ${0.3 + i * 0.12}s both` }}
+											>
 												<span style={{ color: accent }}>🏆</span> {award}
 											</p>
 										))}
 									</div>
 								)}
 
-								{/* Prediction */}
+								{/* Prediction — delayed entrance */}
 								{aiReview.prediction && (
-									<div className="mx-auto mt-6 max-w-md rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4">
+									<div
+										className="mx-auto mt-6 max-w-md rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 transition-colors duration-300 hover:bg-white/[0.06]"
+										style={{
+											animation: `fadeUp 0.5s ease-out ${0.3 + (aiReview.superlatives?.length ?? 0) * 0.12 + 0.2}s both`,
+										}}
+									>
 										<p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
 											Prediction
 										</p>
