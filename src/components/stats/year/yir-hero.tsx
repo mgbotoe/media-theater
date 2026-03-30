@@ -38,7 +38,7 @@ export function YirHero({
 					alt=""
 					fill
 					sizes="100vw"
-					className="object-cover opacity-[0.08] blur-[2px] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
+					className="object-cover opacity-[0.15] brightness-[0.4] blur-[2px] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
 				/>
 			)}
 			<div className="relative z-10 px-4 text-center">

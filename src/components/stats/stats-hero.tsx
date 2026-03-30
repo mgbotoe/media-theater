@@ -35,6 +35,8 @@ export function StatsHero({
 					priority
 				/>
 			)}
+			{/* Dark scrim for text legibility */}
+			<div className="absolute inset-0 bg-[var(--cinema-overlay-medium)]" />
 			<div
 				className="absolute inset-0"
 				style={{
@@ -46,7 +48,7 @@ export function StatsHero({
 				}}
 			/>
 
-			<div className="relative z-10 px-4 text-center">
+			<div className="relative z-10 px-4 text-center [text-shadow:0_2px_8px_rgba(0,0,0,0.5)]">
 				<p
 					className="mb-4 text-[13px] font-semibold uppercase tracking-[4px] text-accent-purple"
 					style={{ animation: "fadeUp 0.6s ease-out both" }}
@@ -66,7 +68,7 @@ export function StatsHero({
 					hours in other worlds
 				</p>
 				<p
-					className="mt-1 text-sm text-text-muted"
+					className="mt-1 text-sm text-text-secondary"
 					style={{ animation: "fadeUp 0.5s ease-out 0.45s both" }}
 				>
 					<AnimatedCounter value={totalDays} delay={100} /> full days ·{" "}

@@ -96,13 +96,13 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 						{media.genres.slice(0, 3).map((g) => (
 							<span
 								key={g}
-								className="rounded-full border border-white/8 bg-white/6 px-4 py-1.5 text-xs font-medium text-text-secondary"
+								className="rounded-full border border-white/12 bg-black/15 px-4 py-1.5 text-xs font-medium text-text-secondary backdrop-blur-sm"
 							>
 								{g}
 							</span>
 						))}
 						{media.year && (
-							<span className="rounded-full border border-white/8 bg-white/6 px-4 py-1.5 text-xs font-medium text-text-secondary">
+							<span className="rounded-full border border-white/12 bg-black/15 px-4 py-1.5 text-xs font-medium text-text-secondary backdrop-blur-sm">
 								{media.year}
 							</span>
 						)}

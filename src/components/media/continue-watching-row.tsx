@@ -97,15 +97,15 @@ function ContinueCard({
 						{/* Metadata pills: runtime | remaining | total time */}
 						<div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-semibold">
 							{runtime && (
-								<span className="rounded bg-white/10 px-1.5 py-0.5 text-white/80 backdrop-blur-sm">
+								<span className="rounded bg-black/40 px-1.5 py-0.5 text-white/90 backdrop-blur-sm">
 									{formatRuntime(runtime)}
 								</span>
 							)}
-							<span className="rounded bg-accent-purple/20 px-1.5 py-0.5 text-accent-purple backdrop-blur-sm">
+							<span className="rounded bg-accent-purple/30 px-1.5 py-0.5 text-accent-purple backdrop-blur-sm">
 								{remaining} remaining
 							</span>
 							{runtime && remaining > 0 && (
-								<span className="rounded bg-white/10 px-1.5 py-0.5 text-white/80 backdrop-blur-sm">
+								<span className="rounded bg-black/40 px-1.5 py-0.5 text-white/90 backdrop-blur-sm">
 									{formatTotalRemaining(remaining, runtime)}
 								</span>
 							)}

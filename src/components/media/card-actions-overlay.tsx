@@ -118,8 +118,8 @@ export function CardActionsOverlay({
 								onClick={(e) => handleQuickRate(e, r.emoji)}
 								className={`flex h-8 w-8 items-center justify-center rounded-full text-base transition-all duration-150 hover:scale-125 ${
 									existingEntry?.rating === r.emoji
-										? "bg-white/25 ring-2 ring-accent-teal"
-										: "bg-white/10 hover:bg-white/20"
+										? "bg-black/50 ring-2 ring-accent-teal"
+										: "bg-black/30 hover:bg-black/50"
 								}`}
 								title={r.label}
 							>
@@ -187,7 +187,7 @@ function OverlayButton({
 			onClick={onClick}
 			className="flex flex-col items-center gap-1 transition-transform duration-150 hover:scale-110"
 		>
-			<div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/25">
+			<div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white transition-colors duration-150 hover:bg-black/60">
 				{icon}
 			</div>
 			<span className="text-[10px] font-medium text-white/80">{label}</span>

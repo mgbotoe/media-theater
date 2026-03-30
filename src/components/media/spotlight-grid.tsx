@@ -58,7 +58,7 @@ function SpotCard({ media, big = false }: { media: MediaCard; big?: boolean }) {
 
 			{/* Score badge */}
 			{media.score !== null && media.score > 0 && (
-				<span className="absolute top-2.5 right-2.5 rounded-md bg-black/45 px-2 py-0.5 font-heading text-xs font-bold text-accent-teal backdrop-blur-xl border border-[rgba(52,209,191,0.2)]">
+				<span className="absolute top-2.5 right-2.5 rounded-md bg-black/50 px-2 py-0.5 font-heading text-xs font-bold text-accent-teal backdrop-blur-xl border border-[rgba(52,209,191,0.2)]">
 					{media.score}
 				</span>
 			)}

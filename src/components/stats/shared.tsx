@@ -27,13 +27,13 @@ export function StatPill({
 	animateDelay?: number;
 }) {
 	const colors = {
-		red: "border-accent-red/20 bg-accent-red/8 text-accent-red",
-		gold: "border-accent-gold/20 bg-accent-gold/8 text-accent-gold",
-		teal: "border-accent-teal/20 bg-accent-teal/8 text-accent-teal",
-		purple: "border-accent-purple/20 bg-accent-purple/8 text-accent-purple",
+		red: "border-accent-red/30 bg-accent-red/15 text-accent-red",
+		gold: "border-accent-gold/30 bg-accent-gold/15 text-accent-gold",
+		teal: "border-accent-teal/30 bg-accent-teal/15 text-accent-teal",
+		purple: "border-accent-purple/30 bg-accent-purple/15 text-accent-purple",
 	};
 	return (
-		<div className={`flex items-center gap-2 rounded-full border px-4 py-2 ${colors[color]}`}>
+		<div className={`flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur-sm ${colors[color]}`}>
 			{icon}
 			<span className="font-heading text-sm font-bold">
 				<AnimatedCounter value={value} delay={animateDelay} duration={800} />
