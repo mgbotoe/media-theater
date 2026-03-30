@@ -1,8 +1,9 @@
 "use client";
 
-import { Film, Loader2 } from "lucide-react";
+import { Film, Loader2, LogIn } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import { useAuth } from "@/lib/hooks/use-auth";
 
 import { ActDivider } from "@/components/stats/animated-bar";
 import { StatsActors } from "@/components/stats/stats-actors";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/stats-utils";
 
 export function StatsProfile() {
+	const { isAuthenticated } = useAuth();
 	const { entries, loaded } = useStatsDiary();
 	const { enrichedData, enrichLoading } = useEnrichedData(entries, loaded);
 
@@ -180,10 +182,34 @@ export function StatsProfile() {
 		return (
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
 				<Film className="h-16 w-16 text-text-muted/20" />
-				<h1 className="font-heading text-2xl font-bold text-text-primary">No stats yet</h1>
-				<p className="max-w-md text-sm text-text-secondary">
-					Start watching to build your cinematic profile.
-				</p>
+				{!isAuthenticated ? (
+					<>
+						<h1 className="font-heading text-2xl font-bold text-text-primary">
+							Connect Trakt to see your stats
+						</h1>
+						<p className="max-w-md text-sm text-text-secondary">
+							Link your Trakt account to import your watch history and build your cinematic profile.
+						</p>
+						<Link
+							href="/settings"
+							className="mt-2 inline-flex items-center gap-2 rounded-lg bg-accent-purple px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-purple/80"
+						>
+							<LogIn className="h-4 w-4" />
+							Go to Settings
+						</Link>
+					</>
+				) : (
+					<>
+						<h1 className="font-heading text-2xl font-bold text-text-primary">No stats yet</h1>
+						<p className="max-w-md text-sm text-text-secondary">
+							Import your Trakt history in{" "}
+							<Link href="/settings" className="text-accent-purple underline">
+								Settings
+							</Link>{" "}
+							to build your cinematic profile.
+						</p>
+					</>
+				)}
 			</div>
 		);
 	}
