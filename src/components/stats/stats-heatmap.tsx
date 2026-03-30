@@ -157,6 +157,7 @@ export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: Stats
 										}
 										const intensity = getIntensity(day.count);
 										return (
+											// biome-ignore lint/a11y/noStaticElementInteractions: decorative hover on data cell
 											<div
 												key={dayIdx}
 												className="aspect-square cursor-default rounded-sm transition-all duration-150"

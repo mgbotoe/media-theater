@@ -58,10 +58,9 @@ export function StatsDecades({ decades, accent, totalEntries }: StatsDecadesProp
 						const width = (count / max) * 100;
 						const isHovered = hovered === i;
 						return (
-							{/* biome-ignore lint/a11y/useFocusableInteractive: decorative hover state only */}
+							// biome-ignore lint/a11y/noStaticElementInteractions: decorative hover
 							<div
 								key={decade}
-								role="group"
 								className="flex cursor-default items-center gap-4 transition-transform duration-200"
 								style={{ transform: isHovered ? "scaleY(1.06)" : undefined }}
 								onMouseEnter={() => setHovered(i)}
