@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { updateStoredToken, useAuth } from "./use-auth";
 
 /** Normalize timestamps to second precision for consistent dedup across CineVault (ms) and Trakt (s) */
-function normalizeTimestamp(ts: string): string {
+export function normalizeTimestamp(ts: string): string {
 	if (!ts) return ts;
 	return ts.replace(/\.\d+Z$/, ".000Z");
 }
 
 /** Safe sort comparator that handles empty/invalid watchedAt (skeleton entries have watchedAt: "") */
-function watchedAtComparator(a: { watchedAt: string }, b: { watchedAt: string }): number {
+export function watchedAtComparator(a: { watchedAt: string }, b: { watchedAt: string }): number {
 	const timeA = a.watchedAt ? new Date(a.watchedAt).getTime() : 0;
 	const timeB = b.watchedAt ? new Date(b.watchedAt).getTime() : 0;
 	return (timeB || 0) - (timeA || 0);

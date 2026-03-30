@@ -24,7 +24,7 @@ export interface TvProgress {
 	episodes: WatchedEpisode[];
 }
 
-interface FlatEpisode {
+export interface FlatEpisode {
 	showId: string;
 	seasonNumber: number;
 	episodeNumber: number;
@@ -33,7 +33,7 @@ interface FlatEpisode {
 	deletedAt: number | null;
 }
 
-function unflattenProgress(items: FlatEpisode[]): Record<string, TvProgress> {
+export function unflattenProgress(items: FlatEpisode[]): Record<string, TvProgress> {
 	const result: Record<string, TvProgress> = {};
 	for (const item of items) {
 		if (!result[item.showId]) {

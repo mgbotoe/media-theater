@@ -19,7 +19,7 @@ const EMPTY_AUTH: AuthState = {
 	isAuthenticated: false,
 };
 
-function getAuthSnapshot(): AuthState {
+export function getAuthSnapshot(): AuthState {
 	if (typeof window === "undefined") return EMPTY_AUTH;
 	try {
 		const storedToken = localStorage.getItem(TOKEN_KEY);
