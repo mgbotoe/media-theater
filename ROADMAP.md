@@ -32,12 +32,8 @@
 - **Effort**: High — page was deleted, needs full rebuild. Best as a standalone session.
 - **Requires**: Active Trakt connection.
 
-### Two-Way Trakt Sync (Ratings Push)
-- **Status**: History push ✅ and rating pull ✅ are done. Rating PUSH to Trakt is the remaining piece.
-- **What**: Push CineVault emoji ratings to Trakt as 1-10 scores via `POST /sync/ratings`.
-- **Mapping**: 🤩=10, 😍=8, 😊=7, 😐=5, 😴=3, 😤=2.
-- **Trigger**: Fire-and-forget in diary POST route (same pattern as history push). Retry via `/api/sync/trakt-push`.
-- **Effort**: Low-Medium — infrastructure exists, just need to wire push logic.
+### ~~Two-Way Trakt Sync (Ratings Push)~~ ✅ DONE
+- **Implemented**: History push, rating pull, and rating push all working. Push via `trakt-push/route.ts`, pull via `trakt-ratings/route.ts`.
 
 ### Two-Way Simkl Sync
 - **API**: Simkl `POST /sync/history`, `POST /sync/ratings`, `GET /sync/all-items/{type}`
@@ -90,10 +86,6 @@
 ### MDBList Aggregate Scores on Homepage Cards
 - **What**: Replace TMDB vote_average with MDBList multi-source aggregate scores on homepage cards.
 - **Effort**: Medium — requires per-title enrichment API calls at page load. Currently only title detail page has MDBList data.
-
-### AI Hook on Featured Pick
-- **What**: One-liner AI-generated pitch on the Editor's Pick: "If you loved Inception, this is your next obsession."
-- **Effort**: Low-Medium — new AI call during page render, cache result.
 
 ### Genre Quick-Scroll Pill Bar
 - **What**: Small genre pill bar on homepage that auto-scrolls to the matching genre section.

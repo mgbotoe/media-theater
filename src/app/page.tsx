@@ -11,13 +11,7 @@ import { AnimateIn } from "@/components/ui/animate-in";
 import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
-import {
-	getMovieDetails,
-	getNowPlayingMovies,
-	getTitleImages,
-	getTrendingMovies,
-	getTrendingTv,
-} from "@/lib/tmdb";
+import { getMovieDetails, getTitleImages, getTrendingMovies, getTrendingTv } from "@/lib/tmdb";
 import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
@@ -32,27 +26,18 @@ export default async function HomePage() {
 	const toDateStr = today.toISOString().slice(0, 10);
 	const fromDateStr = weekAgo.toISOString().slice(0, 10);
 
-	const [
-		trendingMovies,
-		trendingTv,
-		nowPlaying,
-		actionMovies,
-		boxOffice,
-		newThisWeekMovies,
-		newThisWeekTv,
-	] = await Promise.all([
-		getTrendingMovies("week"),
-		getTrendingTv("week"),
-		getNowPlayingMovies(),
-		discoverMovies({ withGenres: "28", sortBy: "popularity.desc" }),
-		getTraktBoxOffice().catch(() => []),
-		discoverMovies({
-			releaseDateGte: fromDateStr,
-			releaseDateLte: toDateStr,
-			sortBy: "popularity.desc",
-		}),
-		discoverTv({ airDateGte: fromDateStr, airDateLte: toDateStr, sortBy: "popularity.desc" }),
-	]);
+	const [trendingMovies, trendingTv, boxOffice, newThisWeekMovies, newThisWeekTv] =
+		await Promise.all([
+			getTrendingMovies("week"),
+			getTrendingTv("week"),
+			getTraktBoxOffice().catch(() => []),
+			discoverMovies({
+				releaseDateGte: fromDateStr,
+				releaseDateLte: toDateStr,
+				sortBy: "popularity.desc",
+			}),
+			discoverTv({ airDateGte: fromDateStr, airDateLte: toDateStr, sortBy: "popularity.desc" }),
+		]);
 
 	// Enrich all hero candidates so the client can pick the first unwatched one
 	const heroPool = trendingMovies.results.slice(0, 8);
@@ -86,16 +71,9 @@ export default async function HomePage() {
 		}),
 	);
 
-	const topRatedThisWeek = [...trendingMovies.results]
-		.sort((a, b) => b.vote_average - a.vote_average)
-		.slice(0, 14)
-		.map(movieToCard);
-
 	// Fetch more than displayed — client-side watched filtering will reduce the count
 	const trendingCards = trendingMovies.results.slice(0, 20).map(movieToCard);
-	const newReleaseCards = nowPlaying.results.slice(0, 20).map(movieToCard);
 	const tvCards = trendingTv.results.slice(0, 20).map(tvToCard);
-	const actionCards = actionMovies.results.slice(0, 20).map(movieToCard);
 
 	// Merge movies + TV released this week, sorted by popularity
 	const newThisWeekCards = [
@@ -107,7 +85,7 @@ export default async function HomePage() {
 
 	// Box office — enrich with TMDB poster data (batch fetches in parallel)
 	const boxOfficeSlice = boxOffice.slice(0, 10);
-	const existingMovies = [...trendingMovies.results, ...nowPlaying.results];
+	const existingMovies = trendingMovies.results;
 	const boxOfficeCards: import("@/types/media").MediaCard[] = await Promise.all(
 		boxOfficeSlice.map(async (item) => {
 			const tmdbId = item.movie.ids.tmdb;
@@ -149,12 +127,9 @@ export default async function HomePage() {
 		: null;
 
 	const allItems = [
-		...topRatedThisWeek,
 		...trendingCards,
-		...newReleaseCards,
 		...newThisWeekCards,
 		...tvCards,
-		...actionCards,
 		...(featuredCard ? [featuredCard] : []),
 	];
 
@@ -172,18 +147,7 @@ export default async function HomePage() {
 					<MoodPicks />
 				</div>
 
-				{/* ── SPOTLIGHT GRID ── */}
-				<AnimateIn className="mx-auto max-w-[1400px] px-4 pt-10 md:px-12 md:pt-12">
-					<SectionHeader
-						title="Top Rated This Week"
-						icon="★"
-						iconColor="red"
-						seeAllHref="/search?type=movie"
-					/>
-					<WatchedCardRow items={topRatedThisWeek} variant="spotlight" minItems={7} />
-				</AnimateIn>
-
-				{/* ── EXPANDING CARDS — "Trending Now" ── */}
+				{/* ── TRENDING NOW — spotlight grid with ambient bg ── */}
 				<AnimateIn>
 					<section className="relative mt-8 overflow-hidden py-12 md:mt-10 md:py-16">
 						{trendingAmbient && (
@@ -210,10 +174,24 @@ export default async function HomePage() {
 								iconColor="purple"
 								seeAllHref="/search?type=movie"
 							/>
-							<WatchedCardRow items={trendingCards} variant="expanding" minItems={3} />
+							<WatchedCardRow items={trendingCards} variant="spotlight" minItems={7} />
 						</div>
 					</section>
 				</AnimateIn>
+
+				{/* ── "New This Week" — released in the last 7 days ── */}
+				{newThisWeekCards.length >= 3 && (
+					<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
+						<WatchedCardRow
+							items={newThisWeekCards}
+							minItems={3}
+							title="New This Week"
+							icon="🆕"
+							iconColor="purple"
+							seeAllHref="/search"
+						/>
+					</AnimateIn>
+				)}
 
 				{/* ── FEATURED PICK ── */}
 				{featuredCard && (
@@ -221,6 +199,23 @@ export default async function HomePage() {
 						<FeaturedPick media={featuredCard} backdropPath={featuredBackdrop} />
 					</AnimateIn>
 				)}
+
+				{/* ── "Popular TV Shows" — expanding cards ── */}
+				<AnimateIn>
+					<div className="section-band mt-8 md:mt-10">
+						<div className="mx-auto max-w-[1400px] px-4 md:px-12">
+							<WatchedCardRow
+								items={tvCards}
+								minItems={3}
+								variant="expanding"
+								title="Popular TV Shows"
+								icon="▶"
+								iconColor="gold"
+								seeAllHref="/search?type=tv"
+							/>
+						</div>
+					</div>
+				</AnimateIn>
 
 				{/* ── PERSONALIZED ── */}
 				<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
@@ -245,68 +240,6 @@ export default async function HomePage() {
 						</AmbientSection>
 					</AnimateIn>
 				)}
-
-				{/* ── 3D TILT ROW — "New Releases" (watched filtered) ── */}
-				<AnimateIn>
-					<AmbientSection
-						posterPath={newReleaseCards[0]?.posterPath}
-						className="mt-8 py-10 md:mt-10 md:py-12"
-					>
-						<div className="mx-auto max-w-[1400px] px-4 md:px-12">
-							<WatchedCardRow
-								items={newReleaseCards}
-								minItems={3}
-								variant="tilt"
-								title="New Releases"
-								icon="✨"
-								iconColor="teal"
-								seeAllHref="/search?type=movie"
-							/>
-						</div>
-					</AmbientSection>
-				</AnimateIn>
-
-				{/* ── "New This Week" — released in the last 7 days ── */}
-				{newThisWeekCards.length >= 3 && (
-					<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
-						<WatchedCardRow
-							items={newThisWeekCards}
-							minItems={3}
-							title="New This Week"
-							icon="🆕"
-							iconColor="purple"
-							seeAllHref="/search"
-						/>
-					</AnimateIn>
-				)}
-
-				{/* ── "Popular TV Shows" on section-band (watched filtered) ── */}
-				<AnimateIn>
-					<div className="section-band mt-8 md:mt-10">
-						<div className="mx-auto max-w-[1400px] px-4 md:px-12">
-							<WatchedCardRow
-								items={tvCards}
-								minItems={3}
-								title="Popular TV Shows"
-								icon="▶"
-								iconColor="gold"
-								seeAllHref="/search?type=tv"
-							/>
-						</div>
-					</div>
-				</AnimateIn>
-
-				{/* ── "Action & Thriller" (watched filtered) ── */}
-				<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 pb-8 md:mt-10 md:px-12">
-					<WatchedCardRow
-						items={actionCards}
-						minItems={3}
-						title="Action & Thriller"
-						icon="⚡"
-						iconColor="red"
-						seeAllHref="/search?type=movie&genre=28"
-					/>
-				</AnimateIn>
 			</div>
 		</HomeRdWrapper>
 	);
