@@ -25,12 +25,8 @@
 - **API**: Trakt `/movies/box-office`
 - **Implemented**: "Box Office This Week" row on homepage with top 10 US box office.
 
-### Personalized Calendar (Rebuild)
-- **API**: Trakt `/calendars/my/shows`
-- **What**: Rebuild the calendar page showing upcoming episodes only for shows the user watches.
-- **Where**: New `/calendar` page.
-- **Effort**: High — page was deleted, needs full rebuild. Best as a standalone session.
-- **Requires**: Active Trakt connection.
+### ~~Personalized Calendar~~ ✅ DONE
+- **Implemented**: Full `/calendar` page with Trakt-powered upcoming episodes. Day-grouped timeline, mark-as-watched from calendar, countdown chips, show filter, date range toggle (week/2weeks/month), day pill navigation, dismissed show filtering, Turso cache (1hr TTL). Added to desktop + mobile nav.
 
 ### ~~Two-Way Trakt Sync (Ratings Push)~~ ✅ DONE
 - **Implemented**: History push, rating pull, and rating push all working. Push via `trakt-push/route.ts`, pull via `trakt-ratings/route.ts`.
@@ -53,15 +49,8 @@
 - **Where**: Homepage, immediately after hero banner.
 - **Data**: Trakt progress API + TMDB show metadata (title, backdrop, poster, runtime, status).
 
-### Homepage Seasonal Picks Row
-- **What**: Rotating seasonal content — holiday movies in December, horror in October, summer blockbusters in June.
-- **Where**: Homepage, as a themed row that changes monthly.
-- **Effort**: Low-Medium — curated TMDB discover queries per month/season.
-
-### Functional Watchlist Button (Hero + Featured Pick)
-- **What**: Hero and featured pick "Watchlist" buttons currently just link to title page. Should add to MDBList watchlist via API.
-- **API**: MDBList list management endpoints.
-- **Effort**: Medium — need to pick which list to add to, handle success/error feedback.
+### ~~Homepage Seasonal Picks Row~~ ✅ DONE
+- **Implemented**: Monthly rotating themed row via `seasonal-picks.ts` config. 12 monthly themes (horror in October, holiday in December, etc.) using TMDB discover queries with genre + rating filters.
 
 ## Priority 3 — Nice to Have
 
@@ -87,13 +76,6 @@
 - **What**: Replace TMDB vote_average with MDBList multi-source aggregate scores on homepage cards.
 - **Effort**: Medium — requires per-title enrichment API calls at page load. Currently only title detail page has MDBList data.
 
-### Genre Quick-Scroll Pill Bar
-- **What**: Small genre pill bar on homepage that auto-scrolls to the matching genre section.
-- **Effort**: Low — anchor links + scroll behavior.
-
-### Score Tooltips
-- **What**: Hover a score badge to see IMDb/RT/Metacritic breakdown inline.
-- **Effort**: Low — tooltip component + existing rating data.
 
 ## Production Readiness — Full Product Gaps
 
@@ -103,11 +85,8 @@
 ### ~~Light Theme~~ ✅ DONE
 - **Implemented**: Full "Matinee" light theme with CSS variables in globals.css. Theme toggle via next-themes. All components use `var(--*)` tokens — no hardcoded dark values.
 
-### Error Boundaries & User-Facing Error States
-- **What**: Add error states for remaining data-fetching components.
-- **Already done**: Search "no results" message ✅, Watchlist "Couldn't load lists" with API key guidance ✅, global `error.tsx` ✅, title detail `error.tsx` ✅.
-- **Remaining gaps**: Stats page infinite spinner on enrichment failure. Mood page limited error UI for recommendation failures.
-- **Effort**: Low — only 2 pages need work.
+### ~~Error Boundaries & User-Facing Error States~~ ✅ DONE
+- **Implemented**: All pages covered — global `error.tsx`, title detail, stats, and mood error boundaries. Search "no results" and watchlist error states.
 
 ### Observability & Monitoring
 - **What**: Add error tracking (Sentry or similar), structured request logging, and health monitoring for production.
