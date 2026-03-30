@@ -11,6 +11,7 @@ import { AnimateIn } from "@/components/ui/animate-in";
 import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
+import { getSeasonalConfig } from "@/lib/seasonal-picks";
 import { getMovieDetails, getTitleImages, getTrendingMovies, getTrendingTv } from "@/lib/tmdb";
 import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { getTraktBoxOffice } from "@/lib/trakt";
@@ -26,7 +27,9 @@ export default async function HomePage() {
 	const toDateStr = today.toISOString().slice(0, 10);
 	const fromDateStr = weekAgo.toISOString().slice(0, 10);
 
-	const [trendingMovies, trendingTv, boxOffice, newThisWeekMovies, newThisWeekTv] =
+	const seasonal = getSeasonalConfig();
+
+	const [trendingMovies, trendingTv, boxOffice, newThisWeekMovies, newThisWeekTv, seasonalMovies] =
 		await Promise.all([
 			getTrendingMovies("week"),
 			getTrendingTv("week"),
@@ -37,6 +40,14 @@ export default async function HomePage() {
 				sortBy: "popularity.desc",
 			}),
 			discoverTv({ airDateGte: fromDateStr, airDateLte: toDateStr, sortBy: "popularity.desc" }),
+			seasonal
+				? discoverMovies({
+						withGenres: seasonal.genres,
+						sortBy: "popularity.desc",
+						voteAverageGte: seasonal.minRating,
+						voteCountGte: 200,
+					}).catch(() => null)
+				: Promise.resolve(null),
 		]);
 
 	// Enrich all hero candidates so the client can pick the first unwatched one
@@ -82,6 +93,8 @@ export default async function HomePage() {
 	]
 		.sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
 		.slice(0, 20);
+
+	const seasonalCards = seasonalMovies?.results.slice(0, 20).map(movieToCard) ?? [];
 
 	// Box office — enrich with TMDB poster data (batch fetches in parallel)
 	const boxOfficeSlice = boxOffice.slice(0, 10);
@@ -130,6 +143,7 @@ export default async function HomePage() {
 		...trendingCards,
 		...newThisWeekCards,
 		...tvCards,
+		...seasonalCards,
 		...(featuredCard ? [featuredCard] : []),
 	];
 
@@ -189,6 +203,20 @@ export default async function HomePage() {
 							icon="🆕"
 							iconColor="purple"
 							seeAllHref="/search"
+						/>
+					</AnimateIn>
+				)}
+
+				{/* ── SEASONAL PICKS ── */}
+				{seasonal && seasonalCards.length >= 3 && (
+					<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
+						<WatchedCardRow
+							items={seasonalCards}
+							minItems={3}
+							title={seasonal.title}
+							icon={seasonal.icon}
+							iconColor={seasonal.iconColor}
+							seeAllHref={`/search?type=movie&genre=${seasonal.genres.split(",")[0]}`}
 						/>
 					</AnimateIn>
 				)}

@@ -133,19 +133,13 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 					{hero.overview}
 				</p>
 
-				<div className="mt-3 flex gap-2.5 md:mt-5">
+				<div className="mt-3 md:mt-5">
 					<Link
 						href={`/title/${hero.titleId}`}
 						className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#ff6b75] hover:shadow-[0_8px_28px_var(--accent-red-glow)] active:scale-[0.97] md:px-[26px] md:py-[11px]"
 					>
 						<Play className="h-3.5 w-3.5 fill-current" />
 						View Details
-					</Link>
-					<Link
-						href={`/title/${hero.titleId}`}
-						className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-5 py-2.5 text-[13px] font-semibold text-text-primary transition-all duration-250 hover:bg-white/10 md:px-[26px] md:py-[11px]"
-					>
-						+ Watchlist
 					</Link>
 				</div>
 			</div>

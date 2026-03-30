@@ -120,7 +120,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 					)}
 
 					{/* CTAs */}
-					<div className="mt-6 flex justify-center gap-2.5 md:justify-start">
+					<div className="mt-6 flex justify-center md:justify-start">
 						<Link
 							href={`/title/${media.id}`}
 							className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-6 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#ff6b75] hover:shadow-[0_8px_28px_var(--accent-red-glow)] active:scale-[0.97]"
@@ -128,12 +128,6 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 							<Play className="h-3.5 w-3.5 fill-current" />
 							View Details
 						</Link>
-						<button
-							type="button"
-							className="rounded-[10px] border border-white/8 bg-white/6 px-6 py-2.5 text-[13px] font-semibold text-text-primary transition-all duration-250 hover:bg-white/10"
-						>
-							+ Watchlist
-						</button>
 					</div>
 				</div>
 			</div>
