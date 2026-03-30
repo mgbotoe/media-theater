@@ -72,14 +72,30 @@ export function AnimatedBar({
 }
 
 /** Gradient divider between stat page sections */
-export function ActDivider({ color = "var(--accent-purple)" }: { color?: string }) {
+export function ActDivider({
+	color = "var(--accent-purple)",
+	label,
+}: {
+	color?: string;
+	label?: string;
+}) {
 	return (
-		<div
-			className="mx-auto my-16 h-px max-w-[500px]"
-			style={{
-				background: `linear-gradient(90deg, transparent, ${color} 30%, ${color} 70%, transparent)`,
-				opacity: 0.3,
-			}}
-		/>
+		<div className="mx-auto my-16 flex max-w-[500px] flex-col items-center gap-3">
+			<div
+				className="h-px w-full"
+				style={{
+					background: `linear-gradient(90deg, transparent, ${color} 30%, ${color} 70%, transparent)`,
+					opacity: 0.3,
+				}}
+			/>
+			{label && (
+				<p
+					className="text-[10px] font-semibold uppercase tracking-[3px]"
+					style={{ color, opacity: 0.4 }}
+				>
+					{label}
+				</p>
+			)}
+		</div>
 	);
 }

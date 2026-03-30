@@ -46,18 +46,24 @@ export function StatsDirectors({
 							>
 								<div className="relative h-28 w-28 overflow-hidden rounded-2xl border-2 border-white/[0.06] transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.06] group-hover:shadow-[0_0_24px_var(--accent-purple-glow)]">
 									{photoUrl ? (
-										<Image
-											src={photoUrl}
-											alt={name}
-											fill
-											sizes="112px"
-											className="object-cover"
-										/>
+										<Image src={photoUrl} alt={name} fill sizes="112px" className="object-cover" />
 									) : (
 										<div className="flex h-full w-full items-center justify-center bg-surface-raised text-xl font-bold text-text-muted">
-											{name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+											{name
+												.split(" ")
+												.map((n) => n[0])
+												.join("")
+												.slice(0, 2)}
 										</div>
 									)}
+									<div
+										className="absolute top-1.5 right-1.5 flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-[10px] font-bold text-white backdrop-blur-sm"
+										style={{
+											backgroundColor: `color-mix(in srgb, ${accent || "var(--accent-purple)"} 70%, black)`,
+										}}
+									>
+										{count}
+									</div>
 								</div>
 								<p className="mt-3 line-clamp-1 text-sm font-semibold text-text-primary transition-colors group-hover:text-accent-purple">
 									{name}

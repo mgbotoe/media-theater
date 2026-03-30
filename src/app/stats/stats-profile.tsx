@@ -15,6 +15,7 @@ import { StatsMediaSplit } from "@/components/stats/stats-media-split";
 import { StatsPatterns } from "@/components/stats/stats-patterns";
 import { StatsRadar } from "@/components/stats/stats-radar";
 import { StatsRatingDistribution } from "@/components/stats/stats-rating-distribution";
+import { StatsScrollProgress } from "@/components/stats/stats-scroll-progress";
 import { StatsTopWatched } from "@/components/stats/stats-top-watched";
 import { StatsYearLinks } from "@/components/stats/stats-year-links";
 import { useAuth } from "@/lib/hooks/use-auth";
@@ -222,6 +223,7 @@ export function StatsProfile() {
 
 	return (
 		<div className="-mt-14 pb-16">
+			<StatsScrollProgress />
 			<StatsHero
 				totalHours={stats.totalHours}
 				totalDays={stats.totalDays}
@@ -234,7 +236,7 @@ export function StatsProfile() {
 			{/* Act 1: The Overview */}
 			<StatsTopWatched topTitles={stats.topTitles} />
 
-			<ActDivider color="var(--accent-teal)" />
+			<ActDivider color="var(--accent-teal)" label="Act II — Your Taste" />
 
 			{/* Act 2: Your Taste */}
 			<StatsDirectors directors={stats.directorData} accent="var(--accent-teal)" />
@@ -242,7 +244,7 @@ export function StatsProfile() {
 			<StatsActors actorData={stats.actorData} />
 			<StatsRadar profile={stats.tasteProfile} accent="var(--accent-purple)" />
 
-			<ActDivider color="var(--accent-gold)" />
+			<ActDivider color="var(--accent-gold)" label="Act III — The Numbers" />
 
 			{/* Act 3: The Numbers */}
 			<StatsMediaSplit
@@ -261,7 +263,7 @@ export function StatsProfile() {
 				totalEntries={stats.totalEntries}
 			/>
 
-			<ActDivider color="var(--accent-red)" />
+			<ActDivider color="var(--accent-red)" label="Act IV — Hidden Discoveries" />
 
 			{/* Act 4: Hidden Discoveries */}
 			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--accent-red)" />
@@ -274,7 +276,7 @@ export function StatsProfile() {
 			/>
 			<StatsHeatmap entries={entries} accent="var(--accent-red)" />
 
-			<ActDivider />
+			<ActDivider label="Act V — The Journey" />
 
 			{/* Act 5: The Journey */}
 			<StatsYearLinks years={stats.years} />

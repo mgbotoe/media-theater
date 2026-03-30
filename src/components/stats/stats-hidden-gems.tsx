@@ -19,6 +19,12 @@ interface StatsHiddenGemsProps {
 export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 	if (gems.length === 0) return null;
 
+	const avgImdb = gems.reduce((sum, g) => sum + g.imdbScore, 0) / gems.length;
+	const gapText =
+		avgImdb < 5.5
+			? `Your picks average ${(6.5 - avgImdb).toFixed(1)} points below the mainstream`
+			: `You found gold where IMDb averaged just ${avgImdb.toFixed(1)}`;
+
 	return (
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
@@ -26,9 +32,7 @@ export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
 					You saw it before the crowd
 				</h2>
-				<p className="mt-1 text-sm text-text-muted">
-					Titles you loved that critics overlooked
-				</p>
+				<p className="mt-1 text-sm text-text-muted">{gapText}</p>
 				<div className="mt-5 md:mt-8 scrollbar-hide flex gap-4 overflow-x-auto pb-4">
 					{gems.map(({ entry, imdbScore }, i) => {
 						const poster = tmdbPosterUrl(entry.posterPath, "lg");
@@ -57,9 +61,7 @@ export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 									<div className="absolute top-2 right-2 text-lg">{entry.rating}</div>
 									{/* IMDb score badge */}
 									<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-2">
-										<p className="text-[10px] text-white/80">
-											IMDb {imdbScore.toFixed(1)}
-										</p>
+										<p className="text-[10px] text-white/80">IMDb {imdbScore.toFixed(1)}</p>
 									</div>
 								</div>
 								<h4 className="mt-2 line-clamp-2 text-[13px] font-medium text-text-primary">
