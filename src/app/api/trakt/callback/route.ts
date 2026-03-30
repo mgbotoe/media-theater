@@ -41,8 +41,9 @@ export async function GET(request: NextRequest) {
 			});
 		}
 
+		// Only pass access_token (not refresh_token) — refresh stays server-side in Turso
 		const settingsUrl = new URL("/settings", request.url);
-		settingsUrl.searchParams.set("trakt_token", JSON.stringify(token));
+		settingsUrl.searchParams.set("trakt_access_token", token.access_token);
 		settingsUrl.searchParams.set(
 			"trakt_user",
 			JSON.stringify({ id: profile.id, username: profile.username }),

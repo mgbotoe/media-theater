@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { validateSyncRequest } from "@/lib/db/auth";
@@ -50,8 +50,8 @@ export async function POST(request: NextRequest) {
 				and(
 					eq(diaryEntries.userId, auth.userId),
 					isNull(diaryEntries.deletedAt),
-					// Empty or null rating
-					eq(diaryEntries.rating, ""),
+					// Empty string or NULL rating
+					or(eq(diaryEntries.rating, ""), isNull(diaryEntries.rating)),
 				),
 			)
 			.all();

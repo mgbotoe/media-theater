@@ -134,7 +134,7 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 	const { entries, loaded } = useDiary();
 	const { getCompletedShowIds } = useTraktProgressContext();
 	const [rows, setRows] = useState<RecommendationRow[]>([]);
-	const [fetched, setFetched] = useState(false);
+	const [fetchedKey, setFetchedKey] = useState("");
 	const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
 	const seedEntries = useMemo(() => {
@@ -152,13 +152,13 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 	);
 
 	useEffect(() => {
-		if (seedEntries.length === 0 || fetched) return;
+		if (seedEntries.length === 0 || fetchedKey === cacheKey) return;
 
 		// Check module-level cache
 		const cached = rowCache.get(cacheKey);
 		if (cached) {
 			setRows(cached);
-			setFetched(true);
+			setFetchedKey(cacheKey);
 			const allCards = cached.flatMap((r) => r.cards);
 			if (allCards.length > 0) onCardsLoaded?.(allCards);
 			return;
@@ -195,13 +195,13 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 
 			setRowCache(cacheKey, results);
 			setRows(results);
-			setFetched(true);
+			setFetchedKey(cacheKey);
 			const allCards = results.flatMap((r) => r.cards);
 			if (allCards.length > 0) onCardsLoaded?.(allCards);
 		}
 
 		fetchRecs();
-	}, [seedEntries, entries, fetched, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [seedEntries, entries, fetchedKey, cacheKey, getCompletedShowIds, onCardsLoaded]);
 
 	const handleDismiss = useCallback((titleId: string) => {
 		setDismissed((prev) => {

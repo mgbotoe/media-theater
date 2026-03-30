@@ -9,6 +9,8 @@ export const CACHE_TMDB_DEFAULT = 3600; // 1 hour
 export const CACHE_TMDB_LONG = 86400; // 24 hours
 /** Homepage revalidation */
 export const CACHE_HOMEPAGE = 300; // 5 minutes
+/** Platform browse pages */
+export const CACHE_PLATFORMS = 900; // 15 minutes
 /** Community picks list cache */
 export const CACHE_COMMUNITY_PICKS = 3600; // 1 hour
 /** MDBList API responses */
@@ -17,14 +19,14 @@ export const CACHE_MDBLIST = 3600; // 1 hour
 export const CACHE_TRAKT = 3600; // 1 hour
 
 // ── Real-Debrid / Torrentio ─────────────────────────────────────────
-export const TORRENTIO_BASE_URL =
-	process.env.TORRENTIO_URL ?? "https://torrentio.strem.fun";
+export const TORRENTIO_BASE_URL = process.env.TORRENTIO_URL ?? "https://torrentio.strem.fun";
 /** How long to cache a positive RD availability result */
 export const RD_AVAILABLE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 /** How long to cache a negative RD availability result */
 export const RD_UNAVAILABLE_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours
 
 // ── API Timeouts (ms) ───────────────────────────────────────────────
+export const TMDB_TIMEOUT_MS = 10_000;
 export const TRAKT_TIMEOUT_MS = 10_000;
 export const TRAKT_TIMEOUT_LONG_MS = 15_000;
 

@@ -1,3 +1,4 @@
+import { CACHE_MDBLIST } from "@/lib/config";
 import type {
 	MdblistMediaInfo,
 	MdblistSearchResponse,
@@ -5,7 +6,6 @@ import type {
 	MdblistUserList,
 	MdblistWatchlistItem,
 } from "@/types/mdblist";
-import { CACHE_MDBLIST } from "@/lib/config";
 
 const MDBLIST_BASE = "https://api.mdblist.com";
 
@@ -87,27 +87,6 @@ export async function getListItems(
 
 	if (!result) return null;
 	return [...(result.movies || []), ...(result.shows || [])];
-}
-
-/** Batch-fetch MDBList info for multiple TMDB IDs (concurrent with limit) */
-export async function batchGetByTmdbIds(
-	type: "movie" | "tv",
-	tmdbIds: number[],
-): Promise<Map<number, MdblistMediaInfo>> {
-	const results = new Map<number, MdblistMediaInfo>();
-	const BATCH_SIZE = 5;
-
-	for (let i = 0; i < tmdbIds.length; i += BATCH_SIZE) {
-		const batch = tmdbIds.slice(i, i + BATCH_SIZE);
-		const batchResults = await Promise.all(
-			batch.map((id) => getMediaByTmdbId(type, id).then((data) => ({ id, data }))),
-		);
-		for (const { id, data } of batchResults) {
-			if (data) results.set(id, data);
-		}
-	}
-
-	return results;
 }
 
 /** Get top public lists from MDBList */

@@ -1,16 +1,15 @@
 import { eq, inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db/client";
-import { enrichmentCache } from "@/lib/db/schema";
-import { fetchTmdb } from "@/lib/tmdb";
-
 import {
 	CACHE_TMDB_DEFAULT,
 	RD_AVAILABLE_TTL_MS,
 	RD_UNAVAILABLE_TTL_MS,
 	TORRENTIO_BASE_URL,
 } from "@/lib/config";
+import { db } from "@/lib/db/client";
+import { enrichmentCache } from "@/lib/db/schema";
+import { fetchTmdb } from "@/lib/tmdb";
 
 interface TitleCheck {
 	titleId: string;
@@ -68,9 +67,15 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 	try {
 		const stremioType = type === "movie" ? "movie" : "series";
 		const rdKey = getRdApiKey();
+		// Note: RD key is in the URL path (Torrentio addon requirement).
+		// Using cache: "force-cache" to suppress Next.js fetch logging of the full URL.
 		const res = await fetch(
 			`${TORRENTIO_BASE_URL}/realdebrid=${rdKey}/stream/${stremioType}/${imdbId}.json`,
-			{ next: { revalidate: CACHE_TMDB_DEFAULT } },
+			{
+				cache: "force-cache",
+				next: { revalidate: CACHE_TMDB_DEFAULT },
+				signal: AbortSignal.timeout(10000),
+			},
 		);
 		if (!res.ok) return false;
 		const data = (await res.json()) as {

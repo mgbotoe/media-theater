@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseSlug } from "@/lib/utils";
 import type { MediaCard } from "@/types/media";
 
@@ -24,43 +24,39 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 	const [available, setAvailable] = useState<Set<string>>(new Set());
 	const [loading, setLoading] = useState(false);
 	const checkedIdsRef = useRef<Set<string>>(new Set());
+	const itemsRef = useRef(items);
+	itemsRef.current = items;
+
+	// Stable key derived from item IDs — prevents effect re-fires on array reference changes
+	const itemKey = useMemo(() => {
+		if (items.length === 0) return "";
+		return items.map((i) => i.id).join(",");
+	}, [items]);
 
 	useEffect(() => {
-		if (!enabled || items.length === 0) return;
+		if (!enabled || !itemKey) return;
 
+		const currentItems = itemsRef.current;
 		const sessionCache = loadSessionCache();
 		const immediateAvailable = new Set<string>();
-		const toCheck: {
-			titleId: string;
-			type: "movie" | "tv";
-			tmdbId: number;
-		}[] = [];
+		const toCheck: { titleId: string; type: "movie" | "tv"; tmdbId: number }[] = [];
 
-		for (const item of items) {
-			// Skip if already checked this session
+		for (const item of currentItems) {
 			if (checkedIdsRef.current.has(item.id)) {
 				if (sessionCache[item.id]) immediateAvailable.add(item.id);
 				continue;
 			}
-
-			// Check session cache
 			if (item.id in sessionCache) {
 				checkedIdsRef.current.add(item.id);
 				if (sessionCache[item.id]) immediateAvailable.add(item.id);
 				continue;
 			}
-
 			const parsed = parseSlug(item.id);
 			if (parsed) {
-				toCheck.push({
-					titleId: item.id,
-					type: parsed.type,
-					tmdbId: parsed.tmdbId,
-				});
+				toCheck.push({ titleId: item.id, type: parsed.type, tmdbId: parsed.tmdbId });
 			}
 		}
 
-		// Apply cached results immediately
 		if (immediateAvailable.size > 0) {
 			setAvailable((prev) => {
 				const next = new Set(prev);
@@ -69,7 +65,11 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 			});
 		}
 
-		if (toCheck.length === 0) return;
+		// Reset loading if nothing to check (fixes stuck spinner from interrupted prior run)
+		if (toCheck.length === 0) {
+			setLoading(false);
+			return;
+		}
 
 		let cancelled = false;
 		setLoading(true);
@@ -88,10 +88,7 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 					});
 					if (res.ok) {
 						const data = (await res.json()) as {
-							results: {
-								titleId: string;
-								available: boolean;
-							}[];
+							results: { titleId: string; available: boolean }[];
 						};
 						for (const r of data.results) {
 							sessionCache[r.titleId] = r.available;
@@ -119,7 +116,7 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 		return () => {
 			cancelled = true;
 		};
-	}, [enabled, items]);
+	}, [enabled, itemKey]);
 
 	return { available, loading };
 }

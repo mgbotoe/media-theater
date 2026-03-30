@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getAiWatchlistOrganization } from "@/lib/ai";
@@ -29,16 +29,6 @@ function hashTitles(titles: { title: string }[]): string {
 	return String(hash);
 }
 
-async function ensureTable() {
-	try {
-		await db.run(
-			sql`CREATE TABLE IF NOT EXISTS ai_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, content_hash TEXT NOT NULL, cached_at INTEGER NOT NULL)`,
-		);
-	} catch {
-		// table may already exist
-	}
-}
-
 export async function POST(request: NextRequest) {
 	const rateLimited = validateAiRequest(request);
 	if (rateLimited) return rateLimited;
@@ -60,7 +50,6 @@ export async function POST(request: NextRequest) {
 		const now = Date.now();
 
 		// Check cache (skip if force=true)
-		await ensureTable();
 		if (!body.force) {
 			try {
 				const cached = await db.select().from(aiCache).where(eq(aiCache.key, cacheKey)).get();

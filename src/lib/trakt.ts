@@ -54,6 +54,7 @@ export async function exchangeTraktCode(
 			redirect_uri: redirectUri,
 			grant_type: "authorization_code",
 		}),
+		signal: AbortSignal.timeout(10000),
 	});
 
 	if (!res.ok) {
@@ -89,16 +90,17 @@ export async function getTraktUserProfile(accessToken: string): Promise<TraktUse
 		username: string;
 	};
 	const traktId = data.ids?.trakt;
-	if (!traktId) {
-		console.error("[Trakt] User profile missing numeric ID, full ids:", JSON.stringify(data.ids));
+	if (!traktId || traktId <= 0) {
+		throw new Error(`Trakt user profile missing valid numeric ID: ${JSON.stringify(data.ids)}`);
 	}
-	return {
-		id: traktId ?? 0,
-		username: data.username,
-	};
+	return { id: traktId, username: data.username };
 }
 
-export async function refreshTraktToken(refreshToken: string): Promise<TraktOAuthToken> {
+export async function refreshTraktToken(
+	refreshToken: string,
+	redirectUri?: string,
+): Promise<TraktOAuthToken> {
+	const uri = redirectUri || TRAKT_REDIRECT_URI;
 	const res = await fetch(`${TRAKT_BASE}/oauth/token`, {
 		method: "POST",
 		headers: traktHeaders(),
@@ -106,9 +108,10 @@ export async function refreshTraktToken(refreshToken: string): Promise<TraktOAut
 			refresh_token: refreshToken,
 			client_id: getClientId(),
 			client_secret: getClientSecret(),
-			redirect_uri: TRAKT_REDIRECT_URI,
+			redirect_uri: uri,
 			grant_type: "refresh_token",
 		}),
+		signal: AbortSignal.timeout(10000),
 	});
 
 	if (!res.ok) {
@@ -317,19 +320,31 @@ export interface TraktRatingItem {
 	show?: { title: string; year: number; ids: { tmdb: number; imdb: string } };
 }
 
-/** Pull user ratings from Trakt for movies and shows. */
+/** Pull user ratings from Trakt for movies and shows (paginated). */
 export async function getTraktRatings(
 	accessToken: string,
 	type: "movies" | "shows",
 ): Promise<TraktRatingItem[]> {
-	const res = await fetch(`${TRAKT_BASE}/users/me/ratings/${type}`, {
-		headers: traktHeaders(accessToken),
-		signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
-	});
+	const allItems: TraktRatingItem[] = [];
+	let page = 1;
 
-	if (!res.ok) {
-		throw new Error(`Trakt get ratings error: ${res.status}`);
+	for (;;) {
+		const res = await fetch(`${TRAKT_BASE}/users/me/ratings/${type}?page=${page}&limit=1000`, {
+			headers: traktHeaders(accessToken),
+			signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
+		});
+
+		if (!res.ok) {
+			throw new Error(`Trakt get ratings error: ${res.status}`);
+		}
+
+		const items = (await res.json()) as TraktRatingItem[];
+		allItems.push(...items);
+
+		const totalPages = Number(res.headers.get("x-pagination-page-count") || "1");
+		if (page >= totalPages) break;
+		page++;
 	}
 
-	return (await res.json()) as TraktRatingItem[];
+	return allItems;
 }

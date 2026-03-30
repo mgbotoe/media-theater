@@ -65,7 +65,13 @@ export function StatsProfile() {
 		// Top 10 most-played titles
 		const titleCounts = new Map<
 			string,
-			{ titleId: string; title: string; posterPath: string | null; mediaType: string; count: number }
+			{
+				titleId: string;
+				title: string;
+				posterPath: string | null;
+				mediaType: string;
+				count: number;
+			}
 		>();
 		for (const e of entries) {
 			const existing = titleCounts.get(e.titleId);
@@ -214,7 +220,10 @@ export function StatsProfile() {
 				movieCount={stats.mediaSplit.movieCount}
 				tvCount={stats.mediaSplit.tvCount}
 			/>
-			<StatsRatingDistribution distribution={stats.ratingDistribution} accent="var(--accent-gold)" />
+			<StatsRatingDistribution
+				distribution={stats.ratingDistribution}
+				accent="var(--accent-gold)"
+			/>
 			<StatsDecades decades={stats.decades} accent="var(--accent-teal)" />
 
 			<ActDivider color="var(--accent-red)" />

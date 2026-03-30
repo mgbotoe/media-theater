@@ -1,3 +1,4 @@
+import { CACHE_TMDB_DEFAULT, CACHE_TMDB_LONG, TMDB_LANGUAGE, TMDB_TIMEOUT_MS } from "@/lib/config";
 import type {
 	TmdbCreditsResponse,
 	TmdbFindResponse,
@@ -9,7 +10,6 @@ import type {
 	TmdbTvListItem,
 	TmdbWatchProvidersResponse,
 } from "@/types/tmdb";
-import { CACHE_TMDB_DEFAULT, CACHE_TMDB_LONG, TMDB_LANGUAGE } from "@/lib/config";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 
@@ -38,6 +38,7 @@ export async function fetchTmdb<T>(
 
 	const res = await fetch(url.toString(), {
 		next: { revalidate },
+		signal: AbortSignal.timeout(TMDB_TIMEOUT_MS),
 	});
 
 	if (!res.ok) {

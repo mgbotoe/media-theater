@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
 			avgRating,
 		} = body;
 
-		if (!totalWatched || totalWatched < 5) {
+		const watchedCount = typeof totalWatched === "number" ? totalWatched : Number(totalWatched);
+		if (!watchedCount || Number.isNaN(watchedCount) || watchedCount < 5) {
 			return NextResponse.json(
 				{ error: "Need at least 5 diary entries for a year review" },
 				{ status: 400 },
@@ -66,7 +67,9 @@ export async function POST(request: NextRequest) {
 			avgRating,
 		};
 		const contentHash = hashStats(stats);
-		const cacheKey = `year-review-${body.year ?? "all"}`;
+		// Validate year to prevent cache key injection
+		const yearStr = typeof body.year === "number" ? String(body.year) : "all";
+		const cacheKey = `year-review-${yearStr}`;
 		const now = Date.now();
 
 		// Check cache (skip if force=true)

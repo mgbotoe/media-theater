@@ -26,17 +26,17 @@ function getAuthSnapshot(): AuthState {
 		const storedUser = localStorage.getItem(USER_KEY);
 		if (!storedToken || !storedUser) return EMPTY_AUTH;
 
-		const tokenData = JSON.parse(storedToken) as { access_token: string };
-		const userData = JSON.parse(storedUser) as {
-			id: number;
-			username: string;
-		};
-		return {
-			userId: userData.id,
-			username: userData.username,
-			token: tokenData.access_token,
-			isAuthenticated: true,
-		};
+		const tokenData = JSON.parse(storedToken) as Record<string, unknown>;
+		const userData = JSON.parse(storedUser) as Record<string, unknown>;
+
+		// Validate shape — prevent isAuthenticated: true with token: undefined
+		const accessToken = typeof tokenData.access_token === "string" ? tokenData.access_token : null;
+		const userId = typeof userData.id === "number" ? userData.id : null;
+		const username = typeof userData.username === "string" ? userData.username : null;
+
+		if (!accessToken || !userId) return EMPTY_AUTH;
+
+		return { userId, username, token: accessToken, isAuthenticated: true };
 	} catch {
 		return EMPTY_AUTH;
 	}
@@ -52,8 +52,18 @@ let listeners: (() => void)[] = [];
 
 function subscribe(listener: () => void) {
 	listeners.push(listener);
+
+	// Listen for cross-tab localStorage changes so other tabs pick up token refreshes
+	const handleStorage = (e: StorageEvent) => {
+		if (e.key === TOKEN_KEY || e.key === USER_KEY || e.key === null) {
+			invalidateAuth();
+		}
+	};
+	window.addEventListener("storage", handleStorage);
+
 	return () => {
 		listeners = listeners.filter((l) => l !== listener);
+		window.removeEventListener("storage", handleStorage);
 	};
 }
 

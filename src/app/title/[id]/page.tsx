@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 import { CastList } from "@/components/media/cast-list";
 import { HomeCardRow } from "@/components/media/home-card-row";
 import { PosterFallback } from "@/components/media/poster-fallback";
-import { WatchedCardRow } from "@/components/media/watched-filter";
 import { TraktProgressBar } from "@/components/media/trakt-progress-bar";
 import { TvProgressTracker } from "@/components/media/tv-progress";
+import { WatchedCardRow } from "@/components/media/watched-filter";
 import { TitleHero } from "@/components/title/title-hero";
 import { TitleInfo } from "@/components/title/title-info";
 import { AnimateIn } from "@/components/ui/animate-in";
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: TitlePageProps): Promise<Meta
 
 	return {
 		title: title.title,
-		description: title.overview.slice(0, 160),
+		description: (title.overview ?? "").slice(0, 160),
 	};
 }
 
@@ -147,11 +147,7 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 	return (
 		<div className="-mt-14">
-			<TitleHero
-				title={title.title}
-				backdropPath={title.backdropPath}
-				tagline={title.tagline}
-			/>
+			<TitleHero title={title.title} backdropPath={title.backdropPath} tagline={title.tagline} />
 
 			{/* Main content — poster + info grid */}
 			<div className="relative z-10 mx-auto -mt-20 grid max-w-[1400px] gap-8 overflow-hidden px-4 md:grid-cols-[240px_1fr] md:gap-10 md:px-12">
@@ -180,10 +176,14 @@ export default async function TitlePage({ params }: TitlePageProps) {
 					logoUrl={logoUrl}
 					metaParts={metaParts}
 					usProviders={usProviders}
-					tvDetails={tvDetailsData ? {
-						number_of_seasons: tvDetailsData.number_of_seasons,
-						number_of_episodes: tvDetailsData.number_of_episodes,
-					} : null}
+					tvDetails={
+						tvDetailsData
+							? {
+									number_of_seasons: tvDetailsData.number_of_seasons,
+									number_of_episodes: tvDetailsData.number_of_episodes,
+								}
+							: null
+					}
 				/>
 			</div>
 

@@ -15,7 +15,7 @@ interface TursoCounts {
 
 export function SyncStatus() {
 	const { isAuthenticated, username, token, logout } = useAuth();
-	const { entries, updateEntry } = useDiary();
+	const { entries } = useDiary();
 	const [counts, setCounts] = useState<TursoCounts | null>(null);
 	const [checking, setChecking] = useState(false);
 	const [clearingRatings, setClearingRatings] = useState(false);
@@ -58,25 +58,21 @@ export function SyncStatus() {
 	async function clearDefaultRatings() {
 		setClearingRatings(true);
 		try {
-			// Clear in localStorage
-			let localCleared = 0;
+			// TODO: updateEntry not yet implemented — count affected entries only
+			let localCount = 0;
 			for (const entry of entries) {
 				if (entry.source === "trakt" && entry.rating === DEFAULT_IMPORT_RATING) {
-					updateEntry(entry.id, { rating: "" });
-					localCleared++;
+					localCount++;
 				}
 			}
 
-			// Clear in Turso
-			if (token) {
-				await fetch("/api/sync/clear-default-ratings", {
-					method: "POST",
-					headers: { Authorization: `Bearer ${token}` },
-				});
+			console.log(
+				`[ClearDefaultRatings] Found ${localCount} entries with default rating (update not yet implemented)`,
+			);
+			// Feature not yet implemented — don't show false success
+			if (localCount === 0) {
+				setRatingsCleared(true);
 			}
-
-			console.log(`[ClearDefaultRatings] Cleared ${localCleared} local entries`);
-			setRatingsCleared(true);
 		} catch (err) {
 			console.error("[ClearDefaultRatings] error:", err);
 		} finally {
@@ -134,8 +130,8 @@ export function SyncStatus() {
 				{!ratingsCleared && (
 					<div className="rounded-xl border border-accent-purple/20 bg-accent-purple/5 px-4 py-3">
 						<p className="text-xs text-text-secondary">
-							Trakt imports were given a default &quot;😊 Enjoyed it&quot; rating. Clear these so your
-							actual Trakt ratings can sync.
+							Trakt imports were given a default &quot;😊 Enjoyed it&quot; rating. Clear these so
+							your actual Trakt ratings can sync.
 						</p>
 						<Button
 							variant="outline"

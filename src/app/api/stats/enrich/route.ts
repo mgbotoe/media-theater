@@ -77,15 +77,10 @@ function emptyResult(titleId: string): EnrichedDiaryEntry {
 	};
 }
 
-let columnsChecked = false;
-
 export async function POST(request: NextRequest) {
 	try {
-		// One-time migration for new columns
-		if (!columnsChecked) {
-			await ensureColumns();
-			columnsChecked = true;
-		}
+		// Idempotent migration — safe to run on every cold start (no-ops if columns exist)
+		await ensureColumns();
 
 		const body: { titleIds: string[] } = await request.json();
 		// Accept up to 200 per request (client sends in batches)

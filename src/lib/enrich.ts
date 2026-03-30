@@ -45,8 +45,17 @@ export const enrichTitle = cache(async function enrichTitle(
 				getTitleVideos(type, tmdbId).catch(() => null),
 			]);
 			const mdb = cachedMdb ?? mdblistData;
-			if (!cachedMdb && mdblistData) {
-				void cacheMdblist(titleId, mdblistData);
+			if (!cachedMdb) {
+				// Cache result (or empty marker to prevent repeated failed lookups — 2h TTL)
+				void cacheMdblist(
+					titleId,
+					mdblistData ??
+						({
+							ratings: [],
+							ids: {},
+							streams: [],
+						} as unknown as import("@/types/mdblist").MdblistMediaInfo),
+				);
 			}
 
 			const cast: CastMember[] = credits.cast.slice(0, 20).map((c) => ({
@@ -106,8 +115,16 @@ export const enrichTitle = cache(async function enrichTitle(
 			getTitleVideos(type, tmdbId).catch(() => null),
 		]);
 		const tvMdb = cachedMdb ?? tvMdblistData;
-		if (!cachedMdb && tvMdblistData) {
-			void cacheMdblist(titleId, tvMdblistData);
+		if (!cachedMdb) {
+			void cacheMdblist(
+				titleId,
+				tvMdblistData ??
+					({
+						ratings: [],
+						ids: {},
+						streams: [],
+					} as unknown as import("@/types/mdblist").MdblistMediaInfo),
+			);
 		}
 
 		const tvCast: CastMember[] = tvCredits.cast.slice(0, 20).map((c) => ({

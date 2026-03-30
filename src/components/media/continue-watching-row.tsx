@@ -52,7 +52,8 @@ function ContinueCard({
 	const { progress, remaining } = show;
 	const nextEp = progress.next_episode;
 	const runtime = show.show?.episodeRuntime ?? null;
-	const percent = progress.aired > 0 ? (progress.completed / progress.aired) * 100 : 0;
+	const percent =
+		progress.aired > 0 ? Math.min((progress.completed / progress.aired) * 100, 100) : 0;
 
 	const backdropUrl = tmdbBackdropUrl(show.show?.backdropPath ?? null, "md");
 	const title = show.show?.title ?? `Show ${show.tmdbId}`;

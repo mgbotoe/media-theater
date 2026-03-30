@@ -11,7 +11,20 @@ import {
 	getTopGenres,
 } from "@/lib/stats-utils";
 
-const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = [
+	"Jan",
+	"Feb",
+	"Mar",
+	"Apr",
+	"May",
+	"Jun",
+	"Jul",
+	"Aug",
+	"Sep",
+	"Oct",
+	"Nov",
+	"Dec",
+];
 
 export interface YearStats {
 	totalPlays: number;
@@ -43,13 +56,17 @@ export function computeYearStats(
 ): YearStats | null {
 	if (yearEntries.length === 0) return null;
 
-	let totalRuntime = 0;
 	const enrichedMap = new Map<string, EnrichedDiaryEntry>();
 	for (const item of enrichedData) {
 		enrichedMap.set(item.titleId, item);
-		if (item.runtime) totalRuntime += item.runtime;
 	}
 
+	// Count runtime per play (diary entry), not per unique title
+	let totalRuntime = 0;
+	for (const entry of yearEntries) {
+		const enriched = enrichedMap.get(entry.titleId);
+		if (enriched?.runtime) totalRuntime += enriched.runtime;
+	}
 	const totalHours = Math.round(totalRuntime / 60);
 	const uniqueTitles = new Set(yearEntries.map((e) => e.titleId)).size;
 	const genreCounts = aggregateGenres(enrichedData);

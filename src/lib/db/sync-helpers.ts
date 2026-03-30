@@ -18,15 +18,14 @@ export async function pushDiaryItems(items: DiaryInsert[]) {
 	for (let i = 0; i < items.length; i += BATCH_SIZE) {
 		const chunk = items.slice(i, i + BATCH_SIZE);
 		await Promise.all(
-			chunk.map((item) =>
-				db
-					.insert(diaryEntries)
-					.values(item)
-					.onConflictDoUpdate({
-						target: diaryEntries.id,
-						set: { ...item },
-					}),
-			),
+			chunk.map((item) => {
+				// Preserve server-managed traktSyncedAt on conflict — clients don't set this
+				const { traktSyncedAt: _keep, ...updateData } = item;
+				return db.insert(diaryEntries).values(item).onConflictDoUpdate({
+					target: diaryEntries.id,
+					set: updateData,
+				});
+			}),
 		);
 	}
 	return { total: items.length };

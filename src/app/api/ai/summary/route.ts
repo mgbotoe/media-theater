@@ -21,11 +21,18 @@ export async function POST(request: NextRequest) {
 			genres: string[];
 		};
 
-		if (!title) {
+		if (!title || typeof title !== "string") {
 			return NextResponse.json({ error: "Title is required" }, { status: 400 });
 		}
 
-		const cacheKey = `summary-${title}-${year ?? ""}`;
+		// Validate and sanitize inputs
+		const safeTitle = title.slice(0, 200);
+		const safeOverview = typeof overview === "string" ? overview : "";
+		const safeGenres = Array.isArray(genres)
+			? genres.filter((g): g is string => typeof g === "string")
+			: [];
+
+		const cacheKey = `summary-${safeTitle.toLowerCase()}-${year ?? ""}`;
 		const now = Date.now();
 
 		// Check cache
@@ -38,7 +45,7 @@ export async function POST(request: NextRequest) {
 			// cache miss
 		}
 
-		const summary = await getAiSummary(title, year, overview, genres);
+		const summary = await getAiSummary(safeTitle, year, safeOverview, safeGenres);
 		if (!summary) {
 			return NextResponse.json({ error: "Failed to generate summary" }, { status: 500 });
 		}

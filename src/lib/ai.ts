@@ -4,7 +4,36 @@ import { VALID_MOODS } from "@/lib/moods";
 
 const anthropic = new Anthropic({
 	apiKey: process.env.ANTHROPIC_API_KEY,
+	timeout: 25_000, // 25s — leave headroom for serverless function timeout
 });
+
+/** Extract valid JSON from LLM text, handling trailing text after the JSON block. */
+function extractJson(text: string, type: "array" | "object"): string | null {
+	const open = type === "array" ? "[" : "{";
+	const close = type === "array" ? "]" : "}";
+	const start = text.indexOf(open);
+	if (start === -1) return null;
+
+	// Scan from right, trying each closing bracket until JSON.parse succeeds
+	for (let i = text.length - 1; i > start; i--) {
+		if (text[i] === close) {
+			const candidate = text.slice(start, i + 1);
+			try {
+				JSON.parse(candidate);
+				return candidate;
+			} catch {
+				// Try shorter substring
+			}
+		}
+	}
+	return null;
+}
+
+/** Safely extract text from an Anthropic message response */
+function extractText(message: Anthropic.Message): string {
+	const block = message.content[0];
+	return block?.type === "text" ? block.text : "";
+}
 
 const SYSTEM_PROMPT = `You are CineVault's AI movie expert. You have deep knowledge of cinema, TV shows, anime, and streaming content. You're enthusiastic, opinionated, and give specific recommendations — never generic ones. You speak like a knowledgeable friend, not a search engine.
 
@@ -74,12 +103,12 @@ Return ONLY a JSON array with this exact shape, no other text:
 		],
 	});
 
-	const text = message.content[0].type === "text" ? message.content[0].text : "";
-	const jsonMatch = text.match(/\[[\s\S]*\]/);
-	if (!jsonMatch) return [];
+	const text = extractText(message);
+	const jsonStr = extractJson(text, "array");
+	if (!jsonStr) return [];
 
 	try {
-		const parsed: unknown = JSON.parse(jsonMatch[0]);
+		const parsed: unknown = JSON.parse(jsonStr);
 		if (!Array.isArray(parsed)) return [];
 		return parsed.filter(isValidRecommendation);
 	} catch {
@@ -117,12 +146,12 @@ Return ONLY JSON with this shape, no other text:
 		],
 	});
 
-	const text = message.content[0].type === "text" ? message.content[0].text : "";
-	const jsonMatch = text.match(/\{[\s\S]*\}/);
-	if (!jsonMatch) return null;
+	const text = extractText(message);
+	const jsonStr = extractJson(text, "object");
+	if (!jsonStr) return null;
 
 	try {
-		const parsed: unknown = JSON.parse(jsonMatch[0]);
+		const parsed: unknown = JSON.parse(jsonStr);
 		return isValidRoulettePick(parsed) ? parsed : null;
 	} catch {
 		return null;
@@ -155,12 +184,12 @@ Return ONLY JSON with this shape, no other text:
 		],
 	});
 
-	const text = message.content[0].type === "text" ? message.content[0].text : "";
-	const jsonMatch = text.match(/\{[\s\S]*\}/);
-	if (!jsonMatch) return null;
+	const text = extractText(message);
+	const jsonStr = extractJson(text, "object");
+	if (!jsonStr) return null;
 
 	try {
-		const parsed: unknown = JSON.parse(jsonMatch[0]);
+		const parsed: unknown = JSON.parse(jsonStr);
 		return isValidSummary(parsed) ? parsed : null;
 	} catch {
 		return null;
@@ -287,12 +316,12 @@ Return ONLY a JSON array:
 		],
 	});
 
-	const text = message.content[0].type === "text" ? message.content[0].text : "";
-	const jsonMatch = text.match(/\[[\s\S]*\]/);
-	if (!jsonMatch) return [];
+	const text = extractText(message);
+	const jsonStr = extractJson(text, "array");
+	if (!jsonStr) return [];
 
 	try {
-		const parsed: unknown = JSON.parse(jsonMatch[0]);
+		const parsed: unknown = JSON.parse(jsonStr);
 		if (!Array.isArray(parsed)) return [];
 		return parsed.filter(isValidWatchlistSection);
 	} catch {
@@ -392,12 +421,12 @@ Return ONLY JSON with these exact fields:
 		],
 	});
 
-	const text = message.content[0].type === "text" ? message.content[0].text : "";
-	const jsonMatch = text.match(/\{[\s\S]*\}/);
-	if (!jsonMatch) return null;
+	const text = extractText(message);
+	const jsonStr = extractJson(text, "object");
+	if (!jsonStr) return null;
 
 	try {
-		const parsed: unknown = JSON.parse(jsonMatch[0]);
+		const parsed: unknown = JSON.parse(jsonStr);
 		return isValidYearReview(parsed) ? parsed : null;
 	} catch {
 		return null;

@@ -3,7 +3,7 @@
 import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { RatingPills } from "@/components/media/rating-badge";
 import { HeroRdBadge } from "@/components/media/rd-badge";
 import { useDiary } from "@/lib/hooks/use-diary";
@@ -32,11 +32,13 @@ interface HeroBannerProps {
 export function HeroBanner({ candidates }: HeroBannerProps) {
 	const { entries, loaded } = useDiary();
 
+	// Stable hourly seed — captured once on mount, not recalculated per memo run
+	const hourlySeedRef = useRef(Math.floor(Date.now() / 3600000));
+
 	const hero = useMemo(() => {
 		if (candidates.length === 0) return null;
 
-		// Use hourly seed for stable selection within a session
-		const hourlySeed = Math.floor(Date.now() / 3600000);
+		const hourlySeed = hourlySeedRef.current;
 
 		if (!loaded || entries.length === 0) {
 			// Not loaded yet — pick deterministically from all candidates

@@ -57,11 +57,14 @@ export async function POST(request: NextRequest) {
 			pushToTraktRatings(auth.accessToken, syncEntries),
 		]);
 
-		// Mark as synced if history push succeeded
-		if (historyResult.status === "fulfilled") {
+		// Mark synced only if history succeeded AND (ratings succeeded OR nothing to rate)
+		const historyOk = historyResult.status === "fulfilled";
+		const ratingsOk = ratingsResult.status === "fulfilled";
+		const hasRatings = syncEntries.some((e) => e.rating && e.rating !== "");
+
+		if (historyOk && (ratingsOk || !hasRatings)) {
 			const now = Date.now();
 			const ids = unsynced.map((item) => item.id);
-			// Update in batches of 50
 			for (let i = 0; i < ids.length; i += 50) {
 				const chunk = ids.slice(i, i + 50);
 				await Promise.all(

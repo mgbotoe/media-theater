@@ -48,15 +48,20 @@ export function useEnrichedData(entries: DiaryEntry[], enabled: boolean) {
 			.map((e) => e.titleId);
 	}, [entries]);
 
-	// Stable key — only changes when unique titles actually change
-	const titleCount = uniqueTitleIds.length;
-	const firstId = uniqueTitleIds[0] ?? "";
-	const lastId = uniqueTitleIds[titleCount - 1] ?? "";
-	const stableKey = `${titleCount}:${firstId}:${lastId}`;
+	// Stable key — hash of all unique title IDs (not just count + first/last)
+	const stableKey = useMemo(() => {
+		if (uniqueTitleIds.length === 0) return "";
+		const str = uniqueTitleIds.join("|");
+		let hash = 0;
+		for (let i = 0; i < str.length; i++) {
+			hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+		}
+		return `${uniqueTitleIds.length}:${hash}`;
+	}, [uniqueTitleIds]);
 
 	// Initialize from sessionStorage if key matches
 	const [enrichedData, setEnrichedData] = useState<EnrichedDiaryEntry[]>(() => {
-		if (!enabled || titleCount === 0) return [];
+		if (!enabled || uniqueTitleIds.length === 0) return [];
 		return readCache(stableKey) ?? [];
 	});
 	const [loading, setLoading] = useState(false);

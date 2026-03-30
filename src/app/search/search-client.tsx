@@ -27,6 +27,7 @@ export function SearchClient() {
 		minRating: "",
 		runtime: "",
 		certification: "",
+		provider: "",
 	});
 	const [page, setPage] = useState(1);
 	const [results, setResults] = useState<MediaCard[]>([]);
@@ -38,6 +39,7 @@ export function SearchClient() {
 	const debouncedQuery = useDebounce(query, 400);
 	const abortControllerRef = useRef<AbortController | null>(null);
 	const prevFiltersRef = useRef({ query: "", ...filters });
+	const skipPageResetRef = useRef(false);
 
 	// Cycling placeholder suggestions
 	const [placeholderIdx, setPlaceholderIdx] = useState(0);
@@ -58,17 +60,22 @@ export function SearchClient() {
 			prevFiltersRef.current.year !== filters.year ||
 			prevFiltersRef.current.minRating !== filters.minRating ||
 			prevFiltersRef.current.runtime !== filters.runtime ||
-			prevFiltersRef.current.certification !== filters.certification;
+			prevFiltersRef.current.certification !== filters.certification ||
+			prevFiltersRef.current.provider !== filters.provider;
 
 		if (filtersChanged) {
 			prevFiltersRef.current = { query: debouncedQuery, ...filters };
-			setPage(1);
+			if (!skipPageResetRef.current) {
+				setPage(1);
+			}
 		}
 
 		abortControllerRef.current?.abort();
 		const controller = new AbortController();
 		abortControllerRef.current = controller;
-		const currentPage = filtersChanged ? 1 : page;
+		// Use page as-is when Surprise Me set a random page (skipPageResetRef)
+		const currentPage = filtersChanged && !skipPageResetRef.current ? 1 : page;
+		skipPageResetRef.current = false;
 
 		async function fetchResults() {
 			setLoading(true);
@@ -81,6 +88,7 @@ export function SearchClient() {
 				if (filters.minRating) params.set("minRating", filters.minRating);
 				if (filters.runtime) params.set("runtime", filters.runtime);
 				if (filters.certification) params.set("certification", filters.certification);
+				if (filters.provider) params.set("provider", filters.provider);
 				params.set("page", String(currentPage));
 
 				const res = await fetch(`/api/search?${params.toString()}`, {
@@ -115,8 +123,17 @@ export function SearchClient() {
 	}, [debouncedQuery, filters, page]);
 
 	const handleSurpriseMe = () => {
+		skipPageResetRef.current = true;
 		setQuery("");
-		setFilters({ type: "all", genre: "", year: "", minRating: "7", runtime: "", certification: "" });
+		setFilters({
+			type: "all",
+			genre: "",
+			year: "",
+			minRating: "7",
+			runtime: "",
+			certification: "",
+			provider: "",
+		});
 		setPage(Math.floor(Math.random() * 5) + 1);
 	};
 

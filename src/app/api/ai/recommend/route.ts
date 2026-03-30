@@ -24,20 +24,26 @@ export async function POST(request: NextRequest) {
 
 		const recommendations = await getAiRecommendations(mood, { genres, type });
 
-		const cards = await Promise.all(
+		const cards: (MediaCard & { reason: string; vibe_tags: string[] })[] = [];
+		const results = await Promise.allSettled(
 			recommendations.map(async (rec) => {
 				const lookup = await lookupAiTitle(rec.title, rec.year, rec.type);
-				return {
-					...lookup,
-					title: rec.title,
-					year: rec.year,
-					mediaType: rec.type,
-					genres: [],
-					reason: rec.reason,
-					vibe_tags: rec.vibe_tags,
-				} satisfies MediaCard & { reason: string; vibe_tags: string[] };
+				return { lookup, rec };
 			}),
 		);
+		for (const r of results) {
+			if (r.status !== "fulfilled") continue;
+			const { lookup, rec } = r.value;
+			cards.push({
+				...lookup,
+				title: rec.title,
+				year: rec.year,
+				mediaType: rec.type,
+				genres: [],
+				reason: rec.reason,
+				vibe_tags: rec.vibe_tags,
+			});
+		}
 
 		return NextResponse.json({ recommendations: cards });
 	} catch (error) {

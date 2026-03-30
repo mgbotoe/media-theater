@@ -45,23 +45,20 @@ export function TraktImport() {
 		const params = new URLSearchParams(window.location.search);
 
 		// Check for token from OAuth callback query param
-		const tokenParam = params.get("trakt_token");
+		const accessTokenParam = params.get("trakt_access_token");
 		const userParam = params.get("trakt_user");
-		if (tokenParam) {
-			try {
-				const newToken = JSON.parse(tokenParam) as TraktOAuthToken;
-				saveToken(newToken);
-				if (userParam) {
-					localStorage.setItem(TRAKT_USER_KEY, userParam);
-				}
-				setToken(newToken);
-				setFreshCallback(true);
-				// Clean URL
-				window.history.replaceState(null, "", "/settings");
-				return;
-			} catch {
-				setError("Failed to parse Trakt token");
+		if (accessTokenParam) {
+			// Only access_token is passed via URL (refresh_token stays server-side in Turso)
+			const newToken = { access_token: accessTokenParam } as TraktOAuthToken;
+			saveToken(newToken);
+			if (userParam) {
+				localStorage.setItem(TRAKT_USER_KEY, userParam);
 			}
+			setToken(newToken);
+			setFreshCallback(true);
+			// Clean URL immediately to prevent token exposure in history/referrer
+			window.history.replaceState(null, "", "/settings");
+			return;
 		}
 
 		// Check for existing token in localStorage
