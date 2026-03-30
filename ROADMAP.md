@@ -123,13 +123,8 @@
 
 ## Production Readiness — Full Product Gaps
 
-### Testing Infrastructure (Incremental)
-- **Phase 1**: Install Vitest + config. Test pure utility functions (rating mappers, URL builders, date helpers, enrichment logic).
-- **Phase 2**: API route integration tests. Mock external APIs (TMDB, MDBList, Trakt, Claude), test all 28 routes for success/error/validation.
-- **Phase 3**: Hook tests. Auth token refresh + lockout recovery, diary sync (push/pull/conflict), TV progress sync, RD availability.
-- **Phase 4**: Component tests. Key UI components render with loading/empty/error states.
-- **Phase 5**: E2E with Playwright. Critical user flows — homepage load, search + filters, title detail, auth flow.
-- **Effort**: Each phase is one session. No phase depends on completing all prior phases (but order is recommended).
+### ~~Testing Infrastructure (Incremental)~~ ✅ DONE
+- **Implemented**: 196 unit/integration tests (Vitest) + 22 E2E tests (Playwright). Covers utilities, API routes (search, recommendations, AI, auth, poster, community-picks), hook logic (diary, TV progress, auth snapshot, db/auth validation + lockout recovery), 5 UI components (RatingPills, RdToggle, SectionHeader, StreamingBadges, PosterFallback), and E2E flows (homepage, search, navigation, responsive design).
 
 ### Error Boundaries & User-Facing Error States
 - **What**: Add React error boundaries at component level (not just global `error.tsx`). Replace silent failures with actionable error messages.
