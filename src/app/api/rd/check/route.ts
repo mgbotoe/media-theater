@@ -1,12 +1,7 @@
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import {
-	CACHE_TMDB_DEFAULT,
-	RD_AVAILABLE_TTL_MS,
-	RD_UNAVAILABLE_TTL_MS,
-	TORRENTIO_BASE_URL,
-} from "@/lib/config";
+import { RD_AVAILABLE_TTL_MS, RD_UNAVAILABLE_TTL_MS, TORRENTIO_BASE_URL } from "@/lib/config";
 import { db } from "@/lib/db/client";
 import { enrichmentCache } from "@/lib/db/schema";
 import { fetchTmdb } from "@/lib/tmdb";
@@ -17,23 +12,25 @@ interface TitleCheck {
 	tmdbId: number;
 }
 
+/** Max concurrent Torrentio requests — enough to be fast, low enough to be polite */
+const TORRENTIO_CONCURRENCY = 4;
+/** Max concurrent TMDB lookups for IMDb IDs */
+const TMDB_CONCURRENCY = 5;
+
 function getRdApiKey(): string {
 	const key = process.env.REAL_DEBRID_API_KEY;
 	if (!key) throw new Error("REAL_DEBRID_API_KEY is not set");
 	return key;
 }
 
+/** Resolve TMDB ID → IMDb ID, checking Turso cache first */
 async function getImdbId(
 	titleId: string,
 	type: "movie" | "tv",
 	tmdbId: number,
+	cacheMap: Map<string, { imdbId: string | null }>,
 ): Promise<string | null> {
-	const cached = await db
-		.select({ imdbId: enrichmentCache.imdbId })
-		.from(enrichmentCache)
-		.where(eq(enrichmentCache.titleId, titleId))
-		.get();
-
+	const cached = cacheMap.get(titleId);
 	if (cached?.imdbId) return cached.imdbId;
 
 	try {
@@ -67,13 +64,12 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 	try {
 		const stremioType = type === "movie" ? "movie" : "series";
 		const rdKey = getRdApiKey();
-		// Note: RD key is in the URL path (Torrentio addon requirement).
-		// Using cache: "force-cache" to suppress Next.js fetch logging of the full URL.
 		const res = await fetch(
 			`${TORRENTIO_BASE_URL}/realdebrid=${rdKey}/stream/${stremioType}/${imdbId}.json`,
 			{
-				cache: "force-cache",
-				next: { revalidate: CACHE_TMDB_DEFAULT },
+				// no-store: let Turso TTL be the single staleness authority
+				// (force-cache was creating a 1h shadow cache that conflicted with Turso's 4h/7d TTL)
+				cache: "no-store",
 				signal: AbortSignal.timeout(10000),
 			},
 		);
@@ -82,11 +78,30 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 			streams?: { name?: string; title?: string }[];
 		};
 		if (!data.streams || data.streams.length === 0) return false;
-		// Only count as available if at least one stream is decent quality
 		return data.streams.some(isAcceptableQuality);
 	} catch {
 		return false;
 	}
+}
+
+/** Run async tasks with bounded concurrency */
+async function parallelMap<T, R>(
+	items: T[],
+	fn: (item: T) => Promise<R>,
+	concurrency: number,
+): Promise<R[]> {
+	const results: R[] = new Array(items.length);
+	let index = 0;
+
+	async function worker() {
+		while (index < items.length) {
+			const i = index++;
+			results[i] = await fn(items[i]);
+		}
+	}
+
+	await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()));
+	return results;
 }
 
 export async function POST(request: NextRequest) {
@@ -104,11 +119,7 @@ export async function POST(request: NextRequest) {
 
 		const now = Date.now();
 		const results: { titleId: string; available: boolean }[] = [];
-		const toCheck: {
-			titleId: string;
-			imdbId: string;
-			type: "movie" | "tv";
-		}[] = [];
+		const toCheck: { titleId: string; imdbId: string; type: "movie" | "tv" }[] = [];
 
 		const batch = titles.slice(0, 50);
 		const batchIds = batch.map((t) => t.titleId);
@@ -138,7 +149,6 @@ export async function POST(request: NextRequest) {
 				}
 			}
 
-			// Use cached imdbId if available, otherwise need to look up
 			const cachedImdb = cached?.imdbId;
 			if (cachedImdb) {
 				toCheck.push({ titleId: title.titleId, imdbId: cachedImdb, type: title.type });
@@ -147,44 +157,55 @@ export async function POST(request: NextRequest) {
 			}
 		}
 
-		// Fetch missing IMDb IDs (these are cache misses — still sequential for TMDB rate limiting)
-		for (const title of needImdbLookup) {
-			const imdbId = await getImdbId(title.titleId, title.type, title.tmdbId);
-			if (imdbId) {
-				toCheck.push({ titleId: title.titleId, imdbId, type: title.type });
-			} else {
-				results.push({ titleId: title.titleId, available: false });
+		// Phase 1b: Resolve missing IMDb IDs in parallel (bounded concurrency)
+		if (needImdbLookup.length > 0) {
+			const resolved = await parallelMap(
+				needImdbLookup,
+				async (title) => {
+					const imdbId = await getImdbId(title.titleId, title.type, title.tmdbId, cacheMap);
+					return { titleId: title.titleId, imdbId, type: title.type };
+				},
+				TMDB_CONCURRENCY,
+			);
+			for (const r of resolved) {
+				if (r.imdbId) {
+					toCheck.push({ titleId: r.titleId, imdbId: r.imdbId, type: r.type });
+				} else {
+					results.push({ titleId: r.titleId, available: false });
+				}
 			}
 		}
 
-		// Phase 2: Check Torrentio with RD config for cache misses
-		for (let i = 0; i < toCheck.length; i++) {
-			const item = toCheck[i];
-			const available = await checkTorrentioRd(item.type, item.imdbId);
-			results.push({ titleId: item.titleId, available });
-
-			await db
-				.insert(enrichmentCache)
-				.values({
-					titleId: item.titleId,
-					imdbId: item.imdbId,
-					rdAvailable: available ? 1 : 0,
-					rdCheckedAt: now,
-					cachedAt: now,
-				})
-				.onConflictDoUpdate({
-					target: enrichmentCache.titleId,
-					set: {
-						imdbId: item.imdbId,
-						rdAvailable: available ? 1 : 0,
-						rdCheckedAt: now,
-					},
-				});
-
-			// Respect Torrentio — small delay between calls
-			if (i < toCheck.length - 1) {
-				await new Promise((r) => setTimeout(r, 100));
-			}
+		// Phase 2: Check Torrentio in parallel (bounded concurrency)
+		if (toCheck.length > 0) {
+			const checked = await parallelMap(
+				toCheck,
+				async (item) => {
+					const available = await checkTorrentioRd(item.type, item.imdbId);
+					// Cache result immediately (fire-and-forget — don't block the response)
+					db.insert(enrichmentCache)
+						.values({
+							titleId: item.titleId,
+							imdbId: item.imdbId,
+							rdAvailable: available ? 1 : 0,
+							rdCheckedAt: now,
+							cachedAt: now,
+						})
+						.onConflictDoUpdate({
+							target: enrichmentCache.titleId,
+							set: {
+								imdbId: item.imdbId,
+								rdAvailable: available ? 1 : 0,
+								rdCheckedAt: now,
+							},
+						})
+						.then(() => {})
+						.catch(() => {});
+					return { titleId: item.titleId, available };
+				},
+				TORRENTIO_CONCURRENCY,
+			);
+			results.push(...checked);
 		}
 
 		const availableCount = results.filter((r) => r.available).length;

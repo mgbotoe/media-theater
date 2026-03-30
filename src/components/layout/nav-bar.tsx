@@ -11,6 +11,7 @@ import { ThemeToggle } from "./theme-toggle";
 const NAV_LINKS = [
 	{ href: "/", label: "Home" },
 	{ href: "/search", label: "Search" },
+	{ href: "/platforms", label: "Platforms" },
 	{ href: "/watchlist", label: "Watchlist" },
 	{ href: "/mood", label: "Mood" },
 	{ href: "/stats", label: "Stats" },
@@ -108,7 +109,11 @@ function ShareButton() {
 			className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 hover:border-accent-teal/30 hover:text-accent-teal"
 			aria-label="Share"
 		>
-			{copied ? <Check className="h-3.5 w-3.5 text-accent-teal" /> : <Share2 className="h-3.5 w-3.5" />}
+			{copied ? (
+				<Check className="h-3.5 w-3.5 text-accent-teal" />
+			) : (
+				<Share2 className="h-3.5 w-3.5" />
+			)}
 		</button>
 	);
 }

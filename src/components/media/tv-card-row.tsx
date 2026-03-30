@@ -40,7 +40,7 @@ export function TvCardRow({ title, items, icon, iconColor, seeAllHref }: TvCardR
 }
 
 function TvCard({ media }: { media: MediaCard }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
+	const posterUrl = tmdbPosterUrl(media.posterPath, "sm");
 	const { getProgress } = useTraktProgressContext();
 
 	// Extract tmdbId from "tv-12345" format
@@ -69,6 +69,7 @@ function TvCard({ media }: { media: MediaCard }) {
 							alt={media.title}
 							width={165}
 							height={248}
+							sizes="165px"
 							className="relative aspect-[2/3] w-full object-cover"
 						/>
 					</div>

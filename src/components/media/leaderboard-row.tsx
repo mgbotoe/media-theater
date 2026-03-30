@@ -86,6 +86,7 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 							alt={media.title}
 							width={80}
 							height={120}
+							sizes="80px"
 							className="aspect-[2/3] object-cover"
 						/>
 					) : (
@@ -121,7 +122,7 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 }
 
 function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
-	const poster = tmdbPosterUrl(media.posterPath, "md");
+	const poster = tmdbPosterUrl(media.posterPath, "sm");
 	const rankStyle = rank <= 3 ? RANK_STYLES[rank - 1] : RANK_STYLES[2];
 
 	return (
@@ -144,6 +145,7 @@ function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
 						alt={media.title}
 						width={48}
 						height={72}
+						sizes="48px"
 						className="aspect-[2/3] object-cover"
 					/>
 				) : (

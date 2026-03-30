@@ -51,7 +51,7 @@ export function HomeCardRow({
 }
 
 function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => void }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
+	const posterUrl = tmdbPosterUrl(media.posterPath, "sm");
 
 	return (
 		<Link href={`/title/${media.id}`} className="group w-[165px] flex-shrink-0 cursor-pointer">
@@ -64,6 +64,7 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 							alt={media.title}
 							width={165}
 							height={248}
+							sizes="165px"
 							className="relative aspect-[2/3] w-full object-cover"
 						/>
 					</div>

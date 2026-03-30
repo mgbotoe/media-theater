@@ -20,6 +20,8 @@ export function SyncStatus() {
 	const [checking, setChecking] = useState(false);
 	const [clearingRatings, setClearingRatings] = useState(false);
 	const [ratingsCleared, setRatingsCleared] = useState(false);
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
 
 	const fetchCounts = useCallback(async () => {
 		if (!token) return;
@@ -80,7 +82,7 @@ export function SyncStatus() {
 		}
 	}
 
-	if (!isAuthenticated) return null;
+	if (!mounted || !isAuthenticated) return null;
 
 	return (
 		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
@@ -105,23 +107,19 @@ export function SyncStatus() {
 					<div className="flex justify-between text-text-secondary">
 						<span>Diary entries</span>
 						<span className="font-heading font-bold text-text-primary">
-							{counts ? counts.diary.toLocaleString() : "—"}
+							{counts ? counts.diary.toLocaleString() : "\u2014"}
 						</span>
 					</div>
 					<div className="flex justify-between text-text-secondary">
 						<span>TV episode records</span>
 						<span className="font-heading font-bold text-text-primary">
-							{counts?.tvProgress !== null && counts?.tvProgress !== undefined
-								? counts.tvProgress.toLocaleString()
-								: "—"}
+							{counts?.tvProgress != null ? counts.tvProgress.toLocaleString() : "\u2014"}
 						</span>
 					</div>
 					<div className="flex justify-between text-text-secondary">
 						<span>Trakt show progress</span>
 						<span className="font-heading font-bold text-text-primary">
-							{counts?.traktProgress !== null && counts?.traktProgress !== undefined
-								? counts.traktProgress.toLocaleString()
-								: "—"}
+							{counts?.traktProgress != null ? counts.traktProgress.toLocaleString() : "\u2014"}
 						</span>
 					</div>
 				</div>
@@ -130,8 +128,8 @@ export function SyncStatus() {
 				{!ratingsCleared && (
 					<div className="rounded-xl border border-accent-purple/20 bg-accent-purple/5 px-4 py-3">
 						<p className="text-xs text-text-secondary">
-							Trakt imports were given a default &quot;😊 Enjoyed it&quot; rating. Clear these so
-							your actual Trakt ratings can sync.
+							Trakt imports were given a default &quot;&#x1F60A; Enjoyed it&quot; rating. Clear
+							these so your actual Trakt ratings can sync.
 						</p>
 						<Button
 							variant="outline"

@@ -2,6 +2,7 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { GENRES } from "@/lib/constants";
+import { PLATFORMS } from "@/lib/platforms";
 
 const MEDIA_TYPES = [
 	{ value: "all", label: "All" },
@@ -50,6 +51,13 @@ const CERTIFICATION_OPTIONS = [
 	{ value: "R", label: "R" },
 ];
 
+const PROVIDER_OPTIONS = [
+	{ value: "", label: "Any Platform" },
+	...PLATFORMS.map((p) => ({ value: p.tmdbId, label: p.name })),
+	{ value: "2", label: "Apple iTunes" },
+	{ value: "3", label: "Google Play" },
+];
+
 export interface SearchFilters {
 	type: string;
 	genre: string;
@@ -57,6 +65,7 @@ export interface SearchFilters {
 	minRating: string;
 	runtime: string;
 	certification: string;
+	provider: string;
 }
 
 interface SearchFiltersProps {
@@ -80,6 +89,7 @@ export function SearchFilterBar({
 		filters.minRating !== "",
 		filters.runtime !== "",
 		filters.certification !== "",
+		filters.provider !== "",
 	].filter(Boolean).length;
 	const hasActiveFilters = activeCount > 0;
 
@@ -134,6 +144,7 @@ export function SearchFilterBar({
 								minRating: "",
 								runtime: "",
 								certification: "",
+								provider: "",
 							})
 						}
 						className="text-xs text-text-muted transition-colors hover:text-accent-red"
@@ -145,7 +156,14 @@ export function SearchFilterBar({
 
 			{/* Expanded filter dropdowns — glass panel */}
 			{showFilters && (
-				<div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/[0.06] bg-[rgba(18,18,38,0.4)] p-5 backdrop-blur-[24px] sm:grid-cols-3 lg:grid-cols-5">
+				<div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/[0.06] bg-[rgba(18,18,38,0.4)] p-5 backdrop-blur-[24px] sm:grid-cols-3 lg:grid-cols-6">
+					<FilterSelect
+						id="filter-provider"
+						label="Platform"
+						value={filters.provider}
+						options={PROVIDER_OPTIONS}
+						onChange={(v) => update({ provider: v })}
+					/>
 					<FilterSelect
 						id="filter-genre"
 						label="Genre"

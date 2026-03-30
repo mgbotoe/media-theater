@@ -20,10 +20,9 @@ import {
 } from "@/lib/tmdb";
 import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { getTraktBoxOffice } from "@/lib/trakt";
-import { CACHE_HOMEPAGE } from "@/lib/config";
 import { slugify } from "@/lib/utils";
 
-export const revalidate = CACHE_HOMEPAGE;
+export const revalidate = 300; // 5 minutes — must be literal for Next.js 16
 
 export default async function HomePage() {
 	// Date range for "New This Week" — last 7 days
@@ -74,7 +73,7 @@ export default async function HomePage() {
 				titleId: slugify("movie", movie.id),
 				title: movie.title,
 				overview: movie.overview,
-				backdropUrl: tmdbBackdropUrl(movie.backdrop_path ?? null, "original"),
+				backdropUrl: tmdbBackdropUrl(movie.backdrop_path ?? null, "lg"),
 				releaseYear: movie.release_date?.slice(0, 4) ?? null,
 				runtime: runtime ? (h > 0 ? `${h}h ${m}m` : `${m}m`) : null,
 				genreNames: (movie.genre_ids ?? [])
@@ -106,18 +105,16 @@ export default async function HomePage() {
 		.sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
 		.slice(0, 20);
 
-	// Box office — enrich with TMDB poster data
+	// Box office — enrich with TMDB poster data (batch fetches in parallel)
+	const boxOfficeSlice = boxOffice.slice(0, 10);
+	const existingMovies = [...trendingMovies.results, ...nowPlaying.results];
 	const boxOfficeCards: import("@/types/media").MediaCard[] = await Promise.all(
-		boxOffice.slice(0, 10).map(async (item) => {
+		boxOfficeSlice.map(async (item) => {
 			const tmdbId = item.movie.ids.tmdb;
-			// Check if we already have this movie in trending/now playing
-			const existing = [...trendingMovies.results, ...nowPlaying.results].find(
-				(m) => m.id === tmdbId,
-			);
+			const existing = existingMovies.find((m) => m.id === tmdbId);
 			if (existing) {
 				return movieToCard(existing);
 			}
-			// Fetch TMDB details for poster
 			try {
 				const details = await getMovieDetails(tmdbId);
 				return {
@@ -148,7 +145,7 @@ export default async function HomePage() {
 	const featuredBackdrop = featuredSource?.backdrop_path ?? null;
 
 	const trendingAmbient = trendingCards[0]?.posterPath
-		? `https://image.tmdb.org/t/p/original${trendingCards[0].posterPath}`
+		? `https://image.tmdb.org/t/p/w185${trendingCards[0].posterPath}`
 		: null;
 
 	const allItems = [

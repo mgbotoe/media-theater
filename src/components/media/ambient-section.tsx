@@ -12,7 +12,7 @@ interface AmbientSectionProps {
  * Creates a cinematic glow behind the section content.
  */
 export function AmbientSection({ posterPath, children, className = "" }: AmbientSectionProps) {
-	const imageUrl = posterPath ? tmdbPosterUrl(posterPath, "md") : null;
+	const imageUrl = posterPath ? tmdbPosterUrl(posterPath, "sm") : null;
 
 	return (
 		<section className={`relative overflow-hidden ${className}`}>

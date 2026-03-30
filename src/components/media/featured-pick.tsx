@@ -12,7 +12,7 @@ interface FeaturedPickProps {
 }
 
 export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
-	const backdrop = tmdbBackdropUrl(backdropPath, "original");
+	const backdrop = tmdbBackdropUrl(backdropPath, "lg");
 	const poster = tmdbPosterUrl(media.posterPath, "lg");
 
 	return (
@@ -66,6 +66,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 								alt={media.title}
 								width={260}
 								height={390}
+								sizes="(max-width: 640px) 140px, (max-width: 768px) 200px, 260px"
 								className="rounded-[14px] shadow-[0_20px_60px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.04)] transition-transform duration-500 ease-out group-hover/poster:rotate-[-2deg] group-hover/poster:-translate-y-2 group-hover/poster:scale-[1.03]"
 							/>
 						) : (

@@ -23,7 +23,7 @@ export function ExpandingRow({ items }: ExpandingRowProps) {
 }
 
 function ExpandingCard({ media, index }: { media: MediaCard; index: number }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "lg");
+	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
 
 	return (
 		<Link
@@ -36,7 +36,7 @@ function ExpandingCard({ media, index }: { media: MediaCard; index: number }) {
 					src={posterUrl}
 					alt={media.title}
 					fill
-					sizes="340px"
+					sizes="(min-width: 768px) 340px, 160px"
 					className="object-cover object-top transition-transform duration-600 ease-out group-hover:scale-[1.05]"
 					priority={index < 3}
 				/>

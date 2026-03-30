@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { parseSlug } from "@/lib/utils";
 import type { MediaCard } from "@/types/media";
 
@@ -27,14 +27,13 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 	const itemsRef = useRef(items);
 	itemsRef.current = items;
 
-	// Stable key derived from item IDs — prevents effect re-fires on array reference changes
-	const itemKey = useMemo(() => {
-		if (items.length === 0) return "";
-		return items.map((i) => i.id).join(",");
-	}, [items]);
+	// Stable key: count + first + last ID — O(1) instead of joining all IDs
+	const stableKey = enabled && items.length > 0
+		? `${items.length}:${items[0].id}:${items[items.length - 1].id}`
+		: "";
 
 	useEffect(() => {
-		if (!enabled || !itemKey) return;
+		if (!enabled || !stableKey) return;
 
 		const currentItems = itemsRef.current;
 		const sessionCache = loadSessionCache();
@@ -65,7 +64,6 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 			});
 		}
 
-		// Reset loading if nothing to check (fixes stuck spinner from interrupted prior run)
 		if (toCheck.length === 0) {
 			setLoading(false);
 			return;
@@ -75,8 +73,6 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 		setLoading(true);
 
 		async function checkBatches() {
-			const newAvailable = new Set<string>();
-
 			for (let i = 0; i < toCheck.length; i += 20) {
 				if (cancelled) return;
 				const batch = toCheck.slice(i, i + 20);
@@ -90,10 +86,19 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 						const data = (await res.json()) as {
 							results: { titleId: string; available: boolean }[];
 						};
+						const batchAvailable = new Set<string>();
 						for (const r of data.results) {
 							sessionCache[r.titleId] = r.available;
 							checkedIdsRef.current.add(r.titleId);
-							if (r.available) newAvailable.add(r.titleId);
+							if (r.available) batchAvailable.add(r.titleId);
+						}
+						// Progressive: update UI after each batch so badges appear incrementally
+						if (!cancelled && batchAvailable.size > 0) {
+							setAvailable((prev) => {
+								const next = new Set(prev);
+								for (const id of batchAvailable) next.add(id);
+								return next;
+							});
 						}
 					}
 				} catch {
@@ -103,11 +108,6 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 
 			if (cancelled) return;
 			saveSessionCache(sessionCache);
-			setAvailable((prev) => {
-				const next = new Set(prev);
-				for (const id of newAvailable) next.add(id);
-				return next;
-			});
 			setLoading(false);
 		}
 
@@ -116,7 +116,7 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 		return () => {
 			cancelled = true;
 		};
-	}, [enabled, itemKey]);
+	}, [enabled, stableKey]);
 
 	return { available, loading };
 }

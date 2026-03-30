@@ -92,7 +92,7 @@ export function RecentlyWatched() {
 			<div className="scrollbar-hide flex gap-3.5 overflow-x-auto py-1 pb-4">
 				{recent.map((entry) => {
 					const posterPath = entry.posterPath || posters[entry.titleId];
-					const posterUrl = tmdbPosterUrl(posterPath ?? null, "md");
+					const posterUrl = tmdbPosterUrl(posterPath ?? null, "sm");
 					return (
 						<Link
 							key={entry.titleId}
@@ -108,6 +108,7 @@ export function RecentlyWatched() {
 											alt={entry.title}
 											width={165}
 											height={248}
+											sizes="165px"
 											className="relative aspect-[2/3] w-full object-cover"
 										/>
 									</div>

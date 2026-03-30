@@ -90,10 +90,23 @@ export async function getTraktUserProfile(accessToken: string): Promise<TraktUse
 		username: string;
 	};
 	const traktId = data.ids?.trakt;
-	if (!traktId || traktId <= 0) {
-		throw new Error(`Trakt user profile missing valid numeric ID: ${JSON.stringify(data.ids)}`);
+	if (traktId && traktId > 0) {
+		return { id: traktId, username: data.username };
 	}
-	return { id: traktId, username: data.username };
+	// Fallback: some Trakt accounts don't expose a numeric ID.
+	// Derive a stable integer from the slug so the DB primary key stays consistent.
+	const slug = data.ids?.slug ?? data.username;
+	if (!slug) {
+		throw new Error(`Trakt user profile has no usable identifier: ${JSON.stringify(data.ids)}`);
+	}
+	let hash = 0;
+	for (let i = 0; i < slug.length; i++) {
+		hash = ((hash << 5) - hash + slug.charCodeAt(i)) | 0;
+	}
+	// Ensure positive and within safe integer range
+	const derivedId = Math.abs(hash) || 1;
+	console.log(`[Trakt] No numeric ID for "${slug}", using derived ID: ${derivedId}`);
+	return { id: derivedId, username: data.username };
 }
 
 export async function refreshTraktToken(

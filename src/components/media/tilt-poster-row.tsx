@@ -55,7 +55,7 @@ function getRecencyLabel(releaseDate: string | null | undefined): string | null 
 }
 
 function TiltCard({ media }: { media: MediaCard }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "lg");
+	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
 	const recency = getRecencyLabel(media.releaseDate);
 
 	return (
@@ -72,6 +72,7 @@ function TiltCard({ media }: { media: MediaCard }) {
 						alt={media.title}
 						width={185}
 						height={278}
+						sizes="185px"
 						className="aspect-[2/3] w-full object-cover"
 					/>
 				) : (

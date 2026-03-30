@@ -55,7 +55,7 @@ function DormantCard({
 	show: ContinueWatchingShow;
 	onDismiss?: (tmdbId: string) => void;
 }) {
-	const posterUrl = tmdbPosterUrl(show.show?.posterPath ?? null, "md");
+	const posterUrl = tmdbPosterUrl(show.show?.posterPath ?? null, "sm");
 	const title = show.show?.title ?? `Show ${show.tmdbId}`;
 	const isNewSeason = show.category === "new-season";
 	const nextEp = show.progress.next_episode;
@@ -85,6 +85,7 @@ function DormantCard({
 							alt={title}
 							width={165}
 							height={248}
+							sizes="165px"
 							className="relative aspect-[2/3] w-full object-cover"
 						/>
 					</div>

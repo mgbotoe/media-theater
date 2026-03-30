@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
 	const minRating = searchParams.get("minRating") || "";
 	const runtime = searchParams.get("runtime") || "";
 	const certification = searchParams.get("certification") || "";
+	const provider = searchParams.get("provider") || "";
 	const page = Number(searchParams.get("page") || "1");
 
 	try {
@@ -42,6 +43,8 @@ export async function GET(request: NextRequest) {
 				voteAverageGte: minRating ? Number(minRating) : undefined,
 				withRuntimeGte: runtimeGte,
 				withRuntimeLte: runtimeLte,
+				withWatchProviders: provider || undefined,
+				watchRegion: provider ? "US" : undefined,
 			};
 
 			if (type === "tv") {
@@ -83,10 +86,16 @@ export async function GET(request: NextRequest) {
 			}
 		}
 
-		return NextResponse.json({ cards, totalPages, totalResults });
+		return NextResponse.json(
+			{ cards, totalPages, totalResults },
+			{ headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=600" } },
+		);
 	} catch (error) {
 		console.error("Search API error:", error);
-		return NextResponse.json({ cards: [], totalPages: 0, totalResults: 0 }, { status: 500 });
+		return NextResponse.json(
+			{ cards: [], totalPages: 0, totalResults: 0 },
+			{ status: 500, headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=30" } },
+		);
 	}
 }
 

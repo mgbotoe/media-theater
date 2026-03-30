@@ -18,11 +18,14 @@ export async function GET(request: NextRequest) {
 			name?: string;
 		}>(`/${type}/${id}`, undefined, CACHE_TMDB_LONG);
 
-		return NextResponse.json({
-			posterPath: data.poster_path,
-			name: data.name ?? data.title ?? null,
-		});
+		return NextResponse.json(
+			{ posterPath: data.poster_path, name: data.name ?? data.title ?? null },
+			{ headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600" } },
+		);
 	} catch {
-		return NextResponse.json({ posterPath: null, name: null });
+		return NextResponse.json(
+			{ posterPath: null, name: null },
+			{ headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=60" } },
+		);
 	}
 }
