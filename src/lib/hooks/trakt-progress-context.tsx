@@ -39,7 +39,8 @@ function categorizeShows(map: Record<string, CachedProgress>): ContinueWatchingS
 	const result: ContinueWatchingShow[] = [];
 
 	for (const [tmdbId, entry] of Object.entries(map)) {
-		if (entry.remaining <= 0) continue;
+		// Skip completed shows and shows never watched (no episodes completed)
+		if (entry.remaining <= 0 || entry.progress.completed === 0) continue;
 
 		const lastWatched = entry.progress.last_watched_at
 			? new Date(entry.progress.last_watched_at).getTime()
