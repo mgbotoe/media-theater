@@ -5,6 +5,7 @@ import type { MediaCard } from "@/types/media";
 import { CardActionsOverlay } from "./card-actions-overlay";
 import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 import { WatchedBadge } from "./watched-badge";
 
@@ -26,11 +27,11 @@ export function TiltPosterRow({ title, items, icon, iconColor, seeAllHref }: Til
 	return (
 		<section>
 			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
-			<div className="scrollbar-hide flex gap-[18px] overflow-x-auto py-2 pb-5">
+			<ScrollRow className="gap-[18px] py-2 pb-5">
 				{items.map((item, i) => (
 					<TiltCard key={item.id || `tilt-${i}`} media={item} />
 				))}
-			</div>
+			</ScrollRow>
 		</section>
 	);
 }

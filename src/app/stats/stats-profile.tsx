@@ -3,20 +3,21 @@
 import { Film, Loader2, LogIn } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { useAuth } from "@/lib/hooks/use-auth";
-
 import { ActDivider } from "@/components/stats/animated-bar";
 import { StatsActors } from "@/components/stats/stats-actors";
 import { StatsDecades } from "@/components/stats/stats-decades";
 import { StatsDirectors } from "@/components/stats/stats-directors";
 import { StatsGenres } from "@/components/stats/stats-genres";
+import { StatsHeatmap } from "@/components/stats/stats-heatmap";
 import { StatsHero } from "@/components/stats/stats-hero";
 import { StatsHiddenGems } from "@/components/stats/stats-hidden-gems";
 import { StatsMediaSplit } from "@/components/stats/stats-media-split";
 import { StatsPatterns } from "@/components/stats/stats-patterns";
+import { StatsRadar } from "@/components/stats/stats-radar";
 import { StatsRatingDistribution } from "@/components/stats/stats-rating-distribution";
 import { StatsTopWatched } from "@/components/stats/stats-top-watched";
 import { StatsYearLinks } from "@/components/stats/stats-year-links";
+import { useAuth } from "@/lib/hooks/use-auth";
 import { useEnrichedData } from "@/lib/hooks/use-enriched-data";
 import { useStatsDiary } from "@/lib/hooks/use-stats-diary";
 import {
@@ -27,6 +28,7 @@ import {
 	computeDecadeBreakdown,
 	computeMediaSplit,
 	computeRatingDistribution,
+	computeTasteProfile,
 	findHiddenGems,
 	groupEntriesByTime,
 } from "@/lib/stats-utils";
@@ -145,6 +147,7 @@ export function StatsProfile() {
 		});
 		const mediaSplit = computeMediaSplit(entries, enrichedData);
 		const decades = computeDecadeBreakdown(entries);
+		const tasteProfile = computeTasteProfile(entries, enrichedData);
 
 		return {
 			totalEntries: entries.length,
@@ -161,6 +164,7 @@ export function StatsProfile() {
 			hiddenGems,
 			mediaSplit,
 			decades,
+			tasteProfile,
 			streaks,
 			peakHour,
 			peakDay: dayNames[peakDay],
@@ -236,6 +240,7 @@ export function StatsProfile() {
 			<StatsDirectors directors={stats.directorData} accent="var(--accent-teal)" />
 			<StatsGenres genreData={stats.genreData} totalEntries={stats.totalEntries} />
 			<StatsActors actorData={stats.actorData} />
+			<StatsRadar profile={stats.tasteProfile} accent="var(--accent-purple)" />
 
 			<ActDivider color="var(--accent-gold)" />
 
@@ -250,7 +255,11 @@ export function StatsProfile() {
 				distribution={stats.ratingDistribution}
 				accent="var(--accent-gold)"
 			/>
-			<StatsDecades decades={stats.decades} accent="var(--accent-teal)" />
+			<StatsDecades
+				decades={stats.decades}
+				accent="var(--accent-teal)"
+				totalEntries={stats.totalEntries}
+			/>
 
 			<ActDivider color="var(--accent-red)" />
 
@@ -263,6 +272,7 @@ export function StatsProfile() {
 				currentStreak={stats.streaks.currentStreak}
 				hourCounts={stats.hourCounts}
 			/>
+			<StatsHeatmap entries={entries} accent="var(--accent-red)" />
 
 			<ActDivider />
 

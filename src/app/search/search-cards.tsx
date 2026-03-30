@@ -34,7 +34,7 @@ export function FeaturedResult({ media }: { media: MediaCard }) {
 					className="absolute inset-0"
 					style={{
 						background:
-							"linear-gradient(to right, rgba(10,10,22,0.9) 0%, rgba(10,10,22,0.4) 50%, rgba(10,10,22,0.7) 100%)",
+							"linear-gradient(to right, var(--cinema-overlay-heavy) 0%, var(--cinema-overlay-light) 50%, var(--cinema-overlay-medium) 100%)",
 					}}
 				/>
 			</div>
@@ -124,7 +124,7 @@ export function SpotlightCard({ media, index }: { media: MediaCard; index: numbe
 			<WatchedBadge titleId={media.id} mediaType={media.mediaType} />
 
 			{/* Hover overlay */}
-			<div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[rgba(10,10,22,0.92)] via-[rgba(10,10,22,0.3)] to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+			<div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-light)] to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
 				<h4 className="font-heading text-base font-semibold text-white">{media.title}</h4>
 				<p className="mt-0.5 text-[11px] text-text-muted">
 					{media.year}

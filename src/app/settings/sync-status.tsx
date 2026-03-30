@@ -11,11 +11,13 @@ interface TursoCounts {
 	diary: number;
 	tvProgress: number | null;
 	traktProgress: number | null;
+	watchlist: number | null;
+	collection: number | null;
 }
 
 export function SyncStatus() {
 	const { isAuthenticated, username, token, logout } = useAuth();
-	const { entries } = useDiary();
+	const { entries, loaded } = useDiary();
 	const [counts, setCounts] = useState<TursoCounts | null>(null);
 	const [checking, setChecking] = useState(false);
 	const [clearingRatings, setClearingRatings] = useState(false);
@@ -27,16 +29,13 @@ export function SyncStatus() {
 		if (!token) return;
 		setChecking(true);
 		try {
-			const [diaryRes, tvRes, traktRes] = await Promise.all([
-				fetch("/api/sync/diary?count=true", {
-					headers: { Authorization: `Bearer ${token}` },
-				}),
-				fetch("/api/sync/tv-progress?since=0", {
-					headers: { Authorization: `Bearer ${token}` },
-				}),
-				fetch("/api/sync/trakt-progress", {
-					headers: { Authorization: `Bearer ${token}` },
-				}),
+			const headers = { Authorization: `Bearer ${token}` };
+			const [diaryRes, tvRes, traktRes, watchlistRes, collectionRes] = await Promise.all([
+				fetch("/api/sync/diary?count=true", { headers }),
+				fetch("/api/sync/tv-progress?since=0", { headers }),
+				fetch("/api/sync/trakt-progress", { headers }),
+				fetch("/api/sync/trakt-watchlist", { headers }),
+				fetch("/api/sync/trakt-collection", { headers }),
 			]);
 
 			const diaryCount = diaryRes.ok ? ((await diaryRes.json()) as { count: number }).count : 0;
@@ -44,8 +43,20 @@ export function SyncStatus() {
 			const traktCount = traktRes.ok
 				? ((await traktRes.json()) as { items: unknown[] }).items.length
 				: null;
+			const watchlistCount = watchlistRes.ok
+				? ((await watchlistRes.json()) as { items: unknown[] }).items.length
+				: null;
+			const collectionCount = collectionRes.ok
+				? ((await collectionRes.json()) as { items: unknown[] }).items.length
+				: null;
 
-			setCounts({ diary: diaryCount, tvProgress: tvCount, traktProgress: traktCount });
+			setCounts({
+				diary: diaryCount,
+				tvProgress: tvCount,
+				traktProgress: traktCount,
+				watchlist: watchlistCount,
+				collection: collectionCount,
+			});
 		} catch {
 			// Silent fail
 		} finally {
@@ -57,24 +68,17 @@ export function SyncStatus() {
 		if (isAuthenticated) fetchCounts();
 	}, [isAuthenticated, fetchCounts]);
 
+	const defaultRatingCount = entries.filter(
+		(e) => e.source === "trakt" && e.rating === DEFAULT_IMPORT_RATING,
+	).length;
+
 	async function clearDefaultRatings() {
 		setClearingRatings(true);
 		try {
-			// TODO: updateEntry not yet implemented — count affected entries only
-			let localCount = 0;
-			for (const entry of entries) {
-				if (entry.source === "trakt" && entry.rating === DEFAULT_IMPORT_RATING) {
-					localCount++;
-				}
-			}
-
-			console.log(
-				`[ClearDefaultRatings] Found ${localCount} entries with default rating (update not yet implemented)`,
-			);
-			// Feature not yet implemented — don't show false success
-			if (localCount === 0) {
+			if (defaultRatingCount === 0) {
 				setRatingsCleared(true);
 			}
+			// Feature not yet implemented — button is disabled when count > 0
 		} catch (err) {
 			console.error("[ClearDefaultRatings] error:", err);
 		} finally {
@@ -122,6 +126,18 @@ export function SyncStatus() {
 							{counts?.traktProgress != null ? counts.traktProgress.toLocaleString() : "\u2014"}
 						</span>
 					</div>
+					<div className="flex justify-between text-text-secondary">
+						<span>Trakt watchlist</span>
+						<span className="font-heading font-bold text-text-primary">
+							{counts?.watchlist != null ? counts.watchlist.toLocaleString() : "\u2014"}
+						</span>
+					</div>
+					<div className="flex justify-between text-text-secondary">
+						<span>Trakt collection</span>
+						<span className="font-heading font-bold text-text-primary">
+							{counts?.collection != null ? counts.collection.toLocaleString() : "\u2014"}
+						</span>
+					</div>
 				</div>
 
 				{/* Fix default ratings */}
@@ -131,16 +147,22 @@ export function SyncStatus() {
 							Trakt imports were given a default &quot;&#x1F60A; Enjoyed it&quot; rating. Clear
 							these so your actual Trakt ratings can sync.
 						</p>
-						<Button
-							variant="outline"
-							size="sm"
-							className="mt-2"
-							onClick={clearDefaultRatings}
-							disabled={clearingRatings}
-						>
-							<Sparkles className={`h-3.5 w-3.5 ${clearingRatings ? "animate-spin" : ""}`} />
-							{clearingRatings ? "Clearing..." : "Fix Trakt Ratings"}
-						</Button>
+						{loaded && defaultRatingCount > 0 ? (
+							<p className="mt-2 text-xs font-medium text-accent-purple">
+								Coming soon &mdash; {defaultRatingCount} entries with default ratings found
+							</p>
+						) : (
+							<Button
+								variant="outline"
+								size="sm"
+								className="mt-2"
+								onClick={clearDefaultRatings}
+								disabled={!loaded || clearingRatings}
+							>
+								<Sparkles className={`h-3.5 w-3.5 ${clearingRatings ? "animate-spin" : ""}`} />
+								{!loaded ? "Loading..." : clearingRatings ? "Clearing..." : "Fix Trakt Ratings"}
+							</Button>
+						)}
 					</div>
 				)}
 				{ratingsCleared && (

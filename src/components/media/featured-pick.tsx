@@ -35,7 +35,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 				className="absolute inset-0"
 				style={{
 					background: [
-						"linear-gradient(to right, var(--background) 0%, rgba(10,10,22,0.5) 30%, transparent 55%, rgba(10,10,22,0.5) 80%, var(--background) 100%)",
+						"linear-gradient(to right, var(--background) 0%, var(--cinema-overlay-medium) 30%, transparent 55%, var(--cinema-overlay-medium) 80%, var(--background) 100%)",
 						"linear-gradient(to top, var(--background) 0%, transparent 35%)",
 						"linear-gradient(to bottom, var(--background) 0%, transparent 30%)",
 					].join(", "),

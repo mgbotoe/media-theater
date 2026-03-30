@@ -337,12 +337,15 @@ export interface TraktRatingItem {
 export async function getTraktRatings(
 	accessToken: string,
 	type: "movies" | "shows",
+	startDate?: string,
 ): Promise<TraktRatingItem[]> {
 	const allItems: TraktRatingItem[] = [];
 	let page = 1;
 
 	for (;;) {
-		const res = await fetch(`${TRAKT_BASE}/users/me/ratings/${type}?page=${page}&limit=1000`, {
+		const params = new URLSearchParams({ page: String(page), limit: "1000" });
+		if (startDate) params.set("start_date", startDate);
+		const res = await fetch(`${TRAKT_BASE}/users/me/ratings/${type}?${params.toString()}`, {
 			headers: traktHeaders(accessToken),
 			signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
 		});
@@ -360,4 +363,83 @@ export async function getTraktRatings(
 	}
 
 	return allItems;
+}
+
+// ── Trakt Watchlist ──
+
+export interface TraktWatchlistItem {
+	rank: number;
+	id: number;
+	listed_at: string;
+	notes: string | null;
+	type: "movie" | "show";
+	movie?: {
+		title: string;
+		year: number;
+		ids: { trakt: number; slug: string; imdb: string | null; tmdb: number | null };
+	};
+	show?: {
+		title: string;
+		year: number;
+		ids: { trakt: number; slug: string; imdb: string | null; tmdb: number | null };
+	};
+}
+
+/** Pull user's Trakt watchlist (paginated). */
+export async function getTraktWatchlist(accessToken: string): Promise<TraktWatchlistItem[]> {
+	const allItems: TraktWatchlistItem[] = [];
+	let page = 1;
+
+	for (;;) {
+		const res = await fetch(
+			`${TRAKT_BASE}/users/me/watchlist?page=${page}&limit=500&sort=added,asc`,
+			{
+				headers: traktHeaders(accessToken),
+				signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
+			},
+		);
+
+		if (!res.ok) throw new Error(`Trakt watchlist error: ${res.status}`);
+
+		const items = (await res.json()) as TraktWatchlistItem[];
+		allItems.push(...items);
+
+		const totalPages = Number(res.headers.get("x-pagination-page-count") || "1");
+		if (page >= totalPages) break;
+		page++;
+	}
+
+	return allItems;
+}
+
+// ── Trakt Collection ──
+
+export interface TraktCollectionItem {
+	collected_at: string;
+	updated_at: string;
+	movie?: {
+		title: string;
+		year: number;
+		ids: { trakt: number; slug: string; imdb: string | null; tmdb: number | null };
+	};
+	show?: {
+		title: string;
+		year: number;
+		ids: { trakt: number; slug: string; imdb: string | null; tmdb: number | null };
+	};
+}
+
+/** Pull user's Trakt collection for movies or shows (not paginated by Trakt). */
+export async function getTraktCollection(
+	accessToken: string,
+	type: "movies" | "shows",
+): Promise<TraktCollectionItem[]> {
+	const res = await fetch(`${TRAKT_BASE}/users/me/collection/${type}`, {
+		headers: traktHeaders(accessToken),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
+	});
+
+	if (!res.ok) throw new Error(`Trakt collection error: ${res.status}`);
+
+	return (await res.json()) as TraktCollectionItem[];
 }

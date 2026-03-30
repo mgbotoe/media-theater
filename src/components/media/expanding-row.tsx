@@ -4,6 +4,7 @@ import { tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
 import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { ScrollRow } from "./scroll-row";
 import { WatchedBadge } from "./watched-badge";
 
 interface ExpandingRowProps {
@@ -14,11 +15,11 @@ export function ExpandingRow({ items }: ExpandingRowProps) {
 	if (items.length === 0) return null;
 
 	return (
-		<div className="scrollbar-hide flex gap-2.5 overflow-x-auto py-1 pb-3">
+		<ScrollRow className="gap-2.5 py-1 pb-3">
 			{items.slice(0, 10).map((item, i) => (
 				<ExpandingCard key={item.id || `expand-${i}`} media={item} index={i} />
 			))}
-		</div>
+		</ScrollRow>
 	);
 }
 
@@ -54,7 +55,7 @@ function ExpandingCard({ media, index }: { media: MediaCard; index: number }) {
 			</div>
 
 			{/* Expanded state — slides up on hover */}
-			<div className="absolute bottom-0 left-0 right-0 translate-y-5 bg-gradient-to-t from-[rgba(10,10,22,0.97)] via-[rgba(10,10,22,0.6)] to-transparent px-4 pt-12 pb-5 opacity-0 transition-all duration-[400ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] delay-[60ms] group-hover:translate-y-0 group-hover:opacity-100">
+			<div className="absolute bottom-0 left-0 right-0 translate-y-5 bg-gradient-to-t from-[var(--cinema-overlay-solid)] via-[var(--cinema-overlay-medium)] to-transparent px-4 pt-12 pb-5 opacity-0 transition-all duration-[400ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] delay-[60ms] group-hover:translate-y-0 group-hover:opacity-100">
 				<h4 className="font-heading text-[17px] font-semibold text-white">{media.title}</h4>
 				{media.overview && (
 					<p className="mt-1 line-clamp-2 text-xs leading-relaxed text-text-secondary">

@@ -14,6 +14,7 @@ import { slugify } from "@/lib/utils";
 import type { TraktHistoryItem, TraktNextEpisode, TraktSeasonProgress } from "@/types/trakt";
 
 const LAST_SYNC_KEY = "cinevault-trakt-last-sync";
+const LAST_RATING_SYNC_KEY = "cinevault-trakt-last-rating-sync";
 const MIN_SYNC_INTERVAL = 15 * 60 * 1000; // 15 minutes
 
 /** Collect TMDB→Trakt ID mappings from history items and save to server. */
@@ -145,8 +146,12 @@ export function TraktAutoSync() {
 				// Push unsynced CineVault entries to Trakt
 				await pushUnsyncedToTrakt(accessToken);
 
-				// Pull Trakt ratings into empty diary entries
+				// Pull Trakt ratings (incremental — only since last rating sync)
 				await pullTraktRatings(accessToken);
+
+				// Sync Trakt watchlist and collection (fire-and-forget, non-blocking)
+				syncTraktWatchlist(accessToken);
+				syncTraktCollection(accessToken);
 			} catch (error) {
 				console.error("[TraktAutoSync] Error:", error);
 			} finally {
@@ -287,21 +292,70 @@ export function TraktAutoSync() {
 			}
 		}
 
-		/** Pull Trakt ratings into diary entries with empty ratings. */
+		/** Pull Trakt ratings into diary entries with empty ratings (incremental). */
 		async function pullTraktRatings(accessToken: string) {
 			try {
+				// Use last rating sync time for incremental pull
+				const lastRatingSync = localStorage.getItem(LAST_RATING_SYNC_KEY);
+				const startDate =
+					lastRatingSync && Number(lastRatingSync) > 0
+						? new Date(Number(lastRatingSync)).toISOString()
+						: undefined;
+
 				const res = await fetch("/api/sync/trakt-ratings", {
 					method: "POST",
-					headers: { Authorization: `Bearer ${accessToken}` },
+					headers: {
+						"Content-Type": "application/json",
+						Authorization: `Bearer ${accessToken}`,
+					},
+					body: JSON.stringify({ startDate }),
 				});
 				if (!res.ok) return;
 				const data = (await res.json()) as { updated: number };
+
+				// Track last rating sync time
+				localStorage.setItem(LAST_RATING_SYNC_KEY, String(Date.now()));
+
 				if (data.updated > 0) {
 					console.log(`[TraktAutoSync] Pulled ${data.updated} ratings from Trakt`);
 				}
 			} catch (err) {
 				console.error("[TraktAutoSync] trakt-ratings error:", err);
 			}
+		}
+
+		/** Sync Trakt watchlist to Turso (fire-and-forget). */
+		function syncTraktWatchlist(accessToken: string) {
+			fetch("/api/sync/trakt-watchlist", {
+				method: "POST",
+				headers: { Authorization: `Bearer ${accessToken}` },
+			})
+				.then(async (res) => {
+					if (!res.ok) return;
+					const data = (await res.json()) as { synced: number; removed: number };
+					if (data.synced > 0) {
+						console.log(
+							`[TraktAutoSync] Watchlist: ${data.synced} items synced, ${data.removed} removed`,
+						);
+					}
+				})
+				.catch((err) => console.error("[TraktAutoSync] watchlist error:", err));
+		}
+
+		/** Sync Trakt collection to Turso (fire-and-forget). */
+		function syncTraktCollection(accessToken: string) {
+			fetch("/api/sync/trakt-collection", {
+				method: "POST",
+				headers: { Authorization: `Bearer ${accessToken}` },
+			})
+				.then(async (res) => {
+					if (!res.ok) return;
+					const data = (await res.json()) as { synced: number };
+					if (data.synced > 0) {
+						console.log(`[TraktAutoSync] Collection: ${data.synced} items synced`);
+					}
+				})
+				.catch((err) => console.error("[TraktAutoSync] collection error:", err));
 		}
 
 		autoSync().catch((err) => {

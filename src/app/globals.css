@@ -93,6 +93,15 @@
 	--shadow-poster: 0 8px 24px rgb(0 0 0 / 0.5);
 }
 
+/* Cinema overlays — always dark, used over poster/backdrop imagery in both themes */
+:root {
+	--cinema-overlay-solid: rgba(10, 10, 22, 0.97);
+	--cinema-overlay-heavy: rgba(10, 10, 22, 0.9);
+	--cinema-overlay-medium: rgba(10, 10, 22, 0.6);
+	--cinema-overlay-light: rgba(10, 10, 22, 0.3);
+	--cinema-overlay-subtle: rgba(10, 10, 22, 0.15);
+}
+
 @theme inline {
 	/* Colors */
 	--color-background: var(--background);
@@ -260,15 +269,9 @@ body {
 
 /* Glass utility */
 .glass {
-	background: rgba(18, 18, 38, 0.55);
+	background: var(--glass-bg);
 	backdrop-filter: blur(36px) saturate(1.3);
-	border: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-:root .glass {
-	background: rgba(255, 255, 255, 0.7);
-	backdrop-filter: blur(36px) saturate(1.3);
-	border: 1px solid rgba(0, 0, 0, 0.06);
+	border: 1px solid var(--glass-border);
 }
 
 /* Staggered entrance animations for poster rows */

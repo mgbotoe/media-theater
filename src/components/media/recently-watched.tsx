@@ -7,6 +7,7 @@ import { tmdbPosterUrl } from "@/lib/constants";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { parseSlug } from "@/lib/utils";
 import { PosterFallback } from "./poster-fallback";
+import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 
 /**
@@ -89,7 +90,7 @@ export function RecentlyWatched() {
 	return (
 		<section>
 			<SectionHeader title="Recently Watched" icon="◉" iconColor="teal" />
-			<div className="scrollbar-hide flex gap-3.5 overflow-x-auto py-1 pb-4">
+			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{recent.map((entry) => {
 					const posterPath = entry.posterPath || posters[entry.titleId];
 					const posterUrl = tmdbPosterUrl(posterPath ?? null, "sm");
@@ -127,7 +128,7 @@ export function RecentlyWatched() {
 						</Link>
 					);
 				})}
-			</div>
+			</ScrollRow>
 		</section>
 	);
 }

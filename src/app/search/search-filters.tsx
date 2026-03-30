@@ -156,7 +156,7 @@ export function SearchFilterBar({
 
 			{/* Expanded filter dropdowns — glass panel */}
 			{showFilters && (
-				<div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/[0.06] bg-[rgba(18,18,38,0.4)] p-5 backdrop-blur-[24px] sm:grid-cols-3 lg:grid-cols-6">
+				<div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/[0.06] bg-[var(--glass-bg)] p-5 backdrop-blur-[24px] sm:grid-cols-3 lg:grid-cols-6">
 					<FilterSelect
 						id="filter-provider"
 						label="Platform"

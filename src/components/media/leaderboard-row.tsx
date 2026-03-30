@@ -4,6 +4,7 @@ import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
 import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { ScrollRow } from "./scroll-row";
 import { WatchedBadge } from "./watched-badge";
 
 interface LeaderboardRowProps {
@@ -28,11 +29,11 @@ export function LeaderboardRow({ items }: LeaderboardRowProps) {
 			<LeaderboardHero media={first} />
 
 			{/* #2–10 — Compact horizontal list */}
-			<div className="scrollbar-hide flex gap-2.5 overflow-x-auto pb-2">
+			<ScrollRow className="gap-2.5 pb-2">
 				{runners.map((item, i) => (
 					<LeaderboardCard key={item.id || `lb-${i}`} media={item} rank={i + 2} />
 				))}
-			</div>
+			</ScrollRow>
 		</div>
 	);
 }
@@ -60,7 +61,7 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 			)}
 
 			{/* Gradient overlay */}
-			<div className="absolute inset-0 bg-gradient-to-t from-[rgba(10,10,22,0.95)] via-[rgba(10,10,22,0.4)] to-transparent" />
+			<div className="absolute inset-0 bg-gradient-to-t from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-light)] to-transparent" />
 
 			{/* Gold glow for #1 */}
 			<div

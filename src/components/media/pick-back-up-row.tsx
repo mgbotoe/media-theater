@@ -6,6 +6,7 @@ import Link from "next/link";
 import { tmdbPosterUrl } from "@/lib/constants";
 import type { ContinueWatchingShow } from "@/lib/hooks/use-trakt-progress";
 import { PosterFallback } from "./poster-fallback";
+import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 
 interface PickBackUpRowProps {
@@ -39,11 +40,11 @@ export function PickBackUpRow({ shows, onDismiss }: PickBackUpRowProps) {
 	return (
 		<section>
 			<SectionHeader title="Pick Back Up" icon="↩" iconColor="gold" />
-			<div className="scrollbar-hide flex gap-3.5 overflow-x-auto py-1 pb-4">
+			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{sorted.map((show) => (
 					<DormantCard key={show.tmdbId} show={show} onDismiss={onDismiss} />
 				))}
-			</div>
+			</ScrollRow>
 		</section>
 	);
 }

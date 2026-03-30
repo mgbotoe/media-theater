@@ -13,6 +13,8 @@ interface AnimatedBarProps {
 	heightClass?: string;
 	/** Content inside the bar */
 	children?: React.ReactNode;
+	/** Brighten bar on hover */
+	brighten?: boolean;
 }
 
 /**
@@ -25,6 +27,7 @@ export function AnimatedBar({
 	delay = 0,
 	heightClass = "h-7",
 	children,
+	brighten,
 }: AnimatedBarProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(false);
@@ -59,7 +62,8 @@ export function AnimatedBar({
 			style={{
 				width: visible ? `${Math.max(width, 6)}%` : "0%",
 				background: color,
-				transition: `width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s`,
+				filter: brighten ? "brightness(1.3)" : undefined,
+				transition: `width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s, filter 0.2s ease`,
 			}}
 		>
 			{visible && children}

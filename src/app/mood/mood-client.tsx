@@ -243,7 +243,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 										className="object-cover blur-[3px] brightness-[0.3] saturate-[1.3]"
 									/>
 								)}
-								<div className="absolute inset-0 bg-gradient-to-r from-[rgba(10,10,22,0.9)] via-[rgba(10,10,22,0.6)] to-[rgba(10,10,22,0.8)]" />
+								<div className="absolute inset-0 bg-gradient-to-r from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-medium)] to-[var(--cinema-overlay-heavy)]" />
 							</div>
 
 							<div className="relative flex items-center gap-6 px-6 py-8 md:gap-10 md:px-10 md:py-10">

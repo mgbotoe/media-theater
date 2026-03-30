@@ -52,9 +52,9 @@ export const STREAMING_SERVICES: Record<string, { name: string; color: string }>
 	hulu: { name: "Hulu", color: "#1CE783" },
 	"hbo max": { name: "HBO Max", color: "#B535F6" },
 	"amazon prime video": { name: "Prime Video", color: "#00A8E1" },
-	"apple tv+": { name: "Apple TV+", color: "#000000" },
+	"apple tv+": { name: "Apple TV+", color: "#6B6B6B" },
 	crunchyroll: { name: "Crunchyroll", color: "#F47521" },
-	peacock: { name: "Peacock", color: "#000000" },
+	peacock: { name: "Peacock", color: "#00879E" },
 	paramount: { name: "Paramount+", color: "#0064FF" },
 };
 

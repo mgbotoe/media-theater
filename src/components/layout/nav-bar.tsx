@@ -67,7 +67,7 @@ export function NavBar() {
 			<ShareButton />
 			<Link
 				href="/settings"
-				className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 hover:border-white/10 hover:text-text-primary"
+				className="relative flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 before:absolute before:inset-[-5px] before:content-[''] hover:border-white/10 hover:text-text-primary"
 				aria-label="Settings"
 			>
 				<Settings className="h-3.5 w-3.5" />
@@ -106,7 +106,7 @@ function ShareButton() {
 		<button
 			type="button"
 			onClick={handleShare}
-			className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 hover:border-accent-teal/30 hover:text-accent-teal"
+			className="relative flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 before:absolute before:inset-[-5px] before:content-[''] hover:border-accent-teal/30 hover:text-accent-teal"
 			aria-label="Share"
 		>
 			{copied ? (

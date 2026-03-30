@@ -7,6 +7,7 @@ import { CardActionsOverlay } from "./card-actions-overlay";
 import { PosterFallback } from "./poster-fallback";
 import { RatingPills } from "./rating-badge";
 import { RdBadge } from "./rd-badge";
+import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 import { WatchedBadge } from "./watched-badge";
 
@@ -37,7 +38,7 @@ export function HomeCardRow({
 	return (
 		<section>
 			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
-			<div className="scrollbar-hide flex gap-3.5 overflow-x-auto py-1 pb-4">
+			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{items.map((item, i) => (
 					<HomeCard
 						key={item.id || `card-${i}`}
@@ -45,7 +46,7 @@ export function HomeCardRow({
 						onDismiss={onDismiss ? () => onDismiss(item.id) : undefined}
 					/>
 				))}
-			</div>
+			</ScrollRow>
 		</section>
 	);
 }

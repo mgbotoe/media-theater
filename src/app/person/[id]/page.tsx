@@ -134,8 +134,8 @@ export default async function PersonPage({ params }: PersonPageProps) {
 					className="absolute inset-0"
 					style={{
 						background: [
-							"linear-gradient(to top, var(--background) 0%, rgba(10,10,22,0.5) 50%, rgba(10,10,22,0.3) 100%)",
-							"linear-gradient(to right, rgba(10,10,22,0.7) 0%, transparent 50%)",
+							"linear-gradient(to top, var(--background) 0%, var(--cinema-overlay-medium) 50%, var(--cinema-overlay-light) 100%)",
+							"linear-gradient(to right, var(--cinema-overlay-medium) 0%, transparent 50%)",
 						].join(", "),
 					}}
 				/>
@@ -312,7 +312,7 @@ function KnownForCard({ item, index }: { item: PersonCredit; index: number }) {
 				)}
 
 				{/* Hover overlay */}
-				<div className="absolute inset-0 hidden flex-col justify-end bg-gradient-to-t from-[rgba(10,10,22,0.92)] via-[rgba(10,10,22,0.3)] to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
+				<div className="absolute inset-0 hidden flex-col justify-end bg-gradient-to-t from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-light)] to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
 					{item.overview && (
 						<p className="line-clamp-3 text-xs leading-relaxed text-text-secondary">
 							{item.overview}

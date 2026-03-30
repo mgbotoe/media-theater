@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Bookmark, Film, Monitor, Search, Sparkles } from "lucide-react";
+import { BarChart3, Bookmark, Film, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
 	{ href: "/", label: "Home", icon: Film },
 	{ href: "/search", label: "Search", icon: Search },
-	{ href: "/platforms", label: "Platforms", icon: Monitor },
 	{ href: "/mood", label: "Mood", icon: Sparkles },
 	{ href: "/watchlist", label: "Watchlist", icon: Bookmark },
 	{ href: "/stats", label: "Stats", icon: BarChart3 },
@@ -28,7 +27,7 @@ export function MobileNav() {
 							key={item.href}
 							href={item.href}
 							className={cn(
-								"flex flex-col items-center gap-1 px-2 py-1 text-[10px] transition-colors",
+								"flex flex-col items-center gap-1 px-2 py-1 text-[11px] transition-colors",
 								isActive ? "text-accent-red" : "text-text-muted",
 							)}
 						>

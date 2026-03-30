@@ -34,8 +34,8 @@ export function TitleHero({ title, backdropPath, tagline }: TitleHeroProps) {
 				className="absolute inset-0"
 				style={{
 					background: [
-						"linear-gradient(to top, var(--background) 0%, rgba(10,10,22,0.5) 40%, rgba(10,10,22,0.15) 100%)",
-						"linear-gradient(to right, rgba(10,10,22,0.6) 0%, transparent 50%)",
+						"linear-gradient(to top, var(--background) 0%, var(--cinema-overlay-medium) 40%, var(--cinema-overlay-subtle) 100%)",
+						"linear-gradient(to right, var(--cinema-overlay-medium) 0%, transparent 50%)",
 					].join(", "),
 				}}
 			/>

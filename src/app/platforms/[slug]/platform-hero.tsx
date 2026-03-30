@@ -1,6 +1,6 @@
 "use client";
 
-import { Dice5 } from "lucide-react";
+import { ChevronLeft, Dice5 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -66,6 +66,13 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 			)}
 
 			<div className="relative z-10 mx-auto max-w-[1400px] px-4 pt-10 md:px-12 md:pt-14">
+				<Link
+					href="/platforms"
+					className="mb-4 inline-flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-text-primary md:hidden"
+				>
+					<ChevronLeft className="h-3.5 w-3.5" />
+					Platforms
+				</Link>
 				{/* Platform identity + roulette */}
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-4">

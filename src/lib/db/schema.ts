@@ -96,6 +96,35 @@ export const traktShowProgress = sqliteTable(
 	(table) => [primaryKey({ columns: [table.userId, table.tmdbId] })],
 );
 
+export const traktWatchlist = sqliteTable(
+	"trakt_watchlist",
+	{
+		userId: integer("user_id").notNull(),
+		titleId: text("title_id").notNull(),
+		title: text("title").notNull(),
+		mediaType: text("media_type").notNull(),
+		year: integer("year"),
+		listedAt: text("listed_at").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+		deletedAt: integer("deleted_at"),
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.titleId] })],
+);
+
+export const traktCollection = sqliteTable(
+	"trakt_collection",
+	{
+		userId: integer("user_id").notNull(),
+		titleId: text("title_id").notNull(),
+		title: text("title").notNull(),
+		mediaType: text("media_type").notNull(),
+		year: integer("year"),
+		collectedAt: text("collected_at").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.titleId] })],
+);
+
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
 	imdbId: text("imdb_id"),

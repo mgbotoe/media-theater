@@ -152,7 +152,7 @@ export function SearchClient() {
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
 					placeholder={query ? "" : SEARCH_PLACEHOLDERS[placeholderIdx]}
-					className="h-14 w-full rounded-2xl border border-white/[0.06] bg-[rgba(18,18,38,0.55)] pl-14 pr-14 text-base text-text-primary backdrop-blur-[24px] placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_20px_var(--accent-purple-glow)]"
+					className="h-14 w-full rounded-2xl border border-white/[0.06] bg-[var(--glass-bg)] pl-14 pr-14 text-base text-text-primary backdrop-blur-[24px] placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_20px_var(--accent-purple-glow)]"
 				/>
 				{query && (
 					<button

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { tmdbBackdropUrl } from "@/lib/constants";
 import type { ContinueWatchingShow } from "@/lib/hooks/use-trakt-progress";
 import { formatRuntime } from "@/lib/utils";
+import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 
 interface ContinueWatchingRowProps {
@@ -33,11 +34,11 @@ export function ContinueWatchingRow({ shows, onDismiss }: ContinueWatchingRowPro
 	return (
 		<section>
 			<SectionHeader title="Continue Watching" icon="▶" iconColor="purple" />
-			<div className="scrollbar-hide flex gap-4 overflow-x-auto pb-4">
+			<ScrollRow className="gap-4 pb-4">
 				{shows.map((show) => (
 					<ContinueCard key={show.tmdbId} show={show} onDismiss={onDismiss} />
 				))}
-			</div>
+			</ScrollRow>
 		</section>
 	);
 }
@@ -76,7 +77,7 @@ function ContinueCard({
 					)}
 
 					{/* Gradient overlay */}
-					<div className="absolute inset-0 bg-gradient-to-t from-[rgba(10,10,22,0.95)] via-[rgba(10,10,22,0.3)] to-transparent" />
+					<div className="absolute inset-0 bg-gradient-to-t from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-light)] to-transparent" />
 
 					{/* Content overlay */}
 					<div className="absolute inset-x-0 bottom-0 p-4">

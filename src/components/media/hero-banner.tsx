@@ -77,8 +77,8 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 				className="absolute inset-0"
 				style={{
 					background: [
-						"linear-gradient(to top, var(--background) 0%, rgba(10,10,22,0.7) 35%, rgba(10,10,22,0.2) 60%, transparent 100%)",
-						"linear-gradient(to right, rgba(10,10,22,0.75) 0%, rgba(10,10,22,0.2) 45%, transparent 70%)",
+						"linear-gradient(to top, var(--background) 0%, var(--cinema-overlay-medium) 35%, var(--cinema-overlay-subtle) 60%, transparent 100%)",
+						"linear-gradient(to right, var(--cinema-overlay-medium) 0%, var(--cinema-overlay-subtle) 45%, transparent 70%)",
 					].join(", "),
 				}}
 			/>
@@ -92,7 +92,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 			/>
 
 			{/* Glass info panel */}
-			<div className="absolute bottom-8 left-4 z-10 max-w-[calc(100%-2rem)] rounded-[20px] border border-white/[0.06] bg-[rgba(18,18,38,0.55)] px-5 py-5 shadow-[0_20px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-[36px] backdrop-saturate-[1.3] transition-all duration-[400ms] ease-out hover:-translate-y-1 hover:shadow-[0_28px_72px_rgba(0,0,0,0.5),0_0_40px_var(--accent-purple-glow),inset_0_1px_0_rgba(255,255,255,0.04)] sm:max-w-[380px] md:bottom-[72px] md:left-12 md:max-w-[540px] md:px-8 md:py-7">
+			<div className="absolute bottom-8 left-4 z-10 max-w-[calc(100%-2rem)] rounded-[20px] border border-white/[0.06] bg-[var(--glass-bg)] px-5 py-5 shadow-[0_20px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-[36px] backdrop-saturate-[1.3] transition-all duration-[400ms] ease-out hover:-translate-y-1 hover:shadow-[0_28px_72px_rgba(0,0,0,0.5),0_0_40px_var(--accent-purple-glow),inset_0_1px_0_rgba(255,255,255,0.04)] sm:max-w-[380px] md:bottom-[72px] md:left-12 md:max-w-[540px] md:px-8 md:py-7">
 				<div className="mb-2 flex flex-wrap items-center gap-1.5 md:mb-3 md:gap-2">
 					<span className="rounded-md bg-accent-red px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.5px] text-white">
 						★ Trending

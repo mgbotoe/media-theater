@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
@@ -14,6 +15,13 @@ interface PlatformLobbyProps {
 export function PlatformLobby({ previews }: PlatformLobbyProps) {
 	return (
 		<div className="mx-auto max-w-[1400px] px-4 py-10 md:px-12">
+			<Link
+				href="/"
+				className="mb-4 inline-flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-text-primary md:hidden"
+			>
+				<ChevronLeft className="h-3.5 w-3.5" />
+				Home
+			</Link>
 			<div className="mb-10 text-center">
 				<h1 className="font-heading text-3xl font-bold text-text-primary md:text-4xl">
 					Pick Your Theater
@@ -54,17 +62,22 @@ function TheaterCard({
 }) {
 	const posterRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+	// Filter to previews with valid poster URLs before render
+	const validPreviews = previews.slice(0, 4).filter((p) => tmdbPosterUrl(p.posterPath, "sm"));
+	const count = validPreviews.length;
+	const center = (count - 1) / 2;
+
 	const handleMouseEnter = () => {
-		for (let i = 0; i < posterRefs.current.length; i++) {
+		for (let i = 0; i < count; i++) {
 			const el = posterRefs.current[i];
-			if (el) el.style.transform = `translateY(-4px) rotate(${(i - 1.5) * 2}deg)`;
+			if (el) el.style.transform = `translateY(-4px) rotate(${(i - center) * 2}deg)`;
 		}
 	};
 
 	const handleMouseLeave = () => {
-		for (let i = 0; i < posterRefs.current.length; i++) {
+		for (let i = 0; i < count; i++) {
 			const el = posterRefs.current[i];
-			if (el) el.style.transform = `rotate(${(i - 1.5) * 1}deg)`;
+			if (el) el.style.transform = `rotate(${(i - center) * 1}deg)`;
 		}
 	};
 
@@ -75,7 +88,7 @@ function TheaterCard({
 			style={
 				{
 					"--brand-color": color,
-					background: "rgba(18, 18, 38, 0.55)",
+					background: "var(--glass-bg)",
 					backdropFilter: "blur(24px)",
 				} as React.CSSProperties
 			}
@@ -114,12 +127,11 @@ function TheaterCard({
 			</div>
 
 			{/* Poster previews — peeking out at the bottom */}
-			{previews.length > 0 && (
+			{count >= 2 && (
 				<div className="relative z-10 flex justify-center gap-1.5 px-3 pb-4">
-					{previews.slice(0, 4).map((preview, i) => {
-						const posterUrl = tmdbPosterUrl(preview.posterPath, "sm");
-						if (!posterUrl) return null;
-						return (
+					{(() => {
+						posterRefs.current = [];
+						return validPreviews.map((preview, i) => (
 							<div
 								key={preview.id}
 								ref={(el) => {
@@ -127,20 +139,20 @@ function TheaterCard({
 								}}
 								className="overflow-hidden rounded-md shadow-md transition-transform duration-300"
 								style={{
-									transform: `rotate(${(i - 1.5) * 1}deg)`,
+									transform: `rotate(${(i - center) * 1}deg)`,
 									width: "48px",
 								}}
 							>
 								<Image
-									src={posterUrl}
+									src={tmdbPosterUrl(preview.posterPath, "sm")!}
 									alt=""
 									width={48}
 									height={72}
 									className="h-[72px] w-[48px] object-cover"
 								/>
 							</div>
-						);
-					})}
+						));
+					})()}
 				</div>
 			)}
 		</Link>

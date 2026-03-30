@@ -52,7 +52,7 @@ function ProviderRow({
 								style={{ background: color }}
 							/>
 							{/* Tooltip on hover */}
-							<div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[rgba(10,10,22,0.95)] px-2.5 py-1 text-[11px] font-medium text-text-secondary opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 group-hover/prov:opacity-100">
+							<div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--glass-bg)] px-2.5 py-1 text-[11px] font-medium text-text-secondary opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 group-hover/prov:opacity-100">
 								{p.provider_name}
 							</div>
 						</div>

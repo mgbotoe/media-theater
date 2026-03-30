@@ -143,9 +143,7 @@ export function findHiddenGems(
 }
 
 /** Compute decade breakdown from diary entries */
-export function computeDecadeBreakdown(
-	entries: DiaryEntry[],
-): { decade: string; count: number }[] {
+export function computeDecadeBreakdown(entries: DiaryEntry[]): { decade: string; count: number }[] {
 	const counts = new Map<string, number>();
 	const seen = new Set<string>();
 	for (const e of entries) {
@@ -188,6 +186,63 @@ export function computeMediaSplit(
 		movieCount,
 		tvCount,
 	};
+}
+
+/** Compute taste profile radar axes (0-100 each) */
+export function computeTasteProfile(
+	entries: DiaryEntry[],
+	enrichedData: EnrichedDiaryEntry[],
+): { explorer: number; critic: number; deepCut: number; marathon: number; timeTraveler: number } {
+	if (entries.length === 0) {
+		return { explorer: 0, critic: 0, deepCut: 0, marathon: 0, timeTraveler: 0 };
+	}
+
+	// Explorer: genre diversity (unique genres / max possible variety)
+	const allGenres = new Set<string>();
+	for (const e of enrichedData) {
+		for (const g of e.genres) allGenres.add(g);
+	}
+	const explorer = Math.min(100, Math.round((allGenres.size / 15) * 100));
+
+	// Critic: inverted average rating (harsh rater = high critic score)
+	const ratedEntries = entries.filter((e) => e.rating && EMOJI_SCORES[e.rating] !== undefined);
+	let critic = 50;
+	if (ratedEntries.length > 0) {
+		const avgScore =
+			ratedEntries.reduce((sum, e) => sum + (EMOJI_SCORES[e.rating] ?? 5), 0) / ratedEntries.length;
+		// avgScore 2-10 → critic 100-0 (lower avg = higher critic)
+		critic = Math.round(Math.max(0, Math.min(100, ((10 - avgScore) / 8) * 100)));
+	}
+
+	// Deep Cut: % of titles with low IMDb (< 6.5) or low vote count
+	let obscureCount = 0;
+	let ratedCount = 0;
+	for (const e of enrichedData) {
+		const imdb = e.mdblistRatings?.imdb;
+		if (imdb !== undefined && imdb !== null) {
+			ratedCount++;
+			if (imdb < 6.5) obscureCount++;
+		}
+	}
+	const deepCut = ratedCount > 0 ? Math.round((obscureCount / ratedCount) * 100) : 0;
+
+	// Marathon: TV ratio weighted by entry count
+	const tvEntries = entries.filter((e) => e.mediaType === "tv").length;
+	const marathon = Math.round((tvEntries / entries.length) * 100);
+
+	// Time Traveler: % of titles from pre-2010
+	const seenTitles = new Set<string>();
+	let preModernCount = 0;
+	let totalWithYear = 0;
+	for (const e of entries) {
+		if (seenTitles.has(e.titleId) || !e.year) continue;
+		seenTitles.add(e.titleId);
+		totalWithYear++;
+		if (e.year < 2010) preModernCount++;
+	}
+	const timeTraveler = totalWithYear > 0 ? Math.round((preModernCount / totalWithYear) * 100) : 0;
+
+	return { explorer, critic, deepCut, marathon, timeTraveler };
 }
 
 /** Group diary entries by time dimensions */

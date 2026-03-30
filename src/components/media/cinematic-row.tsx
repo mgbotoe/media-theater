@@ -3,6 +3,7 @@ import Link from "next/link";
 import { tmdbBackdropUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
 import { RdBadge } from "./rd-badge";
+import { ScrollRow } from "./scroll-row";
 import { WatchedBadge } from "./watched-badge";
 
 interface CinematicRowProps {
@@ -16,11 +17,11 @@ export function CinematicRow({ items }: CinematicRowProps) {
 	if (items.length === 0) return null;
 
 	return (
-		<div className="scrollbar-hide flex gap-3 overflow-x-auto py-1 pb-3">
+		<ScrollRow className="gap-3 py-1 pb-3">
 			{items.slice(0, 10).map((item, i) => (
 				<CinematicCard key={item.id || `cine-${i}`} media={item} rank={i + 1} />
 			))}
-		</div>
+		</ScrollRow>
 	);
 }
 
@@ -47,7 +48,7 @@ function CinematicCard({ media, rank }: { media: MediaCard; rank: number }) {
 			)}
 
 			{/* Bottom gradient */}
-			<div className="absolute inset-0 bg-gradient-to-t from-[rgba(10,10,22,0.92)] via-[rgba(10,10,22,0.2)] to-transparent" />
+			<div className="absolute inset-0 bg-gradient-to-t from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-subtle)] to-transparent" />
 
 			{/* Subtle top gradient for badges */}
 			<div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/40 to-transparent" />

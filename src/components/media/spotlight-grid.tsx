@@ -20,7 +20,7 @@ export function SpotlightGrid({ items }: SpotlightGridProps) {
 	return (
 		<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:grid-rows-2 md:gap-4">
 			{/* Big card — spans 2 cols + 2 rows on desktop */}
-			<SpotCard media={featured} big />
+			<SpotCard key={featured.id || "featured"} media={featured} big />
 
 			{/* Small cards */}
 			{small.map((item, i) => (
@@ -75,7 +75,7 @@ function SpotCard({ media, big = false }: { media: MediaCard; big?: boolean }) {
 			)}
 
 			{/* Hover overlay — glass with details */}
-			<div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[rgba(10,10,22,0.92)] via-[rgba(10,10,22,0.3)] to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:p-5">
+			<div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-light)] to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:p-5">
 				<h4 className={`font-heading font-semibold text-white ${big ? "text-lg" : "text-[15px]"}`}>
 					{media.title}
 				</h4>

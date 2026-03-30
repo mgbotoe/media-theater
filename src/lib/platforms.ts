@@ -38,7 +38,7 @@ export const PLATFORMS: Platform[] = [
 		name: "Max",
 		tmdbId: "1899",
 		color: "#B535F6",
-		logoPath: "/6Q3ZYUNA9Hsgil6zNRYGmMTYXEh.jpg",
+		logoPath: "/fksCUZ9QDWZMUwL2LgMtLckROUN.jpg",
 	},
 	{
 		slug: "hulu",
@@ -51,7 +51,7 @@ export const PLATFORMS: Platform[] = [
 		slug: "apple-tv",
 		name: "Apple TV+",
 		tmdbId: "350",
-		color: "#000000",
+		color: "#B4B4B4",
 		logoPath: "/6uhKBfmtzFqOcLousHwZuzcrScK.jpg",
 	},
 	{
@@ -65,8 +65,8 @@ export const PLATFORMS: Platform[] = [
 		slug: "peacock",
 		name: "Peacock",
 		tmdbId: "386",
-		color: "#000000",
-		logoPath: "/8VCV78prwd9QzZnEBqbGW3r4RaA.jpg",
+		color: "#00B4D8",
+		logoPath: "/gIAcGTjKKr0KOHL5s4O36roJ8p7.png",
 	},
 ];
 

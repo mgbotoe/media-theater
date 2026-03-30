@@ -10,6 +10,7 @@ import { slugify } from "@/lib/utils";
 /**
  * POST /api/sync/trakt-ratings
  * Pull ratings from Trakt and fill empty diary entry ratings.
+ * Supports incremental sync via `startDate` in request body.
  * CineVault ratings win — only fills entries with no rating.
  */
 export async function POST(request: NextRequest) {
@@ -19,10 +20,19 @@ export async function POST(request: NextRequest) {
 	}
 
 	try {
+		// Optional incremental sync — only pull ratings added/changed since this date
+		let startDate: string | undefined;
+		try {
+			const body = (await request.json()) as { startDate?: string };
+			startDate = body.startDate;
+		} catch {
+			// Empty body is fine — full pull
+		}
+
 		// Pull ratings for movies and shows in parallel
 		const [movieRatings, showRatings] = await Promise.all([
-			getTraktRatings(auth.accessToken, "movies"),
-			getTraktRatings(auth.accessToken, "shows"),
+			getTraktRatings(auth.accessToken, "movies", startDate),
+			getTraktRatings(auth.accessToken, "shows", startDate),
 		]);
 
 		// Build a map: titleId → emoji rating
@@ -50,7 +60,6 @@ export async function POST(request: NextRequest) {
 				and(
 					eq(diaryEntries.userId, auth.userId),
 					isNull(diaryEntries.deletedAt),
-					// Empty string or NULL rating
 					or(eq(diaryEntries.rating, ""), isNull(diaryEntries.rating)),
 				),
 			)
@@ -70,7 +79,7 @@ export async function POST(request: NextRequest) {
 		}
 
 		console.log(
-			`[TraktRatingPull] ${ratingMap.size} Trakt ratings → ${updated} diary entries updated`,
+			`[TraktRatingPull] ${ratingMap.size} Trakt ratings → ${updated} diary entries updated${startDate ? ` (incremental from ${startDate})` : ""}`,
 		);
 
 		return NextResponse.json({
