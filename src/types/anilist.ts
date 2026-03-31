@@ -1,6 +1,7 @@
 export interface AniListSeasonalEntry {
 	anilistId: number;
 	malId: number | null;
+	tmdbId: number | null;
 	titleRomaji: string;
 	titleEnglish: string | null;
 	coverImage: string | null;

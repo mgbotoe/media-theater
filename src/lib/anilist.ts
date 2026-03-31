@@ -48,6 +48,7 @@ export async function getSeasonalAnime(
 		return {
 			anilistId: m.id as number,
 			malId: (m.idMal as number) ?? null,
+			tmdbId: null,
 			titleRomaji: (m.title as { romaji: string }).romaji,
 			titleEnglish: (m.title as { english: string | null }).english,
 			coverImage: (m.coverImage as { large: string } | null)?.large ?? null,

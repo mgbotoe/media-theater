@@ -235,6 +235,7 @@ export const animeSeasonalCache = sqliteTable(
 	{
 		anilistId: integer("anilist_id").notNull(),
 		malId: integer("mal_id"),
+		tmdbId: integer("tmdb_id"),
 		titleRomaji: text("title_romaji").notNull(),
 		titleEnglish: text("title_english"),
 		coverImage: text("cover_image"),

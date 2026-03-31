@@ -56,6 +56,11 @@ export async function getMediaByImdbId(imdbId: string): Promise<MdblistMediaInfo
 	return fetchMdblist<MdblistMediaInfo>(`/imdb/any/${imdbId}`);
 }
 
+/** Get media info by MAL ID (for anime → TMDB mapping) */
+export async function getMediaByMalId(malId: number): Promise<MdblistMediaInfo | null> {
+	return fetchMdblist<MdblistMediaInfo>(`/mal/show/${malId}`);
+}
+
 /** Get all user's lists */
 export async function getUserLists(): Promise<MdblistUserList[] | null> {
 	return fetchMdblist<MdblistUserList[]>("/lists/user");
