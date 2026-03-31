@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { AI_MODEL } from "@/lib/config";
-import { VALID_MOODS } from "@/lib/moods";
+import { ANIME_MOODS, VALID_MOODS } from "@/lib/moods";
 
 const anthropic = new Anthropic({
 	apiKey: process.env.ANTHROPIC_API_KEY,
@@ -78,14 +78,19 @@ export async function getAiRecommendations(
 	mood: string,
 	preferences?: { genres?: string[]; type?: "movie" | "tv" | "any" },
 ): Promise<AiRecommendation[]> {
-	const typeHint =
-		preferences?.type === "movie"
+	const isAnimeMood = ANIME_MOODS.has(mood);
+	const typeHint = isAnimeMood
+		? "anime (Japanese animation) movies and TV shows"
+		: preferences?.type === "movie"
 			? "movies only"
 			: preferences?.type === "tv"
 				? "TV shows only"
 				: "movies and TV shows";
 	const genreHint = preferences?.genres?.length
 		? `Prefer genres: ${preferences.genres.join(", ")}.`
+		: "";
+	const animeHint = isAnimeMood
+		? " Only recommend anime (Japanese animated titles). No live-action."
 		: "";
 
 	const message = await anthropic.messages.create({
@@ -95,7 +100,7 @@ export async function getAiRecommendations(
 		messages: [
 			{
 				role: "user",
-				content: `I'm in a "${mood}" mood. Recommend exactly 6 ${typeHint} that match this vibe. ${genreHint}
+				content: `I'm in a "${mood}" mood. Recommend exactly 6 ${typeHint} that match this vibe. ${genreHint}${animeHint}
 
 Return ONLY a JSON array with this exact shape, no other text:
 [{"title": "...", "year": 2024, "type": "movie"|"tv", "reason": "One sentence why this fits the mood", "vibe_tags": ["tag1", "tag2", "tag3"]}]`,
@@ -117,28 +122,84 @@ Return ONLY a JSON array with this exact shape, no other text:
 }
 
 /** AI picks ONE title and pitches it convincingly */
+/** Random anchors to steer roulette picks away from the same popular titles */
+const ROULETTE_ANCHORS = {
+	decades: ["1970s", "1980s", "1990s", "2000s", "2010s", "2020s"],
+	origins: [
+		"Hollywood",
+		"British",
+		"French",
+		"Korean",
+		"Japanese",
+		"Scandinavian",
+		"Spanish",
+		"German",
+		"Australian",
+		"Indian",
+		"Canadian",
+		"Latin American",
+		"Italian",
+	],
+	vibes: [
+		"a cult classic",
+		"an underrated gem",
+		"a critically acclaimed favorite",
+		"a hidden gem most people missed",
+		"something with a twist ending",
+		"a visually stunning pick",
+		"something with an incredible soundtrack",
+		"a slow burn that pays off",
+		"something surprisingly emotional",
+		"a wild ride from start to finish",
+	],
+};
+
+function getRouletteAnchor(): string {
+	const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+	const decade = pick(ROULETTE_ANCHORS.decades);
+	const origin = pick(ROULETTE_ANCHORS.origins);
+	const vibe = pick(ROULETTE_ANCHORS.vibes);
+	// Use 2 of 3 anchors randomly so the constraint isn't too narrow
+	const anchors = [
+		`from the ${decade}`,
+		`${origin} cinema/TV`,
+		`something that feels like ${vibe}`,
+	];
+	const shuffled = anchors.sort(() => Math.random() - 0.5).slice(0, 2);
+	return `Lean toward ${shuffled.join(" or ")}. Avoid obvious mainstream blockbusters everyone has seen.`;
+}
+
 export async function getAiRoulette(filters?: {
 	genre?: string;
 	mood?: string;
 	type?: "movie" | "tv";
+	dubOnly?: boolean;
 }): Promise<AiRoulettePick | null> {
 	const hints: string[] = [];
+	const isAnimeMood = filters?.mood ? ANIME_MOODS.has(filters.mood) : false;
 	if (filters?.mood && VALID_MOODS.has(filters.mood)) hints.push(`Mood: ${filters.mood}`);
 	if (filters?.genre) hints.push(`Genre preference: ${filters.genre}`);
 	if (filters?.type) hints.push(`Type: ${filters.type === "tv" ? "TV show" : "movie"}`);
+	if (isAnimeMood) hints.push("Only recommend anime (Japanese animated titles)");
+	if (filters?.dubOnly) hints.push("Only recommend anime with official English dubs");
 	const filterText =
 		hints.length > 0
 			? `${hints.join(". ")}.`
 			: "No preferences — surprise me with something great.";
 
+	const anchor = getRouletteAnchor();
+
 	const message = await anthropic.messages.create({
 		model: AI_MODEL,
 		max_tokens: 512,
+		temperature: 0.9,
 		system: SYSTEM_PROMPT,
 		messages: [
 			{
 				role: "user",
 				content: `Pick ONE title for me to watch tonight and sell me on it. ${filterText}
+
+${anchor}
 
 Return ONLY JSON with this shape, no other text:
 {"title": "...", "year": 2024, "type": "movie"|"tv", "pitch": "2-3 sentences convincing me to watch this RIGHT NOW", "vibe_tags": ["tag1", "tag2", "tag3"]}`,
