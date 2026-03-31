@@ -135,7 +135,7 @@ function ContinueCard({
 				</div>
 
 				{/* Progress bar at bottom edge */}
-				<div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
+				<div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/[0.08]">
 					<div
 						className="h-full rounded-r-full bg-accent-purple transition-all duration-700"
 						style={{ width: `${percent}%` }}

@@ -74,7 +74,7 @@ export function StatsMediaSplit({
 
 				{/* Stats below */}
 				<div className="mt-6 grid grid-cols-2 gap-4">
-					<div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 transition-all duration-300 hover:bg-white/[0.06] hover:border-accent-gold/20">
+					<div className="rounded-2xl border border-border bg-surface-secondary p-5 transition-all duration-300 hover:bg-black/[0.06] hover:border-accent-gold/20">
 						<div className="flex items-center gap-2 text-accent-gold">
 							<Film className="h-4 w-4" />
 							<span className="text-xs font-semibold uppercase tracking-wide">Movies</span>
@@ -84,7 +84,7 @@ export function StatsMediaSplit({
 						</p>
 						<p className="text-sm text-text-muted">{movieCount} plays</p>
 					</div>
-					<div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 transition-all duration-300 hover:bg-white/[0.06] hover:border-accent-teal/20">
+					<div className="rounded-2xl border border-border bg-surface-secondary p-5 transition-all duration-300 hover:bg-black/[0.06] hover:border-accent-teal/20">
 						<div className="flex items-center gap-2 text-accent-teal">
 							<Tv className="h-4 w-4" />
 							<span className="text-xs font-semibold uppercase tracking-wide">TV</span>

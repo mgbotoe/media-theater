@@ -172,7 +172,7 @@ export default async function WatchlistPage() {
 				<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
 					My Watchlist
 				</h1>
-				<span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-0.5 text-xs text-text-muted">
+				<span className="rounded-full border border-border bg-surface-secondary px-3 py-0.5 text-xs text-text-muted">
 					{cards.length} titles across {userLists.length} lists
 				</span>
 			</div>

@@ -29,7 +29,7 @@ export function StatsGenres({
 						return (
 							<div
 								key={genre}
-								className="group relative h-36 overflow-hidden rounded-2xl border border-white/[0.06] transition-all duration-400 hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5)] sm:h-44 md:h-56"
+								className="group relative h-36 overflow-hidden rounded-2xl border border-border transition-all duration-400 hover:-translate-y-1 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5)] sm:h-44 md:h-56"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s both` }}
 							>
 								{backdropPath ? (
@@ -51,7 +51,7 @@ export function StatsGenres({
 									<p className="mt-0.5 text-xs text-white/80 sm:mt-1 sm:text-sm">
 										{count} plays · {percent}%
 									</p>
-									<div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+									<div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-black/[0.08]">
 										<div
 											className="h-full rounded-full bg-accent-purple"
 											style={{ width: `${percent}%` }}

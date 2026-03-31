@@ -44,7 +44,7 @@ export function StatsDirectors({
 								className="group flex flex-col items-center text-center"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.06}s both` }}
 							>
-								<div className="relative h-28 w-28 overflow-hidden rounded-2xl border-2 border-white/[0.06] transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.06] group-hover:shadow-[0_0_24px_var(--accent-purple-glow)]">
+								<div className="relative h-28 w-28 overflow-hidden rounded-2xl border-2 border-border transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.06] group-hover:shadow-[0_0_24px_var(--accent-purple-glow)]">
 									{photoUrl ? (
 										<Image src={photoUrl} alt={name} fill sizes="112px" className="object-cover" />
 									) : (

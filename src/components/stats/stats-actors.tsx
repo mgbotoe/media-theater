@@ -30,7 +30,7 @@ export function StatsActors({ actorData }: { actorData: ActorItem[] }) {
 								className="group flex w-[120px] flex-shrink-0 flex-col items-center text-center"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s both` }}
 							>
-								<div className="relative h-[120px] w-[120px] overflow-hidden rounded-full border-3 border-white/[0.08] transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.08] group-hover:shadow-[0_0_30px_var(--accent-purple-glow)]">
+								<div className="relative h-[120px] w-[120px] overflow-hidden rounded-full border-3 border-border transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.08] group-hover:shadow-[0_0_30px_var(--accent-purple-glow)]">
 									{photoUrl ? (
 										<Image src={photoUrl} alt={name} fill sizes="120px" className="object-cover" />
 									) : (

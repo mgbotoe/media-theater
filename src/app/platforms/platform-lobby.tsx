@@ -84,7 +84,7 @@ function TheaterCard({
 	return (
 		<Link
 			href={`/platforms/${slug}`}
-			className="theater-card group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] transition-all duration-300 hover:-translate-y-1"
+			className="theater-card group relative flex flex-col overflow-hidden rounded-2xl border border-border transition-all duration-300 hover:-translate-y-1"
 			style={
 				{
 					"--brand-color": color,
@@ -114,7 +114,7 @@ function TheaterCard({
 
 			{/* Logo + name */}
 			<div className="relative z-10 flex flex-col items-center gap-3 px-4 pt-6 pb-4">
-				<div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-white/10 shadow-md transition-transform duration-300 group-hover:scale-110 md:h-16 md:w-16">
+				<div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-border shadow-md transition-transform duration-300 group-hover:scale-110 md:h-16 md:w-16">
 					<Image
 						src={getPlatformLogoUrl(logoPath)}
 						alt={name}

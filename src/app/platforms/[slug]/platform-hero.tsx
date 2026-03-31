@@ -77,7 +77,7 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-4">
 						<div
-							className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/10 shadow-lg md:h-20 md:w-20"
+							className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-border shadow-lg md:h-20 md:w-20"
 							style={{ boxShadow: `0 0 30px ${platform.color}30` }}
 						>
 							<Image
@@ -123,8 +123,8 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 								className={cn(
 									"flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200",
 									isActive
-										? "border-white/20 bg-white/10 text-text-primary"
-										: "border-white/[0.06] bg-white/[0.03] text-text-muted hover:bg-white/[0.06] hover:text-text-primary",
+										? "border-accent-purple/20 bg-black/[0.08] text-text-primary"
+										: "border-border bg-surface-secondary text-text-muted hover:bg-black/[0.06] hover:text-text-primary",
 								)}
 								style={isActive ? { boxShadow: `0 0 12px ${p.color}30` } : undefined}
 							>

@@ -23,7 +23,7 @@ export function YirGenres({ sortedGenres, accent, year }: YirGenresProps) {
 						return (
 							<div key={genre} className="flex items-center gap-4">
 								<span className="w-24 text-right text-sm text-text-secondary md:w-28">{genre}</span>
-								<div className="h-7 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
+								<div className="h-7 flex-1 overflow-hidden rounded-full bg-black/[0.04]">
 									<AnimatedBar width={width} color={accent} delay={i * 0.06}>
 										{count}
 									</AnimatedBar>

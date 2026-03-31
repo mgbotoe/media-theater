@@ -15,7 +15,7 @@ export function PlatformGenreChips({ platformTmdbId }: PlatformGenreChipsProps) 
 					<Link
 						key={genre.id}
 						href={`/search?genre=${genre.id}&provider=${platformTmdbId}`}
-						className="rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-sm font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/30 hover:bg-accent-purple/10 hover:text-text-primary"
+						className="rounded-full border border-border bg-black/[0.04] px-4 py-2 text-sm font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/30 hover:bg-accent-purple/10 hover:text-text-primary"
 					>
 						{genre.label}
 					</Link>

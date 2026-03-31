@@ -54,7 +54,7 @@ export function IntegrationStatus() {
 	// This avoids 6 parallel API calls every time the settings page loads
 
 	return (
-		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
+		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
 			<div className="mb-4 flex items-center justify-between">
 				<h2 className="font-heading text-lg font-semibold text-text-primary">Integration Status</h2>
 				<button
@@ -71,7 +71,7 @@ export function IntegrationStatus() {
 				{services.map((service) => (
 					<div
 						key={service.name}
-						className="flex items-center justify-between rounded-xl border border-white/[0.04] bg-white/[0.02] px-4 py-3 transition-colors hover:bg-white/[0.04]"
+						className="flex items-center justify-between rounded-xl border border-border bg-black/[0.03] px-4 py-3 transition-colors hover:bg-black/[0.04]"
 					>
 						<div className="flex items-center gap-3">
 							{service.status === "checking" && (

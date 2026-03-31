@@ -28,7 +28,7 @@ export function StatsYearLinks({ years }: { years: [number, number][] }) {
 								<Link
 									key={year}
 									href={`/stats/year/${year}`}
-									className="group relative flex items-center gap-4 rounded-xl py-3 pl-2 pr-4 transition-all duration-300 hover:bg-white/[0.04] md:gap-6 md:pl-3 md:pr-6"
+									className="group relative flex items-center gap-4 rounded-xl py-3 pl-2 pr-4 transition-all duration-300 hover:bg-black/[0.04] md:gap-6 md:pl-3 md:pr-6"
 									style={{
 										animation: `fadeUp 0.35s ease-out ${0.05 + i * 0.06}s both`,
 									}}
@@ -57,7 +57,7 @@ export function StatsYearLinks({ years }: { years: [number, number][] }) {
 
 									{/* Activity bar + count */}
 									<div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
-										<div className="relative h-6 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[0.04] md:h-7">
+										<div className="relative h-6 min-w-0 flex-1 overflow-hidden rounded-full bg-black/[0.04] md:h-7">
 											<div
 												className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 group-hover:brightness-125 ${
 													isPeak

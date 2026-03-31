@@ -94,7 +94,7 @@ export function YirPersonality({
 								{/* Prediction — delayed entrance */}
 								{aiReview.prediction && (
 									<div
-										className="mx-auto mt-6 max-w-md rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 transition-colors duration-300 hover:bg-white/[0.06]"
+										className="mx-auto mt-6 max-w-md rounded-2xl border border-border bg-surface-secondary p-4 transition-colors duration-300 hover:bg-black/[0.06]"
 										style={{
 											animation: `fadeUp 0.5s ease-out ${0.3 + (aiReview.superlatives?.length ?? 0) * 0.12 + 0.2}s both`,
 										}}

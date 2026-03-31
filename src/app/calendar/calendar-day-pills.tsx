@@ -24,15 +24,15 @@ export function CalendarDayPills({ days }: { days: DayPill[] }) {
 						day.isToday
 							? "bg-accent-teal/15 text-accent-teal"
 							: day.isPast
-								? "bg-white/[0.03] text-text-muted"
-								: "bg-white/[0.06] text-text-secondary hover:bg-white/[0.1]"
+								? "bg-surface-secondary text-text-muted"
+								: "bg-black/[0.06] text-text-secondary hover:bg-black/[0.08]"
 					}`}
 				>
 					{day.label}
 					{day.count > 0 && (
 						<span
 							className={`flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold ${
-								day.isToday ? "bg-accent-teal text-white" : "bg-white/[0.1] text-text-muted"
+								day.isToday ? "bg-accent-teal text-white" : "bg-black/[0.08] text-text-muted"
 							}`}
 						>
 							{day.count}

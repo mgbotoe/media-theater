@@ -112,7 +112,7 @@ export function AnimeCalendarContent() {
 							className={cn(
 								"rounded-lg px-4 py-1.5 text-[13px] font-medium capitalize transition-all duration-200",
 								season === s
-									? "bg-white/[0.08] text-text-primary"
+									? "bg-black/[0.07] text-text-primary"
 									: "text-text-muted hover:text-text-primary",
 							)}
 						>

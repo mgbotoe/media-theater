@@ -113,7 +113,7 @@ export function DataExport() {
 	}
 
 	return (
-		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
+		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
 			<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">Data Management</h2>
 			<div className="flex flex-wrap gap-3">
 				<Button variant="purple" onClick={handleExport} disabled={exporting}>

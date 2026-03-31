@@ -129,7 +129,7 @@ function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group flex w-[280px] flex-shrink-0 items-center gap-3 rounded-xl border border-white/[0.04] bg-white/[0.02] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/[0.08] hover:bg-white/[0.05] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)] sm:w-[320px]"
+			className="group flex w-[280px] flex-shrink-0 items-center gap-3 rounded-xl border border-border bg-black/[0.03] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-purple/20 hover:bg-black/[0.05] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)] sm:w-[320px]"
 		>
 			{/* Rank number */}
 			<span

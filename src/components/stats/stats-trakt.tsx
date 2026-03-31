@@ -78,7 +78,7 @@ export function StatsTraktProfile() {
 					{items.map((item) => (
 						<div
 							key={item.label}
-							className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-5 transition-all duration-300 hover:bg-white/[0.06]"
+							className="rounded-xl border border-border bg-surface-secondary p-5 transition-all duration-300 hover:bg-black/[0.06]"
 						>
 							<div className="flex items-center gap-2">
 								{item.icon}

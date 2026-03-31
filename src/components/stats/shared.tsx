@@ -64,7 +64,7 @@ export function GlassCard({
 		purple: "text-accent-purple",
 	};
 	return (
-		<div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6 transition-all duration-300 hover:bg-white/[0.06]">
+		<div className="rounded-2xl border border-border bg-surface-secondary p-6 transition-all duration-300 hover:bg-black/[0.06]">
 			<p className={`text-xs font-semibold uppercase tracking-wide ${accent[color]}`}>{label}</p>
 			<p className="mt-2 font-heading text-3xl font-bold text-text-primary">{value}</p>
 			<p className="mt-1 text-sm text-text-muted">{sublabel}</p>

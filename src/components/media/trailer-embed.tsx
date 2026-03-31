@@ -45,7 +45,7 @@ export function TrailerEmbed({ trailerUrl }: TrailerEmbedProps) {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-red/30 hover:bg-accent-red/10 hover:text-white"
+				className="inline-flex items-center gap-2 rounded-lg border border-border bg-black/[0.04] px-4 py-2.5 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-red/30 hover:bg-accent-red/10 hover:text-white"
 			>
 				<Play className="h-4 w-4 fill-current" />
 				Watch Trailer

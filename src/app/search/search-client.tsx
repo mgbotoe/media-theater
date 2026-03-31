@@ -152,7 +152,7 @@ export function SearchClient() {
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
 					placeholder={query ? "" : SEARCH_PLACEHOLDERS[placeholderIdx]}
-					className="h-14 w-full rounded-2xl border border-white/[0.06] bg-[var(--glass-bg)] pl-14 pr-14 text-base text-text-primary backdrop-blur-[24px] placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_20px_var(--accent-purple-glow)]"
+					className="h-14 w-full rounded-2xl border border-border bg-[var(--glass-bg)] pl-14 pr-14 text-base text-text-primary backdrop-blur-[24px] placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_20px_var(--accent-purple-glow)]"
 				/>
 				{query && (
 					<button
@@ -253,7 +253,7 @@ export function SearchClient() {
 								type="button"
 								onClick={() => setPage((p) => Math.max(1, p - 1))}
 								disabled={page <= 1}
-								className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-5 py-2 text-[13px] font-semibold text-text-primary transition-all duration-200 hover:bg-white/10 disabled:opacity-30"
+								className="rounded-[10px] border border-border bg-black/[0.06] px-5 py-2 text-[13px] font-semibold text-text-primary transition-all duration-200 hover:bg-black/[0.08] disabled:opacity-30"
 							>
 								Previous
 							</button>
@@ -264,7 +264,7 @@ export function SearchClient() {
 								type="button"
 								onClick={() => setPage((p) => p + 1)}
 								disabled={page >= totalPages}
-								className="rounded-[10px] border border-white/[0.08] bg-white/[0.06] px-5 py-2 text-[13px] font-semibold text-text-primary transition-all duration-200 hover:bg-white/10 disabled:opacity-30"
+								className="rounded-[10px] border border-border bg-black/[0.06] px-5 py-2 text-[13px] font-semibold text-text-primary transition-all duration-200 hover:bg-black/[0.08] disabled:opacity-30"
 							>
 								Next
 							</button>

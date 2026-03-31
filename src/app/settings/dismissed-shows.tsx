@@ -56,7 +56,7 @@ export function DismissedShows() {
 	if (!loaded || dismissedList.length === 0) return null;
 
 	return (
-		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
+		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
 			<button
 				type="button"
 				onClick={() => setExpanded((v) => !v)}

@@ -167,7 +167,7 @@ export function TraktImport() {
 	}
 
 	return (
-		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
+		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
 			<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">
 				Trakt Watch History
 			</h2>
@@ -220,7 +220,7 @@ export function TraktImport() {
 						Syncing watch history... Page {progress.current} of {progress.total} (
 						{(progress.current * 500).toLocaleString()}+ items)
 					</p>
-					<div className="h-2 w-56 overflow-hidden rounded-full border border-white/[0.06] bg-white/[0.03]">
+					<div className="h-2 w-56 overflow-hidden rounded-full border border-border bg-surface-secondary">
 						<div
 							className="h-full rounded-full bg-accent-purple transition-all"
 							style={{

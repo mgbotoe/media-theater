@@ -72,7 +72,7 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 
 				<div className="flex flex-wrap gap-2">
 					{/* Type filter */}
-					<div className="flex rounded-lg border border-white/[0.06] bg-white/[0.03]">
+					<div className="flex rounded-lg border border-border bg-surface-secondary">
 						<FilterButton active={typeFilter === "all"} onClick={() => setTypeFilter("all")}>
 							All
 						</FilterButton>
@@ -86,7 +86,7 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 
 					{/* Credit type filter */}
 					{crewCredits.length > 0 && (
-						<div className="flex rounded-lg border border-white/[0.06] bg-white/[0.03]">
+						<div className="flex rounded-lg border border-border bg-surface-secondary">
 							<FilterButton active={creditFilter === "all"} onClick={() => setCreditFilter("all")}>
 								All
 							</FilterButton>
@@ -109,7 +109,7 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 					<select
 						value={sortBy}
 						onChange={(e) => setSortBy(e.target.value as SortBy)}
-						className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 text-xs text-text-secondary"
+						className="rounded-lg border border-border bg-surface-secondary px-3 py-1.5 text-xs text-text-secondary [&>option]:bg-surface-primary [&>option]:text-text-primary"
 					>
 						<option value="popularity">Popular</option>
 						<option value="year">Newest</option>

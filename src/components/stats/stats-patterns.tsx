@@ -47,7 +47,7 @@ export function StatsPatterns({
 				</div>
 
 				{/* Interactive hourly chart */}
-				<div className="mt-6 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6">
+				<div className="mt-6 rounded-2xl border border-border bg-surface-secondary p-6">
 					<div className="mb-3 flex items-center justify-between">
 						<p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
 							24-Hour Activity
@@ -76,7 +76,7 @@ export function StatsPatterns({
 									onMouseLeave={() => setHoveredHour(null)}
 								>
 									<div
-										className={`absolute bottom-0 left-0 right-0 rounded-t transition-all duration-200 ${isPeak ? "bg-accent-purple" : isHovered ? "bg-accent-purple/60" : "bg-white/[0.08] hover:bg-white/[0.15]"}`}
+										className={`absolute bottom-0 left-0 right-0 rounded-t transition-all duration-200 ${isPeak ? "bg-accent-purple" : isHovered ? "bg-accent-purple/60" : "bg-black/[0.07] hover:bg-black/[0.12]"}`}
 										style={{ height: `${barHeight}%` }}
 									/>
 								</button>

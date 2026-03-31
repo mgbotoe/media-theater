@@ -76,7 +76,7 @@ export function StatsRatingDistribution({
 								>
 									{label}
 								</span>
-								<div className="h-8 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
+								<div className="h-8 flex-1 overflow-hidden rounded-full bg-black/[0.04]">
 									{count > 0 && (
 										<AnimatedBar
 											width={width}

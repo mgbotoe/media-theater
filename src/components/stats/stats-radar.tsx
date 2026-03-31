@@ -189,7 +189,7 @@ export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRa
 									<span className="w-28 text-right text-sm font-medium text-text-secondary">
 										{axis.label}
 									</span>
-									<div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+									<div className="h-2 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
 										<div
 											className="h-full rounded-full transition-all duration-700"
 											style={{

@@ -169,7 +169,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 				<div className="flex flex-col gap-6 md:flex-row md:gap-10">
 					{/* Photo */}
 					<div className="mx-auto flex-shrink-0 md:mx-0">
-						<div className="group/photo h-[180px] w-[120px] overflow-hidden rounded-2xl border-2 border-white/[0.06] bg-surface-raised shadow-[0_16px_56px_rgba(0,0,0,0.6)] transition-all duration-500 hover:border-accent-purple/40 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_var(--accent-purple-glow)] sm:h-[240px] sm:w-[160px] md:h-[300px] md:w-[200px]">
+						<div className="group/photo h-[180px] w-[120px] overflow-hidden rounded-2xl border-2 border-border bg-surface-raised shadow-[0_16px_56px_rgba(0,0,0,0.6)] transition-all duration-500 hover:border-accent-purple/40 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_var(--accent-purple-glow)] sm:h-[240px] sm:w-[160px] md:h-[300px] md:w-[200px]">
 							{profileUrl ? (
 								<Image
 									src={profileUrl}

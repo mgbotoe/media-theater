@@ -55,8 +55,8 @@ export function CalendarEpisodeCard({ episode, isToday, isPast }: CalendarEpisod
 					: isToday
 						? "border-accent-teal/15 bg-accent-teal/[0.03] hover:border-accent-teal/30"
 						: isPast
-							? "border-border/50 bg-white/[0.01] opacity-60"
-							: "border-border bg-white/[0.02] hover:border-white/[0.1]"
+							? "border-border/50 bg-black/[0.02] opacity-60"
+							: "border-border bg-black/[0.03] hover:border-accent-purple/20"
 			}`}
 		>
 			{/* Poster */}
@@ -92,8 +92,8 @@ export function CalendarEpisodeCard({ episode, isToday, isPast }: CalendarEpisod
 						isAiringNow
 							? "animate-pulse bg-accent-teal/20 text-accent-teal"
 							: isPast
-								? "bg-white/[0.04] text-text-muted"
-								: "bg-white/[0.06] text-text-secondary"
+								? "bg-black/[0.04] text-text-muted"
+								: "bg-black/[0.06] text-text-secondary"
 					}`}
 				>
 					{isAiringNow && <Clock className="mr-1 inline h-2.5 w-2.5" />}

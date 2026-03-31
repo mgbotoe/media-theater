@@ -47,7 +47,7 @@ export function TitleExternalLinks({ ids, mediaType }: TitleExternalLinksProps) 
 					href={link.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="rounded-full border border-white/[0.08] px-3 py-1 text-[11px] font-medium text-text-muted transition-colors hover:border-accent-teal/30 hover:text-accent-teal"
+					className="rounded-full border border-border px-3 py-1 text-[11px] font-medium text-text-muted transition-colors hover:border-accent-teal/30 hover:text-accent-teal"
 				>
 					{link.label} ↗
 				</a>

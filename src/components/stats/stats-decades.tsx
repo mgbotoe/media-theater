@@ -76,7 +76,7 @@ export function StatsDecades({
 								>
 									{decade}
 								</span>
-								<div className="h-7 flex-1 overflow-hidden rounded-full bg-white/[0.04]">
+								<div className="h-7 flex-1 overflow-hidden rounded-full bg-black/[0.04]">
 									<AnimatedBar width={width} color={accent} delay={i * 0.06} brighten={isHovered}>
 										{count}
 									</AnimatedBar>

@@ -119,7 +119,7 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 				<span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-text-muted">
 					{media.year}
 					{media.certification && (
-						<span className="rounded border border-white/15 px-1 py-px text-[9px] font-bold leading-none">
+						<span className="rounded border border-black/[0.12] px-1 py-px text-[9px] font-bold leading-none">
 							{media.certification}
 						</span>
 					)}

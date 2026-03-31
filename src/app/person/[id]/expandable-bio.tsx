@@ -12,7 +12,7 @@ export function ExpandableBio({ text }: ExpandableBioProps) {
 	const isLong = text.length > 300;
 
 	return (
-		<div className="mt-4 max-w-3xl rounded-2xl border border-white/[0.06] bg-white/[0.03] px-5 py-4 backdrop-blur-sm md:mx-0">
+		<div className="mt-4 max-w-3xl rounded-2xl border border-border bg-surface-secondary px-5 py-4 backdrop-blur-sm md:mx-0">
 			<p
 				className={`text-sm leading-[1.75] text-text-secondary transition-all duration-300 ${
 					!expanded && isLong ? "line-clamp-3" : ""

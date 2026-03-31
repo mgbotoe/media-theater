@@ -48,13 +48,13 @@ export function YirHero({
 				>
 					<Link
 						href={`/stats/year/${year - 1}`}
-						className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-text-muted hover:text-text-primary"
+						className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-text-muted hover:text-text-primary"
 					>
 						<ChevronLeft className="h-4 w-4" />
 					</Link>
 					<Link
 						href={`/stats/year/${year + 1}`}
-						className="flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.08] text-text-muted hover:text-text-primary"
+						className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-text-muted hover:text-text-primary"
 					>
 						<ChevronRight className="h-4 w-4" />
 					</Link>
