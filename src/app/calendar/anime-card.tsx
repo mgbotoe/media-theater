@@ -31,7 +31,12 @@ export function AnimeCard({ entry }: AnimeCardProps) {
 	const formatLabel = FORMAT_LABELS[entry.format] ?? entry.format;
 
 	return (
-		<article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-secondary transition-all duration-200 hover:border-white/10 hover:shadow-lg">
+		<a
+			href={`https://anilist.co/anime/${entry.anilistId}`}
+			target="_blank"
+			rel="noopener noreferrer"
+			className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-secondary transition-all duration-200 hover:-translate-y-0.5 hover:border-white/10 hover:shadow-lg"
+		>
 			{/* Cover image */}
 			<div className="relative aspect-[2/3] w-full overflow-hidden bg-surface-secondary">
 				{entry.coverImage ? (
@@ -60,7 +65,7 @@ export function AnimeCard({ entry }: AnimeCardProps) {
 
 			{/* Card body */}
 			<div className="flex flex-1 flex-col gap-1.5 p-3">
-				<h3 className="line-clamp-2 text-[13px] font-semibold leading-snug text-text-primary">
+				<h3 className="line-clamp-2 text-[13px] font-semibold leading-snug text-text-primary transition-colors group-hover:text-accent-teal">
 					{title}
 				</h3>
 
@@ -82,6 +87,6 @@ export function AnimeCard({ entry }: AnimeCardProps) {
 					</span>
 				)}
 			</div>
-		</article>
+		</a>
 	);
 }
