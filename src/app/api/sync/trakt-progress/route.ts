@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 	}
 
-	const { items } = (await request.json()) as {
+	let body: {
 		items: {
 			tmdbId: number;
 			progressData: string;
@@ -19,6 +19,16 @@ export async function POST(request: NextRequest) {
 			updatedAt: number;
 		}[];
 	};
+	try {
+		body = await request.json();
+	} catch {
+		return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+	}
+
+	const items = body.items;
+	if (!Array.isArray(items)) {
+		return NextResponse.json({ error: "Missing items array" }, { status: 400 });
+	}
 
 	await pushTraktProgressItems(items.map((item) => ({ ...item, userId: auth.userId })));
 

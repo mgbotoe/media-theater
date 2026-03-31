@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
 	const runtime = searchParams.get("runtime") || "";
 	const certification = searchParams.get("certification") || "";
 	const provider = searchParams.get("provider") || "";
-	const page = Number(searchParams.get("page") || "1");
+	const rawPage = Number(searchParams.get("page") || "1");
+	const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
 	try {
 		let cards: MediaCard[] = [];

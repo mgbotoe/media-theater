@@ -57,16 +57,20 @@ export async function POST(request: NextRequest) {
 			pushToTraktRatings(auth.accessToken, syncEntries),
 		]);
 
-		// Mark synced only if history succeeded AND (ratings succeeded OR nothing to rate)
+		// Mark synced based on what actually succeeded
 		const historyOk = historyResult.status === "fulfilled";
 		const ratingsOk = ratingsResult.status === "fulfilled";
-		const hasRatings = syncEntries.some((e) => e.rating && e.rating !== "");
 
-		if (historyOk && (ratingsOk || !hasRatings)) {
+		if (historyOk) {
 			const now = Date.now();
-			const ids = unsynced.map((item) => item.id);
-			for (let i = 0; i < ids.length; i += 50) {
-				const chunk = ids.slice(i, i + 50);
+			// If ratings failed, only mark entries WITHOUT ratings as synced
+			// (entries with ratings need a retry to push their ratings)
+			const idsToMark = ratingsOk
+				? unsynced.map((item) => item.id)
+				: unsynced.filter((item) => !item.rating || item.rating === "").map((item) => item.id);
+
+			for (let i = 0; i < idsToMark.length; i += 50) {
+				const chunk = idsToMark.slice(i, i + 50);
 				await Promise.all(
 					chunk.map((id) =>
 						db.update(diaryEntries).set({ traktSyncedAt: now }).where(eq(diaryEntries.id, id)),
