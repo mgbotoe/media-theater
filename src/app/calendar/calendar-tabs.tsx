@@ -35,7 +35,7 @@ function CalendarTabsInner() {
 	return (
 		<div className="mx-auto max-w-[1000px] px-4 pt-20 pb-24 md:px-8">
 			{/* Header + Tabs */}
-			<div className="mb-8">
+			<div className="mb-5">
 				<p className="text-[11px] font-semibold uppercase tracking-[2px] text-accent-teal">
 					Calendar
 				</p>
@@ -44,7 +44,7 @@ function CalendarTabsInner() {
 				</h1>
 
 				{/* Tab switcher */}
-				<div className="mt-5 flex gap-1 rounded-xl border border-border bg-surface-elevated p-1">
+				<div className="mt-4 flex gap-1 rounded-xl border border-border bg-surface-elevated p-1">
 					{TABS.map((tab) => (
 						<button
 							key={tab.id}

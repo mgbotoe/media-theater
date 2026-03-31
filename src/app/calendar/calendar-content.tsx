@@ -4,7 +4,6 @@ import { Loader2, Tv } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CalendarEpisode } from "@/app/api/trakt/calendar/route";
-import { AnimateIn } from "@/components/ui/animate-in";
 import { updateStoredToken, useAuth } from "@/lib/hooks/use-auth";
 import { CalendarDayGroup } from "./calendar-day-group";
 import { CalendarDayPills } from "./calendar-day-pills";
@@ -115,50 +114,49 @@ export function CalendarContent() {
 
 	return (
 		<div>
-			{/* Range toggle */}
-			<AnimateIn>
-				<div className="flex items-center justify-end">
-					<div className="flex gap-1 rounded-lg border border-border bg-surface-elevated p-1">
-						{(Object.entries(RANGE_CONFIG) as [DateRange, (typeof RANGE_CONFIG)[DateRange]][]).map(
-							([key, cfg]) => (
-								<button
-									key={key}
-									type="button"
-									onClick={() => setRange(key)}
-									className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-										range === key
-											? "bg-accent-teal text-white"
-											: "text-text-muted hover:text-text-primary"
-									}`}
-								>
-									{cfg.label}
-								</button>
-							),
-						)}
+			{/* Controls row */}
+			<div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+				{/* Show filter */}
+				{uniqueShows.length > 1 && (
+					<div className="relative">
+						<select
+							value={filterShow ?? ""}
+							onChange={(e) => setFilterShow(e.target.value ? Number(e.target.value) : null)}
+							className="w-full appearance-none rounded-lg border border-white/[0.08] bg-white/[0.06] px-3.5 py-2 pr-9 text-sm font-medium text-text-primary transition-colors focus:border-accent-teal focus:outline-none sm:w-auto sm:min-w-[220px] [&>option]:bg-[#1a1a2e] [&>option]:text-white"
+						>
+							<option value="">All Shows ({uniqueShows.length})</option>
+							{uniqueShows.map(([tmdbId, title]) => (
+								<option key={tmdbId} value={tmdbId}>
+									{title}
+								</option>
+							))}
+						</select>
+						<div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-text-muted">
+							▾
+						</div>
 					</div>
-				</div>
-			</AnimateIn>
+				)}
 
-			{/* Show filter */}
-			{uniqueShows.length > 1 && (
-				<div className="relative mt-4">
-					<select
-						value={filterShow ?? ""}
-						onChange={(e) => setFilterShow(e.target.value ? Number(e.target.value) : null)}
-						className="w-full appearance-none rounded-lg border border-border bg-surface-elevated px-4 py-2.5 pr-10 text-sm font-medium text-text-primary transition-colors focus:border-accent-teal focus:outline-none md:w-auto md:min-w-[240px]"
-					>
-						<option value="">All Shows ({uniqueShows.length})</option>
-						{uniqueShows.map(([tmdbId, title]) => (
-							<option key={tmdbId} value={tmdbId}>
-								{title}
-							</option>
-						))}
-					</select>
-					<div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-text-muted">
-						▾
-					</div>
+				{/* Range toggle */}
+				<div className="flex gap-1 rounded-lg border border-border bg-surface-elevated p-1">
+					{(Object.entries(RANGE_CONFIG) as [DateRange, (typeof RANGE_CONFIG)[DateRange]][]).map(
+						([key, cfg]) => (
+							<button
+								key={key}
+								type="button"
+								onClick={() => setRange(key)}
+								className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
+									range === key
+										? "bg-accent-teal text-white"
+										: "text-text-muted hover:text-text-primary"
+								}`}
+							>
+								{cfg.label}
+							</button>
+						),
+					)}
 				</div>
-			)}
+			</div>
 
 			{/* Day pills */}
 			{!loading && sortedDays.length > 0 && (
