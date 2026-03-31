@@ -46,7 +46,7 @@ const cspDirectives = [
 	"default-src 'self'",
 	"script-src 'self' 'unsafe-inline' 'unsafe-eval'",
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' blob: data: https://image.tmdb.org",
+	"img-src 'self' blob: data: https://image.tmdb.org https://s4.anilist.co",
 	"font-src 'self'",
 	"connect-src 'self' https://api.themoviedb.org https://api.mdblist.com https://api.trakt.tv https://torrentio.strem.fun https://api.real-debrid.com https://api.anthropic.com",
 	"frame-src https://www.youtube-nocookie.com",
