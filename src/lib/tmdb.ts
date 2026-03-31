@@ -1,3 +1,4 @@
+import { withConcurrencyLimit } from "@/lib/api-concurrency";
 import { CACHE_TMDB_DEFAULT, CACHE_TMDB_LONG, TMDB_LANGUAGE, TMDB_TIMEOUT_MS } from "@/lib/config";
 import type {
 	TmdbCreditsResponse,
@@ -12,6 +13,9 @@ import type {
 } from "@/types/tmdb";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
+
+// In-flight request deduplication — coalesces concurrent fetches to the same URL
+const inflight = new Map<string, Promise<unknown>>();
 
 function getApiKey(): string {
 	const key = process.env.TMDB_API_KEY;
@@ -36,16 +40,29 @@ export async function fetchTmdb<T>(
 		}
 	}
 
-	const res = await fetch(url.toString(), {
-		next: { revalidate },
-		signal: AbortSignal.timeout(TMDB_TIMEOUT_MS),
+	const urlString = url.toString();
+
+	// Return existing in-flight promise if one exists for this URL
+	const existing = inflight.get(urlString);
+	if (existing) return existing as Promise<T>;
+
+	const promise = withConcurrencyLimit("tmdb", async () => {
+		const res = await fetch(urlString, {
+			next: { revalidate },
+			signal: AbortSignal.timeout(TMDB_TIMEOUT_MS),
+		});
+
+		if (!res.ok) {
+			throw new Error(`TMDB error ${res.status}: ${path}`);
+		}
+
+		return (await res.json()) as T;
 	});
 
-	if (!res.ok) {
-		throw new Error(`TMDB error ${res.status}: ${path}`);
-	}
+	inflight.set(urlString, promise);
+	promise.finally(() => inflight.delete(urlString));
 
-	return (await res.json()) as T;
+	return promise;
 }
 
 /** Get trending movies */

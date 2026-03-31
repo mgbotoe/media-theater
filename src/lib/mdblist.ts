@@ -1,3 +1,4 @@
+import { withConcurrencyLimit } from "@/lib/api-concurrency";
 import { CACHE_MDBLIST } from "@/lib/config";
 import type {
 	MdblistMediaInfo,
@@ -7,6 +8,9 @@ import type {
 } from "@/types/mdblist";
 
 const MDBLIST_BASE = "https://api.mdblist.com";
+
+// In-flight request deduplication — coalesces concurrent fetches to the same URL
+const inflight = new Map<string, Promise<unknown>>();
 
 function getApiKey(): string {
 	const key = process.env.MDBLIST_API_KEY;
@@ -26,20 +30,32 @@ function buildUrl(path: string, params?: Record<string, string>): string {
 }
 
 async function fetchMdblist<T>(path: string, params?: Record<string, string>): Promise<T | null> {
-	try {
-		const url = buildUrl(path, params);
-		const res = await fetch(url, { next: { revalidate: CACHE_MDBLIST } });
+	const url = buildUrl(path, params);
 
-		if (!res.ok) {
-			console.error(`MDBList error ${res.status}: ${path}`);
+	// Return existing in-flight promise if one exists for this URL
+	const existing = inflight.get(url);
+	if (existing) return existing as Promise<T | null>;
+
+	const promise = withConcurrencyLimit("mdblist", async () => {
+		try {
+			const res = await fetch(url, { next: { revalidate: CACHE_MDBLIST } });
+
+			if (!res.ok) {
+				console.error(`MDBList error ${res.status}: ${path}`);
+				return null;
+			}
+
+			return (await res.json()) as T;
+		} catch (error) {
+			console.error(`MDBList fetch failed: ${path}`, error);
 			return null;
 		}
+	});
 
-		return (await res.json()) as T;
-	} catch (error) {
-		console.error(`MDBList fetch failed: ${path}`, error);
-		return null;
-	}
+	inflight.set(url, promise);
+	promise.finally(() => inflight.delete(url));
+
+	return promise;
 }
 
 /** Get media info by TMDB ID */

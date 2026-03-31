@@ -8,6 +8,7 @@ import { MoodPicks } from "@/components/media/mood-picks";
 import { SectionHeader } from "@/components/media/section-header";
 import { WatchedCardRow } from "@/components/media/watched-filter";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { getServerCommunityPicks } from "@/lib/community-picks-server";
 import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
@@ -17,7 +18,7 @@ import { discoverAnimeTv, discoverMovies, discoverTv } from "@/lib/tmdb-discover
 import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
 
-export const revalidate = 300; // 5 minutes — must be literal for Next.js 16
+export const revalidate = 900; // 15 minutes — must be literal for Next.js 16 (matches CACHE_HOMEPAGE)
 
 export default async function HomePage() {
 	// Date range for "New This Week" — last 7 days
@@ -37,6 +38,7 @@ export default async function HomePage() {
 		newThisWeekTv,
 		seasonalMovies,
 		trendingAnime,
+		communityCards,
 	] = await Promise.all([
 		getTrendingMovies("week"),
 		getTrendingTv("week"),
@@ -56,6 +58,7 @@ export default async function HomePage() {
 				}).catch(() => null)
 			: Promise.resolve(null),
 		discoverAnimeTv({ sortBy: "popularity.desc", voteCountGte: 100 }).catch(() => null),
+		getServerCommunityPicks().catch(() => []),
 	]);
 
 	// Enrich all hero candidates so the client can pick the first unwatched one
@@ -275,7 +278,7 @@ export default async function HomePage() {
 
 				{/* ── PERSONALIZED ── */}
 				<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
-					<HomePersonalized />
+					<HomePersonalized communityCards={communityCards} />
 				</AnimateIn>
 
 				{/* ── BOX OFFICE ── */}
