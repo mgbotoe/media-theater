@@ -156,7 +156,8 @@ describe("validateSyncRequest", () => {
 			}),
 		}));
 
-		const result = await validateSyncRequest(makeRequest("stale-client-token"));
+		// Must be a valid 64-char hex token to pass format check
+		const result = await validateSyncRequest(makeRequest("a1b2c3d4".repeat(8)));
 
 		expect(result).not.toBeNull();
 		expect(result!.userId).toBe(1);

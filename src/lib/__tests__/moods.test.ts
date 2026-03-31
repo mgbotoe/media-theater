@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { MOODS, VALID_MOODS } from "@/lib/moods";
 
 describe("MOODS", () => {
-	it("has 12 mood options", () => {
-		expect(MOODS).toHaveLength(12);
+	it("has 17 mood options", () => {
+		expect(MOODS).toHaveLength(17);
 	});
 
 	it("all values are unique", () => {
