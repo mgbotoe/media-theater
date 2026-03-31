@@ -104,12 +104,12 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 						★ Trending
 					</span>
 					{hero.releaseYear && (
-						<span className="rounded-md border border-white/[0.06] bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-text-secondary">
+						<span className="rounded-md border border-border/40 bg-surface-secondary/60 px-3 py-1 text-[11px] font-semibold text-text-secondary">
 							{hero.releaseYear}
 						</span>
 					)}
 					{hero.runtime && (
-						<span className="rounded-md border border-white/[0.06] bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-text-secondary">
+						<span className="rounded-md border border-border/40 bg-surface-secondary/60 px-3 py-1 text-[11px] font-semibold text-text-secondary">
 							{hero.runtime}
 						</span>
 					)}

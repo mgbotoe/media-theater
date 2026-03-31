@@ -39,8 +39,7 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 		const currentItems = itemsRef.current;
 		const sessionCache = loadSessionCache();
 		const immediateAvailable = new Set<string>();
-		const toCheck: { titleId: string; type: "movie" | "tv"; tmdbId: number; title: string }[] =
-			[];
+		const toCheck: { titleId: string; type: "movie" | "tv"; tmdbId: number; title: string }[] = [];
 
 		for (const item of currentItems) {
 			if (checkedIdsRef.current.has(item.id)) {

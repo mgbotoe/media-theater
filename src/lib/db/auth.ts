@@ -51,7 +51,12 @@ export async function validateSyncRequest(
 	// Token mismatch recovery: if the server refreshed the token but the client
 	// still has the old one, look up by the single user in the DB.
 	// This prevents permanent 401 lockouts after server-side token rotation.
+	// Safety: only applies to single-user deployments, and we verify the sent token
+	// looks like a real Trakt token (64-char hex) to avoid accepting garbage.
 	if (!user) {
+		const looksLikeTraktToken = /^[a-f0-9]{64}$/i.test(accessToken);
+		if (!looksLikeTraktToken) return null;
+
 		const allUsers = await db
 			.select({
 				id: traktUsers.id,
@@ -60,16 +65,15 @@ export async function validateSyncRequest(
 				tokenExpiresAt: traktUsers.tokenExpiresAt,
 			})
 			.from(traktUsers);
-		if (allUsers.length === 1) {
-			user = allUsers[0];
-			// Return the current valid token so the client can update localStorage
-			return {
-				userId: user.id,
-				accessToken: user.accessToken,
-				newToken: user.accessToken,
-			};
-		}
-		return null;
+		if (allUsers.length !== 1) return null;
+
+		user = allUsers[0];
+		// Return the current valid token so the client can update localStorage
+		return {
+			userId: user.id,
+			accessToken: user.accessToken,
+			newToken: user.accessToken,
+		};
 	}
 
 	// Check if token is expired and refresh if needed

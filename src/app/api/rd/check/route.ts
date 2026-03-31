@@ -178,8 +178,7 @@ export async function POST(request: NextRequest) {
 
 		const now = Date.now();
 		const results: { titleId: string; available: boolean }[] = [];
-		const toCheck: { titleId: string; imdbId: string; type: "movie" | "tv"; title?: string }[] =
-			[];
+		const toCheck: { titleId: string; imdbId: string; type: "movie" | "tv"; title?: string }[] = [];
 
 		const batch = titles.slice(0, 50);
 		const batchIds = batch.map((t) => t.titleId);

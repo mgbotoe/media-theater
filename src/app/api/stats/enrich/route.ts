@@ -40,6 +40,16 @@ async function ensureColumns() {
 	}
 }
 
+/** Safely parse JSON from cache, returning fallback on corruption */
+function safeJsonParse<T>(raw: string | null, fallback: T): T {
+	if (!raw) return fallback;
+	try {
+		return JSON.parse(raw) as T;
+	} catch {
+		return fallback;
+	}
+}
+
 /** Extract ratings from cached MDBList JSON */
 function parseMdblistRatings(raw: string | null): EnrichedDiaryEntry["mdblistRatings"] {
 	if (!raw) return null;
@@ -101,9 +111,16 @@ export async function POST(request: NextRequest) {
 		for (const titleId of titleIds) {
 			const cached = cachedMap.get(titleId);
 			if (cached && now - cached.cachedAt < CACHE_TTL_MS && cached.genres) {
-				const castData = cached.cast
-					? (JSON.parse(cached.cast) as { name: string; id: number; profilePath?: string | null }[])
-					: [];
+				const castData = safeJsonParse<{ name: string; id: number; profilePath?: string | null }[]>(
+					cached.cast,
+					[],
+				);
+				const genres = safeJsonParse<string[]>(cached.genres, []);
+				// If genres parsed as empty despite cached.genres being truthy, cache is corrupt
+				if (genres.length === 0) {
+					toFetch.push(titleId);
+					continue;
+				}
 				// Treat as stale if missing profilePath or posterPath
 				const hasProfiles =
 					castData.length === 0 || castData.some((c) => c.profilePath !== undefined);
@@ -112,12 +129,10 @@ export async function POST(request: NextRequest) {
 					results.push({
 						titleId,
 						runtime: cached.runtime,
-						genres: JSON.parse(cached.genres) as string[],
+						genres,
 						cast: castData,
-						directors: cached.directors
-							? (JSON.parse(cached.directors) as EnrichedDiaryEntry["directors"])
-							: [],
-						countries: cached.countries ? (JSON.parse(cached.countries) as string[]) : [],
+						directors: safeJsonParse<EnrichedDiaryEntry["directors"]>(cached.directors, []),
+						countries: safeJsonParse<string[]>(cached.countries, []),
 						voteAverage: (cached.voteAverage ?? 0) / 10,
 						posterPath: cached.posterPath ?? null,
 						backdropPath: cached.backdropPath ?? null,
