@@ -1,7 +1,13 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { movieToCard, multiSearchToCard, tvToCard } from "@/lib/converters";
-import { discoverMovies, discoverTv, searchMulti } from "@/lib/tmdb-discover";
+import {
+	discoverAnimeMovies,
+	discoverAnimeTv,
+	discoverMovies,
+	discoverTv,
+	searchMulti,
+} from "@/lib/tmdb-discover";
 import type { MediaCard } from "@/types/media";
 
 export async function GET(request: NextRequest) {
@@ -27,12 +33,43 @@ export async function GET(request: NextRequest) {
 				.filter((r) => {
 					if (type === "movie") return r.media_type === "movie";
 					if (type === "tv") return r.media_type === "tv";
+					if (type === "anime") return r.media_type !== "person";
 					return r.media_type !== "person";
 				})
 				.map(multiSearchToCard)
 				.filter((c): c is MediaCard => c !== null);
+
+			// For anime search, filter to anime results only
+			if (type === "anime") {
+				cards = cards.filter((c) => c.isAnime);
+			}
+
 			totalPages = results.total_pages;
 			totalResults = results.total_results;
+		} else if (type === "anime") {
+			const [movies, tv] = await Promise.all([
+				discoverAnimeMovies({
+					page,
+					sortBy: "popularity.desc",
+					voteCountGte: genre || year || minRating ? undefined : 50,
+					withGenres: genre ? `16,${genre}` : undefined,
+					primaryReleaseYear: year ? Number(year) : undefined,
+					voteAverageGte: minRating ? Number(minRating) : undefined,
+				}),
+				discoverAnimeTv({
+					page,
+					sortBy: "popularity.desc",
+					voteCountGte: genre || year || minRating ? undefined : 50,
+					withGenres: genre ? `16,${genre}` : undefined,
+					firstAirDateYear: year ? Number(year) : undefined,
+					voteAverageGte: minRating ? Number(minRating) : undefined,
+				}),
+			]);
+			cards = [...movies.results.map(movieToCard), ...tv.results.map(tvToCard)].sort(
+				(a, b) => (b.score ?? 0) - (a.score ?? 0),
+			);
+			totalPages = Math.max(movies.total_pages, tv.total_pages);
+			totalResults = movies.total_results + tv.total_results;
 		} else {
 			const [runtimeGte, runtimeLte] = parseRuntime(runtime);
 
@@ -94,7 +131,10 @@ export async function GET(request: NextRequest) {
 		console.error("Search API error:", error);
 		return NextResponse.json(
 			{ cards: [], totalPages: 0, totalResults: 0 },
-			{ status: 500, headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=30" } },
+			{
+				status: 500,
+				headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=30" },
+			},
 		);
 	}
 }

@@ -28,9 +28,10 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 	itemsRef.current = items;
 
 	// Stable key: count + first + last ID — O(1) instead of joining all IDs
-	const stableKey = enabled && items.length > 0
-		? `${items.length}:${items[0].id}:${items[items.length - 1].id}`
-		: "";
+	const stableKey =
+		enabled && items.length > 0
+			? `${items.length}:${items[0].id}:${items[items.length - 1].id}`
+			: "";
 
 	useEffect(() => {
 		if (!enabled || !stableKey) return;

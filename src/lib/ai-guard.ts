@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 /** Simple rate limiter — tracks requests per IP in memory */
 const requestCounts = new Map<string, { count: number; resetAt: number }>();
+
 import { AI_RATE_LIMIT_PER_MINUTE } from "@/lib/config";
 
 const MAX_REQUESTS_PER_MINUTE = AI_RATE_LIMIT_PER_MINUTE;

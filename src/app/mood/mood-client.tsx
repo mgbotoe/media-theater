@@ -8,7 +8,7 @@ import { PosterFallback } from "@/components/media/poster-fallback";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbPosterUrl } from "@/lib/constants";
 import { useDiary } from "@/lib/hooks/use-diary";
-import { MOODS } from "@/lib/moods";
+import { ANIME_MOOD_LIST, ANIME_MOODS, GENERAL_MOODS, MOODS } from "@/lib/moods";
 import { cn, isValidSlug } from "@/lib/utils";
 import type { MediaCard } from "@/types/media";
 
@@ -42,6 +42,12 @@ const MOOD_AMBIENCE: Record<string, { from: string; to: string }> = {
 	"feel-good-vibes": { from: "rgba(52,209,191,0.08)", to: "rgba(224,146,46,0.06)" },
 	"late-night-chill": { from: "rgba(52,209,191,0.06)", to: "rgba(168,85,247,0.06)" },
 	"family-friendly": { from: "rgba(224,146,46,0.06)", to: "rgba(52,209,191,0.05)" },
+	// Anime moods
+	"shonen-power-hour": { from: "rgba(255,77,90,0.1)", to: "rgba(224,146,46,0.08)" },
+	"cozy-slice-of-life": { from: "rgba(52,209,191,0.08)", to: "rgba(168,85,247,0.04)" },
+	"mind-bending-anime": { from: "rgba(168,85,247,0.12)", to: "rgba(52,209,191,0.08)" },
+	"emotional-devastation": { from: "rgba(168,85,247,0.08)", to: "rgba(255,77,90,0.06)" },
+	"isekai-adventure": { from: "rgba(52,209,191,0.1)", to: "rgba(224,146,46,0.06)" },
 };
 
 interface MoodClientProps {
@@ -55,6 +61,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 	const [roulettePick, setRoulettePick] = useState<RoulettePick | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [rouletteLoading, setRouletteLoading] = useState(false);
+	const [dubOnly, setDubOnly] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const autoTriggered = useRef(false);
 
@@ -110,7 +117,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 				const res = await fetch("/api/ai/roulette", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ mood: selectedMood }),
+					body: JSON.stringify({ mood: selectedMood, dubOnly }),
 				});
 				if (!res.ok) throw new Error("Failed");
 				const data = await res.json();
@@ -130,6 +137,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 
 	const selectedMoodData = MOODS.find((m) => m.value === selectedMood);
 	const ambience = selectedMood ? MOOD_AMBIENCE[selectedMood] : null;
+	const isAnimeMood = selectedMood ? ANIME_MOODS.has(selectedMood) : false;
 
 	return (
 		<div className="relative min-h-screen">
@@ -172,36 +180,43 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 				</div>
 
 				{/* ── Mood grid — glass cards with atmosphere ── */}
-				<div className="mx-auto mb-10 grid max-w-3xl grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-					{MOODS.map((mood) => {
-						const isSelected = selectedMood === mood.value;
-						return (
-							<button
+				<div className="mx-auto mb-4 grid max-w-3xl grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+					{GENERAL_MOODS.map((mood) => (
+						<MoodButton
+							key={mood.value}
+							mood={mood}
+							isSelected={selectedMood === mood.value}
+							loading={loading}
+							onSelect={handleMoodSelect}
+						/>
+					))}
+				</div>
+
+				{/* ── Anime moods — visually distinct section ── */}
+				<div className="mx-auto mb-10 max-w-3xl">
+					<div className="mb-3 flex items-center gap-2 px-1">
+						<div className="h-px flex-1 bg-accent-purple/20" />
+						<span className="text-[11px] font-semibold uppercase tracking-widest text-accent-purple">
+							Anime Vibes
+						</span>
+						<div className="h-px flex-1 bg-accent-purple/20" />
+					</div>
+					<div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+						{ANIME_MOOD_LIST.map((mood) => (
+							<MoodButton
 								key={mood.value}
-								type="button"
-								onClick={() => handleMoodSelect(mood.value)}
-								disabled={loading}
-								className={cn(
-									"group flex flex-col items-center gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300",
-									isSelected
-										? "border-accent-purple/40 bg-accent-purple/10 shadow-[0_0_24px_var(--accent-purple-glow)] scale-[1.05]"
-										: "border-white/[0.06] bg-white/[0.03] hover:border-white/[0.12] hover:bg-white/[0.06] hover:scale-[1.05]",
-									loading && !isSelected && "opacity-40",
-								)}
-							>
-								<span className="text-3xl transition-transform duration-300 group-hover:scale-110">
-									{mood.emoji}
-								</span>
-								<span className="text-[11px] font-medium leading-tight text-text-primary">
-									{mood.label}
-								</span>
-							</button>
-						);
-					})}
+								mood={mood}
+								isSelected={selectedMood === mood.value}
+								loading={loading}
+								onSelect={handleMoodSelect}
+								variant="anime"
+							/>
+						))}
+					</div>
 				</div>
 
 				{/* ── Roulette ── */}
-				<div className="mb-8 text-center">
+				<div className="mb-8 flex flex-col items-center gap-3">
 					<button
 						type="button"
 						onClick={handleRoulette}
@@ -215,6 +230,17 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 						)}
 						Surprise Me — Just Pick Something
 					</button>
+					{isAnimeMood && (
+						<label className="flex cursor-pointer items-center gap-2 text-xs text-text-muted">
+							<input
+								type="checkbox"
+								checked={dubOnly}
+								onChange={(e) => setDubOnly(e.target.checked)}
+								className="h-3.5 w-3.5 rounded border-border accent-accent-purple"
+							/>
+							Dubbed only
+						</label>
+					)}
 				</div>
 
 				{/* ── Error ── */}
@@ -353,6 +379,46 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 				)}
 			</div>
 		</div>
+	);
+}
+
+function MoodButton({
+	mood,
+	isSelected,
+	loading,
+	onSelect,
+	variant,
+}: {
+	mood: { emoji: string; label: string; value: string };
+	isSelected: boolean;
+	loading: boolean;
+	onSelect: (value: string) => void;
+	variant?: "anime";
+}) {
+	const isAnimeVariant = variant === "anime";
+	return (
+		<button
+			key={mood.value}
+			type="button"
+			onClick={() => onSelect(mood.value)}
+			disabled={loading}
+			className={cn(
+				"group flex flex-col items-center gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300",
+				isSelected
+					? isAnimeVariant
+						? "border-accent-purple/50 bg-accent-purple/15 shadow-[0_0_24px_var(--accent-purple-glow)] scale-[1.05]"
+						: "border-accent-purple/40 bg-accent-purple/10 shadow-[0_0_24px_var(--accent-purple-glow)] scale-[1.05]"
+					: isAnimeVariant
+						? "border-accent-purple/10 bg-accent-purple/[0.03] hover:border-accent-purple/25 hover:bg-accent-purple/[0.08] hover:scale-[1.05]"
+						: "border-white/[0.06] bg-white/[0.03] hover:border-white/[0.12] hover:bg-white/[0.06] hover:scale-[1.05]",
+				loading && !isSelected && "opacity-40",
+			)}
+		>
+			<span className="text-3xl transition-transform duration-300 group-hover:scale-110">
+				{mood.emoji}
+			</span>
+			<span className="text-[11px] font-medium leading-tight text-text-primary">{mood.label}</span>
+		</button>
 	);
 }
 

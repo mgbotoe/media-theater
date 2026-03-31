@@ -15,6 +15,7 @@ const NAV_LINKS = [
 	{ href: "/platforms", label: "Platforms" },
 	{ href: "/watchlist", label: "Watchlist" },
 	{ href: "/calendar", label: "Calendar" },
+	{ href: "/anime-calendar", label: "Anime" },
 	{ href: "/mood", label: "Mood" },
 	{ href: "/vote", label: "Vote Night" },
 	{ href: "/stats", label: "Stats" },

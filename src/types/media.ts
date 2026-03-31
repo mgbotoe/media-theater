@@ -108,4 +108,6 @@ export interface MediaCard {
 	releaseDate?: string | null;
 	/** Content rating (PG-13, R, TV-MA, etc.) */
 	certification?: string | null;
+	/** Whether this is Japanese animation (anime) */
+	isAnime?: boolean;
 }

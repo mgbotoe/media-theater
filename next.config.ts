@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
 				hostname: "image.tmdb.org",
 				pathname: "/t/p/**",
 			},
+			{
+				protocol: "https",
+				hostname: "s4.anilist.co",
+				pathname: "/file/anilistcdn/**",
+			},
 		],
 		formats: ["image/avif", "image/webp"],
 		deviceSizes: [640, 750, 828, 1080, 1200, 1920],

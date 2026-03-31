@@ -12,6 +12,11 @@ function normalizeScore(voteAverage: number): number | null {
 	return voteAverage > 0 ? Math.round(voteAverage * 10) : null;
 }
 
+/** Detect anime: Japanese language + Animation genre (16) */
+function detectAnime(originalLanguage: string | undefined | null, genreIds: number[]): boolean {
+	return originalLanguage === "ja" && genreIds.includes(16);
+}
+
 /** Convert TMDB movie list item to a MediaCard (no MDBList enrichment) */
 export function movieToCard(movie: TmdbMovieListItem): MediaCard {
 	return {
@@ -25,6 +30,7 @@ export function movieToCard(movie: TmdbMovieListItem): MediaCard {
 		genres: movie.genre_ids.map((id) => GENRES[id]).filter(Boolean),
 		overview: movie.overview,
 		releaseDate: movie.release_date || null,
+		isAnime: detectAnime(movie.original_language, movie.genre_ids),
 	};
 }
 
@@ -41,12 +47,15 @@ export function tvToCard(show: TmdbTvListItem): MediaCard {
 		genres: show.genre_ids.map((id) => GENRES[id]).filter(Boolean),
 		overview: show.overview,
 		releaseDate: show.first_air_date || null,
+		isAnime: detectAnime(show.original_language, show.genre_ids),
 	};
 }
 
 /** Convert TMDB multi-search result to a MediaCard */
 export function multiSearchToCard(result: TmdbMultiSearchResult): MediaCard | null {
 	if (result.media_type === "person") return null;
+
+	const genreIds = result.genre_ids || [];
 
 	if (result.media_type === "movie") {
 		return {
@@ -56,8 +65,9 @@ export function multiSearchToCard(result: TmdbMultiSearchResult): MediaCard | nu
 			year: extractYear(result.release_date),
 			mediaType: "movie",
 			score: result.vote_average ? normalizeScore(result.vote_average) : null,
-			genres: (result.genre_ids || []).map((id) => GENRES[id]).filter(Boolean),
+			genres: genreIds.map((id) => GENRES[id]).filter(Boolean),
 			overview: result.overview,
+			isAnime: detectAnime(result.original_language, genreIds),
 		};
 	}
 
@@ -68,8 +78,9 @@ export function multiSearchToCard(result: TmdbMultiSearchResult): MediaCard | nu
 		year: extractYear(result.first_air_date),
 		mediaType: "tv",
 		score: result.vote_average ? normalizeScore(result.vote_average) : null,
-		genres: (result.genre_ids || []).map((id) => GENRES[id]).filter(Boolean),
+		genres: genreIds.map((id) => GENRES[id]).filter(Boolean),
 		overview: result.overview,
+		isAnime: detectAnime(result.original_language, genreIds),
 	};
 }
 

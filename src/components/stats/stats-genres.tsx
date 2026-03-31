@@ -45,7 +45,9 @@ export function StatsGenres({
 								)}
 								<div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 via-40% to-transparent" />
 								<div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 md:p-5">
-									<h3 className="font-heading text-base font-bold text-white sm:text-lg md:text-xl">{genre}</h3>
+									<h3 className="font-heading text-base font-bold text-white sm:text-lg md:text-xl">
+										{genre}
+									</h3>
 									<p className="mt-0.5 text-xs text-white/80 sm:mt-1 sm:text-sm">
 										{count} plays · {percent}%
 									</p>

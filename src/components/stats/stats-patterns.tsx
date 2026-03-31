@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { AnimateIn } from "@/components/ui/animate-in";
-import { GlassCard, SectionLabel, formatHour, getTimePersonality } from "./shared";
+import { formatHour, GlassCard, getTimePersonality, SectionLabel } from "./shared";
 
 interface StatsPatternProps {
 	peakHour: number;
@@ -37,12 +37,7 @@ export function StatsPatterns({
 						sublabel={getTimePersonality(peakHour)}
 						color="teal"
 					/>
-					<GlassCard
-						label="Favorite Day"
-						value={peakDay}
-						sublabel="Your go-to day"
-						color="gold"
-					/>
+					<GlassCard label="Favorite Day" value={peakDay} sublabel="Your go-to day" color="gold" />
 					<GlassCard
 						label="Best Streak"
 						value={`${maxStreak} days`}

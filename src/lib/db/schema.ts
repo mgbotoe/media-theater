@@ -146,6 +146,112 @@ export const calendarEpisodes = sqliteTable(
 	],
 );
 
+// ── Vote Night ─────────────────────────────────────────────────────
+export const voteSessions = sqliteTable("vote_sessions", {
+	id: text("id").primaryKey(),
+	userId: integer("user_id").notNull(),
+	title: text("title").notNull(),
+	theme: text("theme"),
+	voteMode: text("vote_mode").notNull().default("single"),
+	status: text("status").notNull().default("open"),
+	winnerId: text("winner_id"),
+	createdAt: integer("created_at").notNull(),
+	closedAt: integer("closed_at"),
+	updatedAt: integer("updated_at").notNull(),
+});
+
+export const convinceCards = sqliteTable("convince_cards", {
+	id: text("id").primaryKey(),
+	userId: integer("user_id").notNull(),
+	titleId: text("title_id").notNull(),
+	title: text("title").notNull(),
+	year: integer("year"),
+	mediaType: text("media_type").notNull(),
+	posterPath: text("poster_path"),
+	backdropPath: text("backdrop_path"),
+	genres: text("genres"),
+	score: integer("score"),
+	episodeCount: integer("episode_count"),
+	runtime: integer("runtime"),
+	pitch: text("pitch").notNull(),
+	vibeTags: text("vibe_tags"),
+	sessionId: text("session_id"),
+	createdAt: integer("created_at").notNull(),
+});
+
+export const voteEntries = sqliteTable(
+	"vote_entries",
+	{
+		id: text("id").primaryKey(),
+		sessionId: text("session_id").notNull(),
+		cardId: text("card_id").notNull(),
+		voterName: text("voter_name").notNull(),
+		voterToken: text("voter_token").notNull(),
+		rank: integer("rank"),
+		createdAt: integer("created_at").notNull(),
+	},
+	(table) => [
+		// UNIQUE(sessionId, cardId, voterToken) enforced at application level
+		// since Drizzle SQLite doesn't expose uniqueIndex on multiple columns easily
+	],
+);
+
+// ── Arc Tracker ────────────────────────────────────────────────────
+export const showArcs = sqliteTable("show_arcs", {
+	id: text("id").primaryKey(),
+	tmdbId: integer("tmdb_id").notNull(),
+	name: text("name").notNull(),
+	startEpisode: integer("start_episode").notNull(),
+	endEpisode: integer("end_episode").notNull(),
+	description: text("description").notNull(),
+	isFiller: integer("is_filler").notNull().default(0),
+	sortOrder: integer("sort_order").notNull(),
+	source: text("source").notNull().default("ai"),
+	updatedAt: integer("updated_at").notNull(),
+});
+
+export const showArcsMeta = sqliteTable("show_arcs_meta", {
+	tmdbId: integer("tmdb_id").primaryKey(),
+	totalEpisodes: integer("total_episodes").notNull(),
+	generatedAt: integer("generated_at").notNull(),
+	userId: integer("user_id").notNull(),
+});
+
+// ── Anime ──────────────────────────────────────────────────────────
+export const dubPreferences = sqliteTable(
+	"dub_preferences",
+	{
+		userId: integer("user_id").notNull(),
+		tmdbId: integer("tmdb_id").notNull(),
+		mediaType: text("media_type").notNull(),
+		watchDubbed: integer("watch_dubbed").notNull(),
+		updatedAt: integer("updated_at").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.userId, table.tmdbId] })],
+);
+
+export const animeSeasonalCache = sqliteTable(
+	"anime_seasonal_cache",
+	{
+		anilistId: integer("anilist_id").notNull(),
+		malId: integer("mal_id"),
+		titleRomaji: text("title_romaji").notNull(),
+		titleEnglish: text("title_english"),
+		coverImage: text("cover_image"),
+		format: text("format").notNull(),
+		genres: text("genres"),
+		averageScore: integer("average_score"),
+		status: text("status").notNull(),
+		season: text("season").notNull(),
+		seasonYear: integer("season_year").notNull(),
+		nextEpisode: integer("next_episode"),
+		nextAiringAt: integer("next_airing_at"),
+		airingDay: text("airing_day"),
+		cachedAt: integer("cached_at").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.anilistId, table.season, table.seasonYear] })],
+);
+
 export const enrichmentCache = sqliteTable("enrichment_cache", {
 	titleId: text("title_id").primaryKey(),
 	imdbId: text("imdb_id"),

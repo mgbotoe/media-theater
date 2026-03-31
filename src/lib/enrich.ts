@@ -200,7 +200,13 @@ export async function lookupAiTitle(
 	title: string,
 	year: number,
 	type: "movie" | "tv",
-): Promise<{ id: string; posterPath: string | null; score: number | null }> {
+): Promise<{
+	id: string;
+	posterPath: string | null;
+	backdropPath: string | null;
+	score: number | null;
+	genres: string[];
+}> {
 	const { multiSearchToCard } = await import("@/lib/converters");
 	const fallbackId = `${type}-${title.toLowerCase().replace(/\s+/g, "-")}-${year}`;
 	try {
@@ -213,9 +219,11 @@ export async function lookupAiTitle(
 		return {
 			id: card?.id || fallbackId,
 			posterPath: card?.posterPath ?? null,
+			backdropPath: card?.backdropPath ?? null,
 			score: card?.score ?? null,
+			genres: card?.genres ?? [],
 		};
 	} catch {
-		return { id: fallbackId, posterPath: null, score: null };
+		return { id: fallbackId, posterPath: null, backdropPath: null, score: null, genres: [] };
 	}
 }

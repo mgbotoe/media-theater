@@ -1,3 +1,4 @@
+import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { validatePublicRead, validateSyncRequest } from "@/lib/db/auth";
@@ -5,7 +6,6 @@ import { db } from "@/lib/db/client";
 import { traktCollection } from "@/lib/db/schema";
 import { getTraktCollection } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
-import { and, eq } from "drizzle-orm";
 
 /**
  * POST /api/sync/trakt-collection
@@ -81,7 +81,9 @@ export async function POST(request: NextRequest) {
 			synced++;
 		}
 
-		console.log(`[TraktCollection] Synced ${synced} items (${movies.length} movies, ${shows.length} shows)`);
+		console.log(
+			`[TraktCollection] Synced ${synced} items (${movies.length} movies, ${shows.length} shows)`,
+		);
 
 		return NextResponse.json({ synced });
 	} catch (err) {

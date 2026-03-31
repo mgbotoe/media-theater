@@ -13,7 +13,7 @@ import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
 import { getSeasonalConfig } from "@/lib/seasonal-picks";
 import { getMovieDetails, getTitleImages, getTrendingMovies, getTrendingTv } from "@/lib/tmdb";
-import { discoverMovies, discoverTv } from "@/lib/tmdb-discover";
+import { discoverAnimeTv, discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
 
@@ -29,26 +29,34 @@ export default async function HomePage() {
 
 	const seasonal = getSeasonalConfig();
 
-	const [trendingMovies, trendingTv, boxOffice, newThisWeekMovies, newThisWeekTv, seasonalMovies] =
-		await Promise.all([
-			getTrendingMovies("week"),
-			getTrendingTv("week"),
-			getTraktBoxOffice().catch(() => []),
-			discoverMovies({
-				releaseDateGte: fromDateStr,
-				releaseDateLte: toDateStr,
-				sortBy: "popularity.desc",
-			}),
-			discoverTv({ airDateGte: fromDateStr, airDateLte: toDateStr, sortBy: "popularity.desc" }),
-			seasonal
-				? discoverMovies({
-						withGenres: seasonal.genres,
-						sortBy: "popularity.desc",
-						voteAverageGte: seasonal.minRating,
-						voteCountGte: 200,
-					}).catch(() => null)
-				: Promise.resolve(null),
-		]);
+	const [
+		trendingMovies,
+		trendingTv,
+		boxOffice,
+		newThisWeekMovies,
+		newThisWeekTv,
+		seasonalMovies,
+		trendingAnime,
+	] = await Promise.all([
+		getTrendingMovies("week"),
+		getTrendingTv("week"),
+		getTraktBoxOffice().catch(() => []),
+		discoverMovies({
+			releaseDateGte: fromDateStr,
+			releaseDateLte: toDateStr,
+			sortBy: "popularity.desc",
+		}),
+		discoverTv({ airDateGte: fromDateStr, airDateLte: toDateStr, sortBy: "popularity.desc" }),
+		seasonal
+			? discoverMovies({
+					withGenres: seasonal.genres,
+					sortBy: "popularity.desc",
+					voteAverageGte: seasonal.minRating,
+					voteCountGte: 200,
+				}).catch(() => null)
+			: Promise.resolve(null),
+		discoverAnimeTv({ sortBy: "popularity.desc", voteCountGte: 100 }).catch(() => null),
+	]);
 
 	// Enrich all hero candidates so the client can pick the first unwatched one
 	const heroPool = trendingMovies.results.slice(0, 8);
@@ -95,6 +103,7 @@ export default async function HomePage() {
 		.slice(0, 20);
 
 	const seasonalCards = seasonalMovies?.results.slice(0, 20).map(movieToCard) ?? [];
+	const animeCards = trendingAnime?.results.slice(0, 20).map(tvToCard) ?? [];
 
 	// Box office — enrich with TMDB poster data (batch fetches in parallel)
 	const boxOfficeSlice = boxOffice.slice(0, 10);
@@ -148,6 +157,7 @@ export default async function HomePage() {
 		...newThisWeekCards,
 		...tvCards,
 		...seasonalCards,
+		...animeCards,
 		...(featuredCard ? [featuredCard] : []),
 	];
 
@@ -221,6 +231,20 @@ export default async function HomePage() {
 							icon={seasonal.icon}
 							iconColor={seasonal.iconColor}
 							seeAllHref={`/search?type=movie&genre=${seasonal.genres.split(",")[0]}`}
+						/>
+					</AnimateIn>
+				)}
+
+				{/* ── TRENDING ANIME ── */}
+				{animeCards.length >= 3 && (
+					<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
+						<WatchedCardRow
+							items={animeCards}
+							minItems={3}
+							title="Trending Anime"
+							icon="⚔️"
+							iconColor="purple"
+							seeAllHref="/search?type=anime"
 						/>
 					</AnimateIn>
 				)}

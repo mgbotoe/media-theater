@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePreferences } from "@/lib/hooks/use-preferences";
 
-const MOODS = [
+const GENERAL_MOODS = [
 	{ label: "🔥 Adrenaline Rush", query: "adrenaline-rush" },
 	{ label: "😂 Need a Laugh", query: "need-a-laugh" },
 	{ label: "🧠 Mind-Bending", query: "mind-bending" },
@@ -12,6 +12,14 @@ const MOODS = [
 	{ label: "🌌 Epic Adventure", query: "epic-adventure" },
 	{ label: "🎭 Deep Drama", query: "deep-drama" },
 	{ label: "🎲 Surprise Me", query: "surprise" },
+] as const;
+
+const ANIME_MOODS = [
+	{ label: "⚔️ Shonen", query: "shonen-power-hour" },
+	{ label: "🍵 Slice of Life", query: "cozy-slice-of-life" },
+	{ label: "🌍 Isekai", query: "isekai-adventure" },
+	{ label: "💔 Devastation", query: "emotional-devastation" },
+	{ label: "🌀 Mind-Bending", query: "mind-bending-anime" },
 ] as const;
 
 /**
@@ -37,11 +45,25 @@ export function MoodPicks() {
 				</p>
 			)}
 			<div className="flex flex-wrap justify-center gap-2.5 py-1">
-				{MOODS.map((mood) => (
+				{GENERAL_MOODS.map((mood) => (
 					<Link
 						key={mood.query}
 						href={mood.query === "surprise" ? "/mood" : `/mood?q=${mood.query}`}
 						className="rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/30 hover:bg-accent-purple/10 hover:text-text-primary"
+					>
+						{mood.label}
+					</Link>
+				))}
+
+				{/* Anime moods — visually distinct */}
+				<span className="flex items-center px-1 text-[10px] font-semibold uppercase tracking-widest text-accent-purple/60">
+					Anime
+				</span>
+				{ANIME_MOODS.map((mood) => (
+					<Link
+						key={mood.query}
+						href={`/mood?q=${mood.query}`}
+						className="rounded-full border border-accent-purple/15 bg-accent-purple/[0.04] px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/40 hover:bg-accent-purple/15 hover:text-text-primary"
 					>
 						{mood.label}
 					</Link>

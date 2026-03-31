@@ -27,9 +27,7 @@ function ProviderRow({
 
 	return (
 		<div>
-			<p className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">
-				{label}
-			</p>
+			<p className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</p>
 			<div className="flex flex-wrap gap-2">
 				{providers.map((p) => {
 					const color = getProviderColor(p.provider_name);

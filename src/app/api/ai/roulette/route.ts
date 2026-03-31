@@ -10,13 +10,14 @@ export async function POST(request: NextRequest) {
 
 	try {
 		const body = await request.json();
-		const { genre, mood, type } = body as {
+		const { genre, mood, type, dubOnly } = body as {
 			genre?: string;
 			mood?: string;
 			type?: "movie" | "tv";
+			dubOnly?: boolean;
 		};
 
-		const pick = await getAiRoulette({ genre, mood, type });
+		const pick = await getAiRoulette({ genre, mood, type, dubOnly });
 		if (!pick) {
 			return NextResponse.json({ error: "AI couldn't pick a title" }, { status: 500 });
 		}

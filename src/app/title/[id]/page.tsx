@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
+import { ArcTracker } from "@/components/media/arc-tracker";
 import { CastList } from "@/components/media/cast-list";
 import { HomeCardRow } from "@/components/media/home-card-row";
 import { PosterFallback } from "@/components/media/poster-fallback";
@@ -11,6 +12,7 @@ import { WatchedCardRow } from "@/components/media/watched-filter";
 import { TitleHero } from "@/components/title/title-hero";
 import { TitleInfo } from "@/components/title/title-info";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { isArcEligible } from "@/lib/arc-utils";
 import { CACHE_TMDB_LONG } from "@/lib/config";
 import { tmdbPosterUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/converters";
@@ -211,6 +213,28 @@ export default async function TitlePage({ params }: TitlePageProps) {
 					<TraktProgressBar showId={title.id} />
 				</AnimateIn>
 			)}
+
+			{/* Arc Tracker for eligible anime */}
+			{parsed.type === "tv" &&
+				tvDetailsData &&
+				isArcEligible(
+					tvDetailsData.genres,
+					tvDetailsData.origin_country,
+					tvDetailsData.number_of_episodes,
+				) && (
+					<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
+						<ArcTracker
+							tmdbId={parsed.tmdbId}
+							title={title.title}
+							totalEpisodes={tvDetailsData.number_of_episodes}
+							seasonBreakdown={tvSeasons
+								.map((s) => `S${s.seasonNumber}: ${s.episodes.length} eps`)
+								.join(", ")}
+							tvSeasons={tvSeasons}
+							showId={title.id}
+						/>
+					</AnimateIn>
+				)}
 
 			{/* TV episode tracker */}
 			{parsed.type === "tv" && tvSeasons.length > 0 && (

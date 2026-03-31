@@ -1,3 +1,4 @@
+import { and, eq, isNull } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { validatePublicRead, validateSyncRequest } from "@/lib/db/auth";
@@ -5,7 +6,6 @@ import { db } from "@/lib/db/client";
 import { traktWatchlist } from "@/lib/db/schema";
 import { getTraktWatchlist } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
-import { and, eq, isNull } from "drizzle-orm";
 
 /**
  * POST /api/sync/trakt-watchlist

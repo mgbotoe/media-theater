@@ -1,10 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 import { validateSyncRequest } from "@/lib/db/auth";
 import { db } from "@/lib/db/client";
 import { diaryEntries } from "@/lib/db/schema";
+import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 
 /**
  * POST /api/sync/clear-default-ratings

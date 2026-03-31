@@ -10,6 +10,7 @@ import { WatchProviders } from "@/components/media/watch-providers";
 import { TitleExternalLinks } from "@/components/title/title-external-links";
 import { TvStatusBadge } from "@/components/title/tv-status-badge";
 import { StaggerChildren } from "@/components/ui/stagger-children";
+import { ConvinceButton } from "@/components/vote/convince-button";
 import type { MediaTitle } from "@/types/media";
 import type { TmdbRegionProviders } from "@/types/tmdb";
 
@@ -47,7 +48,9 @@ interface TitleInfoProps {
 }
 
 export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }: TitleInfoProps) {
-	const langName = title.language ? LANG_NAMES[title.language] ?? title.language.toUpperCase() : null;
+	const langName = title.language
+		? (LANG_NAMES[title.language] ?? title.language.toUpperCase())
+		: null;
 
 	return (
 		<div className="min-w-0 pt-4 md:pt-[88px]">
@@ -174,8 +177,7 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }:
 			{/* Collection / Franchise */}
 			{title.collection && (
 				<p className="mt-3 text-[13px] text-text-muted">
-					Part of{" "}
-					<span className="font-medium text-accent-purple">{title.collection.name}</span>
+					Part of <span className="font-medium text-accent-purple">{title.collection.name}</span>
 				</p>
 			)}
 
@@ -194,6 +196,7 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }:
 					overview={title.overview}
 					genres={title.genres}
 				/>
+				<ConvinceButton titleId={title.id} />
 				{title.trailer && <TrailerEmbed trailerUrl={title.trailer} />}
 			</div>
 
@@ -210,9 +213,7 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }:
 						<RdWatchOption titleId={title.id} />
 					</div>
 					{usProviders && <WatchProviders providers={usProviders} />}
-					{!usProviders && title.streams.length > 0 && (
-						<StreamingBadges streams={title.streams} />
-					)}
+					{!usProviders && title.streams.length > 0 && <StreamingBadges streams={title.streams} />}
 					{!usProviders && title.streams.length === 0 && (
 						<p className="text-sm text-text-muted">
 							No streaming options found. Check back later or search for availability on{" "}

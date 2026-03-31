@@ -32,13 +32,7 @@ export function StatsActors({ actorData }: { actorData: ActorItem[] }) {
 							>
 								<div className="relative h-[120px] w-[120px] overflow-hidden rounded-full border-3 border-white/[0.08] transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.08] group-hover:shadow-[0_0_30px_var(--accent-purple-glow)]">
 									{photoUrl ? (
-										<Image
-											src={photoUrl}
-											alt={name}
-											fill
-											sizes="120px"
-											className="object-cover"
-										/>
+										<Image src={photoUrl} alt={name} fill sizes="120px" className="object-cover" />
 									) : (
 										<div className="flex h-full w-full items-center justify-center bg-surface-raised text-2xl font-bold text-text-muted">
 											{name

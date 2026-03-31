@@ -8,6 +8,7 @@ const MEDIA_TYPES = [
 	{ value: "all", label: "All" },
 	{ value: "movie", label: "Movies" },
 	{ value: "tv", label: "TV Shows" },
+	{ value: "anime", label: "Anime" },
 ] as const;
 
 const YEAR_OPTIONS = (() => {

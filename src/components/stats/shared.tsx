@@ -33,7 +33,9 @@ export function StatPill({
 		purple: "border-accent-purple/30 bg-accent-purple/15 text-accent-purple",
 	};
 	return (
-		<div className={`flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur-sm ${colors[color]}`}>
+		<div
+			className={`flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur-sm ${colors[color]}`}
+		>
 			{icon}
 			<span className="font-heading text-sm font-bold">
 				<AnimatedCounter value={value} delay={animateDelay} duration={800} />

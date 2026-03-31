@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
+import { AnimeBadge } from "./anime-badge";
 import { CardActionsOverlay } from "./card-actions-overlay";
 import { PosterFallback } from "./poster-fallback";
 import { RatingPills } from "./rating-badge";
@@ -86,12 +87,15 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 				/>
 
 				{/* Media type indicator */}
-				<div className="absolute top-2 right-2 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
-					{media.mediaType === "tv" ? (
-						<Tv className="h-2.5 w-2.5 text-accent-teal" />
-					) : (
-						<Film className="h-2.5 w-2.5 text-accent-gold" />
-					)}
+				<div className="absolute top-2 right-2 z-20 flex items-center gap-1">
+					{media.isAnime && <AnimeBadge />}
+					<div className="flex h-5 w-5 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
+						{media.mediaType === "tv" ? (
+							<Tv className="h-2.5 w-2.5 text-accent-teal" />
+						) : (
+							<Film className="h-2.5 w-2.5 text-accent-gold" />
+						)}
+					</div>
 				</div>
 
 				{/* Score badge */}

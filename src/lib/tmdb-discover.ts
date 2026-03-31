@@ -19,6 +19,8 @@ export async function discoverMovies(
 		withRuntimeLte?: number;
 		certification?: string;
 		certificationCountry?: string;
+		withOriginalLanguage?: string;
+		withKeywords?: string;
 	} = {},
 ): Promise<TmdbPaginatedResponse<TmdbMovieListItem>> {
 	const params: Record<string, string> = {};
@@ -37,6 +39,8 @@ export async function discoverMovies(
 	if (filters.withRuntimeLte) params["with_runtime.lte"] = String(filters.withRuntimeLte);
 	if (filters.certification) params.certification = filters.certification;
 	if (filters.certificationCountry) params.certification_country = filters.certificationCountry;
+	if (filters.withOriginalLanguage) params.with_original_language = filters.withOriginalLanguage;
+	if (filters.withKeywords) params.with_keywords = filters.withKeywords;
 	return fetchTmdb("/discover/movie", params);
 }
 
@@ -56,6 +60,8 @@ export async function discoverTv(
 		watchRegion?: string;
 		withRuntimeGte?: number;
 		withRuntimeLte?: number;
+		withOriginalLanguage?: string;
+		withKeywords?: string;
 	} = {},
 ): Promise<TmdbPaginatedResponse<TmdbTvListItem>> {
 	const params: Record<string, string> = {};
@@ -72,6 +78,8 @@ export async function discoverTv(
 	if (filters.watchRegion) params.watch_region = filters.watchRegion;
 	if (filters.withRuntimeGte) params["with_runtime.gte"] = String(filters.withRuntimeGte);
 	if (filters.withRuntimeLte) params["with_runtime.lte"] = String(filters.withRuntimeLte);
+	if (filters.withOriginalLanguage) params.with_original_language = filters.withOriginalLanguage;
+	if (filters.withKeywords) params.with_keywords = filters.withKeywords;
 	return fetchTmdb("/discover/tv", params);
 }
 
@@ -81,4 +89,25 @@ export async function searchMulti(
 	page: number = 1,
 ): Promise<TmdbPaginatedResponse<import("@/types/tmdb").TmdbMultiSearchResult>> {
 	return fetchTmdb("/search/multi", { query, page: String(page) }, 600);
+}
+
+// ── Anime Discover Helpers ─────────────────────────────────────────
+
+const ANIME_DEFAULTS = {
+	withGenres: "16",
+	withOriginalLanguage: "ja",
+} as const;
+
+/** Discover anime movies (Japanese Animation) */
+export function discoverAnimeMovies(
+	filters: Parameters<typeof discoverMovies>[0] = {},
+): ReturnType<typeof discoverMovies> {
+	return discoverMovies({ ...ANIME_DEFAULTS, ...filters });
+}
+
+/** Discover anime TV shows (Japanese Animation) */
+export function discoverAnimeTv(
+	filters: Parameters<typeof discoverTv>[0] = {},
+): ReturnType<typeof discoverTv> {
+	return discoverTv({ ...ANIME_DEFAULTS, ...filters });
 }
