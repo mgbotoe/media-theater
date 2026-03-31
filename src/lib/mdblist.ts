@@ -53,7 +53,11 @@ async function fetchMdblist<T>(path: string, params?: Record<string, string>): P
 	});
 
 	inflight.set(url, promise);
-	promise.finally(() => inflight.delete(url));
+	// Clean up on settle — use then/catch instead of finally to avoid unhandled rejection
+	promise.then(
+		() => inflight.delete(url),
+		() => inflight.delete(url),
+	);
 
 	return promise;
 }

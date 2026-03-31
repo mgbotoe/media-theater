@@ -60,7 +60,11 @@ export async function fetchTmdb<T>(
 	});
 
 	inflight.set(urlString, promise);
-	promise.finally(() => inflight.delete(urlString));
+	// Clean up on settle — use then/catch instead of finally to avoid unhandled rejection
+	promise.then(
+		() => inflight.delete(urlString),
+		() => inflight.delete(urlString),
+	);
 
 	return promise;
 }
