@@ -104,7 +104,7 @@ export function SearchFilterBar({
 					className={`flex items-center gap-2 rounded-[10px] px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
 						showFilters
 							? "border border-accent-purple/30 bg-accent-purple/10 text-accent-purple"
-							: "border border-white/[0.08] bg-white/[0.06] text-text-secondary hover:bg-white/10"
+							: "border border-border bg-surface-secondary text-text-secondary hover:bg-black/[0.06]"
 					}`}
 				>
 					<SlidersHorizontal className="h-3.5 w-3.5" />
@@ -126,7 +126,7 @@ export function SearchFilterBar({
 							className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ${
 								filters.type === t.value
 									? "bg-accent-purple text-white shadow-[0_0_12px_var(--accent-purple-glow)]"
-									: "border border-white/[0.06] bg-white/[0.04] text-text-muted hover:bg-white/[0.08] hover:text-text-primary"
+									: "border border-border bg-surface-secondary text-text-muted hover:border-accent-purple/20 hover:text-text-primary"
 							}`}
 						>
 							{t.label}
@@ -157,7 +157,7 @@ export function SearchFilterBar({
 
 			{/* Expanded filter dropdowns — glass panel */}
 			{showFilters && (
-				<div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-white/[0.06] bg-[var(--glass-bg)] p-5 backdrop-blur-[24px] sm:grid-cols-3 lg:grid-cols-6">
+				<div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl border border-border bg-surface-secondary/80 p-5 backdrop-blur-[24px] sm:grid-cols-3 lg:grid-cols-6">
 					<FilterSelect
 						id="filter-provider"
 						label="Platform"
@@ -231,7 +231,7 @@ function FilterSelect({
 				id={id}
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
-				className="h-9 w-full rounded-[10px] border border-white/[0.08] bg-white/[0.04] px-3 text-sm text-text-primary focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_12px_var(--accent-purple-glow)]"
+				className="h-9 w-full rounded-[10px] border border-border bg-surface-secondary px-3 text-sm text-text-primary focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_12px_var(--accent-purple-glow)] [&>option]:bg-surface-primary [&>option]:text-text-primary"
 			>
 				{options.map((o) => (
 					<option key={o.value} value={o.value}>
