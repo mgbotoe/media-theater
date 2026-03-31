@@ -190,7 +190,7 @@ function OverlayButton({
 			<div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white transition-colors duration-150 hover:bg-black/60">
 				{icon}
 			</div>
-			<span className="text-[10px] font-medium text-white/80">{label}</span>
+			<span className="text-[10px] font-medium text-white drop-shadow-sm">{label}</span>
 		</button>
 	);
 }

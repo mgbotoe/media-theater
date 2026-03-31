@@ -18,9 +18,9 @@ export function Button({ className, variant = "primary", size = "md", ...props }
 				variant === "teal" && "bg-accent-teal/10 text-accent-teal hover:bg-accent-teal/20",
 				variant === "purple" && "bg-accent-purple/10 text-accent-purple hover:bg-accent-purple/20",
 				variant === "ghost-danger" &&
-					"border border-border bg-black/[0.06] text-text-secondary hover:text-accent-red",
+					"border border-border bg-surface-raised text-text-secondary hover:text-accent-red",
 				variant === "outline" &&
-					"border border-border bg-black/[0.06] text-text-primary hover:bg-black/[0.08]",
+					"border border-border bg-surface-raised text-text-primary hover:bg-border",
 				size === "sm" && "h-8 gap-1.5 px-3 text-[13px]",
 				size === "md" && "h-10 gap-2 px-4 text-[13px]",
 				size === "lg" && "h-12 gap-2 px-6 text-sm",

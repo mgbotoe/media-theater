@@ -48,8 +48,8 @@ export function NavBar() {
 							className={cn(
 								"relative rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-all duration-250",
 								isActive
-									? "bg-black/[0.05] text-text-primary"
-									: "text-text-muted hover:bg-black/[0.04] hover:text-text-primary",
+									? "bg-surface-raised text-text-primary"
+									: "text-text-muted hover:bg-surface-raised/60 hover:text-text-primary",
 							)}
 						>
 							{link.label}
@@ -68,7 +68,7 @@ export function NavBar() {
 			<ShareButton />
 			<Link
 				href="/settings"
-				className="relative flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 before:absolute before:inset-[-5px] before:content-[''] hover:border-white/10 hover:text-text-primary"
+				className="relative flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 before:absolute before:inset-[-5px] before:content-[''] hover:border-border-hover hover:text-text-primary"
 				aria-label="Settings"
 			>
 				<Settings className="h-3.5 w-3.5" />

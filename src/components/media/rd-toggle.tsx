@@ -21,7 +21,7 @@ export function RdToggle({ enabled, onToggle, loading }: RdToggleProps) {
 					: "bg-surface-raised text-text-muted hover:text-text-primary",
 			)}
 		>
-			<Zap className={cn("h-4 w-4", enabled && "fill-white", loading && "animate-pulse")} />
+			<Zap className={cn("h-4 w-4", enabled && "fill-current", loading && "animate-pulse")} />
 			{loading ? "Checking..." : "Streamable"}
 		</button>
 	);

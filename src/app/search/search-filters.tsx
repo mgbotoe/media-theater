@@ -104,7 +104,7 @@ export function SearchFilterBar({
 					className={`flex items-center gap-2 rounded-[10px] px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
 						showFilters
 							? "border border-accent-purple/30 bg-accent-purple/10 text-accent-purple"
-							: "border border-border bg-surface-secondary text-text-secondary hover:bg-black/[0.06]"
+							: "border border-border bg-surface-secondary text-text-secondary hover:bg-surface-raised"
 					}`}
 				>
 					<SlidersHorizontal className="h-3.5 w-3.5" />

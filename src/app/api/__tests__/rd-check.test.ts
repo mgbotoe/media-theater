@@ -41,10 +41,10 @@ vi.stubGlobal("fetch", mockFetch);
 // Mock env
 vi.stubEnv("REAL_DEBRID_API_KEY", "test-rd-key");
 
+import { NextRequest } from "next/server";
 import { POST } from "@/app/api/rd/check/route";
 import { db } from "@/lib/db/client";
 import { fetchTmdb } from "@/lib/tmdb";
-import { NextRequest } from "next/server";
 
 function makeRequest(body: Record<string, unknown>): NextRequest {
 	return new NextRequest("http://localhost:3000/api/rd/check", {
