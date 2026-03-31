@@ -1,4 +1,9 @@
-import { CACHE_TRAKT, TRAKT_TIMEOUT_LONG_MS, TRAKT_TIMEOUT_MS } from "@/lib/config";
+import {
+	CACHE_TRAKT,
+	CACHE_TRAKT_USER,
+	TRAKT_TIMEOUT_LONG_MS,
+	TRAKT_TIMEOUT_MS,
+} from "@/lib/config";
 import { EMOJI_SCORES } from "@/lib/ratings";
 import { parseSlug } from "@/lib/utils";
 import type {
@@ -218,6 +223,7 @@ export async function getTraktCalendar(
 	const res = await fetch(`${TRAKT_BASE}/calendars/my/shows/${startDate}/${days}`, {
 		headers: traktHeaders(accessToken),
 		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
+		next: { revalidate: CACHE_TRAKT_USER },
 	});
 	if (!res.ok) throw new Error(`Trakt calendar error: ${res.status}`);
 	return (await res.json()) as TraktCalendarEpisode[];
@@ -384,6 +390,7 @@ export async function getTraktRatings(
 		const res = await fetch(`${TRAKT_BASE}/users/me/ratings/${type}?${params.toString()}`, {
 			headers: traktHeaders(accessToken),
 			signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
+			next: { revalidate: CACHE_TRAKT_USER },
 		});
 
 		if (!res.ok) {
@@ -432,6 +439,7 @@ export async function getTraktWatchlist(accessToken: string): Promise<TraktWatch
 			{
 				headers: traktHeaders(accessToken),
 				signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
+				next: { revalidate: CACHE_TRAKT_USER },
 			},
 		);
 
@@ -473,6 +481,7 @@ export async function getTraktCollection(
 	const res = await fetch(`${TRAKT_BASE}/users/me/collection/${type}`, {
 		headers: traktHeaders(accessToken),
 		signal: AbortSignal.timeout(TRAKT_TIMEOUT_LONG_MS),
+		next: { revalidate: CACHE_TRAKT_USER },
 	});
 
 	if (!res.ok) throw new Error(`Trakt collection error: ${res.status}`);
@@ -497,6 +506,7 @@ export async function getTraktUserStats(accessToken: string): Promise<TraktUserS
 	const res = await fetch(`${TRAKT_BASE}/users/me/stats`, {
 		headers: traktHeaders(accessToken),
 		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
+		next: { revalidate: CACHE_TRAKT_USER },
 	});
 
 	if (!res.ok) throw new Error(`Trakt user stats error: ${res.status}`);

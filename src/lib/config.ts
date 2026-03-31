@@ -8,15 +8,19 @@ export const CACHE_TMDB_DEFAULT = 3600; // 1 hour
 /** Long-lived cache for rarely-changing data (watch providers, images) */
 export const CACHE_TMDB_LONG = 86400; // 24 hours
 /** Homepage revalidation */
-export const CACHE_HOMEPAGE = 300; // 5 minutes
+export const CACHE_HOMEPAGE = 900; // 15 minutes
 /** Platform browse pages */
 export const CACHE_PLATFORMS = 900; // 15 minutes
 /** Community picks list cache */
 export const CACHE_COMMUNITY_PICKS = 3600; // 1 hour
 /** MDBList API responses */
 export const CACHE_MDBLIST = 3600; // 1 hour
-/** Trakt API responses */
+/** Trakt API responses (public endpoints) */
 export const CACHE_TRAKT = 3600; // 1 hour
+/** Trakt authenticated user data (calendar, stats, etc.) */
+export const CACHE_TRAKT_USER = 900; // 15 minutes
+/** Integration health check cache */
+export const CACHE_HEALTH_CHECK_MS = 5 * 60 * 1000; // 5 minutes
 
 // ── Real-Debrid / Torrentio ─────────────────────────────────────────
 export const TORRENTIO_BASE_URL = process.env.TORRENTIO_URL ?? "https://torrentio.strem.fun";

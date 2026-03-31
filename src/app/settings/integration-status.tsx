@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle, Loader2, RefreshCw, XCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface ServiceStatus {
 	name: string;
@@ -50,9 +50,8 @@ export function IntegrationStatus() {
 		setChecking(false);
 	}
 
-	useEffect(() => {
-		runChecks();
-	}, []);
+	// No auto-fire on mount — only check when user clicks "Recheck"
+	// This avoids 6 parallel API calls every time the settings page loads
 
 	return (
 		<section className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5 md:p-6">
@@ -65,7 +64,7 @@ export function IntegrationStatus() {
 					className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-accent-purple disabled:opacity-50"
 				>
 					<RefreshCw className={`h-3 w-3 ${checking ? "animate-spin" : ""}`} />
-					{checking ? "Checking..." : "Recheck"}
+					{checking ? "Checking..." : services.length > 0 ? "Recheck" : "Check Status"}
 				</button>
 			</div>
 			<div className="space-y-2">
