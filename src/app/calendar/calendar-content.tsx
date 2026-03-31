@@ -114,19 +114,10 @@ export function CalendarContent() {
 	const isPublicView = !isAuthenticated;
 
 	return (
-		<div className="mx-auto max-w-[1000px] px-4 pt-20 pb-24 md:px-8">
-			{/* Header */}
+		<div>
+			{/* Range toggle */}
 			<AnimateIn>
-				<div className="flex items-center justify-between">
-					<div>
-						<p className="text-[11px] font-semibold uppercase tracking-[2px] text-accent-teal">
-							Calendar
-						</p>
-						<h1 className="mt-1 font-heading text-3xl font-bold text-text-primary md:text-4xl">
-							Coming Up
-						</h1>
-					</div>
-					{/* Range toggle */}
+				<div className="flex items-center justify-end">
 					<div className="flex gap-1 rounded-lg border border-border bg-surface-elevated p-1">
 						{(Object.entries(RANGE_CONFIG) as [DateRange, (typeof RANGE_CONFIG)[DateRange]][]).map(
 							([key, cfg]) => (

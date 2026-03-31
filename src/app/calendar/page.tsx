@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { CalendarContent } from "./calendar-content";
+import { CalendarTabs } from "./calendar-tabs";
 
 export const metadata: Metadata = {
 	title: "Calendar",
-	description: "Upcoming episodes for your tracked shows",
+	description: "Upcoming episodes and seasonal anime schedule",
 };
 
 export default function CalendarPage() {
-	return <CalendarContent />;
+	return <CalendarTabs />;
 }
