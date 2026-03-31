@@ -141,32 +141,22 @@ export function CalendarContent() {
 
 			{/* Show filter */}
 			{uniqueShows.length > 1 && (
-				<div className="mt-4 flex flex-wrap gap-1.5">
-					<button
-						type="button"
-						onClick={() => setFilterShow(null)}
-						className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
-							filterShow === null
-								? "bg-accent-teal text-white"
-								: "bg-white/[0.06] text-text-muted hover:text-text-primary"
-						}`}
+				<div className="relative mt-4">
+					<select
+						value={filterShow ?? ""}
+						onChange={(e) => setFilterShow(e.target.value ? Number(e.target.value) : null)}
+						className="w-full appearance-none rounded-lg border border-border bg-surface-elevated px-4 py-2.5 pr-10 text-sm font-medium text-text-primary transition-colors focus:border-accent-teal focus:outline-none md:w-auto md:min-w-[240px]"
 					>
-						All Shows
-					</button>
-					{uniqueShows.map(([tmdbId, title]) => (
-						<button
-							key={tmdbId}
-							type="button"
-							onClick={() => setFilterShow(filterShow === tmdbId ? null : tmdbId)}
-							className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
-								filterShow === tmdbId
-									? "bg-accent-teal text-white"
-									: "bg-white/[0.06] text-text-muted hover:text-text-primary"
-							}`}
-						>
-							{title}
-						</button>
-					))}
+						<option value="">All Shows ({uniqueShows.length})</option>
+						{uniqueShows.map(([tmdbId, title]) => (
+							<option key={tmdbId} value={tmdbId}>
+								{title}
+							</option>
+						))}
+					</select>
+					<div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-text-muted">
+						▾
+					</div>
 				</div>
 			)}
 
