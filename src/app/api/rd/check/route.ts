@@ -55,9 +55,14 @@ async function getImdbId(
 /** Quality tiers we refuse to count as "streamable" */
 const LOW_QUALITY_PATTERNS = /\b(cam|camrip|hdcam|ts|telesync|tc|telecine|scr|screener|dvdscr)\b/i;
 
+/** Positive quality signals — at least one must be present to count as streamable */
+const GOOD_QUALITY_PATTERNS =
+	/\b(720p|1080p|2160p|4k|web[- ]?dl|web[- ]?rip|webrip|blu[- ]?ray|bdrip|brrip|hdrip|remux|dvdrip)\b/i;
+
 function isAcceptableQuality(stream: { name?: string; title?: string }): boolean {
 	const text = `${stream.name ?? ""} ${stream.title ?? ""}`;
-	return !LOW_QUALITY_PATTERNS.test(text);
+	if (LOW_QUALITY_PATTERNS.test(text)) return false;
+	return GOOD_QUALITY_PATTERNS.test(text);
 }
 
 async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<boolean> {
