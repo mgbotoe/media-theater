@@ -35,6 +35,10 @@ export const metadata: Metadata = {
 	},
 	description: "Your personal AI-powered media theater",
 	manifest: "/manifest.json",
+	icons: {
+		icon: "/favicon.ico",
+		apple: "/icon-192.png",
+	},
 	metadataBase: new URL(SITE_URL),
 	openGraph: {
 		type: "website",
@@ -67,7 +71,7 @@ export default function RootLayout({
 			suppressHydrationWarning
 		>
 			<head>
-				<link rel="apple-touch-icon" href="/icon-192.svg" />
+				<link rel="apple-touch-icon" href="/icon-192.png" />
 			</head>
 			<body className="min-h-screen bg-background text-text-primary font-body antialiased">
 				<ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false}>

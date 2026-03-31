@@ -1,4 +1,4 @@
-import { Film } from "lucide-react";
+import Image from "next/image";
 
 export function Footer() {
 	return (
@@ -6,7 +6,7 @@ export function Footer() {
 			<div className="mx-auto max-w-7xl px-4 md:px-8">
 				<div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
 					<div className="flex items-center gap-2">
-						<Film className="h-5 w-5 text-accent-red" />
+						<Image src="/icon-32.png" alt="" width={20} height={20} className="rounded" />
 						<span className="font-heading text-sm font-bold text-text-primary">CineVault</span>
 					</div>
 

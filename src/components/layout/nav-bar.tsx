@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Film, Settings, Share2 } from "lucide-react";
+import { Check, Settings, Share2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useState } from "react";
@@ -15,6 +16,7 @@ const NAV_LINKS = [
 	{ href: "/watchlist", label: "Watchlist" },
 	{ href: "/calendar", label: "Calendar" },
 	{ href: "/mood", label: "Mood" },
+	{ href: "/vote", label: "Vote Night" },
 	{ href: "/stats", label: "Stats" },
 ] as const;
 
@@ -31,9 +33,7 @@ export function NavBar() {
 				href="/"
 				className="mr-6 flex items-center gap-2 font-heading text-lg font-bold text-text-primary"
 			>
-				<div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-red text-sm text-white">
-					<Film className="h-3.5 w-3.5" />
-				</div>
+				<Image src="/icon-32.png" alt="" width={28} height={28} className="rounded-md" />
 				CineVault
 			</Link>
 
