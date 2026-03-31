@@ -35,28 +35,34 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 	// Stable hourly seed — captured once on mount, not recalculated per memo run
 	const hourlySeedRef = useRef(Math.floor(Date.now() / 3600000));
 
+	// Pick hero once diary IDs are available (or if no auth, immediately).
+	// Using a ref prevents re-picking when entries update after initial selection.
+	const pickedRef = useRef<HeroCandidate | null>(null);
+
 	const hero = useMemo(() => {
 		if (candidates.length === 0) return null;
 
+		// Once we've picked, don't re-pick (prevents flicker)
+		if (pickedRef.current) return pickedRef.current;
+
+		// Wait for diary to load before picking (avoids pick→re-pick flicker)
+		if (!loaded) return null;
+
 		const hourlySeed = hourlySeedRef.current;
-
-		if (!loaded || entries.length === 0) {
-			// Not loaded yet — pick deterministically from all candidates
-			return candidates[hourlySeed % candidates.length];
-		}
-
 		const watchedIds = new Set(entries.map((e) => e.titleId));
 		const unwatched = candidates.filter((c) => !watchedIds.has(c.titleId));
 
-		if (unwatched.length > 0) {
-			return unwatched[hourlySeed % unwatched.length];
-		}
-
-		// All watched — fall back to any candidate
-		return candidates[hourlySeed % candidates.length];
+		const pool = unwatched.length > 0 ? unwatched : candidates;
+		const pick = pool[hourlySeed % pool.length];
+		pickedRef.current = pick;
+		return pick;
 	}, [candidates, entries, loaded]);
 
-	if (!hero) return null;
+	if (!hero) {
+		return (
+			<section className="relative h-[85vh] min-h-[520px] w-full animate-pulse overflow-hidden bg-surface md:h-[92vh] md:min-h-[600px]" />
+		);
+	}
 
 	return (
 		<section className="group/hero relative h-[85vh] min-h-[520px] w-full overflow-hidden md:h-[92vh] md:min-h-[600px]">
