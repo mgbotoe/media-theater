@@ -10,7 +10,11 @@ interface TitleCheck {
 	titleId: string;
 	type: "movie" | "tv";
 	tmdbId: number;
+	title?: string;
 }
+
+/** Minimum qualifying streams required to mark a title as streamable */
+const MIN_QUALIFYING_STREAMS = 2;
 
 /** Max concurrent Torrentio requests — enough to be fast, low enough to be polite */
 const TORRENTIO_CONCURRENCY = 4;
@@ -65,7 +69,52 @@ function isAcceptableQuality(stream: { name?: string; title?: string }): boolean
 	return GOOD_QUALITY_PATTERNS.test(text);
 }
 
-async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<boolean> {
+/**
+ * Normalize a title string for fuzzy matching against torrent filenames.
+ * Strips punctuation, colons, apostrophes, and lowercases.
+ * "Project Hail Mary" → ["project", "hail", "mary"]
+ */
+function normalizeTitle(title: string): string[] {
+	return title
+		.toLowerCase()
+		.replace(/['']/g, "") // don't → dont
+		.replace(/[^a-z0-9\s]/g, " ")
+		.split(/\s+/)
+		.filter((w) => w.length > 1); // drop single chars like "a"
+}
+
+/**
+ * Check if a stream's filename plausibly matches the expected title.
+ * Requires 2+ consecutive words from the title to appear in the stream text.
+ * Handles dot-separated filenames (Project.Hail.Mary.2026.1080p).
+ */
+function streamMatchesTitle(
+	stream: { name?: string; title?: string },
+	titleWords: string[],
+): boolean {
+	if (titleWords.length === 0) return true; // no title to match against — skip filter
+
+	// Normalize stream text: dots → spaces, then same cleanup as title
+	const streamText = `${stream.name ?? ""} ${stream.title ?? ""}`
+		.replace(/\./g, " ")
+		.toLowerCase()
+		.replace(/['']/g, "")
+		.replace(/[^a-z0-9\s]/g, " ");
+
+	// Check for 2+ consecutive title words (or all words if title is 1 word)
+	const minConsecutive = Math.min(2, titleWords.length);
+	for (let i = 0; i <= titleWords.length - minConsecutive; i++) {
+		const phrase = titleWords.slice(i, i + minConsecutive).join(" ");
+		if (streamText.includes(phrase)) return true;
+	}
+	return false;
+}
+
+async function checkTorrentioRd(
+	type: "movie" | "tv",
+	imdbId: string,
+	knownTitle?: string,
+): Promise<boolean> {
 	try {
 		const stremioType = type === "movie" ? "movie" : "series";
 		const rdKey = getRdApiKey();
@@ -83,7 +132,12 @@ async function checkTorrentioRd(type: "movie" | "tv", imdbId: string): Promise<b
 			streams?: { name?: string; title?: string }[];
 		};
 		if (!data.streams || data.streams.length === 0) return false;
-		return data.streams.some(isAcceptableQuality);
+
+		const titleWords = knownTitle ? normalizeTitle(knownTitle) : [];
+		const qualifying = data.streams.filter(
+			(s) => isAcceptableQuality(s) && streamMatchesTitle(s, titleWords),
+		);
+		return qualifying.length >= MIN_QUALIFYING_STREAMS;
 	} catch {
 		return false;
 	}
@@ -124,7 +178,8 @@ export async function POST(request: NextRequest) {
 
 		const now = Date.now();
 		const results: { titleId: string; available: boolean }[] = [];
-		const toCheck: { titleId: string; imdbId: string; type: "movie" | "tv" }[] = [];
+		const toCheck: { titleId: string; imdbId: string; type: "movie" | "tv"; title?: string }[] =
+			[];
 
 		const batch = titles.slice(0, 50);
 		const batchIds = batch.map((t) => t.titleId);
@@ -156,7 +211,12 @@ export async function POST(request: NextRequest) {
 
 			const cachedImdb = cached?.imdbId;
 			if (cachedImdb) {
-				toCheck.push({ titleId: title.titleId, imdbId: cachedImdb, type: title.type });
+				toCheck.push({
+					titleId: title.titleId,
+					imdbId: cachedImdb,
+					type: title.type,
+					title: title.title,
+				});
 			} else {
 				needImdbLookup.push(title);
 			}
@@ -166,15 +226,20 @@ export async function POST(request: NextRequest) {
 		if (needImdbLookup.length > 0) {
 			const resolved = await parallelMap(
 				needImdbLookup,
-				async (title) => {
-					const imdbId = await getImdbId(title.titleId, title.type, title.tmdbId, cacheMap);
-					return { titleId: title.titleId, imdbId, type: title.type };
+				async (t) => {
+					const imdbId = await getImdbId(t.titleId, t.type, t.tmdbId, cacheMap);
+					return { titleId: t.titleId, imdbId, type: t.type, title: t.title };
 				},
 				TMDB_CONCURRENCY,
 			);
 			for (const r of resolved) {
 				if (r.imdbId) {
-					toCheck.push({ titleId: r.titleId, imdbId: r.imdbId, type: r.type });
+					toCheck.push({
+						titleId: r.titleId,
+						imdbId: r.imdbId,
+						type: r.type,
+						title: r.title,
+					});
 				} else {
 					results.push({ titleId: r.titleId, available: false });
 				}
@@ -186,7 +251,7 @@ export async function POST(request: NextRequest) {
 			const checked = await parallelMap(
 				toCheck,
 				async (item) => {
-					const available = await checkTorrentioRd(item.type, item.imdbId);
+					const available = await checkTorrentioRd(item.type, item.imdbId, item.title);
 					// Cache result immediately (fire-and-forget — don't block the response)
 					db.insert(enrichmentCache)
 						.values({

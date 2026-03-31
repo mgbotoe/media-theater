@@ -39,7 +39,8 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 		const currentItems = itemsRef.current;
 		const sessionCache = loadSessionCache();
 		const immediateAvailable = new Set<string>();
-		const toCheck: { titleId: string; type: "movie" | "tv"; tmdbId: number }[] = [];
+		const toCheck: { titleId: string; type: "movie" | "tv"; tmdbId: number; title: string }[] =
+			[];
 
 		for (const item of currentItems) {
 			if (checkedIdsRef.current.has(item.id)) {
@@ -53,7 +54,12 @@ export function useRdAvailability(items: MediaCard[], enabled: boolean) {
 			}
 			const parsed = parseSlug(item.id);
 			if (parsed) {
-				toCheck.push({ titleId: item.id, type: parsed.type, tmdbId: parsed.tmdbId });
+				toCheck.push({
+					titleId: item.id,
+					type: parsed.type,
+					tmdbId: parsed.tmdbId,
+					title: item.title,
+				});
 			}
 		}
 
