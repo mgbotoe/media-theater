@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 	description: "Your saved movies and TV shows",
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 43200; // 12 hours
 
 export default async function WatchlistPage() {
 	const userLists = await getUserLists();
