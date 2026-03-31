@@ -48,8 +48,8 @@ export function NavBar() {
 							className={cn(
 								"relative rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-all duration-250",
 								isActive
-									? "bg-white/[0.06] text-text-primary"
-									: "text-text-muted hover:bg-white/[0.04] hover:text-text-primary",
+									? "bg-black/[0.05] text-text-primary"
+									: "text-text-muted hover:bg-black/[0.04] hover:text-text-primary",
 							)}
 						>
 							{link.label}

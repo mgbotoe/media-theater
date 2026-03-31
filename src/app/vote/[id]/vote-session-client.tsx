@@ -111,7 +111,7 @@ export function VoteSessionClient({ initialSession, initialCards, initialTallies
 					<span
 						className={cn(
 							"rounded-full px-3 py-1 text-xs font-medium",
-							isOpen ? "bg-accent-teal/10 text-accent-teal" : "bg-white/5 text-text-muted",
+							isOpen ? "bg-accent-teal/10 text-accent-teal" : "bg-black/[0.04] text-text-muted",
 						)}
 					>
 						{isOpen ? "Voting Open" : "Closed"}

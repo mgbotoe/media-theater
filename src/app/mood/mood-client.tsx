@@ -153,7 +153,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 
 			<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
 				{/* ── Header with animated gradient accent ── */}
-				<div className="relative mb-12 overflow-hidden rounded-3xl border border-white/[0.04] bg-white/[0.02] px-6 py-8 text-center md:px-12 md:py-14">
+				<div className="relative mb-12 overflow-hidden rounded-3xl border border-border bg-surface-secondary/50 px-6 py-8 text-center md:px-12 md:py-14">
 					{/* Subtle animated gradient behind header */}
 					<div
 						className="pointer-events-none absolute inset-0 opacity-30"
@@ -409,8 +409,8 @@ function MoodButton({
 						? "border-accent-purple/50 bg-accent-purple/15 shadow-[0_0_24px_var(--accent-purple-glow)] scale-[1.05]"
 						: "border-accent-purple/40 bg-accent-purple/10 shadow-[0_0_24px_var(--accent-purple-glow)] scale-[1.05]"
 					: isAnimeVariant
-						? "border-accent-purple/10 bg-accent-purple/[0.03] hover:border-accent-purple/25 hover:bg-accent-purple/[0.08] hover:scale-[1.05]"
-						: "border-white/[0.06] bg-white/[0.03] hover:border-white/[0.12] hover:bg-white/[0.06] hover:scale-[1.05]",
+						? "border-accent-purple/15 bg-accent-purple/[0.05] hover:border-accent-purple/30 hover:bg-accent-purple/10 hover:scale-[1.05]"
+						: "border-border bg-surface-secondary hover:border-accent-purple/20 hover:bg-accent-purple/[0.06] hover:scale-[1.05]",
 				loading && !isSelected && "opacity-40",
 			)}
 		>
@@ -485,7 +485,7 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 						{rec.vibe_tags.map((tag) => (
 							<span
 								key={tag}
-								className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-medium text-text-muted"
+								className="rounded-full border border-border bg-surface-secondary px-2.5 py-0.5 text-[10px] font-medium text-text-muted"
 							>
 								{tag}
 							</span>
@@ -497,7 +497,7 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 	);
 
 	const cardClass =
-		"group overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] transition-all duration-300 hover:border-white/[0.12] hover:bg-white/[0.06] hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)]";
+		"group overflow-hidden rounded-2xl border border-border bg-surface-secondary transition-all duration-300 hover:border-accent-purple/20 hover:shadow-[0_12px_40px_rgba(0,0,0,0.2)]";
 
 	if (hasLink) {
 		return (
@@ -576,7 +576,7 @@ function RecCard({ rec, index }: { rec: RecommendationCard; index: number }) {
 	);
 
 	const cardClass =
-		"group overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 transition-all duration-300 hover:border-white/[0.12] hover:bg-white/[0.06] hover:shadow-[0_8px_32px_rgba(0,0,0,0.3)]";
+		"group overflow-hidden rounded-2xl border border-border bg-surface-secondary p-4 transition-all duration-300 hover:border-accent-purple/20 hover:shadow-[0_8px_32px_rgba(0,0,0,0.2)]";
 
 	if (hasLink) {
 		return (

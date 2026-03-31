@@ -7,6 +7,7 @@ import type { MediaCard } from "@/types/media";
 import { HomeCardRow } from "./home-card-row";
 
 interface RecommendationRow {
+	sourceId: string;
 	sourceTitle: string;
 	cards: MediaCard[];
 }
@@ -183,13 +184,14 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 
 			const results: RecommendationRow[] = [];
 			const allUsedIds = new Set<string>();
-			for (const response of responses) {
+			for (let idx = 0; idx < responses.length; idx++) {
+				const response = responses[idx];
 				if (response.status !== "fulfilled" || !response.value) continue;
 				const { sourceTitle, cards } = response.value;
 				const deduped = cards.filter((c) => !seenIds.has(c.id) && !allUsedIds.has(c.id));
 				for (const c of deduped) allUsedIds.add(c.id);
 				if (deduped.length > 0) {
-					results.push({ sourceTitle, cards: deduped });
+					results.push({ sourceId: seedEntries[idx].titleId, sourceTitle, cards: deduped });
 				}
 			}
 
@@ -229,7 +231,7 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 		<>
 			{visibleRows.map((row) => (
 				<HomeCardRow
-					key={row.sourceTitle}
+					key={row.sourceId}
 					title={`Because You Watched ${row.sourceTitle}`}
 					items={row.cards}
 					onDismiss={handleDismiss}

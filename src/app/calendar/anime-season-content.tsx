@@ -103,7 +103,7 @@ export function AnimeSeasonContent() {
 							className={cn(
 								"rounded-lg px-4 py-1.5 text-[13px] font-medium capitalize transition-all duration-200",
 								season === s
-									? "bg-white/[0.08] text-text-primary"
+									? "bg-accent-teal text-white"
 									: "text-text-muted hover:text-text-primary",
 							)}
 						>

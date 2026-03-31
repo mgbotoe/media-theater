@@ -76,7 +76,7 @@ export function ArcProgressBar({
 							onMouseLeave={() => setHoveredArcId(null)}
 							className={cn(
 								"relative h-full cursor-pointer transition-all duration-150",
-								isSelected && "ring-2 ring-white/40 ring-inset",
+								isSelected && "ring-2 ring-accent-purple/50 ring-inset",
 							)}
 							style={{ width: `${widthPct}%` }}
 							aria-label={`${arc.name}: episodes ${arc.startEpisode}–${arc.endEpisode}`}
@@ -95,7 +95,7 @@ export function ArcProgressBar({
 									className={cn(
 										"absolute inset-y-0 left-0 transition-all duration-500",
 										isFiller
-											? "bg-text-secondary/30"
+											? "bg-text-secondary/50"
 											: isCompleted
 												? "bg-teal-500"
 												: "bg-purple-500",
@@ -110,7 +110,7 @@ export function ArcProgressBar({
 									className="absolute inset-0 opacity-20"
 									style={{
 										backgroundImage:
-											"repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(255,255,255,0.3) 3px, rgba(255,255,255,0.3) 4px)",
+											"repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(0,0,0,0.15) 3px, rgba(0,0,0,0.15) 4px)",
 									}}
 								/>
 							)}

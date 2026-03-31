@@ -24,7 +24,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 				"group/card relative overflow-hidden rounded-2xl border transition-all duration-300",
 				isWinner
 					? "border-accent-purple/40 shadow-[0_0_24px_rgba(139,92,246,0.2)]"
-					: "border-border hover:border-white/10",
+					: "border-border hover:border-border/80",
 			)}
 		>
 			{/* Backdrop */}
@@ -95,7 +95,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 							{card.genres.slice(0, 3).map((g) => (
 								<span
 									key={g}
-									className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-text-muted"
+									className="rounded-full bg-black/[0.04] px-2 py-0.5 text-[10px] text-text-muted"
 								>
 									{g}
 								</span>

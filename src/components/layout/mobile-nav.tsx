@@ -79,7 +79,7 @@ export function MobileNav() {
 									"flex flex-col items-center gap-2 rounded-xl px-2 py-3 transition-colors",
 									isActive
 										? "bg-accent-red/10 text-accent-red"
-										: "text-text-muted hover:bg-white/[0.04] hover:text-text-primary",
+										: "text-text-muted hover:bg-black/[0.04] hover:text-text-primary",
 								)}
 							>
 								<item.icon className="h-5 w-5" />

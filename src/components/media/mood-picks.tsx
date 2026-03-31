@@ -49,21 +49,21 @@ export function MoodPicks() {
 					<Link
 						key={mood.query}
 						href={mood.query === "surprise" ? "/mood" : `/mood?q=${mood.query}`}
-						className="rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/30 hover:bg-accent-purple/10 hover:text-text-primary"
+						className="rounded-full rounded-full border border-border bg-surface-secondary px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/30 hover:bg-accent-purple/10 hover:text-text-primary"
 					>
 						{mood.label}
 					</Link>
 				))}
 
 				{/* Anime moods — visually distinct */}
-				<span className="flex items-center px-1 text-[10px] font-semibold uppercase tracking-widest text-accent-purple/60">
+				<span className="flex items-center px-1 text-[10px] font-semibold uppercase tracking-widest text-accent-purple">
 					Anime
 				</span>
 				{ANIME_MOODS.map((mood) => (
 					<Link
 						key={mood.query}
 						href={`/mood?q=${mood.query}`}
-						className="rounded-full border border-accent-purple/15 bg-accent-purple/[0.04] px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/40 hover:bg-accent-purple/15 hover:text-text-primary"
+						className="rounded-full border border-accent-purple/20 bg-accent-purple/10 px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-purple/40 hover:bg-accent-purple/15 hover:text-text-primary"
 					>
 						{mood.label}
 					</Link>

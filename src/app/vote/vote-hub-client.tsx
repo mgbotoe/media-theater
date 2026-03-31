@@ -148,7 +148,7 @@ export function VoteHubClient() {
 								key={s.id}
 								href={`/vote/${s.id}`}
 								className={cn(
-									"flex items-center justify-between rounded-xl border border-border bg-surface-secondary p-4 transition-all hover:border-white/10",
+									"flex items-center justify-between rounded-xl border border-border bg-surface-secondary p-4 transition-all hover:border-accent-purple/20",
 								)}
 							>
 								<div>
@@ -161,7 +161,7 @@ export function VoteHubClient() {
 											"rounded-full px-2 py-0.5 text-[10px] font-medium",
 											s.status === "open"
 												? "bg-accent-teal/10 text-accent-teal"
-												: "bg-white/5 text-text-muted",
+												: "bg-black/[0.04] text-text-muted",
 										)}
 									>
 										{s.status === "open" ? "Open" : "Closed"}

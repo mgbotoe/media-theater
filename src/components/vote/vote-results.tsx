@@ -41,7 +41,7 @@ export function VoteResults({ cards, tallies, winnerId }: VoteResultsProps) {
 						<div
 							className={cn(
 								"absolute inset-y-0 left-0 transition-all duration-700 ease-out",
-								isWinner ? "bg-accent-purple/15" : "bg-white/[0.03]",
+								isWinner ? "bg-accent-purple/15" : "bg-black/[0.04]",
 							)}
 							style={{ width: `${pct}%` }}
 						/>
