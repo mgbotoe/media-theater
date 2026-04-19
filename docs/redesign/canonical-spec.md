@@ -337,4 +337,32 @@ Routes must reserve `64px` bottom padding on mobile for the 5-tab bar.
 
 ---
 
+---
+
+## 11. Watched for discovery
+
+### Rules (Dina-confirmed, 2026-04-19)
+
+| Media type | Hide condition | Rationale |
+|------------|---------------|-----------|
+| **Movie** | Any diary entry exists for that `titleId` | Rewatch discovery not desired — once logged, it's done |
+| **TV show** | `completedShowIds` (from `useTraktProgressContext`) contains the `id` | Diary entries alone are insufficient; a single entry often represents a partial watch. Trakt auto-un-completes shows when new episodes drop, so currently-airing shows re-enter discovery automatically |
+
+### Implementation
+
+- Pure predicate: `shouldHideForDiscovery(item: MediaCard, ctx: WatchedContext): boolean` in `src/lib/watched-filter.ts`
+- Context builder: `buildWatchedContext(entries, completedShowIds)` — separates movie diary from TV completion; call once per render/request
+- **TV diary entries (`watchedTvIds`) must NOT be used as a hide signal** — the `!watchedTvIds.has()` clause was a bug (removed in this branch)
+
+### Per-surface filter policy
+
+| Surface | Filter applied | Notes |
+|---------|---------------|-------|
+| Homepage rows (`WatchedCardRow`) | `shouldHideForDiscovery` | Gated on `diaryLoaded && progressLoaded` — shows all until both load |
+| Mood recommendations | `shouldHideForDiscovery` | Applied after AI response arrives |
+| Roulette pick validation | `shouldHideForDiscovery` | Re-rolls once if pick is hidden; falls back to showing it on second attempt |
+| Platform hero (`platform-hero.tsx`) | Flat `watchedIds` (out of scope — not fixed here) | Known deviation; future cleanup |
+| Community picks (`community-picks.tsx`) | Flat `watchedIds` (out of scope) | Known deviation; future cleanup |
+| Hero banner (`hero-banner.tsx`) | Flat `watchedIds` (out of scope) | Known deviation; future cleanup |
+
 _End canonical spec. When code conflicts with this doc, this doc wins._

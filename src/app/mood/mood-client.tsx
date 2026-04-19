@@ -7,9 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import { PosterFallback } from "@/components/media/poster-fallback";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbPosterUrl } from "@/lib/constants";
+import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { ANIME_MOOD_LIST, ANIME_MOODS, GENERAL_MOODS, MOODS } from "@/lib/moods";
 import { cn, isValidSlug } from "@/lib/utils";
+import { buildWatchedContext, shouldHideForDiscovery } from "@/lib/watched-filter";
 import type { MediaCard } from "@/types/media";
 
 interface RecommendationCard extends MediaCard {
@@ -35,6 +37,7 @@ interface MoodClientProps {
 
 export function MoodClient({ initialMood, moodBackdrops = {} }: MoodClientProps) {
 	const { entries } = useDiary();
+	const { getCompletedShowIds } = useTraktProgressContext();
 	const [selectedMood, setSelectedMood] = useState<string | null>(null);
 	const [recommendations, setRecommendations] = useState<RecommendationCard[]>([]);
 	const [roulettePick, setRoulettePick] = useState<RoulettePick | null>(null);
@@ -71,9 +74,9 @@ export function MoodClient({ initialMood, moodBackdrops = {} }: MoodClientProps)
 			});
 			if (!res.ok) throw new Error("Failed");
 			const data = await res.json();
-			const watchedIds = new Set(entries.map((e) => e.titleId));
+			const ctx = buildWatchedContext(entries, getCompletedShowIds());
 			const filtered = (data.recommendations ?? []).filter(
-				(r: RecommendationCard) => !watchedIds.has(r.id),
+				(r: RecommendationCard) => !shouldHideForDiscovery(r, ctx),
 			);
 			setRecommendations(filtered);
 		} catch {
@@ -89,7 +92,7 @@ export function MoodClient({ initialMood, moodBackdrops = {} }: MoodClientProps)
 		setError(null);
 
 		try {
-			const watchedIds = new Set(entries.map((e) => e.titleId));
+			const ctx = buildWatchedContext(entries, getCompletedShowIds());
 
 			// Try up to 2 times to get an unwatched pick
 			for (let attempt = 0; attempt < 2; attempt++) {
@@ -101,7 +104,7 @@ export function MoodClient({ initialMood, moodBackdrops = {} }: MoodClientProps)
 				if (!res.ok) throw new Error("Failed");
 				const data = await res.json();
 				const pick = data.pick ?? null;
-				if (!pick || !watchedIds.has(pick.id)) {
+				if (!pick || !shouldHideForDiscovery(pick, ctx)) {
 					setRoulettePick(pick);
 					break;
 				}
