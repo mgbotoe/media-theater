@@ -91,7 +91,12 @@ export default function RootLayout({
 								<DemoRouteGuard />
 								<RouteProgress />
 								<NavBar />
-								<main className="min-h-[calc(100vh-4rem)] pt-14 pb-14 md:pb-0">{children}</main>
+								<main
+									className="min-h-[calc(100vh-4rem)] pb-14 md:pb-0"
+									style={{ paddingTop: "calc(3.5rem + var(--demo-offset, 0px))" }}
+								>
+									{children}
+								</main>
 								<Footer />
 								<ScrollToTop />
 								<MobileNav />
