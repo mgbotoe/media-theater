@@ -1,4 +1,3 @@
-import { AlertCircle, Bookmark } from "lucide-react";
 import type { Metadata } from "next";
 import { CACHE_TMDB_LONG } from "@/lib/config";
 import { GENRES } from "@/lib/constants";
@@ -21,29 +20,25 @@ export default async function WatchlistPage() {
 
 	if (fetchFailed || !userLists || userLists.length === 0) {
 		return (
-			<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
-				<div className="mb-8 flex items-center gap-3">
-					<div
-						className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10"
-						style={{ boxShadow: "0 0 20px rgba(224,146,46,0.1)" }}
-					>
-						<Bookmark className="h-5 w-5 text-ink-dim" />
-					</div>
-					<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
-						My Watchlist
-					</h1>
+			<div className="mx-auto max-w-[1400px] px-6 py-14 md:px-12">
+				<div className="mb-2.5 flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+					<span className="text-brand-ink">/06/</span>
+					<span>The Waiting Room</span>
 				</div>
-				<div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
-					<div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-red/10">
-						<AlertCircle className="h-8 w-8 text-accent-red" />
-					</div>
-					<h2 className="font-heading text-xl font-bold text-text-primary">
-						{fetchFailed ? "Couldn't load lists" : "No lists found"}
-					</h2>
-					<p className="max-w-md text-sm text-text-secondary">
+				<h1 className="font-serif text-5xl font-medium leading-[1.05] text-ink md:text-7xl">
+					On your{" "}
+					<em className="font-serif-i not-italic text-brand-ink" style={{ fontStyle: "italic" }}>
+						shelf.
+					</em>
+				</h1>
+				<div className="mt-16 border-t border-dashed border-rule pt-20 text-center">
+					<p className="font-serif text-3xl italic text-ink-dim">
+						{fetchFailed ? "Couldn't load your lists." : "No lists found yet."}
+					</p>
+					<p className="mt-3 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
 						{fetchFailed
-							? "We had trouble connecting to MDBList. Check your API key in settings."
-							: "Create a list on MDBList to get started."}
+							? "Check the MDBList API key in settings"
+							: "Create a list on MDBList to get started"}
 					</p>
 				</div>
 			</div>
@@ -73,7 +68,6 @@ export default async function WatchlistPage() {
 		tmdbId: number;
 	}[] = [];
 
-	// First pass: take up to `perList` from each list
 	for (const list of allListItems) {
 		let count = 0;
 		for (const item of list.items) {
@@ -93,7 +87,6 @@ export default async function WatchlistPage() {
 		}
 	}
 
-	// Second pass: fill remaining slots from any list
 	if (allItems.length < MAX_TOTAL) {
 		for (const list of allListItems) {
 			for (const item of list.items) {
@@ -113,8 +106,8 @@ export default async function WatchlistPage() {
 		}
 	}
 
-	// Enrich with TMDB
-	const cards: MediaCard[] = await Promise.all(
+	// Enrich with TMDB — pull runtime for the aggregate hours stat.
+	const cards: (MediaCard & { runtime?: number | null })[] = await Promise.all(
 		allItems.map(async (item) => {
 			try {
 				const data = await fetchTmdb<{
@@ -123,11 +116,20 @@ export default async function WatchlistPage() {
 					genres?: { id: number; name: string }[];
 					genre_ids?: number[];
 					vote_average: number;
+					runtime?: number | null;
+					episode_run_time?: number[];
 				}>(`/${item.type}/${item.tmdbId}`, undefined, CACHE_TMDB_LONG);
 
 				const genres = data.genres
 					? data.genres.map((g) => g.name)
 					: (data.genre_ids ?? []).map((id) => GENRES[id]).filter(Boolean);
+
+				const runtime =
+					item.type === "movie"
+						? (data.runtime ?? null)
+						: data.episode_run_time && data.episode_run_time.length > 0
+							? data.episode_run_time[0]
+							: null;
 
 				return {
 					id: slugify(item.type, item.tmdbId),
@@ -138,6 +140,7 @@ export default async function WatchlistPage() {
 					overview: data.overview ?? "",
 					genres,
 					score: data.vote_average ? Math.round(data.vote_average * 10) : null,
+					runtime,
 				};
 			} catch {
 				return {
@@ -149,10 +152,19 @@ export default async function WatchlistPage() {
 					overview: "",
 					genres: [],
 					score: null,
+					runtime: null,
 				};
 			}
 		}),
 	);
+
+	const totalMinutes = cards.reduce((acc, c) => acc + (c.runtime ?? 0), 0);
+	const totalHours = (totalMinutes / 60).toFixed(1);
+	const avgScore = (() => {
+		const scored = cards.filter((c) => c.score !== null).map((c) => c.score as number);
+		if (scored.length === 0) return null;
+		return Math.round(scored.reduce((a, b) => a + b, 0) / scored.length);
+	})();
 
 	const titlesForAi = allItems.map((item) => ({
 		title: item.title,
@@ -161,20 +173,55 @@ export default async function WatchlistPage() {
 	}));
 
 	return (
-		<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
-			<div className="mb-8 flex items-center gap-3">
-				<div
-					className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10"
-					style={{ boxShadow: "0 0 20px rgba(224,146,46,0.1)" }}
-				>
-					<Bookmark className="h-5 w-5 text-ink-dim" />
+		<div className="mx-auto max-w-[1400px] px-6 py-14 md:px-12">
+			{/* Editorial head — numbered eyebrow + H1 w/ italic brand + meta + right stats */}
+			<div className="grid gap-8 border-b border-rule pb-10 md:grid-cols-[1.4fr_1fr] md:items-end md:gap-12">
+				<div>
+					<div className="mb-3 flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+						<span className="text-brand-ink">/06/</span>
+						<span>The Waiting Room</span>
+					</div>
+					<h1
+						className="font-serif text-5xl font-medium leading-[1.05] text-ink md:text-7xl"
+						style={{ letterSpacing: "-0.02em" }}
+					>
+						On your{" "}
+						<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+							shelf.
+						</em>
+					</h1>
+					<div className="mt-5 font-mono text-[10px] tracking-[0.16em] text-ink-dim uppercase">
+						{cards.length} titles · {totalHours} hrs · {userLists.length}{" "}
+						{userLists.length === 1 ? "list" : "lists"}
+					</div>
 				</div>
-				<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
-					My Watchlist
-				</h1>
-				<span className="rounded-full border border-border bg-surface-secondary px-3 py-0.5 text-xs text-text-muted">
-					{cards.length} titles across {userLists.length} lists
-				</span>
+
+				<div className="grid grid-cols-3 gap-6 md:gap-10 md:justify-self-end">
+					<div>
+						<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">
+							Queued
+						</div>
+						<div className="mt-1.5 font-serif text-4xl font-medium text-ink md:text-5xl">
+							{cards.length}
+						</div>
+					</div>
+					<div>
+						<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">
+							Hours
+						</div>
+						<div className="mt-1.5 font-serif text-4xl font-medium text-ink md:text-5xl">
+							{totalHours}
+						</div>
+					</div>
+					<div>
+						<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">
+							Avg · CV
+						</div>
+						<div className="mt-1.5 font-serif text-4xl font-medium text-brand-ink md:text-5xl">
+							{avgScore ?? "—"}
+						</div>
+					</div>
+				</div>
 			</div>
 
 			<WatchlistContent cards={cards} titlesForAi={titlesForAi} />

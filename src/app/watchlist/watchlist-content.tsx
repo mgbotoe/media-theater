@@ -1,10 +1,9 @@
 "use client";
 
-import { Loader2, RefreshCw, Sparkles } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HomeCardRow } from "@/components/media/home-card-row";
-import { SectionHeader } from "@/components/media/section-header";
-import { SpotlightGrid } from "@/components/media/spotlight-grid";
+import { tmdbPosterUrl } from "@/lib/constants";
 import { RdProvider } from "@/lib/hooks/rd-context";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { useRdAvailability } from "@/lib/hooks/use-rd-availability";
@@ -75,7 +74,6 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 		}
 	}
 
-	// Resolve all sections at once — deduplicate across sections
 	function resolveSections(aiSections: AiSection[]): ResolvedSection[] {
 		const claimed = new Set<string>();
 		const result: ResolvedSection[] = [];
@@ -117,84 +115,178 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 
 	if (loading) {
 		return (
-			<div
-				className="flex flex-col items-center gap-4 py-20 text-center"
-				style={{ animation: "fadeIn 0.3s ease-out both" }}
-			>
-				<div className="relative">
-					<Loader2 className="h-12 w-12 animate-spin text-brand-ink/40" />
-					<div
-						className="absolute inset-0 rounded-full blur-[16px]"
-						style={{ background: "var(--brand)" }}
-					/>
-				</div>
-				<div>
-					<p className="text-sm font-medium text-text-primary">
-						AI is organizing your watchlist...
-					</p>
-					<p className="mt-1 text-xs text-text-muted">
-						Curating smart sections from {cards.length} titles
-					</p>
-				</div>
+			<div className="mt-16 border-t border-dashed border-rule pt-20 text-center">
+				<p className="font-serif text-3xl italic text-ink-dim">Organizing your shelf…</p>
+				<p className="mt-3 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+					Curating sections from {cards.length} titles
+				</p>
 			</div>
 		);
 	}
 
-	if (organized && sections.length > 0) {
-		const resolved = resolveSections(sections);
-
-		if (resolved.length === 0) {
-			return (
-				<RdProvider available={available}>
-					<div style={{ animation: "fadeUp 0.4s ease-out both" }}>
-						<HomeCardRow title="All Titles" items={cards} />
-					</div>
-				</RdProvider>
-			);
-		}
-
-		return (
-			<RdProvider available={available}>
-				<div className="space-y-10" style={{ animation: "fadeUp 0.5s ease-out both" }}>
-					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-2 text-[13px] text-brand-ink">
-							<Sparkles className="h-3.5 w-3.5" />
-							AI-curated sections
-						</div>
-						<button
-							type="button"
-							onClick={() => {
-								setSections([]);
-								setOrganized(false);
-								fetchSections(true);
-							}}
-							className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-brand-ink"
-						>
-							<RefreshCw className="h-3 w-3" />
-							Reorganize
-						</button>
-					</div>
-
-					{resolved.map((section, i) => (
-						<section key={section.name}>
-							<HomeCardRow
-								title={`${section.emoji} ${section.name}`}
-								items={section.cards}
-								icon={i === 0 ? "★" : undefined}
-							/>
-							<p className="-mt-2 text-xs text-text-muted">{section.description}</p>
-						</section>
-					))}
-				</div>
-			</RdProvider>
-		);
-	}
+	const resolved = organized && sections.length > 0 ? resolveSections(sections) : [];
+	const showOrganized = resolved.length > 0;
 
 	return (
 		<RdProvider available={available}>
-			<div style={{ animation: "fadeUp 0.4s ease-out both" }}>
-				<HomeCardRow title="All Titles" items={cards} />
-			</div>
+			{/* Reorganize control — ghost CTA right-aligned */}
+			{showOrganized && (
+				<div className="mt-8 flex items-center justify-between">
+					<div className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+						AI-curated · {resolved.length} {resolved.length === 1 ? "section" : "sections"}
+					</div>
+					<button
+						type="button"
+						onClick={() => {
+							setSections([]);
+							setOrganized(false);
+							fetchSections(true);
+						}}
+						className="border border-rule bg-transparent px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-ink-dim uppercase transition-colors hover:border-brand hover:text-brand-ink"
+					>
+						Reorganize
+					</button>
+				</div>
+			)}
+
+			{/* AI-organized sections */}
+			{showOrganized ? (
+				<div className="mt-10 space-y-16">
+					{resolved.map((section, si) => (
+						<section
+							key={section.name}
+							style={{ animation: `fadeUp 0.5s ease-out ${si * 0.08}s backwards` }}
+						>
+							{/* Section head — big faint serif number + h2 + count */}
+							<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+								<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+									{String(si + 1).padStart(2, "0")}
+								</span>
+								<div>
+									<h2
+										className="font-serif text-3xl font-medium text-ink md:text-4xl"
+										style={{ letterSpacing: "-0.01em" }}
+									>
+										<span className="mr-2.5 text-brand-ink">{section.emoji}</span>
+										{section.name}
+									</h2>
+									<p className="mt-1.5 font-serif text-sm italic text-ink-dim md:text-base">
+										{section.description}
+									</p>
+								</div>
+								<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+									{section.cards.length} film{section.cards.length === 1 ? "" : "s"}
+								</span>
+							</div>
+
+							{/* Rows */}
+							<div className="flex flex-col gap-2">
+								{section.cards.map((card, ci) => (
+									<WatchlistRow key={card.id} card={card} index={ci} />
+								))}
+							</div>
+						</section>
+					))}
+				</div>
+			) : (
+				// Fallback — unorganized, still editorial row list
+				<div className="mt-10" style={{ animation: "fadeUp 0.4s ease-out both" }}>
+					<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+							01
+						</span>
+						<div>
+							<h2
+								className="font-serif text-3xl font-medium text-ink md:text-4xl"
+								style={{ letterSpacing: "-0.01em" }}
+							>
+								All <em className="text-brand-ink">titles.</em>
+							</h2>
+							<p className="mt-1.5 font-serif text-sm italic text-ink-dim md:text-base">
+								Your full queue, unsorted.
+							</p>
+						</div>
+						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+							{cards.length} films
+						</span>
+					</div>
+					<div className="flex flex-col gap-2">
+						{cards.map((card, ci) => (
+							<WatchlistRow key={card.id} card={card} index={ci} />
+						))}
+					</div>
+				</div>
+			)}
 		</RdProvider>
+	);
+}
+
+/**
+ * Editorial row — canonical pattern from the CineVault prototype:
+ * 72×108 poster · title + mono meta + italic synopsis · CV score · ghost CTA.
+ * Hover: bg shifts, left border brand, +10px left-pad. No shadows/glows.
+ */
+function WatchlistRow({ card, index }: { card: MediaCard; index: number }) {
+	const poster = card.posterPath ? tmdbPosterUrl(card.posterPath, "sm") : null;
+	const metaBits = [
+		card.year,
+		card.mediaType === "tv" ? "TV" : "Film",
+		...card.genres.slice(0, 2),
+	].filter(Boolean);
+
+	return (
+		<Link
+			href={`/title/${card.id}`}
+			className="group grid grid-cols-[72px_1fr_auto] items-center gap-5 border-l-2 border-rule bg-panel px-5 py-4 transition-all hover:border-brand hover:bg-panel-2 hover:pl-[calc(1.25rem+10px)] md:grid-cols-[72px_1fr_auto_auto] md:gap-6"
+			style={{ animation: `fadeUp 0.4s ease-out ${index * 0.03}s backwards` }}
+		>
+			<div className="relative h-[108px] w-[72px] flex-shrink-0 overflow-hidden border border-rule bg-panel-2">
+				{poster ? (
+					<Image
+						src={poster}
+						alt={card.title}
+						fill
+						sizes="72px"
+						className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+					/>
+				) : (
+					<div className="flex h-full w-full items-center justify-center font-serif text-lg text-ink-faint">
+						{card.title.slice(0, 2)}
+					</div>
+				)}
+			</div>
+
+			<div className="min-w-0">
+				<div className="truncate font-serif text-xl font-medium leading-tight text-ink group-hover:text-brand-ink md:text-2xl">
+					{card.title}
+				</div>
+				<div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] tracking-[0.15em] text-ink-faint uppercase">
+					{metaBits.map((bit, i) => (
+						<span key={`${bit}-${i}`} className="flex items-center gap-2">
+							{i > 0 && <span className="text-ink-whisper">·</span>}
+							<span>{bit}</span>
+						</span>
+					))}
+				</div>
+				{card.overview && (
+					<p className="mt-2 line-clamp-2 font-serif text-sm italic leading-snug text-ink-dim md:text-[15px]">
+						{card.overview}
+					</p>
+				)}
+			</div>
+
+			{card.score !== null && (
+				<div className="hidden flex-col items-end md:flex">
+					<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">CV</div>
+					<div className="mt-0.5 font-serif text-3xl font-medium text-brand-ink tabular-nums">
+						{card.score}
+					</div>
+				</div>
+			)}
+
+			<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase transition-colors group-hover:text-brand-ink">
+				Open →
+			</span>
+		</Link>
 	);
 }
