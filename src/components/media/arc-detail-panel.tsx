@@ -35,12 +35,12 @@ export function ArcDetailPanel({
 	const isFiller = arc.isFiller === 1;
 
 	return (
-		<div className="mt-3 rounded-xl border border-border bg-surface p-4">
+		<div className="mt-3 border border-rule bg-panel p-4">
 			<div className="mb-3 flex items-start justify-between gap-3">
 				<div className="flex items-center gap-2">
-					<h3 className="font-heading text-base font-semibold text-text-primary">{arc.name}</h3>
+					<h3 className="font-serif text-base font-medium text-ink">{arc.name}</h3>
 					{isFiller && (
-						<span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-medium text-text-secondary">
+						<span className="rounded-[2px] bg-panel-2 px-2 py-0.5 text-xs font-medium text-ink-dim">
 							Filler
 						</span>
 					)}
@@ -50,16 +50,16 @@ export function ArcDetailPanel({
 					<button
 						type="button"
 						onClick={onEditRequest}
-						className="shrink-0 rounded-lg px-2 py-1 text-xs text-text-secondary transition-colors hover:bg-surface-raised hover:text-text-primary"
+						className="shrink-0 rounded-[2px] px-2 py-1 text-xs text-ink-dim transition-colors hover:bg-panel-2 hover:text-ink"
 					>
 						Edit
 					</button>
 				)}
 			</div>
 
-			<p className="mb-4 text-sm text-text-secondary">{arc.description}</p>
+			<p className="mb-4 text-sm text-ink-dim">{arc.description}</p>
 
-			<div className="mb-3 flex items-center justify-between text-xs text-text-secondary">
+			<div className="mb-3 flex items-center justify-between text-xs text-ink-dim">
 				<span>
 					Ep {arc.startEpisode}–{arc.endEpisode} ({total} episodes)
 				</span>
@@ -68,17 +68,17 @@ export function ArcDetailPanel({
 				</span>
 			</div>
 
-			<div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-raised">
+			<div className="h-1.5 w-full overflow-hidden rounded-full bg-panel-2">
 				<div
 					className={cn(
 						"h-full rounded-full transition-all duration-500",
-						isFiller ? "bg-text-secondary/60" : percentage === 100 ? "bg-teal-500" : "bg-brand",
+						isFiller ? "bg-ink-dim/60" : "bg-brand",
 					)}
 					style={{ width: `${percentage}%` }}
 				/>
 			</div>
 
-			<div className="mt-1.5 text-right text-xs text-text-secondary">{percentage}%</div>
+			<div className="mt-1.5 text-right text-xs text-ink-dim">{percentage}%</div>
 		</div>
 	);
 }

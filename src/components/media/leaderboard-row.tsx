@@ -13,8 +13,8 @@ interface LeaderboardRowProps {
 
 const RANK_STYLES = [
 	"text-ink-dim [text-shadow:0_0_20px_rgba(224,146,46,0.4)]", // #1
-	"text-text-secondary", // #2
-	"text-text-secondary", // #3+
+	"text-ink-dim", // #2
+	"text-ink-dim", // #3+
 ] as const;
 
 export function LeaderboardRow({ items }: LeaderboardRowProps) {
@@ -45,7 +45,7 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group relative flex min-h-[160px] items-end overflow-hidden rounded-2xl sm:min-h-[200px] md:min-h-[260px]"
+			className="group relative flex min-h-[160px] items-end overflow-hidden sm:min-h-[200px] md:min-h-[260px]"
 		>
 			{/* Backdrop */}
 			{backdrop ? (
@@ -74,12 +74,12 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 			{/* Content */}
 			<div className="relative z-10 flex w-full items-end gap-4 p-4 md:gap-6 md:p-6">
 				{/* Giant rank number */}
-				<span className="font-heading text-[72px] font-black leading-none text-ink-dim md:text-[96px] [text-shadow:0_0_30px_rgba(224,146,46,0.3)]">
+				<span className="font-serif text-[72px] font-medium leading-none text-ink-dim md:text-[96px] [text-shadow:0_0_30px_rgba(224,146,46,0.3)]">
 					1
 				</span>
 
 				{/* Poster thumbnail */}
-				<div className="hidden w-[80px] flex-shrink-0 overflow-hidden rounded-lg shadow-lg md:block">
+				<div className="hidden w-[80px] flex-shrink-0 overflow-hidden md:block">
 					{poster ? (
 						<Image
 							src={poster}
@@ -98,16 +98,16 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 
 				{/* Details */}
 				<div className="min-w-0 flex-1">
-					<h3 className="font-heading text-xl font-bold text-white md:text-2xl">{media.title}</h3>
+					<h3 className="font-serif text-xl font-medium text-white md:text-2xl">{media.title}</h3>
 					<div className="mt-1 flex flex-wrap items-center gap-2">
 						{media.score !== null && media.score > 0 && (
 							<span className="rounded-md border border-[rgba(224,146,46,0.3)] bg-[rgba(224,146,46,0.12)] px-2.5 py-0.5 font-heading text-sm font-bold text-ink-dim">
 								★ {(media.score / 10).toFixed(1)}
 							</span>
 						)}
-						{media.year && <span className="text-[13px] text-text-muted">{media.year}</span>}
+						{media.year && <span className="text-[13px] text-ink-faint">{media.year}</span>}
 						{media.genres.slice(0, 2).map((g) => (
-							<span key={g} className="text-[13px] text-text-muted">
+							<span key={g} className="text-[13px] text-ink-faint">
 								{g}
 							</span>
 						))}
@@ -128,17 +128,17 @@ function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group flex w-[280px] flex-shrink-0 items-center gap-3 rounded-xl border border-border bg-black/[0.03] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:bg-black/[0.05] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)] sm:w-[320px]"
+			className="group flex w-[280px] flex-shrink-0 items-center gap-3 border border-rule bg-black/[0.03] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand hover:bg-panel sm:w-[320px]"
 		>
 			{/* Rank number */}
 			<span
-				className={`w-[28px] flex-shrink-0 text-center font-heading text-[22px] font-black leading-none ${rankStyle}`}
+				className={`w-[28px] flex-shrink-0 text-center font-serif text-[22px] font-medium leading-none ${rankStyle}`}
 			>
 				{rank}
 			</span>
 
 			{/* Poster */}
-			<div className="relative w-[48px] flex-shrink-0 overflow-hidden rounded-lg">
+			<div className="relative w-[48px] flex-shrink-0 overflow-hidden">
 				{poster ? (
 					<Image
 						src={poster}
@@ -158,18 +158,16 @@ function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
 
 			{/* Info */}
 			<div className="min-w-0 flex-1">
-				<h4 className="truncate text-[13px] font-semibold text-text-primary transition-colors duration-200 group-hover:text-accent-red">
+				<h4 className="truncate text-[13px] font-medium text-ink transition-colors duration-200 group-hover:text-brand">
 					{media.title}
 				</h4>
 				<div className="mt-0.5 flex items-center gap-1.5">
 					{media.score !== null && media.score > 0 && (
-						<span
-							className={`text-[12px] font-bold ${rank <= 3 ? "text-ink-dim" : "text-accent-teal"}`}
-						>
+						<span className="text-[12px] font-medium text-brand-ink">
 							★ {(media.score / 10).toFixed(1)}
 						</span>
 					)}
-					{media.year && <span className="text-[11px] text-text-muted">{media.year}</span>}
+					{media.year && <span className="text-[11px] text-ink-faint">{media.year}</span>}
 				</div>
 			</div>
 

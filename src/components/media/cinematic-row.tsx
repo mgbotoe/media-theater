@@ -31,7 +31,7 @@ function CinematicCard({ media, rank }: { media: MediaCard; rank: number }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group relative aspect-video w-[300px] flex-shrink-0 overflow-hidden rounded-xl sm:w-[360px] md:w-[400px]"
+			className="group relative aspect-video w-[300px] flex-shrink-0 overflow-hidden sm:w-[360px] md:w-[400px]"
 		>
 			{/* Backdrop image */}
 			{backdrop ? (
@@ -55,7 +55,7 @@ function CinematicCard({ media, rank }: { media: MediaCard; rank: number }) {
 
 			{/* Trend rank badge */}
 			{rank <= 3 && (
-				<span className="absolute top-2.5 left-2.5 rounded-md bg-accent-red px-2 py-0.5 text-[10px] font-bold text-white shadow-[0_2px_8px_var(--accent-red-glow)]">
+				<span className="absolute top-2.5 left-2.5 rounded-[2px] bg-brand px-2 py-0.5 text-[10px] font-medium text-white">
 					#{rank} Trending
 				</span>
 			)}
@@ -66,29 +66,29 @@ function CinematicCard({ media, rank }: { media: MediaCard; rank: number }) {
 
 			{/* Overlaid title + metadata */}
 			<div className="absolute bottom-0 left-0 right-0 p-3.5 md:p-4">
-				<h4 className="font-heading text-[15px] font-semibold leading-tight text-white md:text-[17px]">
+				<h4 className="font-serif text-[15px] font-medium leading-tight text-white md:text-[17px]">
 					{media.title}
 				</h4>
 				<div className="mt-1.5 flex flex-wrap items-center gap-1.5">
 					{media.score !== null && media.score > 0 && (
-						<span className="rounded-md border border-[rgba(52,209,191,0.2)] bg-black/40 px-1.5 py-0.5 text-[10px] font-bold text-accent-teal backdrop-blur-sm">
+						<span className="rounded-[2px] border border-rule bg-black/40 px-1.5 py-0.5 text-[10px] font-medium text-brand-ink backdrop-blur-sm">
 							★ {(media.score / 10).toFixed(1)}
 						</span>
 					)}
 					{media.genres.slice(0, 2).map((g) => (
 						<span
 							key={g}
-							className="rounded-full border border-white/8 bg-white/8 px-2 py-0.5 text-[10px] font-medium text-text-secondary backdrop-blur-sm"
+							className="rounded-[2px] border border-white/8 bg-white/8 px-2 py-0.5 text-[10px] font-medium text-ink-dim backdrop-blur-sm"
 						>
 							{g}
 						</span>
 					))}
-					{media.year && <span className="text-[10px] text-text-muted">{media.year}</span>}
+					{media.year && <span className="text-[10px] text-ink-faint">{media.year}</span>}
 				</div>
 			</div>
 
-			{/* Hover glow */}
-			<div className="pointer-events-none absolute inset-0 rounded-xl opacity-0 shadow-[inset_0_0_0_1px_rgba(168,85,247,0.15)] transition-opacity duration-300 group-hover:opacity-100" />
+			{/* Hover border highlight */}
+			<div className="pointer-events-none absolute inset-0 opacity-0 ring-1 ring-inset ring-brand/20 transition-opacity duration-300 group-hover:opacity-100" />
 		</Link>
 	);
 }

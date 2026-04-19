@@ -64,16 +64,16 @@ function ContinueCard({
 			href={`/title/tv-${show.tmdbId}`}
 			className="group relative w-[280px] flex-shrink-0 sm:w-[320px] lg:w-[360px]"
 		>
-			<div className="relative overflow-hidden rounded-xl transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.6),0_0_20px_var(--brand)]">
+			<div className="relative overflow-hidden transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.02]">
 				{/* Backdrop image */}
 				<div className="relative aspect-video">
 					{backdropUrl ? (
 						<>
-							<div className="shimmer-skeleton absolute inset-0 rounded-xl" />
+							<div className="shimmer-skeleton absolute inset-0" />
 							<Image src={backdropUrl} alt={title} fill sizes="360px" className="object-cover" />
 						</>
 					) : (
-						<div className="h-full w-full bg-gradient-to-br from-brand/20 via-surface to-accent-teal/10" />
+						<div className="h-full w-full bg-gradient-to-br from-brand/20 via-panel to-brand/10" />
 					)}
 
 					{/* Gradient overlay */}
@@ -82,15 +82,15 @@ function ContinueCard({
 					{/* Content overlay */}
 					<div className="absolute inset-x-0 bottom-0 p-4">
 						{/* Title */}
-						<h3 className="font-heading text-[15px] font-bold leading-tight text-white">{title}</h3>
+						<h3 className="font-serif text-[15px] font-medium leading-tight text-white">{title}</h3>
 
 						{/* Next episode */}
 						{nextEp && (
-							<p className="mt-1 text-[12px] text-text-muted">
-								<span className="font-medium text-accent-teal">
+							<p className="mt-1 text-[12px] text-ink-faint">
+								<span className="font-medium text-brand-ink">
 									S{nextEp.season} E{nextEp.number}
 								</span>
-								{nextEp.title ? <span className="text-text-muted"> — {nextEp.title}</span> : null}
+								{nextEp.title ? <span className="text-ink-faint"> — {nextEp.title}</span> : null}
 							</p>
 						)}
 
@@ -125,7 +125,7 @@ function ContinueCard({
 									e.stopPropagation();
 									onDismiss(show.tmdbId);
 								}}
-								className="flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/80 backdrop-blur-sm transition-colors hover:bg-accent-red/80 hover:text-white"
+								className="flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/80 backdrop-blur-sm transition-colors hover:bg-brand/80 hover:text-white"
 								title="Dismiss show"
 							>
 								<X className="h-3.5 w-3.5" />
