@@ -102,8 +102,8 @@ export function CardActionsOverlay({
 		<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity duration-200 [@media(hover:hover)]:group-hover:opacity-100">
 			{/* Success flash */}
 			{showSuccess && (
-				<div className="absolute inset-0 flex items-center justify-center bg-accent-teal/20">
-					<Check className="h-8 w-8 text-accent-teal" strokeWidth={3} />
+				<div className="absolute inset-0 flex items-center justify-center bg-brand/20">
+					<Check className="h-8 w-8 text-brand" strokeWidth={3} />
 				</div>
 			)}
 
@@ -118,7 +118,7 @@ export function CardActionsOverlay({
 								onClick={(e) => handleQuickRate(e, r.emoji)}
 								className={`flex h-8 w-8 items-center justify-center rounded-full text-base transition-all duration-150 hover:scale-125 ${
 									existingEntry?.rating === r.emoji
-										? "bg-black/50 ring-2 ring-accent-teal"
+										? "bg-black/50 ring-2 ring-brand"
 										: "bg-black/30 hover:bg-black/50"
 								}`}
 								title={r.label}

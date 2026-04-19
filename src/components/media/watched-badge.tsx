@@ -7,7 +7,7 @@ import { useTraktProgressBadge } from "@/lib/hooks/use-trakt-progress";
 
 function WatchedCheckmark() {
 	return (
-		<div className="absolute bottom-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-accent-teal shadow-sm">
+		<div className="absolute bottom-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand">
 			<Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
 		</div>
 	);
@@ -36,7 +36,7 @@ export function WatchedBadge({ titleId, mediaType }: WatchedBadgeProps) {
 		}
 		const display = remaining > 99 ? "99+" : String(remaining);
 		return (
-			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-brand px-2 shadow-sm">
+			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-brand px-2">
 				<span className="text-[10px] font-bold text-white">{display} left</span>
 			</div>
 		);
@@ -45,7 +45,7 @@ export function WatchedBadge({ titleId, mediaType }: WatchedBadgeProps) {
 	// TV show with local episode progress → "watching" indicator (fallback)
 	if (mediaType === "tv" && episodeCount > 0) {
 		return (
-			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-brand px-2 shadow-sm">
+			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-brand px-2">
 				<Play className="h-3 w-3 fill-white text-white" />
 				<span className="text-[10px] font-bold text-white">{episodeCount}</span>
 			</div>

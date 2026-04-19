@@ -82,7 +82,7 @@ export function TrailerEmbed({ trailerUrl }: TrailerEmbedProps) {
 						</button>
 
 						{/* Video */}
-						<div className="aspect-video w-full overflow-hidden rounded-xl bg-black shadow-[0_32px_80px_rgba(0,0,0,0.6)]">
+						<div className="aspect-video w-full overflow-hidden bg-black">
 							<iframe
 								src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
 								title="Trailer"

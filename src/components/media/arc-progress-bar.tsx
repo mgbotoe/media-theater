@@ -49,9 +49,9 @@ export function ArcProgressBar({
 		<div className="relative">
 			{/* Tooltip */}
 			{tooltipArc && tooltipProgress && (
-				<div className="pointer-events-none absolute -top-10 left-1/2 z-10 -translate-x-1/2 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-text-primary shadow-lg whitespace-nowrap">
+				<div className="pointer-events-none absolute -top-10 left-1/2 z-10 -translate-x-1/2 rounded-[2px] border border-rule bg-panel px-3 py-1.5 text-xs text-ink whitespace-nowrap">
 					<span className="font-medium">{tooltipArc.name}</span>
-					<span className="ml-2 text-text-secondary">
+					<span className="ml-2 text-ink-dim">
 						Ep {tooltipArc.startEpisode}–{tooltipArc.endEpisode} · {tooltipProgress.percentage}%
 					</span>
 				</div>
@@ -82,19 +82,14 @@ export function ArcProgressBar({
 							aria-label={`${arc.name}: episodes ${arc.startEpisode}–${arc.endEpisode}`}
 						>
 							{/* Background track */}
-							<div
-								className={cn(
-									"absolute inset-0",
-									isFiller ? "bg-surface-raised/60" : "bg-surface-raised",
-								)}
-							/>
+							<div className={cn("absolute inset-0", isFiller ? "bg-panel-2/60" : "bg-panel-2")} />
 
 							{/* Watched fill */}
 							{progress.watched > 0 && (
 								<div
 									className={cn(
 										"absolute inset-y-0 left-0 transition-all duration-500",
-										isFiller ? "bg-text-secondary/50" : isCompleted ? "bg-teal-500" : "bg-brand",
+										isFiller ? "bg-ink-dim/50" : "bg-brand",
 									)}
 									style={{ width: `${progress.percentage}%` }}
 								/>
