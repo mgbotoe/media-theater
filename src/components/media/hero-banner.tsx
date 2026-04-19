@@ -1,6 +1,5 @@
 "use client";
 
-import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef } from "react";
@@ -25,33 +24,63 @@ interface HeroBannerProps {
 	candidates: HeroCandidate[];
 }
 
+/** Normalize each source rating to 0-100 then average = CineVault score. */
+function cineVaultScore(ratings: Rating[]): number | null {
+	const normalized = ratings
+		.map((r) => {
+			if (r.value === null || r.value === undefined) return null;
+			switch (r.source) {
+				case "imdb":
+					return r.value * 10;
+				case "letterboxd":
+					return r.value * 20;
+				case "tomatoes":
+				case "metacritic":
+				case "trakt":
+				case "tmdb":
+				case "rogerebert":
+				case "myanimelist":
+					return r.value;
+				default:
+					return null;
+			}
+		})
+		.filter((v): v is number => v !== null && Number.isFinite(v));
+	if (normalized.length === 0) return null;
+	return Math.round(normalized.reduce((s, v) => s + v, 0) / normalized.length);
+}
+
+const REEL_DATE_FMT: Intl.DateTimeFormatOptions = {
+	year: "numeric",
+	month: "short",
+	day: "2-digit",
+};
+
 /**
- * Client-side hero banner that picks the first unwatched candidate.
- * Falls back to the first candidate if all are watched.
+ * Editorial hero — subject-right composition, ember-tinted radial vignette,
+ * single CineVault score primary, source ratings demoted to secondary strip.
+ *
+ * Preserves: HeroCandidate contract, hourly seeding, diary-aware unwatched pick,
+ * logo fallback to Fraunces display type, HeroRdBadge, RatingPills.
  */
 export function HeroBanner({ candidates }: HeroBannerProps) {
 	const { entries, loaded } = useDiary();
 
-	// Stable hourly seed — captured once on mount, not recalculated per memo run
+	// Stable hourly seed — captured once on mount
 	const hourlySeedRef = useRef(Math.floor(Date.now() / 3600000));
-
-	// Pick hero once diary IDs are available (or if no auth, immediately).
-	// Using a ref prevents re-picking when entries update after initial selection.
+	// Stable reel date — captured once on mount to avoid hydration drift
+	const reelDateRef = useRef(new Date().toLocaleDateString("en-US", REEL_DATE_FMT).toUpperCase());
+	// Once we've picked, don't re-pick (prevents flicker)
 	const pickedRef = useRef<HeroCandidate | null>(null);
 
 	const hero = useMemo(() => {
 		if (candidates.length === 0) return null;
-
-		// Once we've picked, don't re-pick (prevents flicker)
 		if (pickedRef.current) return pickedRef.current;
-
 		// Wait for diary to load before picking (avoids pick→re-pick flicker)
 		if (!loaded) return null;
-
 		const hourlySeed = hourlySeedRef.current;
 		const watchedIds = new Set(entries.map((e) => e.titleId));
 		const unwatched = candidates.filter((c) => !watchedIds.has(c.titleId));
-
 		const pool = unwatched.length > 0 ? unwatched : candidates;
 		const pick = pool[hourlySeed % pool.length];
 		pickedRef.current = pick;
@@ -60,12 +89,15 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 
 	if (!hero) {
 		return (
-			<section className="relative h-[85vh] min-h-[520px] w-full animate-pulse overflow-hidden bg-surface md:h-[92vh] md:min-h-[600px]" />
+			<section className="relative h-[88vh] min-h-[560px] w-full animate-pulse overflow-hidden bg-background md:h-[94vh]" />
 		);
 	}
 
+	const score = cineVaultScore(hero.ratings);
+
 	return (
-		<section className="group/hero relative h-[85vh] min-h-[520px] w-full overflow-hidden md:h-[92vh] md:min-h-[600px]">
+		<section className="group/hero relative h-[88vh] min-h-[560px] w-full overflow-hidden md:h-[94vh]">
+			{/* Backdrop — subject ideally sits right side */}
 			{hero.backdropUrl && (
 				<div className="absolute inset-0">
 					<Image
@@ -73,80 +105,134 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 						alt={hero.title}
 						fill
 						sizes="100vw"
-						className="object-cover transition-transform duration-[14s] ease-out will-change-transform group-hover/hero:scale-[1.04]"
+						className="object-cover object-[65%_center] transition-transform duration-[14s] ease-out will-change-transform group-hover/hero:scale-[1.03]"
 						priority
 					/>
 				</div>
 			)}
 
+			{/* Cinema grade — editorial gradient, ember-tinted bottom-left scrim */}
 			<div
 				className="absolute inset-0"
 				style={{
 					background: [
-						"linear-gradient(to top, var(--background) 0%, var(--cinema-overlay-medium) 35%, var(--cinema-overlay-subtle) 60%, transparent 100%)",
-						"linear-gradient(to right, var(--cinema-overlay-medium) 0%, var(--cinema-overlay-subtle) 45%, transparent 70%)",
+						"linear-gradient(to top, var(--background) 0%, color-mix(in oklch, var(--background), transparent 25%) 25%, color-mix(in oklch, var(--background), transparent 65%) 55%, transparent 100%)",
+						"linear-gradient(to right, var(--background) 0%, color-mix(in oklch, var(--background), transparent 30%) 30%, transparent 65%)",
 					].join(", "),
 				}}
 			/>
 
+			{/* Radial vignette — ember tint carved into bottom-left */}
 			<div
-				className="pointer-events-none absolute bottom-0 left-0 h-[400px] w-[400px] blur-[80px] md:h-[500px] md:w-[600px]"
+				className="pointer-events-none absolute bottom-0 left-0 h-[600px] w-[700px] blur-[90px] md:h-[780px] md:w-[900px]"
 				style={{
 					background:
-						"radial-gradient(ellipse at bottom left, var(--accent-purple-glow), transparent 70%)",
+						"radial-gradient(ellipse at bottom left, color-mix(in oklch, var(--brand) 18%, transparent) 0%, transparent 65%)",
 				}}
 			/>
 
-			{/* Glass info panel */}
-			<div className="absolute bottom-8 left-4 z-10 max-w-[calc(100%-2rem)] rounded-[20px] border border-white/[0.06] bg-[var(--glass-bg)] px-5 py-5 shadow-[0_20px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-[36px] backdrop-saturate-[1.3] transition-all duration-[400ms] ease-out hover:-translate-y-1 hover:shadow-[0_28px_72px_rgba(0,0,0,0.5),0_0_40px_var(--accent-purple-glow),inset_0_1px_0_rgba(255,255,255,0.04)] sm:max-w-[380px] md:bottom-[72px] md:left-12 md:max-w-[540px] md:px-8 md:py-7">
-				<div className="mb-2 flex flex-wrap items-center gap-1.5 md:mb-3 md:gap-2">
-					<span className="rounded-md bg-accent-red px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.5px] text-white">
-						★ Trending
-					</span>
-					{hero.releaseYear && (
-						<span className="rounded-md border border-border/40 bg-surface-secondary/60 px-3 py-1 text-[11px] font-semibold text-text-secondary">
-							{hero.releaseYear}
-						</span>
+			{/* Side label — editorial film metadata */}
+			<div className="pointer-events-none absolute top-1/2 right-5 hidden -translate-y-1/2 rotate-90 origin-right font-mono text-[10px] tracking-[0.3em] text-ink-faint uppercase lg:block">
+				<span className="text-brand-ink">Reel 01</span>
+				<span className="mx-3 text-ink-whisper">·</span>
+				<span>Homepage</span>
+				<span className="mx-3 text-ink-whisper">·</span>
+				<span>{reelDateRef.current}</span>
+			</div>
+
+			{/* Info column — left third on desktop, full width on mobile */}
+			<div className="relative z-10 flex h-full items-end">
+				<div className="w-full max-w-[560px] px-6 pb-12 md:px-14 md:pb-20">
+					{/* Tier 1 — editorial eyebrow */}
+					<div className="mb-5 flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+						<span className="text-brand">●</span>
+						<span>Tonight's recommendation</span>
+						<span className="h-px w-6 bg-rule" />
+						{hero.runtime && <span>Runtime · {hero.runtime}</span>}
+					</div>
+
+					{/* Title — logo or Fraunces display */}
+					{hero.logoUrl ? (
+						<Image
+							src={hero.logoUrl}
+							alt={hero.title}
+							width={480}
+							height={160}
+							className="max-h-[72px] w-auto max-w-[360px] object-contain drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)] md:max-h-[110px] md:max-w-[440px]"
+						/>
+					) : (
+						<h1 className="font-serif text-5xl font-medium leading-[0.95] tracking-[-0.02em] text-ink md:text-7xl">
+							{hero.title}
+						</h1>
 					)}
-					{hero.runtime && (
-						<span className="rounded-md border border-border/40 bg-surface-secondary/60 px-3 py-1 text-[11px] font-semibold text-text-secondary">
-							{hero.runtime}
-						</span>
+
+					{/* Tier 2 — metaline (year · genres) */}
+					<div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.16em] text-ink-dim uppercase">
+						{hero.releaseYear && <span>{hero.releaseYear}</span>}
+						{hero.releaseYear && hero.genreNames.length > 0 && (
+							<span className="text-ink-whisper">/</span>
+						)}
+						{hero.genreNames.slice(0, 2).map((g, i) => (
+							<span key={g} className="flex items-center gap-3">
+								{i > 0 && <span className="text-ink-whisper">·</span>}
+								{g}
+							</span>
+						))}
+					</div>
+
+					{/* Synopsis — italic lead + body */}
+					<p className="mt-5 line-clamp-3 max-w-[50ch] text-[14px] leading-[1.65] text-ink-2 md:mt-6 md:text-[15px]">
+						{hero.overview}
+					</p>
+
+					{/* Tier 2b — primary CineVault score + live indicator */}
+					<div className="mt-6 flex items-end gap-8 md:mt-8">
+						{score !== null && (
+							<div>
+								<div className="font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+									CineVault
+								</div>
+								<div className="mt-1 font-serif text-5xl font-medium leading-none text-brand-ink tabular-nums md:text-6xl">
+									{score}
+								</div>
+							</div>
+						)}
+						<div className="pb-1">
+							<div className="font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+								Availability
+							</div>
+							<div className="mt-2">
+								<HeroRdBadge titleId={hero.titleId} />
+							</div>
+						</div>
+					</div>
+
+					{/* Tier 3 — source ratings demoted to compact mono strip */}
+					{hero.ratings.length > 0 && (
+						<RatingPills
+							ratings={hero.ratings}
+							className="mt-5 !gap-1.5 opacity-75"
+						/>
 					)}
-					<HeroRdBadge titleId={hero.titleId} />
-				</div>
 
-				{hero.logoUrl ? (
-					<Image
-						src={hero.logoUrl}
-						alt={hero.title}
-						width={400}
-						height={120}
-						className="max-h-[60px] w-auto max-w-[320px] object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] md:max-h-[80px] md:max-w-[380px]"
-					/>
-				) : (
-					<h1 className="font-heading text-2xl font-bold leading-[1.1] md:text-[40px]">
-						{hero.title}
-					</h1>
-				)}
-
-				<p className="mt-1 text-[13px] text-text-muted md:mt-1.5">{hero.genreNames.join(", ")}</p>
-
-				{/* Multi-source ratings */}
-				<RatingPills ratings={hero.ratings} className="mt-2 md:mt-2.5" />
-
-				<p className="mt-2 line-clamp-2 text-[13px] leading-[1.6] text-text-secondary md:mt-3 md:text-sm md:leading-[1.65] md:line-clamp-3">
-					{hero.overview}
-				</p>
-
-				<div className="mt-3 md:mt-5">
-					<Link
-						href={`/title/${hero.titleId}`}
-						className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#ff6b75] hover:shadow-[0_8px_28px_var(--accent-red-glow)] active:scale-[0.97] md:px-[26px] md:py-[11px]"
-					>
-						<Play className="h-3.5 w-3.5 fill-current" />
-						View Details
-					</Link>
+					{/* CTA — ember editorial button, no play icon */}
+					<div className="mt-8 flex items-center gap-3">
+						<Link
+							href={`/title/${hero.titleId}`}
+							className="inline-flex items-center gap-2 rounded-sm border border-brand bg-brand px-6 py-3 font-mono text-[11px] tracking-[0.2em] text-background uppercase transition-all duration-200 hover:brightness-110"
+						>
+							<svg
+								width="10"
+								height="10"
+								viewBox="0 0 10 10"
+								aria-hidden="true"
+								className="fill-current"
+							>
+								<polygon points="2,1 9,5 2,9" />
+							</svg>
+							Open the dossier
+						</Link>
+					</div>
 				</div>
 			</div>
 		</section>
