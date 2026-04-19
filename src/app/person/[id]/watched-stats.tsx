@@ -26,20 +26,39 @@ export function PersonLedger({
 	careerYears,
 }: PersonLedgerProps) {
 	const { entries, loaded } = useDiary();
-	const watchedEntries = loaded ? entries.filter((e) => creditIds.includes(e.titleId)) : [];
-	const watchedCount = watchedEntries.length;
 
-	// "Catalog" now measures watched against the must-see set (top 10 popular credits).
-	// Watching 5 of 10 must-sees = 50% — meaningful for prolific actors where watching
-	// 20/200 total credits would otherwise read as 10%.
-	const watchedIds = new Set(watchedEntries.map((e) => e.titleId));
+	// Dedupe diary entries to ONE per title — Trakt stores each rewatch as a separate
+	// entry, so raw .length reports 1497 plays for 213 unique films. We keep the earliest
+	// dated entry so "First Seen" picks the gateway watch, not the latest rewatch.
+	const creditIdSet = new Set(creditIds);
+	const byTitle = new Map<string, { title: string; watchedAt: string }>();
+	if (loaded) {
+		for (const e of entries) {
+			if (e.deletedAt) continue;
+			if (!creditIdSet.has(e.titleId)) continue;
+			const prev = byTitle.get(e.titleId);
+			const thisDate = e.watchedAt || "";
+			const prevDate = prev?.watchedAt || "";
+			// Keep if no prev, or this entry has a date and prev doesn't, or this date is earlier.
+			if (!prev || (thisDate && !prevDate) || (thisDate && prevDate && thisDate < prevDate)) {
+				byTitle.set(e.titleId, { title: e.title, watchedAt: thisDate });
+			}
+		}
+	}
+	const watchedCount = byTitle.size;
+	const watchedIds = new Set(byTitle.keys());
+
+	// "Must-Sees" KPI — watched against the must-see set (top 10 popular credits).
 	const mustSeeWatched = mustSeeIds.filter((id) => watchedIds.has(id)).length;
 	const mustSeePercentage =
 		mustSeeIds.length > 0 ? Math.round((mustSeeWatched / mustSeeIds.length) * 100) : 0;
 
-	const firstSeen = watchedEntries
-		.filter((e) => e.watchedAt)
-		.sort((a, b) => (a.watchedAt || "").localeCompare(b.watchedAt || ""))[0];
+	// Pick earliest-dated entry across deduped titles. If NONE have a date (Trakt
+	// sometimes imports rewatches without dates), show seen-count fallback.
+	const dated = [...byTitle.entries()]
+		.filter(([, v]) => v.watchedAt)
+		.sort((a, b) => a[1].watchedAt.localeCompare(b[1].watchedAt));
+	const firstSeen = dated[0]?.[1] ?? null;
 	const firstSeenYear = firstSeen?.watchedAt?.slice(0, 4) ?? null;
 	const firstSeenTitle = firstSeen?.title ?? null;
 
@@ -59,7 +78,13 @@ export function PersonLedger({
 			<Stat
 				label="First Seen"
 				value={firstSeenYear ?? "—"}
-				sub={firstSeenTitle ? truncate(firstSeenTitle, 28).toUpperCase() : "not yet"}
+				sub={
+					firstSeenTitle
+						? truncate(firstSeenTitle, 28).toUpperCase()
+						: watchedCount > 0
+							? "date unknown"
+							: "not yet"
+				}
 			/>
 			<Stat
 				label="Active"
