@@ -45,7 +45,6 @@ export function CastList({ cast, className }: CastListProps) {
 
 	return (
 		<section ref={ref} className={className}>
-			<h3 className="mb-4 font-heading text-lg font-semibold text-text-primary">Cast</h3>
 			<div className="scrollbar-hide flex gap-4 overflow-x-auto pb-2">
 				{cast.map((member, i) => {
 					const photoUrl = tmdbProfileUrl(member.profilePath, "md");
@@ -67,27 +66,27 @@ export function CastList({ cast, className }: CastListProps) {
 								transition: `opacity 0.4s ease-out ${visible ? i * 60 : 0}ms, transform 0.4s ease-out ${visible ? i * 60 : 0}ms`,
 							}}
 						>
-							{/* Circular photo */}
-							<div className="mx-auto h-[100px] w-[100px] overflow-hidden rounded-full border-2 border-border transition-all duration-300 group-hover:border-brand group-hover:scale-[1.06]">
+							{/* Circular photo — canonical: rule border, brand on hover */}
+							<div className="mx-auto h-[100px] w-[100px] overflow-hidden rounded-full border border-rule transition-all duration-300 group-hover:border-brand group-hover:scale-[1.04]">
 								{photoUrl ? (
 									<Image
 										src={photoUrl}
 										alt={member.name}
 										width={100}
 										height={100}
-										className="h-full w-full object-cover"
+										className="h-full w-full object-cover grayscale-[0.25] transition-all duration-300 group-hover:grayscale-0"
 									/>
 								) : (
-									<div className="flex h-full w-full items-center justify-center bg-surface-raised text-[28px] text-text-muted">
+									<div className="flex h-full w-full items-center justify-center bg-panel-2 font-serif text-[28px] text-ink-faint">
 										{initials}
 									</div>
 								)}
 							</div>
 
-							<h5 className="mt-2 line-clamp-1 text-xs font-semibold leading-tight text-text-primary">
+							<h5 className="mt-2.5 line-clamp-1 font-serif text-sm font-medium leading-tight text-ink transition-colors group-hover:text-brand-ink">
 								{member.name}
 							</h5>
-							<span className="line-clamp-1 text-[11px] leading-tight text-text-muted">
+							<span className="mt-0.5 line-clamp-1 font-serif text-[12px] italic leading-tight text-ink-dim">
 								{member.character}
 							</span>
 						</Link>

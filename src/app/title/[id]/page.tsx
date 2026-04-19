@@ -171,7 +171,7 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 			{/* Main content — poster + info grid */}
 			<div className="relative z-10 mx-auto -mt-20 grid max-w-[1400px] gap-8 overflow-hidden px-4 md:grid-cols-[240px_1fr] md:gap-10 md:px-12">
-				{/* Poster */}
+				{/* Poster — canonical: sharp corners, rule border, no shadow */}
 				<div className="mx-auto md:mx-0">
 					<div className="group/poster w-[160px] md:w-[240px]">
 						{posterUrl ? (
@@ -180,11 +180,11 @@ export default async function TitlePage({ params }: TitlePageProps) {
 								alt={title.title}
 								width={240}
 								height={360}
-								className="w-full rounded-[14px] shadow-[0_16px_56px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.04)] transition-transform duration-[400ms] ease-out group-hover/poster:-translate-y-1 group-hover/poster:scale-[1.01]"
+								className="w-full border border-rule transition-transform duration-[400ms] ease-out group-hover/poster:-translate-y-1"
 								priority
 							/>
 						) : (
-							<div className="aspect-[2/3] rounded-[14px]">
+							<div className="aspect-[2/3] border border-rule">
 								<PosterFallback title={title.title} />
 							</div>
 						)}
@@ -243,26 +243,92 @@ export default async function TitlePage({ params }: TitlePageProps) {
 				</AnimateIn>
 			)}
 
-			{/* Cast */}
-			<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
-				<CastList cast={title.cast} />
-			</AnimateIn>
-
-			{/* Collection */}
-			{collectionCards.length > 1 && title.collection && (
-				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
-					<HomeCardRow
-						title={title.collection.name}
-						items={collectionCards}
-						icon="🎬"
-					/>
+			{/* Cast — /01/ The Company */}
+			{title.cast.length > 0 && (
+				<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 md:px-12">
+					<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+							01
+						</span>
+						<div>
+							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+								<span className="text-brand-ink">/01/</span>
+								<span>The Company</span>
+							</div>
+							<h2
+								className="font-serif text-3xl font-medium text-ink md:text-4xl"
+								style={{ letterSpacing: "-0.01em" }}
+							>
+								The{" "}
+								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+									cast.
+								</em>
+							</h2>
+						</div>
+						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+							{title.cast.length} credits
+						</span>
+					</div>
+					<CastList cast={title.cast} />
 				</AnimateIn>
 			)}
 
-			{/* Similar titles */}
+			{/* Collection — /02/ if present */}
+			{collectionCards.length > 1 && title.collection && (
+				<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 md:px-12">
+					<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+							02
+						</span>
+						<div>
+							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+								<span className="text-brand-ink">/02/</span>
+								<span>The Collection</span>
+							</div>
+							<h2
+								className="font-serif text-3xl font-medium text-ink md:text-4xl"
+								style={{ letterSpacing: "-0.01em" }}
+							>
+								Part of{" "}
+								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+									{title.collection.name}
+								</em>
+							</h2>
+						</div>
+						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+							{collectionCards.length} films
+						</span>
+					</div>
+					<HomeCardRow title="" items={collectionCards} />
+				</AnimateIn>
+			)}
+
+			{/* Similar titles — next section number */}
 			{similarCards.length > 0 && (
-				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 pb-12 md:px-12">
-					<WatchedCardRow items={similarCards} minItems={3} title="You Might Also Like" />
+				<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 pb-14 md:px-12">
+					<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+							{collectionCards.length > 1 && title.collection ? "03" : "02"}
+						</span>
+						<div>
+							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+								<span className="text-brand-ink">
+									/{collectionCards.length > 1 && title.collection ? "03" : "02"}/
+								</span>
+								<span>Further Viewing</span>
+							</div>
+							<h2
+								className="font-serif text-3xl font-medium text-ink md:text-4xl"
+								style={{ letterSpacing: "-0.01em" }}
+							>
+								You might{" "}
+								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+									also like.
+								</em>
+							</h2>
+						</div>
+					</div>
+					<WatchedCardRow items={similarCards} minItems={3} title="" />
 				</AnimateIn>
 			)}
 		</div>

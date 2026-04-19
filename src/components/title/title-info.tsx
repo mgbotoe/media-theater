@@ -81,6 +81,13 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders }: TitleInfoP
 
 	return (
 		<div className="min-w-0 pt-4 md:pt-[88px]">
+			{/* Editorial eyebrow — mirrors the person page's FILE pattern */}
+			<div className="mb-4 flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase md:mb-5">
+				<span className="text-brand-ink">FILE</span>
+				<span className="text-brand">·</span>
+				<span>{title.mediaType === "tv" ? "Series of record" : "Feature of record"}</span>
+			</div>
+
 			{logoUrl ? (
 				<Image
 					src={logoUrl}
