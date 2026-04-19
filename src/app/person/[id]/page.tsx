@@ -118,12 +118,40 @@ export default async function PersonPage({ params }: PersonPageProps) {
 		age = endYear - birthYear;
 	}
 
+	// Career span — filter out bad TMDB data (pre-birth credits, far-future placeholders).
+	// Without this, a single outlier credit can inflate the span past the person's age.
+	const currentYear = new Date().getFullYear();
 	const years = [...allCreditMap.values()]
 		.map((c) => c.year)
-		.filter((y): y is number => y !== null);
+		.filter((y): y is number => y !== null)
+		.filter((y) => y >= (birthYear ?? 1900) && y <= currentYear + 3);
 	const firstYear = years.length > 0 ? Math.min(...years) : null;
 	const lastYear = years.length > 0 ? Math.max(...years) : null;
-	const careerYears = firstYear && lastYear && lastYear > firstYear ? lastYear - firstYear : null;
+	const rawSpan = firstYear && lastYear && lastYear > firstYear ? lastYear - firstYear : null;
+	// Clamp to age — can't have been working longer than you've been alive.
+	const careerYears = rawSpan && age ? Math.min(rawSpan, age) : rawSpan;
+
+	// Must-see set for the Catalog KPI + Known For section — top 10 popular cast credits
+	// with meaningful vote count, weighted toward top billing.
+	const knownForSorted = [...credits.cast]
+		.filter((c) => (c.vote_count ?? 0) > 50)
+		.sort((a, b) => {
+			const aVotes = a.vote_count ?? 0;
+			const bVotes = b.vote_count ?? 0;
+			const aBilling = a.order !== undefined && a.order < 5 ? 1.5 : 1;
+			const bBilling = b.order !== undefined && b.order < 5 ? 1.5 : 1;
+			return bVotes * bBilling - aVotes * aBilling;
+		});
+	// Fall back to crew popularity for directors/writers whose cast list is thin.
+	const knownForPool =
+		knownForSorted.length >= 5
+			? knownForSorted.map(personCreditToCard)
+			: [...credits.cast, ...(credits.crew ?? [])]
+					.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
+					.slice(0, 10)
+					.map((c) => ("character" in c ? personCreditToCard(c) : personCrewToCard(c as never)));
+	const mustSee = knownForPool.slice(0, 10);
+	const knownFor = knownForPool.slice(0, 6);
 
 	const eyebrow = roleToEyebrow(person.known_for_department);
 	const lastName = person.name.split(" ").pop() ?? person.name;
@@ -261,6 +289,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 							{/* Ledger — 4 KPIs */}
 							<PersonLedger
 								creditIds={[...allCreditMap.keys()]}
+								mustSeeIds={mustSee.map((m) => m.id)}
 								totalCredits={totalCredits}
 								firstYear={firstYear}
 								lastYear={lastYear}
@@ -271,15 +300,89 @@ export default async function PersonPage({ params }: PersonPageProps) {
 				</div>
 			</section>
 
+			{/* ── Known For ── */}
+			{knownFor.length > 0 && (
+				<div className="mx-auto max-w-[1400px] px-6 pt-20 md:px-12">
+					<div className="mb-10 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+							01
+						</span>
+						<div>
+							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+								<span className="text-brand-ink">/01/</span>
+								<span>Known For</span>
+							</div>
+							<h2
+								className="font-serif text-3xl font-medium text-ink md:text-5xl"
+								style={{ letterSpacing: "-0.01em" }}
+							>
+								The{" "}
+								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+									must-sees.
+								</em>
+							</h2>
+						</div>
+						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+							{knownFor.length} picks
+						</span>
+					</div>
+
+					<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6 md:gap-5">
+						{knownFor.map((item, i) => (
+							<Link
+								key={`known-${item.id}`}
+								href={`/title/${item.id}`}
+								className="group"
+								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s backwards` }}
+							>
+								<div className="relative aspect-[2/3] overflow-hidden border border-rule bg-panel transition-all group-hover:border-brand group-hover:-translate-y-1">
+									{item.posterPath ? (
+										<Image
+											src={tmdbPosterUrl(item.posterPath, "md")!}
+											alt={item.title}
+											fill
+											sizes="(min-width: 768px) 220px, 50vw"
+											className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+										/>
+									) : (
+										<div className="flex h-full w-full items-center justify-center font-serif text-2xl text-ink-faint">
+											{item.title.slice(0, 2)}
+										</div>
+									)}
+									{item.score !== null && item.score > 0 && (
+										<div className="absolute right-2 bottom-2 border border-rule bg-[rgba(11,11,13,0.85)] px-2 py-0.5 font-mono text-[11px] text-brand-ink tabular-nums backdrop-blur-sm">
+											{item.score}
+										</div>
+									)}
+								</div>
+								<h4 className="mt-3 line-clamp-2 font-serif text-base font-medium leading-tight text-ink group-hover:text-brand-ink">
+									{item.title}
+								</h4>
+								{item.role && (
+									<p className="mt-1 line-clamp-1 font-serif text-[13px] italic text-ink-dim">
+										as {item.role}
+									</p>
+								)}
+								{item.year && (
+									<p className="mt-1 font-mono text-[9px] tracking-[0.18em] text-ink-faint uppercase">
+										{item.year}
+									</p>
+								)}
+							</Link>
+						))}
+					</div>
+				</div>
+			)}
+
 			{/* ── Filmography section ── */}
 			<div className="mx-auto max-w-[1400px] px-6 pt-20 pb-24 md:px-12">
 				<div className="mb-10 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
 					<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
-						01
+						{knownFor.length > 0 ? "02" : "01"}
 					</span>
 					<div>
 						<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
-							<span className="text-brand-ink">/01/</span>
+							<span className="text-brand-ink">/{knownFor.length > 0 ? "02" : "01"}/</span>
 							<span>The Filmography</span>
 						</div>
 						<h2

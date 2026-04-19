@@ -4,6 +4,8 @@ import { useDiary } from "@/lib/hooks/use-diary";
 
 interface PersonLedgerProps {
 	creditIds: string[];
+	/** Must-see subset for catalog % — caller passes top 10 by popularity. */
+	mustSeeIds: string[];
 	totalCredits: number;
 	firstYear: number | null;
 	lastYear: number | null;
@@ -17,6 +19,7 @@ interface PersonLedgerProps {
  */
 export function PersonLedger({
 	creditIds,
+	mustSeeIds,
 	totalCredits,
 	firstYear,
 	lastYear,
@@ -25,7 +28,14 @@ export function PersonLedger({
 	const { entries, loaded } = useDiary();
 	const watchedEntries = loaded ? entries.filter((e) => creditIds.includes(e.titleId)) : [];
 	const watchedCount = watchedEntries.length;
-	const percentage = creditIds.length > 0 ? Math.round((watchedCount / creditIds.length) * 100) : 0;
+
+	// "Catalog" now measures watched against the must-see set (top 10 popular credits).
+	// Watching 5 of 10 must-sees = 50% — meaningful for prolific actors where watching
+	// 20/200 total credits would otherwise read as 10%.
+	const watchedIds = new Set(watchedEntries.map((e) => e.titleId));
+	const mustSeeWatched = mustSeeIds.filter((id) => watchedIds.has(id)).length;
+	const mustSeePercentage =
+		mustSeeIds.length > 0 ? Math.round((mustSeeWatched / mustSeeIds.length) * 100) : 0;
 
 	const firstSeen = watchedEntries
 		.filter((e) => e.watchedAt)
@@ -36,12 +46,16 @@ export function PersonLedger({
 	return (
 		<div className="mt-8 grid grid-cols-2 gap-6 border-t border-rule pt-6 md:grid-cols-4 md:gap-10">
 			<Stat
-				label="In Your Vault"
+				label="You've Seen"
 				value={loaded ? String(watchedCount) : "—"}
 				sub={`of ${totalCredits} credits`}
 				highlight
 			/>
-			<Stat label="Catalog" value={loaded ? `${percentage}%` : "—"} sub="complete" />
+			<Stat
+				label="Must-Sees"
+				value={loaded ? `${mustSeeWatched}/${mustSeeIds.length}` : "—"}
+				sub={`${mustSeePercentage}% complete`}
+			/>
 			<Stat
 				label="First Seen"
 				value={firstSeenYear ?? "—"}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { tmdbPosterUrl } from "@/lib/constants";
+import { useDiary } from "@/lib/hooks/use-diary";
 import type { PersonCredit } from "@/types/media";
 
 type FilterType = "all" | "movie" | "tv";
@@ -22,6 +23,21 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 	const [creditFilter, setCreditFilter] = useState<CreditFilter>("all");
 	const [sortBy, setSortBy] = useState<SortBy>("popularity");
 	const [showAll, setShowAll] = useState(false);
+	const [onlyWatched, setOnlyWatched] = useState(false);
+
+	const { entries } = useDiary();
+	const watchedIndex = useMemo(() => {
+		const map = new Map<string, { rating: string; watchedAt: string }>();
+		for (const e of entries) {
+			if (!e.titleId || e.deletedAt) continue;
+			const prev = map.get(e.titleId);
+			// Prefer the entry with the highest rating, then earliest watchedAt
+			if (!prev || (e.rating && !prev.rating) || (e.watchedAt && e.watchedAt < prev.watchedAt)) {
+				map.set(e.titleId, { rating: e.rating, watchedAt: e.watchedAt });
+			}
+		}
+		return map;
+	}, [entries]);
 
 	const allCredits = useMemo(() => {
 		const map = new Map<string, PersonCredit>();
@@ -41,11 +57,27 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 		if (typeFilter === "movie") items = items.filter((c) => c.mediaType === "movie");
 		else if (typeFilter === "tv") items = items.filter((c) => c.mediaType === "tv");
 
+		if (onlyWatched) items = items.filter((c) => watchedIndex.has(c.id));
+
 		if (sortBy === "year") items.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 		else if (sortBy === "score") items.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
 
 		return items;
-	}, [allCredits, castCredits, crewCredits, typeFilter, creditFilter, sortBy]);
+	}, [
+		allCredits,
+		castCredits,
+		crewCredits,
+		typeFilter,
+		creditFilter,
+		sortBy,
+		onlyWatched,
+		watchedIndex,
+	]);
+
+	const watchedCount = useMemo(
+		() => allCredits.filter((c) => watchedIndex.has(c.id)).length,
+		[allCredits, watchedIndex],
+	);
 
 	const movieCount = allCredits.filter((c) => c.mediaType === "movie").length;
 	const tvCount = allCredits.filter((c) => c.mediaType === "tv").length;
@@ -78,6 +110,20 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 					/>
 				)}
 
+				{watchedCount > 0 && (
+					<button
+						type="button"
+						onClick={() => setOnlyWatched((v) => !v)}
+						className={`border px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] uppercase transition-all ${
+							onlyWatched
+								? "border-brand bg-brand text-background"
+								: "border-rule text-ink-dim hover:border-ink-dim hover:text-ink"
+						}`}
+					>
+						★ Seen · {watchedCount}
+					</button>
+				)}
+
 				<div className="flex-1" />
 
 				<PillGroup
@@ -99,7 +145,12 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 				<>
 					<div className="flex flex-col gap-2">
 						{visible.map((item, i) => (
-							<FilmographyRow key={`${item.id}-${item.creditType}`} item={item} index={i} />
+							<FilmographyRow
+								key={`${item.id}-${item.creditType}`}
+								item={item}
+								index={i}
+								watched={watchedIndex.get(item.id) ?? null}
+							/>
 						))}
 					</div>
 
@@ -153,7 +204,15 @@ function PillGroup({
  * Editorial filmography row — canonical row pattern per component-patterns.md.
  * NN + poster + title + mono meta + role/character + CV score.
  */
-function FilmographyRow({ item, index }: { item: PersonCredit; index: number }) {
+function FilmographyRow({
+	item,
+	index,
+	watched,
+}: {
+	item: PersonCredit;
+	index: number;
+	watched: { rating: string; watchedAt: string } | null;
+}) {
 	const posterUrl = tmdbPosterUrl(item.posterPath, "sm");
 	const meta = [
 		item.year,
@@ -166,7 +225,9 @@ function FilmographyRow({ item, index }: { item: PersonCredit; index: number }) 
 	return (
 		<Link
 			href={`/title/${item.id}`}
-			className="group grid grid-cols-[auto_54px_1fr_auto] items-center gap-4 border-l-2 border-rule bg-panel px-5 py-4 transition-all hover:border-brand hover:bg-panel-2 hover:pl-[calc(1.25rem+10px)] md:grid-cols-[auto_54px_1fr_auto_auto] md:gap-5"
+			className={`group grid grid-cols-[auto_54px_1fr_auto] items-center gap-4 border-l-2 bg-panel px-5 py-4 transition-all hover:bg-panel-2 hover:pl-[calc(1.25rem+10px)] md:grid-cols-[auto_54px_1fr_auto_auto] md:gap-5 ${
+				watched ? "border-brand/50 hover:border-brand" : "border-rule hover:border-brand"
+			}`}
 			style={{ animation: `fadeUp 0.35s ease-out ${Math.min(index * 0.02, 0.4)}s backwards` }}
 		>
 			<span className="font-mono text-[11px] tracking-[0.15em] text-ink-faint tabular-nums">
@@ -205,17 +266,28 @@ function FilmographyRow({ item, index }: { item: PersonCredit; index: number }) 
 				)}
 			</div>
 
-			{item.score !== null && item.score > 0 && (
-				<div className="hidden flex-col items-end md:flex">
-					<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">CV</div>
-					<div className="mt-0.5 font-serif text-2xl font-medium text-brand-ink tabular-nums md:text-3xl">
-						{item.score}
+			<div className="hidden flex-col items-end gap-1.5 md:flex">
+				{item.score !== null && item.score > 0 && (
+					<div className="flex flex-col items-end">
+						<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">CV</div>
+						<div className="mt-0.5 font-serif text-2xl font-medium text-brand-ink tabular-nums md:text-3xl">
+							{item.score}
+						</div>
 					</div>
-				</div>
-			)}
+				)}
+				{watched && (
+					<div className="flex items-baseline gap-1 font-mono text-[10px] tracking-[0.15em] text-brand uppercase">
+						<span>★</span>
+						{watched.rating && <span className="text-ink">{watched.rating}</span>}
+						{watched.watchedAt && (
+							<span className="text-ink-faint">· {watched.watchedAt.slice(0, 4)}</span>
+						)}
+					</div>
+				)}
+			</div>
 
 			<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase transition-colors group-hover:text-brand-ink">
-				Open →
+				{watched ? "Revisit →" : "Open →"}
 			</span>
 		</Link>
 	);
