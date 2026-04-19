@@ -4,12 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
 import { personCreditToCard, personCrewToCard } from "@/lib/converters";
-import { getPersonCombinedCredits, getPersonDetails } from "@/lib/tmdb";
+import { getPersonCombinedCredits, getPersonDetails, getPersonImages } from "@/lib/tmdb";
 import { extractYear } from "@/lib/utils";
 import type { PersonCredit } from "@/types/media";
 import { ExpandableBio } from "./expandable-bio";
 import { KnownForGrid } from "./known-for-grid";
 import { PersonFilmography } from "./person-filmography";
+import { PhotoGallery } from "./photo-gallery";
 import { PersonLedger } from "./watched-stats";
 
 interface PersonPageProps {
@@ -69,11 +70,13 @@ export default async function PersonPage({ params }: PersonPageProps) {
 
 	let person: Awaited<ReturnType<typeof getPersonDetails>>;
 	let credits: Awaited<ReturnType<typeof getPersonCombinedCredits>>;
+	let images: Awaited<ReturnType<typeof getPersonImages>> | null = null;
 
 	try {
-		[person, credits] = await Promise.all([
+		[person, credits, images] = await Promise.all([
 			getPersonDetails(personId),
 			getPersonCombinedCredits(personId),
+			getPersonImages(personId).catch(() => null),
 		]);
 	} catch {
 		notFound();
@@ -222,7 +225,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 					</Link>
 
 					<div className="grid gap-10 md:grid-cols-[240px_1fr] md:gap-16">
-						{/* Portrait */}
+						{/* Portrait + alt-photo gallery */}
 						<div>
 							<div className="relative h-[360px] w-[240px] overflow-hidden border border-rule bg-panel">
 								{profileUrl ? (
@@ -250,6 +253,10 @@ export default async function PersonPage({ params }: PersonPageProps) {
 									</div>
 								)}
 							</div>
+
+							{images?.profiles && images.profiles.length > 1 && (
+								<PhotoGallery profiles={images.profiles} personName={person.name} />
+							)}
 						</div>
 
 						{/* Info */}

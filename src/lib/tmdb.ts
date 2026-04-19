@@ -234,6 +234,13 @@ export async function getPersonCombinedCredits(
 	return fetchTmdb(`/person/${id}/combined_credits`, undefined, CACHE_TMDB_LONG);
 }
 
+/** Get person profile images (multiple headshots). */
+export async function getPersonImages(id: number): Promise<{
+	profiles: { file_path: string; aspect_ratio: number; width: number; height: number }[];
+}> {
+	return fetchTmdb(`/person/${id}/images`, undefined, CACHE_TMDB_LONG);
+}
+
 /** Get videos (trailers, teasers, etc.) for a title */
 export async function getTitleVideos(
 	type: "movie" | "tv",
