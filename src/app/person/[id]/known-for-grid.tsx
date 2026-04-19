@@ -30,14 +30,17 @@ export function KnownForGrid({ items }: KnownForGridProps) {
 	}, [entries]);
 
 	return (
-		<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5 md:gap-5">
+		<div
+			className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 md:-mx-12 md:gap-5 md:px-12 [scrollbar-width:thin]"
+			style={{ scrollPaddingLeft: "1.5rem" }}
+		>
 			{items.map((item, i) => {
 				const watched = watchedIndex.get(item.id) ?? null;
 				return (
 					<Link
 						key={`known-${item.id}`}
 						href={`/title/${item.id}`}
-						className="group"
+						className="group w-[150px] flex-shrink-0 snap-start sm:w-[170px] md:w-[200px]"
 						style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s backwards` }}
 					>
 						<div
