@@ -1,4 +1,3 @@
-import { Film } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -20,8 +19,8 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<SectionLabel label="Most Watched" />
-				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
-					Your all-time favorites
+				<h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">
+					Your all-time <em className="italic text-brand-ink">favorites.</em>
 				</h2>
 				<div className="mt-8 scrollbar-hide flex gap-4 overflow-x-auto pb-4">
 					{topTitles.map(({ titleId, title, posterPath, count }, i) => {
@@ -33,7 +32,7 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 								className="group w-[160px] flex-shrink-0 md:w-[180px]"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s both` }}
 							>
-								<div className="relative overflow-hidden rounded-xl transition-all duration-[400ms] group-hover:-translate-y-2 group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_20px_var(--brand)]">
+								<div className="relative overflow-hidden transition-all duration-[400ms] group-hover:-translate-y-2">
 									{poster ? (
 										<Image
 											src={poster}
@@ -48,7 +47,7 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 										</div>
 									)}
 									{/* Rank badge */}
-									<div className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center rounded-lg bg-black/60 font-heading text-sm font-bold text-white backdrop-blur-sm">
+									<div className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center bg-black/60 font-mono text-[10px] tracking-[0.1em] text-ink-faint backdrop-blur-sm">
 										{i + 1}
 									</div>
 									{/* Play count */}
@@ -56,7 +55,7 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 										<p className="text-xs font-bold text-white">{count}× played</p>
 									</div>
 								</div>
-								<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium text-text-primary transition-colors group-hover:text-accent-red">
+								<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium text-ink transition-colors group-hover:text-brand-ink">
 									{title}
 								</h4>
 							</Link>

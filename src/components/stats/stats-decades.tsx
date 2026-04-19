@@ -44,11 +44,9 @@ export function StatsDecades({
 			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<SectionLabel label="Through the Decades" color={accent} />
 				<div className="mt-2 flex items-center justify-between">
-					<h2 className="font-heading text-3xl font-bold text-text-primary md:text-4xl">
-						{personality}
-					</h2>
+					<h2 className="font-serif text-3xl font-medium text-ink md:text-4xl">{personality}</h2>
 					{hovered !== null && (
-						<p className="text-sm text-text-secondary">
+						<p className="text-sm text-ink-dim">
 							<span className="font-bold" style={{ color: accent }}>
 								{Math.round((decades[hovered].count / total) * 100)}%
 							</span>
@@ -71,12 +69,12 @@ export function StatsDecades({
 								onMouseLeave={() => setHovered(null)}
 							>
 								<span
-									className="w-16 text-right font-heading text-sm font-bold transition-colors duration-200"
+									className="w-16 text-right font-mono text-[11px] tracking-[0.1em] text-ink-dim transition-colors duration-200"
 									style={{ color: isHovered ? accent : undefined }}
 								>
 									{decade}
 								</span>
-								<div className="h-7 flex-1 overflow-hidden rounded-full bg-black/[0.04]">
+								<div className="h-7 flex-1 overflow-hidden bg-black/[0.04]">
 									<AnimatedBar width={width} color={accent} delay={i * 0.06} brighten={isHovered}>
 										{count}
 									</AnimatedBar>
