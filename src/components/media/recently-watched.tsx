@@ -100,7 +100,7 @@ export function RecentlyWatched() {
 							href={`/title/${entry.titleId}`}
 							className="group w-[165px] flex-shrink-0 cursor-pointer"
 						>
-							<div className="relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
+							<div className="relative overflow-hidden transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
 								{posterUrl ? (
 									<div className="relative aspect-[2/3]">
 										<div className="shimmer-skeleton absolute inset-0" />
@@ -119,11 +119,11 @@ export function RecentlyWatched() {
 									</div>
 								)}
 							</div>
-							<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-text-primary transition-colors duration-200 group-hover:text-accent-red">
+							<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-ink transition-colors duration-200 group-hover:text-brand">
 								{entry.title}
 							</h4>
 							{entry.year && (
-								<span className="mt-0.5 block text-[11px] text-text-muted">{entry.year}</span>
+								<span className="mt-0.5 block text-[11px] text-ink-faint">{entry.year}</span>
 							)}
 						</Link>
 					);

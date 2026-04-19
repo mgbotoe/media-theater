@@ -67,10 +67,10 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 								width={260}
 								height={390}
 								sizes="(max-width: 640px) 140px, (max-width: 768px) 200px, 260px"
-								className="rounded-[14px] shadow-[0_20px_60px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.04)] transition-transform duration-500 ease-out group-hover/poster:rotate-[-2deg] group-hover/poster:-translate-y-2 group-hover/poster:scale-[1.03]"
+								className="transition-transform duration-500 ease-out group-hover/poster:rotate-[-2deg] group-hover/poster:-translate-y-2 group-hover/poster:scale-[1.03]"
 							/>
 						) : (
-							<div className="aspect-[2/3] rounded-[14px]">
+							<div className="aspect-[2/3]">
 								<PosterFallback title={media.title} />
 							</div>
 						)}
@@ -87,7 +87,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 						</span>
 					</div>
 
-					<h2 className="font-heading text-3xl font-bold leading-tight text-text-primary md:text-4xl">
+					<h2 className="font-serif text-3xl font-medium leading-tight text-ink md:text-4xl">
 						{media.title}
 					</h2>
 
@@ -96,25 +96,25 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 						{media.genres.slice(0, 3).map((g) => (
 							<span
 								key={g}
-								className="rounded-full border border-white/12 bg-black/15 px-4 py-1.5 text-xs font-medium text-text-secondary backdrop-blur-sm"
+								className="rounded-[2px] border border-white/12 bg-black/15 px-4 py-1.5 text-xs font-medium text-ink-dim backdrop-blur-sm"
 							>
 								{g}
 							</span>
 						))}
 						{media.year && (
-							<span className="rounded-full border border-white/12 bg-black/15 px-4 py-1.5 text-xs font-medium text-text-secondary backdrop-blur-sm">
+							<span className="rounded-[2px] border border-white/12 bg-black/15 px-4 py-1.5 text-xs font-medium text-ink-dim backdrop-blur-sm">
 								{media.year}
 							</span>
 						)}
 						{media.score !== null && media.score > 0 && (
-							<span className="rounded-full border border-[rgba(52,209,191,0.2)] bg-[rgba(52,209,191,0.08)] px-4 py-1.5 text-xs font-medium text-accent-teal">
+							<span className="rounded-[2px] border border-rule bg-panel px-4 py-1.5 text-xs font-medium text-brand-ink">
 								★ {(media.score / 10).toFixed(1)}
 							</span>
 						)}
 					</div>
 
 					{media.overview && (
-						<p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-[1.75] text-text-secondary md:mx-0">
+						<p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-[1.75] text-ink-dim md:mx-0">
 							{media.overview}
 						</p>
 					)}
@@ -123,7 +123,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 					<div className="mt-6 flex justify-center md:justify-start">
 						<Link
 							href={`/title/${media.id}`}
-							className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-6 py-2.5 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)] transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#ff6b75] hover:shadow-[0_8px_28px_var(--accent-red-glow)] active:scale-[0.97]"
+							className="inline-flex items-center gap-2 rounded-[2px] bg-brand px-6 py-2.5 text-[13px] font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-dim active:scale-[0.97]"
 						>
 							<Play className="h-3.5 w-3.5 fill-current" />
 							View Details

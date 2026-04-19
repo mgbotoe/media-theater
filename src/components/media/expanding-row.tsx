@@ -29,7 +29,7 @@ function ExpandingCard({ media, index }: { media: MediaCard; index: number }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group relative h-[300px] w-[140px] flex-shrink-0 overflow-hidden rounded-[14px] transition-[width,box-shadow] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:h-[360px] md:h-[400px] md:w-[160px] md:hover:w-[340px] md:hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_24px_var(--brand)]"
+			className="group relative h-[300px] w-[140px] flex-shrink-0 overflow-hidden transition-[width] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:h-[360px] md:h-[400px] md:w-[160px] md:hover:w-[340px]"
 		>
 			{/* Poster image */}
 			{posterUrl ? (
@@ -56,28 +56,26 @@ function ExpandingCard({ media, index }: { media: MediaCard; index: number }) {
 
 			{/* Expanded state — slides up on hover */}
 			<div className="absolute bottom-0 left-0 right-0 translate-y-5 bg-gradient-to-t from-[var(--cinema-overlay-solid)] via-[var(--cinema-overlay-medium)] to-transparent px-4 pt-12 pb-5 opacity-0 transition-all duration-[400ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] delay-[60ms] group-hover:translate-y-0 group-hover:opacity-100">
-				<h4 className="font-heading text-[17px] font-semibold text-white">{media.title}</h4>
+				<h4 className="font-serif text-[17px] font-medium text-white">{media.title}</h4>
 				{media.overview && (
-					<p className="mt-1 line-clamp-2 text-xs leading-relaxed text-text-secondary">
-						{media.overview}
-					</p>
+					<p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-dim">{media.overview}</p>
 				)}
 				<div className="mt-3 flex flex-wrap gap-1.5">
 					{index === 0 && (
-						<span className="rounded-full bg-accent-red px-2.5 py-0.5 text-[10px] font-semibold text-white">
+						<span className="rounded-[2px] bg-brand px-2.5 py-0.5 text-[10px] font-medium text-white">
 							Trending #1
 						</span>
 					)}
 					{media.genres.slice(0, 2).map((g) => (
 						<span
 							key={g}
-							className="rounded-full border border-white/6 bg-white/6 px-2.5 py-0.5 text-[10px] font-semibold text-text-secondary"
+							className="rounded-[2px] border border-white/6 bg-white/6 px-2.5 py-0.5 text-[10px] font-medium text-ink-dim"
 						>
 							{g}
 						</span>
 					))}
 					{media.score !== null && media.score > 0 && (
-						<span className="rounded-full border border-white/6 bg-white/6 px-2.5 py-0.5 text-[10px] font-semibold text-text-secondary">
+						<span className="rounded-[2px] border border-white/6 bg-white/6 px-2.5 py-0.5 text-[10px] font-medium text-ink-dim">
 							★ {(media.score / 10).toFixed(1)}
 						</span>
 					)}

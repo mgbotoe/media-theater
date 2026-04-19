@@ -72,10 +72,8 @@ function DormantCard({
 			className="group w-[165px] flex-shrink-0 cursor-pointer"
 		>
 			<div
-				className={`relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] ${
-					isNewSeason
-						? "shadow-[0_0_0_1px_rgba(224,146,46,0.3)] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_20px_rgba(224,146,46,0.15)]"
-						: "group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]"
+				className={`relative overflow-hidden transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] ${
+					isNewSeason ? "ring-1 ring-brand/30" : ""
 				}`}
 			>
 				{posterUrl ? (
@@ -99,7 +97,7 @@ function DormantCard({
 				{/* Gold glow overlay for new season */}
 				{isNewSeason && (
 					<div
-						className="pointer-events-none absolute inset-0 animate-pulse rounded-[10px]"
+						className="pointer-events-none absolute inset-0 animate-pulse"
 						style={{
 							background: "linear-gradient(135deg, rgba(224,146,46,0.15), transparent 60%)",
 							animationDuration: "3s",
@@ -130,7 +128,7 @@ function DormantCard({
 							e.stopPropagation();
 							onDismiss(show.tmdbId);
 						}}
-						className="absolute top-2 left-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/80 opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-accent-red/80 hover:text-white"
+						className="absolute top-2 left-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/80 opacity-0 backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-brand/80 hover:text-white"
 						title="Dismiss show"
 					>
 						<X className="h-3 w-3" />
@@ -145,11 +143,11 @@ function DormantCard({
 				</div>
 			</div>
 
-			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-text-primary transition-colors duration-200 group-hover:text-accent-red">
+			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-ink transition-colors duration-200 group-hover:text-brand">
 				{title}
 			</h4>
 			{nextEp && (
-				<span className="mt-0.5 block text-[11px] text-text-muted">
+				<span className="mt-0.5 block text-[11px] text-ink-faint">
 					S{nextEp.season} E{nextEp.number} next
 				</span>
 			)}

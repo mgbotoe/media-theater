@@ -15,10 +15,8 @@ export function RdToggle({ enabled, onToggle, loading }: RdToggleProps) {
 			type="button"
 			onClick={onToggle}
 			className={cn(
-				"flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all",
-				enabled
-					? "bg-accent-teal text-white shadow-md shadow-accent-teal/25"
-					: "bg-surface-raised text-text-muted hover:text-text-primary",
+				"flex items-center gap-2 rounded-[2px] px-4 py-2 text-sm font-medium transition-all",
+				enabled ? "bg-live text-white" : "bg-panel-2 text-ink-faint hover:text-ink",
 			)}
 		>
 			<Zap className={cn("h-4 w-4", enabled && "fill-current", loading && "animate-pulse")} />

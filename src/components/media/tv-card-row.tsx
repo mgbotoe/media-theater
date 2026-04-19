@@ -61,7 +61,7 @@ function TvCard({ media }: { media: MediaCard }) {
 
 	return (
 		<Link href={`/title/${media.id}`} className="group w-[165px] flex-shrink-0 cursor-pointer">
-			<div className="relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
+			<div className="relative overflow-hidden transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
 				{posterUrl ? (
 					<div className="relative aspect-[2/3]">
 						<div className="shimmer-skeleton absolute inset-0" />
@@ -92,7 +92,7 @@ function TvCard({ media }: { media: MediaCard }) {
 				{/* Media type indicator */}
 				<div className="absolute top-2 right-2 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
 					{media.mediaType === "tv" ? (
-						<Tv className="h-2.5 w-2.5 text-accent-teal" />
+						<Tv className="h-2.5 w-2.5 text-brand" />
 					) : (
 						<Film className="h-2.5 w-2.5 text-ink-dim" />
 					)}
@@ -100,7 +100,7 @@ function TvCard({ media }: { media: MediaCard }) {
 
 				{/* Score badge */}
 				{media.score !== null && media.score > 0 && (
-					<div className="absolute bottom-2 left-2 z-20 rounded-md border border-[rgba(52,209,191,0.2)] bg-black/50 px-2 py-0.5 font-heading text-xs font-bold text-accent-teal backdrop-blur-lg">
+					<div className="absolute bottom-2 left-2 z-20 rounded-[2px] border border-rule bg-black/50 px-2 py-0.5 font-mono text-xs font-medium text-brand-ink backdrop-blur-lg">
 						{media.score}
 					</div>
 				)}
@@ -119,7 +119,7 @@ function TvCard({ media }: { media: MediaCard }) {
 				)}
 			</div>
 
-			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-text-primary transition-colors duration-200 group-hover:text-accent-red">
+			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-ink transition-colors duration-200 group-hover:text-brand">
 				{media.title}
 			</h4>
 
@@ -129,7 +129,7 @@ function TvCard({ media }: { media: MediaCard }) {
 					{episodeLabel} · {remaining} left
 				</span>
 			) : (
-				media.year && <span className="mt-0.5 block text-[11px] text-text-muted">{media.year}</span>
+				media.year && <span className="mt-0.5 block text-[11px] text-ink-faint">{media.year}</span>
 			)}
 		</Link>
 	);

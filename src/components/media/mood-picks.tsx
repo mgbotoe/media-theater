@@ -33,10 +33,10 @@ export function MoodPicks() {
 	return (
 		<div className="space-y-3">
 			{prefs?.topGenre && (
-				<p className="text-center text-[13px] font-medium text-text-muted">
+				<p className="text-center text-[13px] font-medium text-ink-faint">
 					Welcome back,{" "}
 					<span
-						className="font-semibold text-text-secondary"
+						className="font-medium text-ink-dim"
 						style={prefs.genreTint ? { color: prefs.genreTint } : undefined}
 					>
 						{prefs.topGenre}
@@ -49,7 +49,7 @@ export function MoodPicks() {
 					<Link
 						key={mood.query}
 						href={mood.query === "surprise" ? "/mood" : `/mood?q=${mood.query}`}
-						className="rounded-full rounded-full border border-border bg-surface-secondary px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-brand/30 hover:bg-brand/10 hover:text-text-primary"
+						className="rounded-[2px] border border-rule bg-panel px-4 py-2 text-[13px] font-medium text-ink-dim transition-all duration-200 hover:border-brand/30 hover:bg-brand/10 hover:text-ink"
 					>
 						{mood.label}
 					</Link>
@@ -63,7 +63,7 @@ export function MoodPicks() {
 					<Link
 						key={mood.query}
 						href={`/mood?q=${mood.query}`}
-						className="rounded-full border border-brand/20 bg-brand/10 px-4 py-2 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-brand/40 hover:bg-brand/15 hover:text-text-primary"
+						className="rounded-[2px] border border-brand/20 bg-brand/10 px-4 py-2 text-[13px] font-medium text-ink-dim transition-all duration-200 hover:border-brand/40 hover:bg-brand/15 hover:text-ink"
 					>
 						{mood.label}
 					</Link>
