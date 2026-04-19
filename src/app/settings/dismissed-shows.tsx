@@ -56,23 +56,28 @@ export function DismissedShows() {
 	if (!loaded || dismissedList.length === 0) return null;
 
 	return (
-		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
+		<section className="border border-rule bg-panel p-5 md:p-6">
 			<button
 				type="button"
 				onClick={() => setExpanded((v) => !v)}
 				className="flex w-full items-center justify-between"
 			>
-				<h2 className="font-heading text-lg font-semibold text-text-primary">
-					Dismissed Shows ({dismissedList.length})
-				</h2>
+				<div>
+					<div className="eyebrow mb-1 text-left">
+						<span className="num">/05/</span> DISMISSED
+					</div>
+					<h2 className="font-serif text-2xl font-medium text-ink">
+						Dismissed Shows ({dismissedList.length})
+					</h2>
+				</div>
 				<ChevronDown
-					className={`h-5 w-5 text-text-muted transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+					className={`h-5 w-5 text-ink-faint transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
 				/>
 			</button>
 
 			{expanded && (
 				<div className="mt-4">
-					<p className="mb-4 text-sm text-text-muted">
+					<p className="mb-4 text-sm text-ink-faint">
 						Shows hidden from Continue Watching and Pick Back Up. Restore them to make them visible
 						again.
 					</p>
@@ -84,7 +89,7 @@ export function DismissedShows() {
 							return (
 								<div
 									key={item.tmdbId}
-									className="flex items-center justify-between rounded-lg bg-surface-raised px-4 py-3"
+									className="flex items-center justify-between bg-panel-2 px-4 py-3"
 								>
 									<div className="flex items-center gap-3">
 										{posterUrl ? (
@@ -93,18 +98,18 @@ export function DismissedShows() {
 												alt={show?.name ?? ""}
 												width={32}
 												height={48}
-												className="h-10 w-7 rounded object-cover"
+												className="h-10 w-7 object-cover"
 											/>
 										) : (
-											<div className="flex h-10 w-7 items-center justify-center rounded bg-surface">
-												<Tv className="h-3.5 w-3.5 text-text-muted" />
+											<div className="flex h-10 w-7 items-center justify-center bg-panel">
+												<Tv className="h-3.5 w-3.5 text-ink-faint" />
 											</div>
 										)}
 										<div>
-											<span className="text-sm font-medium text-text-primary">
+											<span className="text-sm font-medium text-ink">
 												{show?.name ?? `Show #${item.tmdbId}`}
 											</span>
-											<span className="ml-2 text-xs text-text-muted">
+											<span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
 												Dismissed {new Date(item.dismissedAt).toLocaleDateString()}
 											</span>
 										</div>
@@ -112,7 +117,7 @@ export function DismissedShows() {
 									<button
 										type="button"
 										onClick={() => restore(item.tmdbId)}
-										className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-teal transition-colors hover:bg-accent-teal/10"
+										className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-dim transition-colors hover:text-ink"
 									>
 										<RotateCcw className="h-3 w-3" />
 										Restore

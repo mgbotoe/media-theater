@@ -167,26 +167,29 @@ export function TraktImport() {
 	}
 
 	return (
-		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
-			<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">
-				Trakt Watch History
-			</h2>
+		<section className="border border-rule bg-panel p-5 md:p-6">
+			<div className="mb-4">
+				<div className="eyebrow mb-1">
+					<span className="num">/02/</span> TRAKT
+				</div>
+				<h2 className="font-serif text-2xl font-medium text-ink">Trakt Watch History</h2>
+			</div>
 
 			{error && (
-				<div className="mb-4 rounded-xl border border-accent-red/20 bg-accent-red/5 px-4 py-2 text-sm text-accent-red">
+				<div className="mb-4 border-t border-t-rule border-dashed px-4 py-3 text-sm text-ink-dim">
 					{error}
 				</div>
 			)}
 
 			{step === "connect" && (
 				<div className="space-y-4">
-					<p className="text-sm text-text-secondary">
+					<p className="text-sm text-ink-dim">
 						Connect your Trakt account to sync your watch history. This powers your recommendations,
 						stats, and year in review.
 					</p>
 					{token ? (
 						<div className="space-y-3">
-							<div className="flex items-center gap-2 text-sm text-accent-teal">
+							<div className="flex items-center gap-2 text-sm text-brand-ink">
 								<Check className="h-4 w-4" />
 								Trakt account connected
 							</div>
@@ -201,11 +204,7 @@ export function TraktImport() {
 							</div>
 						</div>
 					) : (
-						<Button
-							variant="primary"
-							onClick={startConnect}
-							className="shadow-[0_4px_16px_var(--accent-red-glow)] hover:-translate-y-0.5 hover:shadow-[0_8px_28px_var(--accent-red-glow)]"
-						>
+						<Button variant="primary" onClick={startConnect}>
 							<ExternalLink className="h-3.5 w-3.5" />
 							Connect Trakt Account
 						</Button>
@@ -216,13 +215,13 @@ export function TraktImport() {
 			{step === "syncing" && (
 				<div className="flex flex-col items-center gap-4 py-6">
 					<Loader2 className="h-8 w-8 animate-spin text-brand-ink" />
-					<p className="text-sm text-text-secondary">
+					<p className="text-sm text-ink-dim">
 						Syncing watch history... Page {progress.current} of {progress.total} (
 						{(progress.current * 500).toLocaleString()}+ items)
 					</p>
-					<div className="h-2 w-56 overflow-hidden rounded-full border border-border bg-surface-secondary">
+					<div className="h-1.5 w-56 overflow-hidden border border-rule bg-panel-2">
 						<div
-							className="h-full rounded-full bg-brand transition-all"
+							className="h-full bg-brand transition-all"
 							style={{
 								width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%`,
 							}}
@@ -233,14 +232,15 @@ export function TraktImport() {
 
 			{step === "done" && (
 				<div className="space-y-4 py-4 text-center">
-					<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-teal/10">
-						<Check className="h-6 w-6 text-accent-teal" />
+					<div className="mx-auto flex h-12 w-12 items-center justify-center border border-rule bg-panel-2">
+						<Check className="h-6 w-6 text-brand-ink" />
 					</div>
-					<p className="text-sm text-text-secondary">
-						Synced <strong className="text-text-primary">{importedCount}</strong> watch events to
-						your diary!
+					<p className="text-sm text-ink-dim">
+						Synced <strong className="text-ink">{importedCount}</strong> watch events to your diary!
 					</p>
-					<p className="text-xs text-text-muted">Duplicates were automatically skipped.</p>
+					<p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">
+						Duplicates were automatically skipped.
+					</p>
 					<div className="flex justify-center gap-2">
 						<Button variant="outline" size="sm" onClick={() => setStep("connect")}>
 							Done

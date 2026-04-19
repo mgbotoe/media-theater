@@ -113,10 +113,15 @@ export function DataExport() {
 	}
 
 	return (
-		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
-			<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">Data Management</h2>
+		<section className="border border-rule bg-panel p-5 md:p-6">
+			<div className="mb-4">
+				<div className="eyebrow mb-1">
+					<span className="num">/04/</span> DATA
+				</div>
+				<h2 className="font-serif text-2xl font-medium text-ink">Data Management</h2>
+			</div>
 			<div className="flex flex-wrap gap-3">
-				<Button variant="purple" onClick={handleExport} disabled={exporting}>
+				<Button variant="primary" onClick={handleExport} disabled={exporting}>
 					<Download className="h-4 w-4" />
 					{exporting ? "Exporting..." : "Export All Data"}
 				</Button>
@@ -132,7 +137,11 @@ export function DataExport() {
 					onChange={handleImport}
 				/>
 			</div>
-			{importStatus && <p className="mt-3 text-sm text-accent-teal">{importStatus}</p>}
+			{importStatus && (
+				<p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-dim">
+					{importStatus}
+				</p>
+			)}
 		</section>
 	);
 }

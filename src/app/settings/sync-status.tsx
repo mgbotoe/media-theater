@@ -89,52 +89,57 @@ export function SyncStatus() {
 	if (!mounted || !isAuthenticated) return null;
 
 	return (
-		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
-			<h2 className="mb-4 flex items-center gap-2 font-heading text-lg font-semibold text-text-primary">
-				<Cloud className="h-5 w-5 text-accent-teal" />
-				Cross-Device Sync
-			</h2>
+		<section className="border border-rule bg-panel p-5 md:p-6">
+			<div className="mb-4">
+				<div className="eyebrow mb-1">
+					<span className="num">/03/</span> SYNC
+				</div>
+				<h2 className="flex items-center gap-2 font-serif text-2xl font-medium text-ink">
+					<Cloud className="h-5 w-5 text-ink-dim" />
+					Cross-Device Sync
+				</h2>
+			</div>
 			<div className="space-y-3">
-				<div className="flex items-center gap-2 text-sm text-text-secondary">
+				<div className="flex items-center gap-2 text-sm text-ink-dim">
 					<User className="h-4 w-4" />
 					<span>
-						Connected as <strong className="text-text-primary">{username}</strong>
+						Connected as <strong className="text-ink">{username}</strong>
 					</span>
 				</div>
 
 				{/* Turso data summary */}
-				<div className="space-y-1.5 rounded-xl border border-border bg-black/[0.03] px-4 py-3 text-xs">
-					<div className="flex items-center gap-2 pb-1 text-text-muted">
+				<div className="space-y-1.5 border border-rule bg-panel-2 px-4 py-3 text-xs">
+					<div className="flex items-center gap-2 pb-1 text-ink-faint">
 						<Database className="h-3 w-3" />
-						Turso (source of truth)
+						<span className="font-mono uppercase tracking-[0.14em]">Turso (source of truth)</span>
 					</div>
-					<div className="flex justify-between text-text-secondary">
+					<div className="flex justify-between text-ink-dim">
 						<span>Diary entries</span>
-						<span className="font-heading font-bold text-text-primary">
+						<span className="font-serif font-medium text-ink">
 							{counts ? counts.diary.toLocaleString() : "\u2014"}
 						</span>
 					</div>
-					<div className="flex justify-between text-text-secondary">
+					<div className="flex justify-between text-ink-dim">
 						<span>TV episode records</span>
-						<span className="font-heading font-bold text-text-primary">
+						<span className="font-serif font-medium text-ink">
 							{counts?.tvProgress != null ? counts.tvProgress.toLocaleString() : "\u2014"}
 						</span>
 					</div>
-					<div className="flex justify-between text-text-secondary">
+					<div className="flex justify-between text-ink-dim">
 						<span>Trakt show progress</span>
-						<span className="font-heading font-bold text-text-primary">
+						<span className="font-serif font-medium text-ink">
 							{counts?.traktProgress != null ? counts.traktProgress.toLocaleString() : "\u2014"}
 						</span>
 					</div>
-					<div className="flex justify-between text-text-secondary">
+					<div className="flex justify-between text-ink-dim">
 						<span>Trakt watchlist</span>
-						<span className="font-heading font-bold text-text-primary">
+						<span className="font-serif font-medium text-ink">
 							{counts?.watchlist != null ? counts.watchlist.toLocaleString() : "\u2014"}
 						</span>
 					</div>
-					<div className="flex justify-between text-text-secondary">
+					<div className="flex justify-between text-ink-dim">
 						<span>Trakt collection</span>
-						<span className="font-heading font-bold text-text-primary">
+						<span className="font-serif font-medium text-ink">
 							{counts?.collection != null ? counts.collection.toLocaleString() : "\u2014"}
 						</span>
 					</div>
@@ -142,13 +147,13 @@ export function SyncStatus() {
 
 				{/* Fix default ratings */}
 				{!ratingsCleared && (
-					<div className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-3">
-						<p className="text-xs text-text-secondary">
+					<div className="border border-rule bg-panel px-4 py-3">
+						<p className="text-xs text-ink-dim">
 							Trakt imports were given a default &quot;&#x1F60A; Enjoyed it&quot; rating. Clear
 							these so your actual Trakt ratings can sync.
 						</p>
 						{loaded && defaultRatingCount > 0 ? (
-							<p className="mt-2 text-xs font-medium text-brand-ink">
+							<p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-brand-ink">
 								Coming soon &mdash; {defaultRatingCount} entries with default ratings found
 							</p>
 						) : (
@@ -166,9 +171,11 @@ export function SyncStatus() {
 					</div>
 				)}
 				{ratingsCleared && (
-					<div className="flex items-center gap-2 rounded-xl border border-accent-teal/20 bg-accent-teal/5 px-4 py-3 text-xs text-accent-teal">
+					<div className="flex items-center gap-2 border border-rule bg-panel px-4 py-3 text-xs text-brand-ink">
 						<Check className="h-3.5 w-3.5" />
-						Default ratings cleared. Trakt ratings will sync on next app load.
+						<span className="font-mono uppercase tracking-[0.14em]">
+							Default ratings cleared. Trakt ratings will sync on next app load.
+						</span>
 					</div>
 				)}
 

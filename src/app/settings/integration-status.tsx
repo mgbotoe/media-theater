@@ -54,14 +54,19 @@ export function IntegrationStatus() {
 	// This avoids 6 parallel API calls every time the settings page loads
 
 	return (
-		<section className="rounded-2xl border border-border bg-surface-secondary p-5 md:p-6">
+		<section className="border border-rule bg-panel p-5 md:p-6">
 			<div className="mb-4 flex items-center justify-between">
-				<h2 className="font-heading text-lg font-semibold text-text-primary">Integration Status</h2>
+				<div>
+					<div className="eyebrow mb-1">
+						<span className="num">/01/</span> INTEGRATIONS
+					</div>
+					<h2 className="font-serif text-2xl font-medium text-ink">Integration Status</h2>
+				</div>
 				<button
 					type="button"
 					onClick={runChecks}
 					disabled={checking}
-					className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-brand-ink disabled:opacity-50"
+					className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint transition-colors hover:text-brand-ink disabled:opacity-50"
 				>
 					<RefreshCw className={`h-3 w-3 ${checking ? "animate-spin" : ""}`} />
 					{checking ? "Checking..." : services.length > 0 ? "Recheck" : "Check Status"}
@@ -71,25 +76,23 @@ export function IntegrationStatus() {
 				{services.map((service) => (
 					<div
 						key={service.name}
-						className="flex items-center justify-between rounded-xl border border-border bg-black/[0.03] px-4 py-3 transition-colors hover:bg-black/[0.04]"
+						className="flex items-center justify-between border border-rule bg-panel-2 px-4 py-3 transition-colors hover:border-ink-faint"
 					>
 						<div className="flex items-center gap-3">
 							{service.status === "checking" && (
-								<Loader2 className="h-4 w-4 animate-spin text-text-muted" />
+								<Loader2 className="h-4 w-4 animate-spin text-ink-faint" />
 							)}
-							{service.status === "connected" && (
-								<CheckCircle className="h-4 w-4 text-accent-teal" />
-							)}
-							{service.status === "error" && <XCircle className="h-4 w-4 text-accent-red" />}
-							<span className="text-sm font-medium text-text-primary">{service.name}</span>
+							{service.status === "connected" && <CheckCircle className="h-4 w-4 text-brand-ink" />}
+							{service.status === "error" && <XCircle className="h-4 w-4 text-ink-dim" />}
+							<span className="text-sm font-medium text-ink">{service.name}</span>
 						</div>
 						<span
-							className={`text-xs ${
+							className={`font-mono text-[11px] uppercase tracking-[0.14em] ${
 								service.status === "connected"
-									? "text-accent-teal"
+									? "text-brand-ink"
 									: service.status === "error"
-										? "text-accent-red"
-										: "text-text-muted"
+										? "text-ink-dim"
+										: "text-ink-faint"
 							}`}
 						>
 							{service.status === "checking"
