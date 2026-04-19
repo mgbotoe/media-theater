@@ -97,8 +97,11 @@ export function CalendarContent() {
 	}, [episodes, dismissedIds, filterShow]);
 
 	const dayGroups = useMemo(() => groupByDay(filtered), [filtered]);
+	// Sort descending — latest upcoming date at top. Matches how Dina scans
+	// the calendar: glance at the top to see the furthest-out episode and
+	// work down toward today/recent.
 	const sortedDays = useMemo(
-		() => [...dayGroups.keys()].sort((a, b) => a.localeCompare(b)),
+		() => [...dayGroups.keys()].sort((a, b) => b.localeCompare(a)),
 		[dayGroups],
 	);
 
