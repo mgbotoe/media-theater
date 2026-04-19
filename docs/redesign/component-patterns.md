@@ -133,6 +133,19 @@ Extracted from the CineVault prototype. Use as the template for rebuilding Watch
 
 ## 7. Buttons
 
+**Canonical variants** (`src/components/ui/button.tsx`):
+
+| Variant | Visual | When to use |
+|---------|--------|-------------|
+| `primary` | bg-brand, border-brand, text-background | Strongest CTA — one per section max |
+| `ghost` | transparent, text-ink-dim, hover:border-rule | Low-hierarchy utility actions |
+| `live` | border-live/40, bg-live/10, text-live, hover:border-live | Actions on actively-available content (Sync, Refresh) — uses --live teal token |
+| `danger-ghost` | transparent, text-ink-dim, hover:border-accent-red/40 hover:text-accent-red | Destructive actions (Disconnect, Logout) |
+
+**Non-canonical (back-compat only, migrate when touching callers):**
+- `secondary`, `outline` — consolidate into `ghost`
+- `purple` — zero call sites, remove when confirmed safe
+
 **CSS Classes:**
 ```
 .btn {
@@ -142,12 +155,15 @@ Extracted from the CineVault prototype. Use as the template for rebuilding Watch
   background: transparent; border: 1px solid var(--rule);
   transition: all 0.2s;
 }
-.btn-primary { background: var(--brand); border-color: var(--brand); color: #0b0b0d; }
-.btn-ghost { border-color: transparent; color: var(--ink-dim); }
-.btn-ghost:hover { color: var(--ink); border-color: var(--rule); }
+.btn-primary      { background: var(--brand); border-color: var(--brand); color: #0b0b0d; }
+.btn-ghost        { border-color: transparent; color: var(--ink-dim); }
+.btn-ghost:hover  { color: var(--ink); border-color: var(--rule); }
+.btn-live         { border-color: color-mix(in oklch, var(--live) 40%, transparent); background: color-mix(in oklch, var(--live) 10%, transparent); color: var(--live); }
+.btn-live:hover   { border-color: var(--live); background: color-mix(in oklch, var(--live) 20%, transparent); }
+.btn-danger-ghost:hover { border-color: color-mix(in oklch, var(--accent-red) 40%, transparent); color: var(--accent-red); }
 ```
 
-**Pattern:** Sans text, icon optional (left). Ghost: transparent, dim. Primary: brand bg + dark text. All: 2px radius, 0.2s transition.
+**Pattern:** Sans text, icon optional (left). All: 2px radius, 0.2s transition. Sizes: sm (h-8 px-3 12px), md (h-10 px-5 13px), lg (h-12 px-7 14px).
 
 ---
 

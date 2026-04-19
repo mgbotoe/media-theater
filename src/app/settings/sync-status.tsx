@@ -181,11 +181,11 @@ export function SyncStatus() {
 
 				{/* Action buttons */}
 				<div className="flex flex-wrap gap-2">
-					<Button variant="teal" size="sm" onClick={fetchCounts} disabled={checking}>
+					<Button variant="live" size="sm" onClick={fetchCounts} disabled={checking}>
 						<RefreshCw className={`h-3.5 w-3.5 ${checking ? "animate-spin" : ""}`} />
 						{checking ? "Checking..." : "Refresh Counts"}
 					</Button>
-					<Button variant="ghost-danger" size="sm" onClick={logout}>
+					<Button variant="danger-ghost" size="sm" onClick={logout}>
 						Disconnect
 					</Button>
 				</div>

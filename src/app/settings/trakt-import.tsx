@@ -194,11 +194,11 @@ export function TraktImport() {
 								Trakt account connected
 							</div>
 							<div className="flex gap-2">
-								<Button variant="teal" size="sm" onClick={syncHistory}>
+								<Button variant="live" size="sm" onClick={syncHistory}>
 									<RefreshCw className="h-3.5 w-3.5" />
 									Sync Now
 								</Button>
-								<Button variant="ghost-danger" size="sm" onClick={disconnect}>
+								<Button variant="danger-ghost" size="sm" onClick={disconnect}>
 									Disconnect
 								</Button>
 							</div>
