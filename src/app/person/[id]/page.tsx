@@ -7,6 +7,7 @@ import { personCreditToCard, personCrewToCard } from "@/lib/converters";
 import { getPersonCombinedCredits, getPersonDetails, getPersonImages } from "@/lib/tmdb";
 import { extractYear } from "@/lib/utils";
 import type { PersonCredit } from "@/types/media";
+import { CareerTimeline } from "./career-timeline";
 import { ExpandableBio } from "./expandable-bio";
 import { KnownForGrid } from "./known-for-grid";
 import { PersonFilmography } from "./person-filmography";
@@ -314,6 +315,13 @@ export default async function PersonPage({ params }: PersonPageProps) {
 								firstYear={firstYear}
 								lastYear={lastYear}
 								careerYears={careerYears}
+							/>
+
+							{/* Career timeline — one bar per year, brand-tinted if you've watched any of it */}
+							<CareerTimeline
+								credits={[...allCreditMap.values()]}
+								firstYear={firstYear}
+								lastYear={lastYear}
 							/>
 						</div>
 					</div>
