@@ -134,7 +134,7 @@ export function VoteSessionClient({ initialSession, initialCards, initialTallies
 						type="button"
 						onClick={handleCurate}
 						disabled={curating}
-						className="flex items-center gap-2 rounded-lg bg-accent-purple px-4 py-2 text-sm font-medium text-white transition-all hover:bg-accent-purple/80 disabled:opacity-40"
+						className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-all hover:bg-brand/80 disabled:opacity-40"
 					>
 						{curating ? (
 							<Loader2 className="h-4 w-4 animate-spin" />

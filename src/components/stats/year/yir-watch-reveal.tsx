@@ -70,7 +70,7 @@ export function WatchReveal({ entry, enrichedMap, label, accentColor }: WatchRev
 						{label}
 					</p>
 					<Link href={`/title/${entry.titleId}`}>
-						<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary transition-colors hover:text-accent-purple md:text-5xl">
+						<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary transition-colors hover:text-brand-ink md:text-5xl">
 							{entry.title}
 						</h2>
 					</Link>

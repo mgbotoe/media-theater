@@ -65,7 +65,7 @@ function CardContent({
 					{title}
 				</h3>
 				{entry.nextAiringAt !== null ? (
-					<p className="text-[11px] font-medium text-accent-purple">
+					<p className="text-[11px] font-medium text-brand-ink">
 						Ep {entry.nextEpisode} &mdash; {formatCountdown(entry.nextAiringAt)}
 					</p>
 				) : (
@@ -84,7 +84,7 @@ function CardContent({
 }
 
 const CARD_CLASS =
-	"group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-secondary transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-purple/20 hover:shadow-lg";
+	"group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-secondary transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lg";
 
 export function AnimeCard({ entry }: AnimeCardProps) {
 	const title = entry.titleEnglish ?? entry.titleRomaji;

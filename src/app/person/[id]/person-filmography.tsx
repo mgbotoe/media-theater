@@ -145,9 +145,7 @@ function FilterButton({
 			type="button"
 			onClick={onClick}
 			className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-				active
-					? "bg-accent-purple/15 text-accent-purple"
-					: "text-text-muted hover:text-text-secondary"
+				active ? "bg-brand/15 text-brand-ink" : "text-text-muted hover:text-text-secondary"
 			}`}
 		>
 			{children}
@@ -160,7 +158,7 @@ function CreditCard({ item }: { item: PersonCredit }) {
 
 	return (
 		<Link href={`/title/${item.id}`} className="group cursor-pointer">
-			<div className="relative overflow-hidden rounded-xl transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--accent-purple-glow)]">
+			<div className="relative overflow-hidden rounded-xl transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
@@ -179,7 +177,7 @@ function CreditCard({ item }: { item: PersonCredit }) {
 					{item.mediaType === "tv" ? (
 						<Tv className="h-2.5 w-2.5 text-accent-teal" />
 					) : (
-						<Film className="h-2.5 w-2.5 text-accent-gold" />
+						<Film className="h-2.5 w-2.5 text-ink-dim" />
 					)}
 				</div>
 
@@ -191,7 +189,7 @@ function CreditCard({ item }: { item: PersonCredit }) {
 
 				{/* Crew badge */}
 				{item.creditType === "crew" && item.role && (
-					<div className="absolute top-2 left-2 rounded-md bg-accent-purple/80 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+					<div className="absolute top-2 left-2 rounded-md bg-brand/80 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
 						{item.role}
 					</div>
 				)}

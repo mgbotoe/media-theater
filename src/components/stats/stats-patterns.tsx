@@ -54,7 +54,7 @@ export function StatsPatterns({
 						</p>
 						{hoveredHour !== null && (
 							<p className="text-xs text-text-secondary">
-								<span className="font-bold text-accent-purple">{formatHour(hoveredHour)}</span>
+								<span className="font-bold text-brand-ink">{formatHour(hoveredHour)}</span>
 								{" · "}
 								{hourCounts[hoveredHour]} plays
 							</p>
@@ -76,7 +76,7 @@ export function StatsPatterns({
 									onMouseLeave={() => setHoveredHour(null)}
 								>
 									<div
-										className={`absolute bottom-0 left-0 right-0 rounded-t transition-all duration-200 ${isPeak ? "bg-accent-purple" : isHovered ? "bg-accent-purple/60" : "bg-black/[0.07] hover:bg-black/[0.12]"}`}
+										className={`absolute bottom-0 left-0 right-0 rounded-t transition-all duration-200 ${isPeak ? "bg-brand" : isHovered ? "bg-brand/60" : "bg-black/[0.07] hover:bg-black/[0.12]"}`}
 										style={{ height: `${barHeight}%` }}
 									/>
 								</button>

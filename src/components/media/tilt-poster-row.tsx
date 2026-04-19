@@ -66,7 +66,7 @@ function TiltCard({ media }: { media: MediaCard }) {
 			style={{ perspective: "800px" }}
 		>
 			{/* 3D transform container */}
-			<div className="relative overflow-hidden rounded-xl transition-all duration-500 ease-out md:[transform-style:preserve-3d] md:group-hover:[transform:rotateY(-4deg)_rotateX(2deg)_translateY(-8px)_scale(1.02)] md:group-hover:[box-shadow:14px_14px_40px_rgba(0,0,0,0.5),-3px_-3px_12px_var(--accent-purple-glow),0_0_24px_rgba(0,0,0,0.3)]">
+			<div className="relative overflow-hidden rounded-xl transition-all duration-500 ease-out md:[transform-style:preserve-3d] md:group-hover:[transform:rotateY(-4deg)_rotateX(2deg)_translateY(-8px)_scale(1.02)] md:group-hover:[box-shadow:14px_14px_40px_rgba(0,0,0,0.5),-3px_-3px_12px_var(--brand),0_0_24px_rgba(0,0,0,0.3)]">
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
@@ -108,7 +108,7 @@ function TiltCard({ media }: { media: MediaCard }) {
 				{/* Glow underneath — desktop only */}
 				<div
 					className="pointer-events-none absolute -bottom-4 left-1/2 hidden h-[30px] w-3/4 -translate-x-1/2 opacity-0 blur-[14px] transition-opacity duration-500 ease-out group-hover:opacity-[0.35] md:block"
-					style={{ background: "radial-gradient(ellipse, var(--accent-purple), transparent 70%)" }}
+					style={{ background: "radial-gradient(ellipse, var(--brand), transparent 70%)" }}
 				/>
 			</div>
 

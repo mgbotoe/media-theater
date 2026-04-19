@@ -23,7 +23,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 			className={cn(
 				"group/card relative overflow-hidden rounded-2xl border transition-all duration-300",
 				isWinner
-					? "border-accent-purple/40 shadow-[0_0_24px_rgba(139,92,246,0.2)]"
+					? "border-brand/40 shadow-[0_0_24px_rgba(139,92,246,0.2)]"
 					: "border-border hover:border-border/80",
 			)}
 		>
@@ -63,7 +63,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 						<Link href={`/title/${card.titleId}`} className="group/title">
 							<h3
 								className={cn(
-									"font-heading font-bold text-text-primary transition-colors group-hover/title:text-accent-purple",
+									"font-heading font-bold text-text-primary transition-colors group-hover/title:text-brand-ink",
 									compact ? "text-sm" : "text-lg",
 								)}
 							>
@@ -71,7 +71,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 							</h3>
 						</Link>
 						{isWinner && (
-							<span className="shrink-0 rounded-full bg-accent-purple/20 px-2 py-0.5 text-xs font-medium text-accent-purple">
+							<span className="shrink-0 rounded-full bg-brand/20 px-2 py-0.5 text-xs font-medium text-brand-ink">
 								Winner
 							</span>
 						)}
@@ -119,7 +119,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 							{card.vibeTags.map((tag) => (
 								<span
 									key={tag}
-									className="rounded-full bg-accent-purple/10 px-2 py-0.5 text-[10px] font-medium text-accent-purple"
+									className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium text-brand-ink"
 								>
 									{tag}
 								</span>

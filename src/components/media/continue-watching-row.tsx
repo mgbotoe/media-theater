@@ -64,7 +64,7 @@ function ContinueCard({
 			href={`/title/tv-${show.tmdbId}`}
 			className="group relative w-[280px] flex-shrink-0 sm:w-[320px] lg:w-[360px]"
 		>
-			<div className="relative overflow-hidden rounded-xl transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.6),0_0_20px_var(--accent-purple-glow)]">
+			<div className="relative overflow-hidden rounded-xl transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.6),0_0_20px_var(--brand)]">
 				{/* Backdrop image */}
 				<div className="relative aspect-video">
 					{backdropUrl ? (
@@ -73,7 +73,7 @@ function ContinueCard({
 							<Image src={backdropUrl} alt={title} fill sizes="360px" className="object-cover" />
 						</>
 					) : (
-						<div className="h-full w-full bg-gradient-to-br from-accent-purple/20 via-surface to-accent-teal/10" />
+						<div className="h-full w-full bg-gradient-to-br from-brand/20 via-surface to-accent-teal/10" />
 					)}
 
 					{/* Gradient overlay */}
@@ -101,7 +101,7 @@ function ContinueCard({
 									{formatRuntime(runtime)}
 								</span>
 							)}
-							<span className="rounded bg-accent-purple/30 px-1.5 py-0.5 text-accent-purple backdrop-blur-sm">
+							<span className="rounded bg-brand/30 px-1.5 py-0.5 text-brand-ink backdrop-blur-sm">
 								{remaining} remaining
 							</span>
 							{runtime && remaining > 0 && (
@@ -114,7 +114,7 @@ function ContinueCard({
 
 					{/* Hover detail — progress + dismiss */}
 					<div className="absolute inset-x-0 top-0 flex items-start justify-between p-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-						<span className="rounded-full bg-accent-purple/90 px-2.5 py-1 text-[10px] font-bold text-white shadow-lg backdrop-blur-sm">
+						<span className="rounded-full bg-brand/90 px-2.5 py-1 text-[10px] font-bold text-white shadow-lg backdrop-blur-sm">
 							{Math.round(percent)}% complete
 						</span>
 						{onDismiss && (
@@ -137,7 +137,7 @@ function ContinueCard({
 				{/* Progress bar at bottom edge */}
 				<div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/[0.08]">
 					<div
-						className="h-full rounded-r-full bg-accent-purple transition-all duration-700"
+						className="h-full rounded-r-full bg-brand transition-all duration-700"
 						style={{ width: `${percent}%` }}
 					/>
 				</div>

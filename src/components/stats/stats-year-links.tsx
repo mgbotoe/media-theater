@@ -17,7 +17,7 @@ export function StatsYearLinks({ years }: { years: [number, number][] }) {
 
 				<div className="relative mt-10">
 					{/* Timeline connector line */}
-					<div className="absolute left-[23px] top-2 bottom-2 w-px bg-gradient-to-b from-accent-purple/40 via-accent-purple/20 to-transparent md:left-[27px]" />
+					<div className="absolute left-[23px] top-2 bottom-2 w-px bg-gradient-to-b from-brand/40 via-brand/20 to-transparent md:left-[27px]" />
 
 					<div className="flex flex-col gap-1">
 						{years.map(([year, count], i) => {
@@ -38,8 +38,8 @@ export function StatsYearLinks({ years }: { years: [number, number][] }) {
 										<div
 											className={`size-3 rounded-full border-2 transition-all duration-300 ${
 												isPeak
-													? "border-accent-gold bg-accent-gold shadow-[0_0_8px_var(--accent-gold)]"
-													: "border-accent-purple/50 bg-surface-elevated group-hover:border-accent-purple group-hover:bg-accent-purple/30"
+													? "border-rule bg-panel shadow-[0_0_8px_var(--brand)]"
+													: "border-brand/50 bg-surface-elevated group-hover:border-brand group-hover:bg-brand/30"
 											}`}
 										/>
 									</div>
@@ -47,9 +47,7 @@ export function StatsYearLinks({ years }: { years: [number, number][] }) {
 									{/* Year label */}
 									<span
 										className={`w-14 shrink-0 font-heading text-xl font-bold transition-colors md:w-16 md:text-2xl ${
-											isPeak
-												? "text-accent-gold"
-												: "text-text-primary group-hover:text-accent-purple"
+											isPeak ? "text-ink-dim" : "text-text-primary group-hover:text-brand-ink"
 										}`}
 									>
 										{year}
@@ -61,8 +59,8 @@ export function StatsYearLinks({ years }: { years: [number, number][] }) {
 											<div
 												className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 group-hover:brightness-125 ${
 													isPeak
-														? "bg-gradient-to-r from-accent-gold/60 to-accent-gold/25"
-														: "bg-gradient-to-r from-accent-purple/50 to-accent-purple/15"
+														? "bg-gradient-to-r from-brand/60 to-brand/25"
+														: "bg-gradient-to-r from-brand/50 to-brand/15"
 												}`}
 												style={{ width: `${Math.max(pct, 8)}%` }}
 											/>
@@ -72,14 +70,14 @@ export function StatsYearLinks({ years }: { years: [number, number][] }) {
 										</div>
 
 										{isPeak && (
-											<span className="hidden shrink-0 rounded-full border border-accent-gold/25 bg-accent-gold/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-gold sm:inline-block">
+											<span className="hidden shrink-0 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-dim sm:inline-block">
 												Peak
 											</span>
 										)}
 									</div>
 
 									{/* Arrow */}
-									<span className="shrink-0 text-sm text-text-muted transition-all duration-200 group-hover:translate-x-1 group-hover:text-accent-purple">
+									<span className="shrink-0 text-sm text-text-muted transition-all duration-200 group-hover:translate-x-1 group-hover:text-brand-ink">
 										→
 									</span>
 								</Link>

@@ -100,7 +100,7 @@ export function RecentlyWatched() {
 							href={`/title/${entry.titleId}`}
 							className="group w-[165px] flex-shrink-0 cursor-pointer"
 						>
-							<div className="relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--accent-purple-glow)]">
+							<div className="relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
 								{posterUrl ? (
 									<div className="relative aspect-[2/3]">
 										<div className="shimmer-skeleton absolute inset-0" />

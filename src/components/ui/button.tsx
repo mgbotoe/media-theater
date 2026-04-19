@@ -18,8 +18,7 @@ export function Button({ className, variant = "primary", size = "md", ...props }
 			type="button"
 			className={cn(
 				"inline-flex items-center justify-center gap-2 rounded-sm border font-medium tracking-[0.02em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50",
-				variant === "primary" &&
-					"border-brand bg-brand text-background hover:brightness-110",
+				variant === "primary" && "border-brand bg-brand text-background hover:brightness-110",
 				variant === "secondary" &&
 					"border-rule bg-transparent text-ink hover:border-ink-dim hover:bg-panel",
 				variant === "ghost" &&

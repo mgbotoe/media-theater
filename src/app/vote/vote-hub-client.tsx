@@ -67,7 +67,7 @@ export function VoteHubClient() {
 				<p className="text-text-muted">Sign in with Trakt to create vote sessions.</p>
 				<Link
 					href="/settings"
-					className="rounded-lg bg-accent-purple px-6 py-2 text-sm font-medium text-white transition-all hover:bg-accent-purple/80"
+					className="rounded-lg bg-brand px-6 py-2 text-sm font-medium text-white transition-all hover:bg-brand/80"
 				>
 					Go to Settings
 				</Link>
@@ -82,7 +82,7 @@ export function VoteHubClient() {
 				<button
 					type="button"
 					onClick={() => setShowForm(!showForm)}
-					className="flex items-center gap-2 rounded-lg bg-accent-purple px-4 py-2 text-sm font-medium text-white transition-all hover:bg-accent-purple/80"
+					className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-all hover:bg-brand/80"
 				>
 					<Plus className="h-4 w-4" />
 					New Session
@@ -103,7 +103,7 @@ export function VoteHubClient() {
 								value={title}
 								onChange={(e) => setTitle(e.target.value)}
 								placeholder="e.g. Friday Anime Night"
-								className="h-10 w-full rounded-lg border border-border bg-surface-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none"
+								className="h-10 w-full rounded-lg border border-border bg-surface-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand/40 focus:outline-none"
 							/>
 						</label>
 						<label className="block">
@@ -115,14 +115,14 @@ export function VoteHubClient() {
 								value={theme}
 								onChange={(e) => setTheme(e.target.value)}
 								placeholder="e.g. Mind-bending sci-fi, Cozy anime"
-								className="h-10 w-full rounded-lg border border-border bg-surface-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none"
+								className="h-10 w-full rounded-lg border border-border bg-surface-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand/40 focus:outline-none"
 							/>
 						</label>
 						<button
 							type="button"
 							onClick={handleCreate}
 							disabled={!title.trim() || creating}
-							className="h-10 rounded-lg bg-accent-purple px-6 text-sm font-medium text-white transition-all hover:bg-accent-purple/80 disabled:opacity-40"
+							className="h-10 rounded-lg bg-brand px-6 text-sm font-medium text-white transition-all hover:bg-brand/80 disabled:opacity-40"
 						>
 							{creating ? "Creating..." : "Create Session"}
 						</button>
@@ -134,7 +134,7 @@ export function VoteHubClient() {
 			<div className="mt-8">
 				{loading ? (
 					<div className="flex justify-center py-12">
-						<div className="h-6 w-6 animate-spin rounded-full border-2 border-accent-purple border-t-transparent" />
+						<div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
 					</div>
 				) : sessions.length === 0 ? (
 					<div className="flex flex-col items-center gap-3 py-12 text-center">
@@ -148,7 +148,7 @@ export function VoteHubClient() {
 								key={s.id}
 								href={`/vote/${s.id}`}
 								className={cn(
-									"flex items-center justify-between rounded-xl border border-border bg-surface-secondary p-4 transition-all hover:border-accent-purple/20",
+									"flex items-center justify-between rounded-xl border border-border bg-surface-secondary p-4 transition-all hover:border-brand/20",
 								)}
 							>
 								<div>

@@ -209,10 +209,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 
 					{/* Tier 3 — source ratings demoted to compact mono strip */}
 					{hero.ratings.length > 0 && (
-						<RatingPills
-							ratings={hero.ratings}
-							className="mt-5 !gap-1.5 opacity-75"
-						/>
+						<RatingPills ratings={hero.ratings} className="mt-5 !gap-1.5 opacity-75" />
 					)}
 
 					{/* CTA — ember editorial button, no play icon */}

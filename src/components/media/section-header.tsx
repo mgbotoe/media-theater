@@ -19,13 +19,7 @@ interface SectionHeaderProps {
  * Legacy `iconColor` prop is accepted but ignored (no chip color); the inline
  * `icon` glyph renders in ink-dim. Cleanup of call sites is Phase 10.
  */
-export function SectionHeader({
-	title,
-	icon,
-	seeAllHref,
-	genreTint,
-	eyebrow,
-}: SectionHeaderProps) {
+export function SectionHeader({ title, icon, seeAllHref, genreTint, eyebrow }: SectionHeaderProps) {
 	return (
 		<div className="mb-6 flex items-end justify-between gap-4 border-b border-rule pb-4 md:mb-8 md:pb-5">
 			<div>

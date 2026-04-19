@@ -61,7 +61,7 @@ function TvCard({ media }: { media: MediaCard }) {
 
 	return (
 		<Link href={`/title/${media.id}`} className="group w-[165px] flex-shrink-0 cursor-pointer">
-			<div className="relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--accent-purple-glow)]">
+			<div className="relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
 				{posterUrl ? (
 					<div className="relative aspect-[2/3]">
 						<div className="shimmer-skeleton absolute inset-0" />
@@ -94,7 +94,7 @@ function TvCard({ media }: { media: MediaCard }) {
 					{media.mediaType === "tv" ? (
 						<Tv className="h-2.5 w-2.5 text-accent-teal" />
 					) : (
-						<Film className="h-2.5 w-2.5 text-accent-gold" />
+						<Film className="h-2.5 w-2.5 text-ink-dim" />
 					)}
 				</div>
 
@@ -112,7 +112,7 @@ function TvCard({ media }: { media: MediaCard }) {
 				{progressPct !== null && progressPct > 0 && (
 					<div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/40">
 						<div
-							className="h-full bg-accent-purple transition-all duration-300"
+							className="h-full bg-brand transition-all duration-300"
 							style={{ width: `${Math.min(progressPct, 100)}%` }}
 						/>
 					</div>
@@ -125,7 +125,7 @@ function TvCard({ media }: { media: MediaCard }) {
 
 			{/* Episode progress info */}
 			{episodeLabel && remaining !== null ? (
-				<span className="mt-0.5 block text-[11px] text-accent-purple">
+				<span className="mt-0.5 block text-[11px] text-brand-ink">
 					{episodeLabel} · {remaining} left
 				</span>
 			) : (

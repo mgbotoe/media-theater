@@ -15,14 +15,7 @@ interface EyebrowProps extends React.HTMLAttributes<HTMLSpanElement> {
  *   <Eyebrow num="01 / 04">After-program · 12 picks</Eyebrow>
  *   <Eyebrow mark>Tonight's recommendation</Eyebrow>
  */
-export function Eyebrow({
-	className,
-	children,
-	num,
-	mark,
-	size = "md",
-	...props
-}: EyebrowProps) {
+export function Eyebrow({ className, children, num, mark, size = "md", ...props }: EyebrowProps) {
 	return (
 		<span
 			className={cn(

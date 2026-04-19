@@ -158,8 +158,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 				<div
 					className="pointer-events-none absolute bottom-0 left-0 h-[300px] w-[400px] blur-[60px]"
 					style={{
-						background:
-							"radial-gradient(ellipse at bottom left, var(--accent-purple-glow), transparent 70%)",
+						background: "radial-gradient(ellipse at bottom left, var(--brand), transparent 70%)",
 					}}
 				/>
 			</section>
@@ -169,7 +168,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 				<div className="flex flex-col gap-6 md:flex-row md:gap-10">
 					{/* Photo */}
 					<div className="mx-auto flex-shrink-0 md:mx-0">
-						<div className="group/photo h-[180px] w-[120px] overflow-hidden rounded-2xl border-2 border-border bg-surface-raised shadow-[0_16px_56px_rgba(0,0,0,0.6)] transition-all duration-500 hover:border-accent-purple/40 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_var(--accent-purple-glow)] sm:h-[240px] sm:w-[160px] md:h-[300px] md:w-[200px]">
+						<div className="group/photo h-[180px] w-[120px] overflow-hidden rounded-2xl border-2 border-border bg-surface-raised shadow-[0_16px_56px_rgba(0,0,0,0.6)] transition-all duration-500 hover:border-brand/40 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_var(--brand)] sm:h-[240px] sm:w-[160px] md:h-[300px] md:w-[200px]">
 							{profileUrl ? (
 								<Image
 									src={profileUrl}
@@ -197,7 +196,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 						<div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 text-[13px] text-text-muted md:justify-start">
 							{person.known_for_department && (
 								<span className="flex items-center gap-1.5">
-									<Star className="h-3 w-3 text-accent-gold" />
+									<Star className="h-3 w-3 text-ink-dim" />
 									{person.known_for_department}
 								</span>
 							)}
@@ -296,7 +295,7 @@ function KnownForCard({ item, index }: { item: PersonCredit; index: number }) {
 			className="group w-[200px] flex-shrink-0 md:w-[220px]"
 			style={{ animation: `fadeUp 0.4s ease-out ${0.05 + index * 0.06}s both` }}
 		>
-			<div className="relative overflow-hidden rounded-xl transition-all duration-[400ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_20px_var(--accent-purple-glow)]">
+			<div className="relative overflow-hidden rounded-xl transition-all duration-[400ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_20px_var(--brand)]">
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
@@ -316,7 +315,7 @@ function KnownForCard({ item, index }: { item: PersonCredit; index: number }) {
 					{item.mediaType === "tv" ? (
 						<Tv className="h-3 w-3 text-accent-teal" />
 					) : (
-						<Film className="h-3 w-3 text-accent-gold" />
+						<Film className="h-3 w-3 text-ink-dim" />
 					)}
 				</div>
 

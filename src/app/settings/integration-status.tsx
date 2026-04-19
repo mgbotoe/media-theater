@@ -61,7 +61,7 @@ export function IntegrationStatus() {
 					type="button"
 					onClick={runChecks}
 					disabled={checking}
-					className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-accent-purple disabled:opacity-50"
+					className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-brand-ink disabled:opacity-50"
 				>
 					<RefreshCw className={`h-3 w-3 ${checking ? "animate-spin" : ""}`} />
 					{checking ? "Checking..." : services.length > 0 ? "Recheck" : "Check Status"}

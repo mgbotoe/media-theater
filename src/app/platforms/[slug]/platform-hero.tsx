@@ -105,7 +105,7 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 					<button
 						type="button"
 						onClick={handleRoulette}
-						className="flex items-center gap-2 rounded-xl border border-accent-purple/20 bg-accent-purple/8 px-4 py-2.5 text-sm font-semibold text-accent-purple transition-all duration-200 hover:bg-accent-purple/15 hover:shadow-[0_0_16px_var(--accent-purple-glow)]"
+						className="flex items-center gap-2 rounded-xl border border-brand/20 bg-brand/8 px-4 py-2.5 text-sm font-semibold text-brand-ink transition-all duration-200 hover:bg-brand/15 hover:shadow-[0_0_16px_var(--brand)]"
 					>
 						<Dice5 className="h-4 w-4" />
 						<span className="hidden sm:inline">Surprise Me</span>
@@ -123,7 +123,7 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 								className={cn(
 									"flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200",
 									isActive
-										? "border-accent-purple/20 bg-black/[0.08] text-text-primary"
+										? "border-brand/20 bg-black/[0.08] text-text-primary"
 										: "border-border bg-surface-secondary text-text-muted hover:bg-black/[0.06] hover:text-text-primary",
 								)}
 								style={isActive ? { boxShadow: `0 0 12px ${p.color}30` } : undefined}

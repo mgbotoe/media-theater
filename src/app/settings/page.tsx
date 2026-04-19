@@ -18,10 +18,10 @@ export default function SettingsPage() {
 			{/* Header */}
 			<div className="mb-10 flex items-center gap-3">
 				<div
-					className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-purple/10"
-					style={{ boxShadow: "0 0 20px var(--accent-purple-glow)" }}
+					className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10"
+					style={{ boxShadow: "0 0 20px var(--brand)" }}
 				>
-					<Settings className="h-5 w-5 text-accent-purple" />
+					<Settings className="h-5 w-5 text-brand-ink" />
 				</div>
 				<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">Settings</h1>
 			</div>

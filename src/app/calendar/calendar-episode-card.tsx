@@ -56,7 +56,7 @@ export function CalendarEpisodeCard({ episode, isToday, isPast }: CalendarEpisod
 						? "border-accent-teal/15 bg-accent-teal/[0.03] hover:border-accent-teal/30"
 						: isPast
 							? "border-border/50 bg-black/[0.02] opacity-60"
-							: "border-border bg-black/[0.03] hover:border-accent-purple/20"
+							: "border-border bg-black/[0.03] hover:border-brand/20"
 			}`}
 		>
 			{/* Poster */}

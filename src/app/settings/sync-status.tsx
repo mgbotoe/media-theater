@@ -142,13 +142,13 @@ export function SyncStatus() {
 
 				{/* Fix default ratings */}
 				{!ratingsCleared && (
-					<div className="rounded-xl border border-accent-purple/20 bg-accent-purple/5 px-4 py-3">
+					<div className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-3">
 						<p className="text-xs text-text-secondary">
 							Trakt imports were given a default &quot;&#x1F60A; Enjoyed it&quot; rating. Clear
 							these so your actual Trakt ratings can sync.
 						</p>
 						{loaded && defaultRatingCount > 0 ? (
-							<p className="mt-2 text-xs font-medium text-accent-purple">
+							<p className="mt-2 text-xs font-medium text-brand-ink">
 								Coming soon &mdash; {defaultRatingCount} entries with default ratings found
 							</p>
 						) : (

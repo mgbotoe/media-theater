@@ -75,7 +75,7 @@ function DormantCard({
 				className={`relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] ${
 					isNewSeason
 						? "shadow-[0_0_0_1px_rgba(224,146,46,0.3)] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_20px_rgba(224,146,46,0.15)]"
-						: "group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--accent-purple-glow)]"
+						: "group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]"
 				}`}
 			>
 				{posterUrl ? (
@@ -109,14 +109,14 @@ function DormantCard({
 
 				{/* New Season badge */}
 				{isNewSeason && (
-					<div className="absolute top-2 right-2 rounded bg-accent-gold px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-black shadow-lg">
+					<div className="absolute top-2 right-2 rounded bg-panel px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-black shadow-lg">
 						{newSeasonNum ? `Season ${newSeasonNum}` : "New Season"}
 					</div>
 				)}
 
 				{/* Dormant indicator — last watched */}
 				{!isNewSeason && (
-					<div className="absolute top-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-medium text-accent-gold backdrop-blur-sm">
+					<div className="absolute top-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-medium text-ink-dim backdrop-blur-sm">
 						{timeAgo(show.progress.last_watched_at)}
 					</div>
 				)}

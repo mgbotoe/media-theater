@@ -119,7 +119,7 @@ export function YearReviewClient({ year }: { year: number }) {
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
 				<Film className="h-16 w-16 text-text-muted/20" />
 				<h1 className="font-heading text-2xl font-bold">No data for {year}</h1>
-				<Link href="/stats" className="text-sm text-accent-purple hover:underline">
+				<Link href="/stats" className="text-sm text-brand-ink hover:underline">
 					← Back to Stats
 				</Link>
 			</div>

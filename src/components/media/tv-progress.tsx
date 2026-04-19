@@ -48,7 +48,7 @@ export function TvProgressTracker({ showId, seasons }: TvProgressProps) {
 										<div
 											className={cn(
 												"h-full rounded-full transition-all",
-												progress.percent === 100 ? "bg-accent-teal" : "bg-accent-purple/60",
+												progress.percent === 100 ? "bg-accent-teal" : "bg-brand/60",
 											)}
 											style={{ width: `${progress.percent}%` }}
 										/>

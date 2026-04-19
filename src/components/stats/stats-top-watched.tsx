@@ -33,7 +33,7 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 								className="group w-[160px] flex-shrink-0 md:w-[180px]"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s both` }}
 							>
-								<div className="relative overflow-hidden rounded-xl transition-all duration-[400ms] group-hover:-translate-y-2 group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_20px_var(--accent-purple-glow)]">
+								<div className="relative overflow-hidden rounded-xl transition-all duration-[400ms] group-hover:-translate-y-2 group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_20px_var(--brand)]">
 									{poster ? (
 										<Image
 											src={poster}

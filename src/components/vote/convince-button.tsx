@@ -64,7 +64,7 @@ export function ConvinceButton({ titleId }: ConvinceButtonProps) {
 			type="button"
 			onClick={handleConvince}
 			disabled={loading}
-			className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3.5 py-1.5 text-xs font-medium text-text-muted transition-all hover:border-accent-purple/20 hover:text-accent-purple disabled:opacity-40"
+			className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3.5 py-1.5 text-xs font-medium text-text-muted transition-all hover:border-brand/20 hover:text-brand-ink disabled:opacity-40"
 		>
 			{loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Share2 className="h-3 w-3" />}
 			Convince a Friend

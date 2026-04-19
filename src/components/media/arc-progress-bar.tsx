@@ -76,7 +76,7 @@ export function ArcProgressBar({
 							onMouseLeave={() => setHoveredArcId(null)}
 							className={cn(
 								"relative h-full cursor-pointer transition-all duration-150",
-								isSelected && "ring-2 ring-accent-purple/50 ring-inset",
+								isSelected && "ring-2 ring-brand/50 ring-inset",
 							)}
 							style={{ width: `${widthPct}%` }}
 							aria-label={`${arc.name}: episodes ${arc.startEpisode}–${arc.endEpisode}`}

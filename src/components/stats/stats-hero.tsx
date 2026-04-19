@@ -31,11 +31,13 @@ export function StatsHero({
 	maxStreak,
 	heroBg,
 }: StatsHeroProps) {
-	const asOf = new Date().toLocaleDateString("en-US", {
-		year: "numeric",
-		month: "short",
-		day: "2-digit",
-	}).toUpperCase();
+	const asOf = new Date()
+		.toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "short",
+			day: "2-digit",
+		})
+		.toUpperCase();
 
 	return (
 		<section className="group/hero relative flex min-h-[70vh] items-center overflow-hidden md:min-h-[85vh]">
@@ -90,7 +92,8 @@ export function StatsHero({
 					{/* Subordinate numbers as quiet mono text — not pills */}
 					<div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.16em] text-ink-dim uppercase">
 						<span>
-							That&apos;s <span className="text-ink">
+							That&apos;s{" "}
+							<span className="text-ink">
 								<AnimatedCounter value={totalDays} delay={100} /> full days
 							</span>
 						</span>

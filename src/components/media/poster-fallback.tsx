@@ -11,7 +11,7 @@ export function PosterFallback({ title, className }: PosterFallbackProps) {
 	return (
 		<div
 			className={cn(
-				"flex aspect-[2/3] flex-col items-center justify-center gap-3 rounded-lg bg-gradient-to-br from-accent-purple/20 via-surface-raised to-accent-red/20 p-4",
+				"flex aspect-[2/3] flex-col items-center justify-center gap-3 rounded-lg bg-gradient-to-br from-brand/20 via-surface-raised to-accent-red/20 p-4",
 				className,
 			)}
 		>

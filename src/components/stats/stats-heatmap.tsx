@@ -43,7 +43,7 @@ const MONTH_LABELS = [
 	"Dec",
 ];
 
-export function StatsHeatmap({ entries, accent = "var(--accent-purple)" }: StatsHeatmapProps) {
+export function StatsHeatmap({ entries, accent = "var(--brand)" }: StatsHeatmapProps) {
 	const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number } | null>(null);
 
 	const { weeks, monthPositions, totalDays } = useMemo(() => {

@@ -56,9 +56,7 @@ export function NavBar() {
 							)}
 						>
 							{link.label}
-							{isActive && (
-								<span className="absolute -bottom-[1px] left-0 right-0 h-px bg-brand" />
-							)}
+							{isActive && <span className="absolute -bottom-[1px] left-0 right-0 h-px bg-brand" />}
 						</Link>
 					);
 				})}

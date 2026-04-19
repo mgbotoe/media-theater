@@ -31,7 +31,7 @@ export function AnimeCard({ entry }: AnimeCardProps) {
 	const formatLabel = FORMAT_LABELS[entry.format] ?? entry.format;
 
 	return (
-		<article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-secondary transition-all duration-200 hover:border-accent-purple/20 hover:shadow-lg">
+		<article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-secondary transition-all duration-200 hover:border-brand/20 hover:shadow-lg">
 			{/* Cover image */}
 			<div className="relative aspect-[2/3] w-full overflow-hidden bg-surface-secondary">
 				{entry.coverImage ? (
@@ -66,7 +66,7 @@ export function AnimeCard({ entry }: AnimeCardProps) {
 
 				{/* Airing countdown */}
 				{entry.nextAiringAt !== null ? (
-					<p className="text-[11px] font-medium text-accent-purple">
+					<p className="text-[11px] font-medium text-brand-ink">
 						Ep {entry.nextEpisode} &mdash; {formatCountdown(entry.nextAiringAt)}
 					</p>
 				) : (

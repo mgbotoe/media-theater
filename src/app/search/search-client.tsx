@@ -152,7 +152,7 @@ export function SearchClient() {
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
 					placeholder={query ? "" : SEARCH_PLACEHOLDERS[placeholderIdx]}
-					className="h-14 w-full rounded-2xl border border-border bg-[var(--glass-bg)] pl-14 pr-14 text-base text-text-primary backdrop-blur-[24px] placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_20px_var(--accent-purple-glow)]"
+					className="h-14 w-full rounded-2xl border border-border bg-[var(--glass-bg)] pl-14 pr-14 text-base text-text-primary backdrop-blur-[24px] placeholder:text-text-muted focus:border-brand/40 focus:outline-none focus:shadow-[0_0_20px_var(--brand)]"
 				/>
 				{query && (
 					<button
@@ -179,7 +179,7 @@ export function SearchClient() {
 				<button
 					type="button"
 					onClick={handleSurpriseMe}
-					className="flex items-center gap-2 rounded-[10px] border border-accent-purple/20 bg-accent-purple/8 px-4 py-2 text-[13px] font-semibold text-accent-purple transition-all duration-200 hover:bg-accent-purple/15"
+					className="flex items-center gap-2 rounded-[10px] border border-brand/20 bg-brand/8 px-4 py-2 text-[13px] font-semibold text-brand-ink transition-all duration-200 hover:bg-brand/15"
 				>
 					<Dice5 className="h-4 w-4" />
 					<span className="hidden sm:inline">Surprise Me</span>

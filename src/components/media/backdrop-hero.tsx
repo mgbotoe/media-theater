@@ -25,7 +25,7 @@ export function BackdropHero({ title }: BackdropHeroProps) {
 						priority
 					/>
 				) : (
-					<div className="h-full w-full bg-gradient-to-br from-accent-purple/20 via-surface to-accent-red/20" />
+					<div className="h-full w-full bg-gradient-to-br from-brand/20 via-surface to-accent-red/20" />
 				)}
 
 				{/* Gradient overlay */}

@@ -36,7 +36,7 @@ export function WatchedBadge({ titleId, mediaType }: WatchedBadgeProps) {
 		}
 		const display = remaining > 99 ? "99+" : String(remaining);
 		return (
-			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-accent-purple px-2 shadow-sm">
+			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-brand px-2 shadow-sm">
 				<span className="text-[10px] font-bold text-white">{display} left</span>
 			</div>
 		);
@@ -45,7 +45,7 @@ export function WatchedBadge({ titleId, mediaType }: WatchedBadgeProps) {
 	// TV show with local episode progress → "watching" indicator (fallback)
 	if (mediaType === "tv" && episodeCount > 0) {
 		return (
-			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-accent-purple px-2 shadow-sm">
+			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-brand px-2 shadow-sm">
 				<Play className="h-3 w-3 fill-white text-white" />
 				<span className="text-[10px] font-bold text-white">{episodeCount}</span>
 			</div>

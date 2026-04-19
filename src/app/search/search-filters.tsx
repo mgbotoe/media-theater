@@ -103,7 +103,7 @@ export function SearchFilterBar({
 					onClick={onToggleFilters}
 					className={`flex items-center gap-2 rounded-[10px] px-4 py-2 text-[13px] font-semibold transition-all duration-200 ${
 						showFilters
-							? "border border-accent-purple/30 bg-accent-purple/10 text-accent-purple"
+							? "border border-brand/30 bg-brand/10 text-brand-ink"
 							: "border border-border bg-surface-secondary text-text-secondary hover:bg-surface-raised"
 					}`}
 				>
@@ -125,8 +125,8 @@ export function SearchFilterBar({
 							onClick={() => update({ type: t.value })}
 							className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ${
 								filters.type === t.value
-									? "bg-accent-purple text-white shadow-[0_0_12px_var(--accent-purple-glow)]"
-									: "border border-border bg-surface-secondary text-text-muted hover:border-accent-purple/20 hover:text-text-primary"
+									? "bg-brand text-white shadow-[0_0_12px_var(--brand)]"
+									: "border border-border bg-surface-secondary text-text-muted hover:border-brand/20 hover:text-text-primary"
 							}`}
 						>
 							{t.label}
@@ -231,7 +231,7 @@ function FilterSelect({
 				id={id}
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
-				className="h-9 w-full rounded-[10px] border border-border bg-surface-secondary px-3 text-sm text-text-primary focus:border-accent-purple/40 focus:outline-none focus:shadow-[0_0_12px_var(--accent-purple-glow)] [&>option]:bg-surface-primary [&>option]:text-text-primary"
+				className="h-9 w-full rounded-[10px] border border-border bg-surface-secondary px-3 text-sm text-text-primary focus:border-brand/40 focus:outline-none focus:shadow-[0_0_12px_var(--brand)] [&>option]:bg-surface-primary [&>option]:text-text-primary"
 			>
 				{options.map((o) => (
 					<option key={o.value} value={o.value}>

@@ -81,7 +81,7 @@ export function DiaryForm({ titleId, title, posterPath, mediaType, year }: Diary
 						onClick={() => setRating(r.emoji)}
 						className={`rounded-lg border px-3 py-1.5 text-sm transition-all ${
 							rating === r.emoji
-								? "border-accent-purple bg-accent-purple/10"
+								? "border-brand bg-brand/10"
 								: "border-border hover:border-border-hover"
 						}`}
 					>
@@ -94,7 +94,7 @@ export function DiaryForm({ titleId, title, posterPath, mediaType, year }: Diary
 				value={notes}
 				onChange={(e) => setNotes(e.target.value)}
 				placeholder="Any thoughts? (optional)"
-				className="h-20 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-purple focus:outline-none"
+				className="h-20 w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-brand focus:outline-none"
 			/>
 
 			<div className="flex gap-2">

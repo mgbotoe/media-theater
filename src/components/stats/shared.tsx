@@ -28,9 +28,9 @@ export function StatPill({
 }) {
 	const colors = {
 		red: "border-accent-red/30 bg-accent-red/15 text-accent-red",
-		gold: "border-accent-gold/30 bg-accent-gold/15 text-accent-gold",
+		gold: "border-brand/30 bg-brand/15 text-ink-dim",
 		teal: "border-accent-teal/30 bg-accent-teal/15 text-accent-teal",
-		purple: "border-accent-purple/30 bg-accent-purple/15 text-accent-purple",
+		purple: "border-brand/30 bg-brand/15 text-brand-ink",
 	};
 	return (
 		<div
@@ -59,9 +59,9 @@ export function GlassCard({
 }) {
 	const accent = {
 		red: "text-accent-red",
-		gold: "text-accent-gold",
+		gold: "text-ink-dim",
 		teal: "text-accent-teal",
-		purple: "text-accent-purple",
+		purple: "text-brand-ink",
 	};
 	return (
 		<div className="rounded-2xl border border-border bg-surface-secondary p-6 transition-all duration-300 hover:bg-surface-raised">

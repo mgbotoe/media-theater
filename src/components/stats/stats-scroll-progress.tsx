@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export function StatsScrollProgress({ color = "var(--accent-purple)" }: { color?: string }) {
+export function StatsScrollProgress({ color = "var(--brand)" }: { color?: string }) {
 	const [progress, setProgress] = useState(0);
 
 	useEffect(() => {

@@ -156,7 +156,7 @@ export function GridCard({ media, index }: { media: MediaCard; index: number }) 
 			className="group cursor-pointer"
 			style={{ animation: `fadeUp 0.35s ease-out ${0.05 + index * 0.02}s both` }}
 		>
-			<div className="relative overflow-hidden rounded-xl transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--accent-purple-glow)]">
+			<div className="relative overflow-hidden rounded-xl transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
@@ -205,7 +205,7 @@ function MediaTypeIcon({
 			{mediaType === "tv" ? (
 				<Tv className="h-2.5 w-2.5 text-accent-teal" />
 			) : (
-				<Film className="h-2.5 w-2.5 text-accent-gold" />
+				<Film className="h-2.5 w-2.5 text-ink-dim" />
 			)}
 		</span>
 	);

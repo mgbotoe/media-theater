@@ -178,7 +178,7 @@ export function StatsProfile() {
 	if (!loaded || (enrichLoading && enrichedData.length === 0)) {
 		return (
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-				<Loader2 className="h-10 w-10 animate-spin text-accent-purple/40" />
+				<Loader2 className="h-10 w-10 animate-spin text-brand-ink/40" />
 				<p className="text-sm text-text-muted">Building your cinematic profile...</p>
 			</div>
 		);
@@ -198,7 +198,7 @@ export function StatsProfile() {
 						</p>
 						<Link
 							href="/settings"
-							className="mt-2 inline-flex items-center gap-2 rounded-lg bg-accent-purple px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-purple/80"
+							className="mt-2 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand/80"
 						>
 							<LogIn className="h-4 w-4" />
 							Go to Settings
@@ -209,7 +209,7 @@ export function StatsProfile() {
 						<h1 className="font-heading text-2xl font-bold text-text-primary">No stats yet</h1>
 						<p className="max-w-md text-sm text-text-secondary">
 							Import your Trakt history in{" "}
-							<Link href="/settings" className="text-accent-purple underline">
+							<Link href="/settings" className="text-brand-ink underline">
 								Settings
 							</Link>{" "}
 							to build your cinematic profile.
@@ -243,9 +243,9 @@ export function StatsProfile() {
 			<StatsDirectors directors={stats.directorData} accent="var(--accent-teal)" />
 			<StatsGenres genreData={stats.genreData} totalEntries={stats.totalEntries} />
 			<StatsActors actorData={stats.actorData} />
-			<StatsRadar profile={stats.tasteProfile} accent="var(--accent-purple)" />
+			<StatsRadar profile={stats.tasteProfile} accent="var(--brand)" />
 
-			<ActDivider color="var(--accent-gold)" label="Act III — The Numbers" />
+			<ActDivider color="var(--brand)" label="Act III — The Numbers" />
 
 			{/* Act 3: The Numbers */}
 			<StatsMediaSplit
@@ -254,10 +254,7 @@ export function StatsProfile() {
 				movieCount={stats.mediaSplit.movieCount}
 				tvCount={stats.mediaSplit.tvCount}
 			/>
-			<StatsRatingDistribution
-				distribution={stats.ratingDistribution}
-				accent="var(--accent-gold)"
-			/>
+			<StatsRatingDistribution distribution={stats.ratingDistribution} accent="var(--brand)" />
 			<StatsDecades
 				decades={stats.decades}
 				accent="var(--accent-teal)"

@@ -34,7 +34,7 @@ function ProviderRow({
 					return (
 						<div
 							key={p.provider_name}
-							className="group/prov relative flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-purple/20 hover:shadow-lg sm:h-14 sm:w-14"
+							className="group/prov relative flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lg sm:h-14 sm:w-14"
 							title={p.provider_name}
 						>
 							<Image

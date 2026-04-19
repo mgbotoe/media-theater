@@ -53,7 +53,7 @@ export function StatsGenres({
 									</p>
 									<div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-black/[0.08]">
 										<div
-											className="h-full rounded-full bg-accent-purple"
+											className="h-full rounded-full bg-brand"
 											style={{ width: `${percent}%` }}
 										/>
 									</div>

@@ -44,7 +44,7 @@ export function StatsTraktProfile() {
 
 	const items = [
 		{
-			icon: <Film className="h-4 w-4 text-accent-gold" />,
+			icon: <Film className="h-4 w-4 text-ink-dim" />,
 			label: "Movies Watched",
 			value: stats.movies.watched,
 			sub: formatMinutes(stats.movies.minutes),

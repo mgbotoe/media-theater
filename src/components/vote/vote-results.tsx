@@ -32,16 +32,14 @@ export function VoteResults({ cards, tallies, winnerId }: VoteResultsProps) {
 						key={card.id}
 						className={cn(
 							"relative overflow-hidden rounded-xl border p-3 transition-all",
-							isWinner
-								? "border-accent-purple/40 bg-accent-purple/5"
-								: "border-border bg-surface-secondary",
+							isWinner ? "border-brand/40 bg-brand/5" : "border-border bg-surface-secondary",
 						)}
 					>
 						{/* Progress bar background */}
 						<div
 							className={cn(
 								"absolute inset-y-0 left-0 transition-all duration-700 ease-out",
-								isWinner ? "bg-accent-purple/15" : "bg-black/[0.04]",
+								isWinner ? "bg-brand/15" : "bg-black/[0.04]",
 							)}
 							style={{ width: `${pct}%` }}
 						/>
@@ -53,7 +51,7 @@ export function VoteResults({ cards, tallies, winnerId }: VoteResultsProps) {
 									<h4 className="font-heading text-sm font-bold text-text-primary">
 										{card.title}
 										{isWinner && (
-											<span className="ml-2 text-xs font-medium text-accent-purple">Winner</span>
+											<span className="ml-2 text-xs font-medium text-brand-ink">Winner</span>
 										)}
 									</h4>
 									{tally?.voters && tally.voters.length > 0 && (
@@ -64,7 +62,7 @@ export function VoteResults({ cards, tallies, winnerId }: VoteResultsProps) {
 							<span
 								className={cn(
 									"text-lg font-bold",
-									isWinner ? "text-accent-purple" : "text-text-primary",
+									isWinner ? "text-brand-ink" : "text-text-primary",
 								)}
 							>
 								{votes}

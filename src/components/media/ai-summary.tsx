@@ -63,10 +63,10 @@ export function AiSummary({ title, year, overview, genres }: AiSummaryProps) {
 		return (
 			<section>
 				<div className="mb-3 flex items-center gap-2">
-					<Sparkles className="h-5 w-5 text-accent-purple" />
+					<Sparkles className="h-5 w-5 text-brand-ink" />
 					<h2 className="font-heading text-xl font-bold text-text-primary">AI Take</h2>
 				</div>
-				<div className="rounded-xl border border-accent-purple/20 bg-accent-purple/5 p-4">
+				<div className="rounded-xl border border-brand/20 bg-brand/5 p-4">
 					<p className="leading-relaxed text-text-secondary">{data.summary}</p>
 					{data.who_its_for && (
 						<p className="mt-3 text-sm italic text-text-muted">{data.who_its_for}</p>

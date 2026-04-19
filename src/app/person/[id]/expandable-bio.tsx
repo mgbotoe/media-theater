@@ -24,7 +24,7 @@ export function ExpandableBio({ text }: ExpandableBioProps) {
 				<button
 					type="button"
 					onClick={() => setExpanded(!expanded)}
-					className="mt-2 flex items-center gap-1 text-xs font-medium text-accent-purple transition-colors hover:text-accent-purple/80"
+					className="mt-2 flex items-center gap-1 text-xs font-medium text-brand-ink transition-colors hover:text-brand-ink/80"
 				>
 					<ChevronDown
 						className={`h-3.5 w-3.5 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}

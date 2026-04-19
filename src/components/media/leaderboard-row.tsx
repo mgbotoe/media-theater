@@ -12,7 +12,7 @@ interface LeaderboardRowProps {
 }
 
 const RANK_STYLES = [
-	"text-accent-gold [text-shadow:0_0_20px_rgba(224,146,46,0.4)]", // #1
+	"text-ink-dim [text-shadow:0_0_20px_rgba(224,146,46,0.4)]", // #1
 	"text-text-secondary", // #2
 	"text-text-secondary", // #3+
 ] as const;
@@ -67,15 +67,14 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 			<div
 				className="pointer-events-none absolute bottom-0 left-0 h-[200px] w-[300px] opacity-[0.12]"
 				style={{
-					background:
-						"radial-gradient(ellipse at bottom left, var(--accent-gold), transparent 70%)",
+					background: "radial-gradient(ellipse at bottom left, var(--brand), transparent 70%)",
 				}}
 			/>
 
 			{/* Content */}
 			<div className="relative z-10 flex w-full items-end gap-4 p-4 md:gap-6 md:p-6">
 				{/* Giant rank number */}
-				<span className="font-heading text-[72px] font-black leading-none text-accent-gold md:text-[96px] [text-shadow:0_0_30px_rgba(224,146,46,0.3)]">
+				<span className="font-heading text-[72px] font-black leading-none text-ink-dim md:text-[96px] [text-shadow:0_0_30px_rgba(224,146,46,0.3)]">
 					1
 				</span>
 
@@ -102,7 +101,7 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 					<h3 className="font-heading text-xl font-bold text-white md:text-2xl">{media.title}</h3>
 					<div className="mt-1 flex flex-wrap items-center gap-2">
 						{media.score !== null && media.score > 0 && (
-							<span className="rounded-md border border-[rgba(224,146,46,0.3)] bg-[rgba(224,146,46,0.12)] px-2.5 py-0.5 font-heading text-sm font-bold text-accent-gold">
+							<span className="rounded-md border border-[rgba(224,146,46,0.3)] bg-[rgba(224,146,46,0.12)] px-2.5 py-0.5 font-heading text-sm font-bold text-ink-dim">
 								★ {(media.score / 10).toFixed(1)}
 							</span>
 						)}
@@ -129,7 +128,7 @@ function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
 	return (
 		<Link
 			href={`/title/${media.id}`}
-			className="group flex w-[280px] flex-shrink-0 items-center gap-3 rounded-xl border border-border bg-black/[0.03] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-purple/20 hover:bg-black/[0.05] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)] sm:w-[320px]"
+			className="group flex w-[280px] flex-shrink-0 items-center gap-3 rounded-xl border border-border bg-black/[0.03] p-2.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:bg-black/[0.05] hover:shadow-[0_8px_24px_rgba(0,0,0,0.3)] sm:w-[320px]"
 		>
 			{/* Rank number */}
 			<span
@@ -165,7 +164,7 @@ function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
 				<div className="mt-0.5 flex items-center gap-1.5">
 					{media.score !== null && media.score > 0 && (
 						<span
-							className={`text-[12px] font-bold ${rank <= 3 ? "text-accent-gold" : "text-accent-teal"}`}
+							className={`text-[12px] font-bold ${rank <= 3 ? "text-ink-dim" : "text-accent-teal"}`}
 						>
 							★ {(media.score / 10).toFixed(1)}
 						</span>

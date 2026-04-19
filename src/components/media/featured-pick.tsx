@@ -51,7 +51,7 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 			) : (
 				<div
 					className="pointer-events-none absolute top-1/2 left-[10%] h-[500px] w-[400px] -translate-y-1/2 opacity-[0.08] blur-[60px]"
-					style={{ background: "radial-gradient(ellipse, var(--accent-gold), transparent 70%)" }}
+					style={{ background: "radial-gradient(ellipse, var(--brand), transparent 70%)" }}
 				/>
 			)}
 
@@ -81,8 +81,8 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 				{/* Detail panel */}
 				<div className="text-center md:text-left">
 					<div className="mb-2.5 flex items-center justify-center gap-1.5 md:justify-start">
-						<Star className="h-3 w-3 text-accent-gold" />
-						<span className="text-[11px] font-bold uppercase tracking-[2px] text-accent-gold">
+						<Star className="h-3 w-3 text-ink-dim" />
+						<span className="text-[11px] font-bold uppercase tracking-[2px] text-ink-dim">
 							Editor&apos;s Pick
 						</span>
 					</div>

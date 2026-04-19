@@ -23,7 +23,7 @@ export function ContentFilterToggle({ filter, onChange }: ContentFilterTogglePro
 					onClick={() => onChange(f.value)}
 					className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ${
 						filter === f.value
-							? "bg-accent-purple text-white shadow-[0_0_12px_var(--accent-purple-glow)]"
+							? "bg-brand text-white shadow-[0_0_12px_var(--brand)]"
 							: "border border-border bg-black/[0.04] text-text-muted hover:bg-black/[0.07] hover:text-text-primary"
 					}`}
 				>

@@ -50,13 +50,7 @@ export function AnimatedBar({
 }
 
 /** Gradient divider between stat page sections */
-export function ActDivider({
-	color = "var(--accent-purple)",
-	label,
-}: {
-	color?: string;
-	label?: string;
-}) {
+export function ActDivider({ color = "var(--brand)", label }: { color?: string; label?: string }) {
 	return (
 		<div className="mx-auto my-16 flex max-w-[500px] flex-col items-center gap-3">
 			<div

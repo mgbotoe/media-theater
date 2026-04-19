@@ -122,10 +122,10 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 				style={{ animation: "fadeIn 0.3s ease-out both" }}
 			>
 				<div className="relative">
-					<Loader2 className="h-12 w-12 animate-spin text-accent-purple/40" />
+					<Loader2 className="h-12 w-12 animate-spin text-brand-ink/40" />
 					<div
 						className="absolute inset-0 rounded-full blur-[16px]"
-						style={{ background: "var(--accent-purple-glow)" }}
+						style={{ background: "var(--brand)" }}
 					/>
 				</div>
 				<div>
@@ -157,7 +157,7 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 			<RdProvider available={available}>
 				<div className="space-y-10" style={{ animation: "fadeUp 0.5s ease-out both" }}>
 					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-2 text-[13px] text-accent-purple">
+						<div className="flex items-center gap-2 text-[13px] text-brand-ink">
 							<Sparkles className="h-3.5 w-3.5" />
 							AI-curated sections
 						</div>
@@ -168,7 +168,7 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 								setOrganized(false);
 								fetchSections(true);
 							}}
-							className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-accent-purple"
+							className="flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-brand-ink"
 						>
 							<RefreshCw className="h-3 w-3" />
 							Reorganize

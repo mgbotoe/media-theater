@@ -215,14 +215,14 @@ export function TraktImport() {
 
 			{step === "syncing" && (
 				<div className="flex flex-col items-center gap-4 py-6">
-					<Loader2 className="h-8 w-8 animate-spin text-accent-purple" />
+					<Loader2 className="h-8 w-8 animate-spin text-brand-ink" />
 					<p className="text-sm text-text-secondary">
 						Syncing watch history... Page {progress.current} of {progress.total} (
 						{(progress.current * 500).toLocaleString()}+ items)
 					</p>
 					<div className="h-2 w-56 overflow-hidden rounded-full border border-border bg-surface-secondary">
 						<div
-							className="h-full rounded-full bg-accent-purple transition-all"
+							className="h-full rounded-full bg-brand transition-all"
 							style={{
 								width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%`,
 							}}

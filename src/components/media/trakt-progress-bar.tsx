@@ -35,15 +35,15 @@ export function TraktProgressBar({ showId }: TraktProgressBarProps) {
 					className="h-full rounded-full transition-all duration-500"
 					style={{
 						width: `${percent}%`,
-						background: isComplete ? "var(--accent-teal)" : "var(--accent-purple)",
+						background: isComplete ? "var(--accent-teal)" : "var(--brand)",
 					}}
 				/>
 			</div>
 
 			{/* Next episode callout */}
 			{!isComplete && next_episode && (
-				<div className="flex items-center gap-2 rounded-lg border border-accent-purple/15 bg-accent-purple/5 px-4 py-2.5">
-					<span className="text-sm font-medium text-accent-purple">Next up</span>
+				<div className="flex items-center gap-2 rounded-lg border border-brand/15 bg-brand/5 px-4 py-2.5">
+					<span className="text-sm font-medium text-brand-ink">Next up</span>
 					<span className="text-sm text-text-secondary">
 						S{next_episode.season}E{next_episode.number}
 						{next_episode.title ? ` \u2014 ${next_episode.title}` : ""}
@@ -70,7 +70,7 @@ export function TraktProgressBar({ showId }: TraktProgressBarProps) {
 										className="h-full rounded-full transition-all duration-500"
 										style={{
 											width: `${sPct}%`,
-											background: sDone ? "var(--accent-teal)" : "var(--accent-purple)",
+											background: sDone ? "var(--accent-teal)" : "var(--brand)",
 										}}
 									/>
 								</div>

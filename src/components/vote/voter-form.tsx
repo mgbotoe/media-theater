@@ -80,14 +80,14 @@ export function VoterForm({ sessionId, cardId, disabled, onVoted }: VoterFormPro
 				value={name}
 				onChange={(e) => setName(e.target.value)}
 				placeholder="Your name"
-				className="h-8 rounded-lg border border-border bg-surface-secondary px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-accent-purple/40 focus:outline-none"
+				className="h-8 rounded-lg border border-border bg-surface-secondary px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand/40 focus:outline-none"
 				disabled={disabled || loading}
 			/>
 			<button
 				type="button"
 				onClick={handleVote}
 				disabled={!name.trim() || disabled || loading}
-				className="h-8 rounded-lg bg-accent-purple px-4 text-xs font-medium text-white transition-all hover:bg-accent-purple/80 disabled:opacity-40"
+				className="h-8 rounded-lg bg-brand px-4 text-xs font-medium text-white transition-all hover:bg-brand/80 disabled:opacity-40"
 			>
 				{loading ? "..." : "Vote"}
 			</button>

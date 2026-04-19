@@ -374,9 +374,7 @@ function MoodButton({
 			disabled={loading}
 			className={cn(
 				"group relative flex min-h-[130px] flex-col items-start justify-between overflow-hidden rounded-sm border px-4 py-5 text-left transition-all duration-300 md:min-h-[150px]",
-				isSelected
-					? "border-brand bg-brand/10"
-					: "border-rule bg-panel hover:border-ink-dim",
+				isSelected ? "border-brand bg-brand/10" : "border-rule bg-panel hover:border-ink-dim",
 				loading && !isSelected && "opacity-40",
 			)}
 			style={{
@@ -434,11 +432,7 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 							{rec.title}
 						</h3>
 						<p className="mt-1 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-ink-dim uppercase">
-							{rec.mediaType === "tv" ? (
-								<Tv className="h-3 w-3" />
-							) : (
-								<Film className="h-3 w-3" />
-							)}
+							{rec.mediaType === "tv" ? <Tv className="h-3 w-3" /> : <Film className="h-3 w-3" />}
 							{rec.year} · {rec.mediaType === "tv" ? "TV" : "Movie"}
 						</p>
 					</div>

@@ -135,7 +135,10 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders }: TitleInfoP
 					{title.directors.map((d, i) => (
 						<span key={d.id}>
 							{i > 0 && ", "}
-							<a href={`/person/${d.id}`} className="text-ink transition-colors hover:text-brand-ink">
+							<a
+								href={`/person/${d.id}`}
+								className="text-ink transition-colors hover:text-brand-ink"
+							>
 								{d.name}
 							</a>
 						</span>

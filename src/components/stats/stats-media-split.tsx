@@ -51,7 +51,7 @@ export function StatsMediaSplit({
 							className="flex items-center justify-center text-[10px] font-bold text-white"
 							style={{
 								width: visible ? `${moviePercent}%` : "0%",
-								background: "var(--accent-gold)",
+								background: "var(--brand)",
 								minWidth: visible && moviePercent > 0 ? "40px" : "0",
 								transition: "width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
 							}}
@@ -74,8 +74,8 @@ export function StatsMediaSplit({
 
 				{/* Stats below */}
 				<div className="mt-6 grid grid-cols-2 gap-4">
-					<div className="rounded-2xl border border-border bg-surface-secondary p-5 transition-all duration-300 hover:bg-black/[0.06] hover:border-accent-gold/20">
-						<div className="flex items-center gap-2 text-accent-gold">
+					<div className="rounded-2xl border border-border bg-surface-secondary p-5 transition-all duration-300 hover:bg-black/[0.06] hover:border-brand/20">
+						<div className="flex items-center gap-2 text-ink-dim">
 							<Film className="h-4 w-4" />
 							<span className="text-xs font-semibold uppercase tracking-wide">Movies</span>
 						</div>

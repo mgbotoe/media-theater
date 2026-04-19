@@ -28,7 +28,7 @@ interface StatsDecadesProps {
 
 export function StatsDecades({
 	decades,
-	accent = "var(--accent-purple)",
+	accent = "var(--brand)",
 	totalEntries,
 }: StatsDecadesProps) {
 	const [hovered, setHovered] = useState<number | null>(null);

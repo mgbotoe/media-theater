@@ -68,7 +68,7 @@ export function CastList({ cast, className }: CastListProps) {
 							}}
 						>
 							{/* Circular photo */}
-							<div className="mx-auto h-[100px] w-[100px] overflow-hidden rounded-full border-2 border-border transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.06]">
+							<div className="mx-auto h-[100px] w-[100px] overflow-hidden rounded-full border-2 border-border transition-all duration-300 group-hover:border-brand group-hover:scale-[1.06]">
 								{photoUrl ? (
 									<Image
 										src={photoUrl}

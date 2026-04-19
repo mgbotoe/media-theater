@@ -28,7 +28,7 @@ interface StatsRatingDistributionProps {
 
 export function StatsRatingDistribution({
 	distribution,
-	accent = "var(--accent-purple)",
+	accent = "var(--brand)",
 }: StatsRatingDistributionProps) {
 	const [hovered, setHovered] = useState<number | null>(null);
 	const max = Math.max(...distribution.map((r) => r.count), 1);

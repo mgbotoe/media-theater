@@ -44,7 +44,7 @@ export function StatsDirectors({
 								className="group flex flex-col items-center text-center"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.06}s both` }}
 							>
-								<div className="relative h-28 w-28 overflow-hidden rounded-2xl border-2 border-border transition-all duration-300 group-hover:border-accent-purple group-hover:scale-[1.06] group-hover:shadow-[0_0_24px_var(--accent-purple-glow)]">
+								<div className="relative h-28 w-28 overflow-hidden rounded-2xl border-2 border-border transition-all duration-300 group-hover:border-brand group-hover:scale-[1.06] group-hover:shadow-[0_0_24px_var(--brand)]">
 									{photoUrl ? (
 										<Image src={photoUrl} alt={name} fill sizes="112px" className="object-cover" />
 									) : (
@@ -59,13 +59,13 @@ export function StatsDirectors({
 									<div
 										className="absolute top-1.5 right-1.5 flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-[10px] font-bold text-white backdrop-blur-sm"
 										style={{
-											backgroundColor: `color-mix(in srgb, ${accent || "var(--accent-purple)"} 70%, black)`,
+											backgroundColor: `color-mix(in srgb, ${accent || "var(--brand)"} 70%, black)`,
 										}}
 									>
 										{count}
 									</div>
 								</div>
-								<p className="mt-3 line-clamp-1 text-sm font-semibold text-text-primary transition-colors group-hover:text-accent-purple">
+								<p className="mt-3 line-clamp-1 text-sm font-semibold text-text-primary transition-colors group-hover:text-brand-ink">
 									{name}
 								</p>
 								<p className="text-xs text-text-muted">

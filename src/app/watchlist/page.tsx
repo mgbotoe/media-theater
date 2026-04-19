@@ -24,10 +24,10 @@ export default async function WatchlistPage() {
 			<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
 				<div className="mb-8 flex items-center gap-3">
 					<div
-						className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-gold/10"
+						className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10"
 						style={{ boxShadow: "0 0 20px rgba(224,146,46,0.1)" }}
 					>
-						<Bookmark className="h-5 w-5 text-accent-gold" />
+						<Bookmark className="h-5 w-5 text-ink-dim" />
 					</div>
 					<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
 						My Watchlist
@@ -164,10 +164,10 @@ export default async function WatchlistPage() {
 		<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
 			<div className="mb-8 flex items-center gap-3">
 				<div
-					className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-gold/10"
+					className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10"
 					style={{ boxShadow: "0 0 20px rgba(224,146,46,0.1)" }}
 				>
-					<Bookmark className="h-5 w-5 text-accent-gold" />
+					<Bookmark className="h-5 w-5 text-ink-dim" />
 				</div>
 				<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
 					My Watchlist
