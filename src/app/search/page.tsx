@@ -21,6 +21,7 @@ const JUMP_TO_IDS: { id: number; role: "Director" | "Actor"; signature: string }
 	{ id: 1190668, role: "Actor", signature: "Quiet intensity · range." },
 	{ id: 608, role: "Director", signature: "Studio Ghibli · wonder · wind." },
 	{ id: 54693, role: "Actor", signature: "Wit · vulnerability · edge." },
+	{ id: 21684, role: "Director", signature: "Genre on a tightrope." },
 ];
 
 async function loadJumpToPeople(): Promise<JumpToPerson[]> {
@@ -46,7 +47,7 @@ async function loadJumpToPeople(): Promise<JumpToPerson[]> {
 async function loadPopularTonight(): Promise<PopularTonightPick[]> {
 	try {
 		const trending = await getTrendingMovies("week");
-		return trending.results.slice(0, 4).map((m, i) => ({
+		return trending.results.slice(0, 5).map((m, i) => ({
 			rank: i + 1,
 			titleId: `movie-${m.id}`,
 			title: m.title,

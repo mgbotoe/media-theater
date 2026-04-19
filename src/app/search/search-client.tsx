@@ -30,14 +30,7 @@ interface SearchClientProps {
 	popularTonight: PopularTonightPick[];
 }
 
-const RECENT_HINTS = [
-	"Villeneuve",
-	"Slow burn",
-	"A24 horror",
-	"2024 films",
-	"Ari Aster",
-	"Prestige TV",
-];
+const RECENT_HINTS = ["Villeneuve", "Slow burn", "A24 horror", "2024 films", "Prestige TV"];
 
 const FILTER_PILLS = [
 	{ id: "all", label: "Everything" },
@@ -225,6 +218,18 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 		debouncedQuery || filters.genre || filters.year || filters.minRating,
 	);
 
+	// Scroll to results when a filter pill is clicked while a query is active.
+	const resultsRef = useRef<HTMLDivElement>(null);
+	const prevTypeRef = useRef(filters.type);
+	useEffect(() => {
+		if (prevTypeRef.current !== filters.type) {
+			prevTypeRef.current = filters.type;
+			if (hasQuery && resultsRef.current) {
+				resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+			}
+		}
+	}, [filters.type, hasQuery]);
+
 	return (
 		<div className="mx-auto max-w-[1400px] px-6 py-10 md:px-12 md:py-14">
 			{/* Editorial head */}
@@ -344,24 +349,24 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 						<div className="mb-4 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
 							Jump to
 						</div>
-						<div className="flex flex-col gap-2.5">
+						<div className="flex flex-col gap-1.5">
 							{jumpToPeople.map((p) => (
 								<Link
 									key={p.id}
 									href={`/person/${p.id}`}
-									className="group grid grid-cols-[64px_1fr_auto] items-center gap-4 border border-rule bg-panel px-4 py-3 transition-all hover:border-brand hover:bg-panel-2"
+									className="group grid grid-cols-[44px_1fr_auto] items-center gap-3 border border-rule bg-panel px-3 py-2 transition-all hover:border-brand hover:bg-panel-2"
 								>
-									<div className="relative h-16 w-16 overflow-hidden rounded-full border border-rule bg-panel-2">
+									<div className="relative h-11 w-11 overflow-hidden rounded-full border border-rule bg-panel-2">
 										{p.profileUrl ? (
 											<Image
 												src={p.profileUrl}
 												alt={p.name}
 												fill
-												sizes="64px"
+												sizes="44px"
 												className="object-cover grayscale-[0.3] transition-all group-hover:grayscale-0"
 											/>
 										) : (
-											<div className="flex h-full w-full items-center justify-center font-serif text-lg text-ink-dim">
+											<div className="flex h-full w-full items-center justify-center font-serif text-sm text-ink-dim">
 												{p.name
 													.split(" ")
 													.map((w) => w[0])
@@ -371,14 +376,11 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 										)}
 									</div>
 									<div className="min-w-0">
-										<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">
-											{p.role}
-										</div>
-										<div className="font-serif text-xl font-medium leading-tight text-ink truncate">
+										<div className="font-serif text-base font-medium leading-tight text-ink truncate">
 											{p.name}
 										</div>
-										<div className="font-serif text-[13px] italic text-ink-dim truncate">
-											{p.signature}
+										<div className="font-mono text-[9px] tracking-[0.18em] text-ink-faint uppercase">
+											{p.role} · <span className="font-serif italic normal-case text-ink-dim tracking-normal">{p.signature}</span>
 										</div>
 									</div>
 									<span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">→</span>
@@ -414,6 +416,9 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 					</div>
 				</div>
 			)}
+
+			{/* Results anchor for scroll-into-view on pill click */}
+			<div ref={resultsRef} aria-hidden="true" />
 
 			{/* Results count */}
 			{hasQuery && !loading && totalResults > 0 && (
