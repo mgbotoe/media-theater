@@ -16,7 +16,7 @@ interface PersonFilmographyProps {
 	crewCredits: PersonCredit[];
 }
 
-const INITIAL_VISIBLE = 24;
+const INITIAL_VISIBLE = 12;
 
 export function PersonFilmography({ castCredits, crewCredits }: PersonFilmographyProps) {
 	const [typeFilter, setTypeFilter] = useState<FilterType>("all");
