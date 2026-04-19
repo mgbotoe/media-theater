@@ -23,10 +23,14 @@ Source of truth for what's next — preferred over session memory.
 - Dina picked **B** over A (1-row with backdrop) — B preserves portrait big card hierarchy
 
 ### 2. Button primitive sweep
-- File: `src/components/ui/button.tsx` (or wherever Button lives)
-- Flagged by Settings Builder: `variant="teal"` and `variant="ghost-danger"` have no canonical equivalents
-- Either define canonical variants (`ghost`, `primary`, `live`, `danger`) or remap existing to canonical set
-- Ripples: wherever those variants are used in settings (Sync Now / Refresh Counts / Disconnect)
+- ✓ Canonical set defined: `primary` / `ghost` / `live` / `danger-ghost` (shipped `adef147`)
+- ✓ `teal` → `live` migrated (Sync Now, Refresh Counts)
+- ✓ `ghost-danger` → `danger-ghost` migrated (Disconnect)
+
+**Follow-up cleanup (same variant consolidation):**
+- `secondary` variant (3 uses: `app/not-found.tsx`, `app/error.tsx`, `app/title/[id]/error.tsx`) — visually near `ghost`, consolidate
+- `outline` variant (4 uses: `settings/trakt-import.tsx` ×3, `settings/sync-status.tsx`, `settings/data-export.tsx`) — visually near `ghost`, consolidate
+- `purple` variant — zero call sites, dead code to remove
 
 ### 3. Complete-the-Catalog Trakt CTA (feature)
 - Biggest remaining feature work (~150-200 LOC new infra)
@@ -103,6 +107,46 @@ Source of truth for what's next — preferred over session memory.
 - Merge: `canonical-spec.md` + `component-patterns.md` + `cohesion-audit-v2.md` into `docs/redesign/README.md`
 - Keep the 3 originals as archive with `-ARCHIVE` suffix
 - README becomes the one place to onboard new work
+
+---
+
+## Debugging / correctness investigations
+
+### 15. Watched-items-hiding audit + fix
+Investigation done (2026-04-19). Findings documented; fix scope locked.
+
+**Canonical "hide for discovery" rules (Dina confirmed):**
+- **Movies:** hide if any diary entry exists (once watched, stays hidden — even old watches; rewatch discovery is not desired)
+- **TV:** hide ONLY if Trakt-completed (all aired episodes watched). Diary entry alone is NOT sufficient — single diary entries on TV shows often represent partial watches (e.g. pilot check-ins). Trakt-completion semantic auto-handles currently-airing shows: when new eps drop, Trakt un-completes, show re-enters discovery.
+
+**Per-surface filter policy:**
+
+| Surface | Filter? | Predicate |
+|---------|---------|-----------|
+| Home rows (Trending/New/TV/Seasonal/Anime/Box Office) | ✓ | canonical |
+| Title — You Might Also Like | ✓ | canonical |
+| Title — Collection/franchise | ✗ | show all |
+| Platforms content browser | ✓ | canonical |
+| Mood recommendations | ✓ | canonical |
+| Person — Filmography/Known For/Company Kept | ✗ | show with ★ seen markers |
+| Search results | ✗ | show all |
+| Watchlist | ✗ | it's your queue |
+| Calendar | ✗ | mark watched w/ opacity, don't hide |
+| Stats | ✗ | shows watched by definition |
+
+**Fix plan:**
+
+1. Extract `shouldHideForDiscovery(item, entries, completedShowIds)` predicate to `src/lib/watched-filter.ts` (new file)
+2. Update `src/components/media/watched-filter.tsx` — remove `watchedTvIds.has(item.id)` clause; TV only hides on `completedShows.has(item.id)`
+3. Update `src/app/mood/mood-client.tsx` — replace flat `watchedIds` filter with the shared predicate
+4. Document in `docs/redesign/canonical-spec.md` — add "Watched for discovery" section with the two rules
+5. No tests yet (covered by manual QA + future Playwright structural suite)
+
+**Follow-up: migrate remaining flat-watchedIds sites to shared predicate (same bug class):**
+- `src/app/platforms/[slug]/platform-hero.tsx` (lines 29, 34) — watched count for the platform hero
+- `src/components/media/community-picks.tsx` (line 17)
+- `src/components/media/hero-banner.tsx` (line 85) — the "pick unwatched hero" logic
+All three do `new Set(entries.map((e) => e.titleId))` with no mediaType split. Same class of TV partial-diary bug. Should use `buildWatchedContext` + `shouldHideForDiscovery` from `src/lib/watched-filter.ts`.
 
 ---
 
