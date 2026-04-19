@@ -30,7 +30,14 @@ interface SearchClientProps {
 	popularTonight: PopularTonightPick[];
 }
 
-const RECENT_HINTS = ["Villeneuve", "Slow burn", "A24 horror", "2024 films", "Prestige TV"];
+const RECENT_HINTS = [
+	"Villeneuve",
+	"Slow burn",
+	"A24 horror",
+	"2024 films",
+	"Prestige TV",
+	"Noir masters",
+];
 
 const FILTER_PILLS = [
 	{ id: "all", label: "Everything" },
@@ -383,24 +390,31 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 						</div>
 					</div>
 
-					{/* Popular tonight — numbered list */}
+					{/* Popular tonight — numbered list, sized to match jump-to column */}
 					<div>
 						<div className="mb-4 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
 							Popular tonight
 						</div>
-						<div className="border-t border-rule">
+						<div className="flex flex-col gap-1.5">
 							{popularTonight.map((p) => (
 								<Link
 									key={p.titleId}
 									href={`/title/${p.titleId}`}
-									className="grid grid-cols-[auto_1fr_auto] items-baseline gap-4 border-b border-rule py-3 font-serif text-[17px] text-ink-dim transition-colors hover:text-ink"
+									className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 border border-rule bg-panel px-4 py-3 transition-all hover:border-brand hover:bg-panel-2"
 								>
-									<span className="font-mono text-[10px] tracking-[0.15em] text-ink-faint tabular-nums">
+									<span className="font-mono text-[11px] tracking-[0.18em] text-ink-faint tabular-nums">
 										{String(p.rank).padStart(2, "0")}
 									</span>
-									<span className="truncate">{p.title}</span>
+									<div className="min-w-0">
+										<div className="truncate font-serif text-base font-medium leading-tight text-ink group-hover:text-brand-ink">
+											{p.title}
+										</div>
+										<div className="mt-0.5 font-mono text-[9px] tracking-[0.18em] text-ink-faint uppercase">
+											{p.year ?? "—"}
+										</div>
+									</div>
 									{p.score !== null && (
-										<span className="font-mono text-[11px] text-brand-ink tabular-nums">
+										<span className="font-mono text-[12px] text-brand-ink tabular-nums">
 											{p.score}
 										</span>
 									)}
