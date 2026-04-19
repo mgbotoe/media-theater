@@ -10,6 +10,7 @@ import { TraktProgressBar } from "@/components/media/trakt-progress-bar";
 import { TvProgressTracker } from "@/components/media/tv-progress";
 import { WatchedCardRow } from "@/components/media/watched-filter";
 import { TitleHero } from "@/components/title/title-hero";
+import { TitleHistory } from "@/components/title/title-history";
 import { TitleInfo } from "@/components/title/title-info";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { isArcEligible } from "@/lib/arc-utils";
@@ -242,6 +243,9 @@ export default async function TitlePage({ params }: TitlePageProps) {
 					<TvProgressTracker showId={title.id} seasons={tvSeasons} />
 				</AnimateIn>
 			)}
+
+			{/* Your History — client-side editorial beat (only renders when you've watched it) */}
+			<TitleHistory titleId={title.id} />
 
 			{/* Cast — /01/ The Company */}
 			{title.cast.length > 0 && (
