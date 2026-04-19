@@ -255,7 +255,6 @@ export default async function TitlePage({ params }: TitlePageProps) {
 						title={title.collection.name}
 						items={collectionCards}
 						icon="🎬"
-						iconColor="purple"
 					/>
 				</AnimateIn>
 			)}

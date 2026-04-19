@@ -38,7 +38,7 @@ export function HomeCardRow({
 
 	return (
 		<section>
-			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
+			<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />
 			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{items.map((item, i) => (
 					<HomeCard

@@ -33,7 +33,7 @@ export function ContinueWatchingRow({ shows, onDismiss }: ContinueWatchingRowPro
 
 	return (
 		<section>
-			<SectionHeader title="Continue Watching" icon="▶" iconColor="purple" />
+			<SectionHeader title="Continue Watching" icon="▶" />
 			<ScrollRow className="gap-4 pb-4">
 				{shows.map((show) => (
 					<ContinueCard key={show.tmdbId} show={show} onDismiss={onDismiss} />

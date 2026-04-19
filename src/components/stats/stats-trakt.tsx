@@ -70,7 +70,7 @@ export function StatsTraktProfile() {
 	return (
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-8 md:px-12 md:pt-12">
-				<SectionLabel label="Trakt Profile" color="var(--accent-red)" />
+				<SectionLabel label="Trakt Profile" color="var(--brand)" />
 				<h3 className="mt-2 font-heading text-2xl font-bold text-text-primary md:text-3xl">
 					Your global Trakt stats
 				</h3>

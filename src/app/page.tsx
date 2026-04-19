@@ -202,7 +202,6 @@ export default async function HomePage() {
 							<SectionHeader
 								title="Trending Now"
 								icon="↗"
-								iconColor="purple"
 								seeAllHref="/search?type=movie"
 							/>
 							<WatchedCardRow items={trendingCards} variant="spotlight" minItems={7} />
@@ -218,7 +217,6 @@ export default async function HomePage() {
 							minItems={3}
 							title="New This Week"
 							icon="🆕"
-							iconColor="purple"
 							seeAllHref="/search"
 						/>
 					</AnimateIn>
@@ -232,7 +230,6 @@ export default async function HomePage() {
 							minItems={3}
 							title={seasonal.title}
 							icon={seasonal.icon}
-							iconColor={seasonal.iconColor}
 							seeAllHref={`/search?type=movie&genre=${seasonal.genres.split(",")[0]}`}
 						/>
 					</AnimateIn>
@@ -246,7 +243,6 @@ export default async function HomePage() {
 							minItems={3}
 							title="Trending Anime"
 							icon="⚔️"
-							iconColor="purple"
 							seeAllHref="/search?type=anime"
 						/>
 					</AnimateIn>
@@ -269,7 +265,6 @@ export default async function HomePage() {
 								variant="expanding"
 								title="Popular TV Shows"
 								icon="▶"
-								iconColor="gold"
 								seeAllHref="/search?type=tv"
 							/>
 						</div>
@@ -293,7 +288,6 @@ export default async function HomePage() {
 									title="Box Office This Week"
 									items={boxOfficeCards}
 									icon="💰"
-									iconColor="gold"
 								/>
 							</div>
 						</AmbientSection>

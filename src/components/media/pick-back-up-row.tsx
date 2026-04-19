@@ -39,7 +39,7 @@ export function PickBackUpRow({ shows, onDismiss }: PickBackUpRowProps) {
 
 	return (
 		<section>
-			<SectionHeader title="Pick Back Up" icon="↩" iconColor="gold" />
+			<SectionHeader title="Pick Back Up" icon="↩" />
 			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{sorted.map((show) => (
 					<DormantCard key={show.tmdbId} show={show} onDismiss={onDismiss} />

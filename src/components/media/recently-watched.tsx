@@ -89,7 +89,7 @@ export function RecentlyWatched() {
 
 	return (
 		<section>
-			<SectionHeader title="Recently Watched" icon="◉" iconColor="teal" />
+			<SectionHeader title="Recently Watched" icon="◉" />
 			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{recent.map((entry) => {
 					const posterPath = entry.posterPath || posters[entry.titleId];

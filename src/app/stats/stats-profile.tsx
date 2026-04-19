@@ -237,10 +237,10 @@ export function StatsProfile() {
 			{/* Act 1: The Overview */}
 			<StatsTopWatched topTitles={stats.topTitles} />
 
-			<ActDivider color="var(--accent-teal)" label="Act II — Your Taste" />
+			<ActDivider color="var(--brand)" label="Act II — Your Taste" />
 
 			{/* Act 2: Your Taste */}
-			<StatsDirectors directors={stats.directorData} accent="var(--accent-teal)" />
+			<StatsDirectors directors={stats.directorData} accent="var(--brand)" />
 			<StatsGenres genreData={stats.genreData} totalEntries={stats.totalEntries} />
 			<StatsActors actorData={stats.actorData} />
 			<StatsRadar profile={stats.tasteProfile} accent="var(--brand)" />
@@ -257,16 +257,16 @@ export function StatsProfile() {
 			<StatsRatingDistribution distribution={stats.ratingDistribution} accent="var(--brand)" />
 			<StatsDecades
 				decades={stats.decades}
-				accent="var(--accent-teal)"
+				accent="var(--brand)"
 				totalEntries={stats.totalEntries}
 			/>
 
 			<StatsTraktProfile />
 
-			<ActDivider color="var(--accent-red)" label="Act IV — Hidden Discoveries" />
+			<ActDivider color="var(--brand)" label="Act IV — Hidden Discoveries" />
 
 			{/* Act 4: Hidden Discoveries */}
-			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--accent-red)" />
+			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--brand)" />
 			<StatsPatterns
 				peakHour={stats.peakHour}
 				peakDay={stats.peakDay}
@@ -274,7 +274,7 @@ export function StatsProfile() {
 				currentStreak={stats.streaks.currentStreak}
 				hourCounts={stats.hourCounts}
 			/>
-			<StatsHeatmap entries={entries} accent="var(--accent-red)" />
+			<StatsHeatmap entries={entries} accent="var(--brand)" />
 
 			<ActDivider label="Act V — The Journey" />
 

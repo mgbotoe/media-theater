@@ -181,7 +181,6 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 								title={`${section.emoji} ${section.name}`}
 								items={section.cards}
 								icon={i === 0 ? "★" : undefined}
-								iconColor={i === 0 ? "gold" : undefined}
 							/>
 							<p className="-mt-2 text-xs text-text-muted">{section.description}</p>
 						</section>

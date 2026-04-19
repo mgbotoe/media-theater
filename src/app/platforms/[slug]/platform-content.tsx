@@ -57,7 +57,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 							minItems={3}
 							title={`Trending on ${platform.name}`}
 							icon="↗"
-							iconColor="purple"
 							seeAllHref={`/search?type=movie&${pq}`}
 						/>
 					</AnimateIn>
@@ -72,7 +71,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 							variant="tv"
 							title="Popular Series"
 							icon="▶"
-							iconColor="gold"
 							seeAllHref={`/search?type=tv&${pq}`}
 						/>
 					</AnimateIn>
@@ -87,7 +85,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 							minItems={7}
 							title="Critics' Picks"
 							icon="★"
-							iconColor="red"
 							seeAllHref={`/search?type=movie&minRating=7.5&${pq}`}
 						/>
 					</AnimateIn>
@@ -107,7 +104,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 									variant="tilt"
 									title="Just Dropped"
 									icon="✨"
-									iconColor="teal"
 									seeAllHref={`/search?type=movie&${pq}`}
 								/>
 							</div>
@@ -123,7 +119,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 							minItems={3}
 							title="New Episodes & Series"
 							icon="🆕"
-							iconColor="purple"
 							seeAllHref={`/search?type=tv&${pq}`}
 						/>
 					</AnimateIn>
@@ -140,7 +135,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 									variant="cinematic"
 									title="Best of Series"
 									icon="🏆"
-									iconColor="gold"
 									seeAllHref={`/search?type=tv&minRating=7.5&${pq}`}
 								/>
 							</div>
@@ -156,7 +150,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 							minItems={3}
 							title="Hidden Gems"
 							icon="💎"
-							iconColor="teal"
 							seeAllHref={`/search?type=movie&minRating=7&${pq}`}
 						/>
 					</AnimateIn>
@@ -170,7 +163,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 							minItems={3}
 							title="Quick Watch"
 							icon="⚡"
-							iconColor="red"
 							seeAllHref={`/search?type=movie&runtime=0-100&${pq}`}
 						/>
 					</AnimateIn>
@@ -190,7 +182,6 @@ export function PlatformContent({ platform, sections, allItems }: PlatformConten
 									variant="tilt"
 									title="Binge-Worthy"
 									icon="🍿"
-									iconColor="purple"
 									seeAllHref={`/search?type=tv&minRating=7.5&${pq}`}
 								/>
 							</div>

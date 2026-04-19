@@ -9,7 +9,7 @@ interface PlatformGenreChipsProps {
 export function PlatformGenreChips({ platformTmdbId }: PlatformGenreChipsProps) {
 	return (
 		<div>
-			<SectionHeader title="Browse by Genre" icon="🎭" iconColor="purple" />
+			<SectionHeader title="Browse by Genre" icon="🎭" />
 			<div className="flex flex-wrap gap-2">
 				{PLATFORM_GENRES.map((genre) => (
 					<Link

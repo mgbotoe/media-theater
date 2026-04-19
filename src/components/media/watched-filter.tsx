@@ -68,7 +68,6 @@ export function WatchedCardRow({
 			<TiltPosterRow
 				title={title}
 				icon={icon}
-				iconColor={iconColor}
 				seeAllHref={seeAllHref}
 				items={filtered}
 			/>
@@ -80,7 +79,7 @@ export function WatchedCardRow({
 		return (
 			<section>
 				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
+					<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />
 				)}
 				<ExpandingRow items={filtered} />
 			</section>
@@ -91,7 +90,7 @@ export function WatchedCardRow({
 		return (
 			<section>
 				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
+					<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />
 				)}
 				<SpotlightGrid items={filtered} />
 			</section>
@@ -102,7 +101,7 @@ export function WatchedCardRow({
 		return (
 			<section>
 				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
+					<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />
 				)}
 				<CinematicRow items={filtered} />
 			</section>
@@ -113,7 +112,7 @@ export function WatchedCardRow({
 		return (
 			<section>
 				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
+					<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />
 				)}
 				<LeaderboardRow items={filtered} />
 			</section>
@@ -125,7 +124,6 @@ export function WatchedCardRow({
 			<TvCardRow
 				title={title}
 				icon={icon}
-				iconColor={iconColor}
 				seeAllHref={seeAllHref}
 				items={filtered}
 			/>
@@ -136,7 +134,6 @@ export function WatchedCardRow({
 		<HomeCardRow
 			title={title}
 			icon={icon}
-			iconColor={iconColor}
 			seeAllHref={seeAllHref}
 			items={filtered}
 		/>
