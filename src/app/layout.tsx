@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { DemoRouteGuard } from "@/components/layout/demo-route-guard";
 import { Footer } from "@/components/layout/footer";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavBar } from "@/components/layout/nav-bar";
@@ -87,6 +88,7 @@ export default function RootLayout({
 							<TraktProgressProvider>
 								<SwRegister />
 								<TraktAutoSync />
+								<DemoRouteGuard />
 								<RouteProgress />
 								<NavBar />
 								<main className="min-h-[calc(100vh-4rem)] pt-14 pb-14 md:pb-0">{children}</main>
