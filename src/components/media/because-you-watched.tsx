@@ -232,7 +232,8 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 			{visibleRows.map((row) => (
 				<HomeCardRow
 					key={row.sourceId}
-					title={`Because You Watched ${row.sourceTitle}`}
+					eyebrow="Because you watched"
+					title={row.sourceTitle || "a recent watch"}
 					items={row.cards}
 					onDismiss={handleDismiss}
 				/>

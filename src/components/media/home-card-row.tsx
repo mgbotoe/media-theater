@@ -18,6 +18,8 @@ interface HomeCardRowProps {
 	icon?: string;
 	iconColor?: "red" | "teal" | "gold" | "purple";
 	seeAllHref?: string;
+	/** Optional mono eyebrow label shown above the title (e.g. 'BECAUSE YOU WATCHED') */
+	eyebrow?: string;
 	/** Per-card dismiss callback (used by BYW rows) */
 	onDismiss?: (titleId: string) => void;
 }
@@ -32,13 +34,14 @@ export function HomeCardRow({
 	icon,
 	iconColor,
 	seeAllHref,
+	eyebrow,
 	onDismiss,
 }: HomeCardRowProps) {
 	if (items.length === 0) return null;
 
 	return (
 		<section>
-			<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />
+			<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} eyebrow={eyebrow} />
 			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{items.map((item, i) => (
 					<HomeCard
