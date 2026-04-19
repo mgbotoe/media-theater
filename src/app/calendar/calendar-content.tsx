@@ -10,11 +10,28 @@ import { useDismissedShowIds } from "./use-dismissed-ids";
 
 type DateRange = "week" | "2weeks" | "month";
 
-const RANGE_CONFIG: Record<DateRange, { past: number; future: number; label: string }> = {
-	week: { past: 3, future: 7, label: "This Week" },
-	"2weeks": { past: 7, future: 14, label: "2 Weeks" },
-	month: { past: 7, future: 30, label: "Month" },
+const RANGE_LABEL: Record<DateRange, string> = {
+	week: "This Week",
+	"2weeks": "2 Weeks",
+	month: "Month",
 };
+
+/**
+ * Compute past/future days from today for each range.
+ * - 'week' — Sunday (start of calendar week) through Saturday
+ * - '2weeks' — this week's Sunday through next week's Saturday
+ * - 'month' — 1st through last day of current calendar month
+ */
+function getRangeDays(range: DateRange): { past: number; future: number } {
+	const now = new Date();
+	const dow = now.getDay(); // 0 = Sunday … 6 = Saturday
+	const dom = now.getDate();
+	const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+
+	if (range === "week") return { past: dow, future: 6 - dow };
+	if (range === "2weeks") return { past: dow, future: 6 - dow + 7 };
+	return { past: dom - 1, future: daysInMonth - dom };
+}
 
 function groupByDay(episodes: CalendarEpisode[]): Map<string, CalendarEpisode[]> {
 	const groups = new Map<string, CalendarEpisode[]>();
@@ -59,10 +76,10 @@ export function CalendarContent() {
 		setLoading(true);
 		setError(null);
 		try {
-			const cfg = RANGE_CONFIG[range];
+			const { past, future } = getRangeDays(range);
 			const headers: Record<string, string> = {};
 			if (token) headers.Authorization = `Bearer ${token}`;
-			const res = await fetch(`/api/trakt/calendar?past=${cfg.past}&future=${cfg.future}`, {
+			const res = await fetch(`/api/trakt/calendar?past=${past}&future=${future}`, {
 				headers,
 			});
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -141,20 +158,18 @@ export function CalendarContent() {
 
 				{/* Range toggle */}
 				<div className="flex gap-0 border border-rule">
-					{(Object.entries(RANGE_CONFIG) as [DateRange, (typeof RANGE_CONFIG)[DateRange]][]).map(
-						([key, cfg]) => (
-							<button
-								key={key}
-								type="button"
-								onClick={() => setRange(key)}
-								className={`border-r border-rule px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-all last:border-r-0 ${
-									range === key ? "bg-brand text-background" : "text-ink-dim hover:bg-panel hover:text-ink"
-								}`}
-							>
-								{cfg.label}
-							</button>
-						),
-					)}
+					{(Object.entries(RANGE_LABEL) as [DateRange, string][]).map(([key, label]) => (
+						<button
+							key={key}
+							type="button"
+							onClick={() => setRange(key)}
+							className={`border-r border-rule px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-all last:border-r-0 ${
+								range === key ? "bg-brand text-background" : "text-ink-dim hover:bg-panel hover:text-ink"
+							}`}
+						>
+							{label}
+						</button>
+					))}
 				</div>
 			</div>
 
