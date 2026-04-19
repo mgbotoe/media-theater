@@ -161,7 +161,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 							className="max-h-[72px] w-auto max-w-[360px] object-contain drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)] md:max-h-[110px] md:max-w-[440px]"
 						/>
 					) : (
-						<h1 className="font-serif text-5xl font-medium leading-[0.95] tracking-[-0.02em] text-ink md:text-7xl">
+						<h1 className="font-serif text-5xl font-medium leading-[0.9] tracking-[-0.02em] text-ink md:text-7xl">
 							{hero.title}
 						</h1>
 					)}

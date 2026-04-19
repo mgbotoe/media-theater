@@ -125,7 +125,7 @@ export function CalendarContent() {
 						<select
 							value={filterShow ?? ""}
 							onChange={(e) => setFilterShow(e.target.value ? Number(e.target.value) : null)}
-							className="w-full appearance-none rounded-lg border border-border bg-black/[0.06] px-3.5 py-2 pr-9 text-sm font-medium text-text-primary transition-colors focus:border-accent-teal focus:outline-none sm:w-auto sm:min-w-[220px] [&>option]:bg-surface-primary [&>option]:text-text-primary"
+							className="w-full appearance-none rounded-[2px] border border-rule bg-black/[0.06] px-3.5 py-2 pr-9 text-sm font-medium text-ink transition-colors focus:border-brand focus:outline-none sm:w-auto sm:min-w-[220px] [&>option]:bg-panel [&>option]:text-ink"
 						>
 							<option value="">All Shows ({uniqueShows.length})</option>
 							{uniqueShows.map(([tmdbId, title]) => (

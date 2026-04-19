@@ -76,10 +76,7 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 				{/* Platform identity + roulette */}
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-4">
-						<div
-							className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-border shadow-lg md:h-20 md:w-20"
-							style={{ boxShadow: `0 0 30px ${platform.color}30` }}
-						>
+						<div className="flex h-16 w-16 items-center justify-center overflow-hidden border border-rule md:h-20 md:w-20">
 							<Image
 								src={getPlatformLogoUrl(platform.logoPath)}
 								alt={platform.name}
@@ -105,7 +102,7 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 					<button
 						type="button"
 						onClick={handleRoulette}
-						className="flex items-center gap-2 rounded-xl border border-brand/20 bg-brand/8 px-4 py-2.5 text-sm font-semibold text-brand-ink transition-all duration-200 hover:bg-brand/15 hover:shadow-[0_0_16px_var(--brand)]"
+						className="flex items-center gap-2 rounded-[2px] border border-brand/30 bg-brand/8 px-4 py-2.5 font-mono text-[11px] tracking-[0.18em] text-brand-ink uppercase transition-all duration-200 hover:bg-brand/15 hover:border-brand"
 					>
 						<Dice5 className="h-4 w-4" />
 						<span className="hidden sm:inline">Surprise Me</span>

@@ -49,7 +49,7 @@ export function CalendarEpisodeCard({ episode, isToday, isPast }: CalendarEpisod
 	return (
 		<Link
 			href={`/title/${showSlug}`}
-			className={`group flex items-center gap-4 rounded-xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg md:p-4 ${
+			className={`group flex items-center gap-4 border p-3 transition-all duration-300 hover:-translate-y-0.5 md:p-4 ${
 				isWatched
 					? "border-accent-teal/20 bg-accent-teal/5 opacity-60"
 					: isToday
