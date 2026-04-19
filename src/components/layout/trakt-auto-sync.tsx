@@ -37,10 +37,11 @@ export function TraktAutoSync() {
 	const { importEntries, loaded } = useDiary();
 	const tvProgressCtx = useTvProgressContext();
 	const traktProgressCtx = useTraktProgressContext();
-	const { token: authToken } = useAuth();
+	const { token: authToken, isDemo } = useAuth();
 	const syncingRef = useRef(false);
 
 	useEffect(() => {
+		if (isDemo) return; // demo mode — no Trakt writes
 		if (!loaded || syncingRef.current || !authToken) return;
 
 		// Skip auto-sync in development to prevent token conflicts with production
