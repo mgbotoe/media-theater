@@ -3,21 +3,25 @@
 /* ============================================
    CineVault Design Tokens
    Light: "Matinee" | Dark: "Night Screening"
+
+   Phase 1 (2026-04-18) — Night Screening rewritten to editorial noir
+   per ADR-001 (one brand, one semantic). Matinee preserved as-is;
+   redesigned in Phase 9.
    ============================================ */
 
 :root {
-	/* Background & Surface */
+	/* Background & Surface — Matinee (light) */
 	--background: #faf5f0;
 	--bg-alt: #f2ede7;
 	--surface: #ffffff;
 	--surface-raised: #f5f0eb;
 
-	/* Text */
+	/* Text — Matinee */
 	--text-primary: #1a1a2e;
 	--text-secondary: #4a4a5a;
 	--text-muted: #7a7a8a;
 
-	/* Accents */
+	/* Accents — Matinee (unchanged until Phase 9) */
 	--accent-red: #e63946;
 	--accent-red-glow: rgba(230, 57, 70, 0.2);
 	--accent-gold: #c77a20;
@@ -26,17 +30,17 @@
 	--accent-teal: #2a9d8f;
 	--accent-teal-glow: rgba(42, 157, 143, 0.15);
 
-	/* Rating colors */
+	/* Rating colors — Matinee (scoped exception per ADR-001) */
 	--rating-great: #2a9d8f;
 	--rating-good: #4caf50;
 	--rating-meh: #c77a20;
 	--rating-bad: #e63946;
 
-	/* Borders & Dividers */
+	/* Borders & Dividers — Matinee */
 	--border: #e0dbd5;
 	--border-hover: #c8c2bb;
 
-	/* Glass / overlay tokens (light theme) */
+	/* Glass / overlay tokens — Matinee */
 	--glass-bg: rgba(255, 255, 255, 0.7);
 	--glass-border: rgba(0, 0, 0, 0.08);
 	--card-bg: rgba(0, 0, 0, 0.03);
@@ -45,52 +49,109 @@
 	--nav-bg: rgba(250, 245, 240, 0.85);
 	--nav-border: rgba(0, 0, 0, 0.06);
 
-	/* Shadows */
+	/* Shadows — Matinee */
 	--shadow-sm: 0 1px 2px rgb(26 26 46 / 0.06);
 	--shadow-md: 0 4px 12px rgb(26 26 46 / 0.08);
 	--shadow-lg: 0 8px 24px rgb(26 26 46 / 0.12);
 	--shadow-poster: 0 6px 20px rgb(26 26 46 / 0.18);
+
+	/* ========== Editorial redesign tokens (Phase 1) ========== */
+	/* Name-preserving aliases so existing primitives continue to work
+	   during Phase 2 primitive rewrite. */
+
+	/* Brand ember — the ONE brand accent (CTAs, wordmark, current-context) */
+	--brand: oklch(0.58 0.16 32);
+	--brand-ink: oklch(0.5 0.15 32);
+	--brand-dim: oklch(0.42 0.1 30);
+
+	/* Signal teal — the ONE semantic accent (streamable/live/available) */
+	--live: oklch(0.6 0.12 195);
+
+	/* Ink ramp (Matinee variant — dark text on cream ground) */
+	--ink: #1a1a2e;
+	--ink-2: #2a2a3e;
+	--ink-dim: #4a4a5a;
+	--ink-faint: #7a7a8a;
+	--ink-whisper: #bdb7af;
+
+	/* Panel / rule (Matinee) */
+	--panel: #f5f0eb;
+	--panel-2: #ece6df;
+	--rule: #e0dbd5;
+	--rule-2: #ece6df;
 }
 
 [data-theme="dark"] {
-	--background: #0a0a16;
-	--bg-alt: #0e0e1e;
-	--surface: #1a1a2e;
-	--surface-raised: #222240;
+	/* ========== Night Screening — Editorial Noir (Phase 1 rewrite) ==========
+	   Warm-neutral ink on deep noir ground. All chroma is ember + teal.
+	*/
 
-	--text-primary: #f0ece4;
-	--text-secondary: #b0aab8;
-	--text-muted: #605a68;
+	/* Background & Surface */
+	--background: #0b0b0d;
+	--bg-alt: #0f0f12;
+	--surface: #141418;
+	--surface-raised: #1a1a20;
 
-	--accent-red: #ff4d5a;
-	--accent-red-glow: rgba(255, 77, 90, 0.35);
-	--accent-gold: #e0922e;
-	--accent-purple: #a855f7;
-	--accent-purple-glow: rgba(168, 85, 247, 0.15);
-	--accent-teal: #34d1bf;
-	--accent-teal-glow: rgba(52, 209, 191, 0.2);
+	/* Text */
+	--text-primary: #edeae4;
+	--text-secondary: #cfcbc3;
+	--text-muted: #8e8a82;
 
-	--rating-great: #34d1bf;
+	/* Ink ramp (dark variant) */
+	--ink: #edeae4;
+	--ink-2: #cfcbc3;
+	--ink-dim: #8e8a82;
+	--ink-faint: #5a5852;
+	--ink-whisper: rgba(56, 54, 50, 0.19);
+
+	/* Panel / rule */
+	--panel: #141418;
+	--panel-2: #1a1a20;
+	--rule: #26262c;
+	--rule-2: #1d1d22;
+
+	/* Brand ember (tuned up for dark ground) */
+	--brand: oklch(0.62 0.17 30);
+	--brand-ink: oklch(0.78 0.12 35);
+	--brand-dim: oklch(0.42 0.1 30);
+
+	/* Signal teal (tuned for dark ground) */
+	--live: oklch(0.78 0.1 190);
+
+	/* Legacy accent aliases — route to new tokens so existing components
+	   continue to render correctly during Phase 2 primitive rewrite. */
+	--accent-red: oklch(0.62 0.17 30);
+	--accent-red-glow: oklch(0.62 0.17 30 / 0.25);
+	--accent-gold: #8e8a82;
+	--accent-purple: oklch(0.62 0.17 30);
+	--accent-purple-glow: oklch(0.62 0.17 30 / 0.15);
+	--accent-teal: oklch(0.78 0.1 190);
+	--accent-teal-glow: oklch(0.78 0.1 190 / 0.2);
+
+	/* Rating colors — scoped exception per ADR-001 (score-ring / rating-badge / rating-distribution only) */
+	--rating-great: oklch(0.78 0.1 190);
 	--rating-good: #66cc6a;
-	--rating-meh: #e0922e;
-	--rating-bad: #ff4d5a;
+	--rating-meh: #c77a20;
+	--rating-bad: #e63946;
 
-	--border: #1e1e36;
-	--border-hover: #3a3a5a;
+	/* Borders & Dividers */
+	--border: #26262c;
+	--border-hover: #3a3a3f;
 
-	/* Glass / overlay tokens (dark theme) */
-	--glass-bg: rgba(18, 18, 38, 0.55);
-	--glass-border: rgba(255, 255, 255, 0.06);
-	--card-bg: rgba(255, 255, 255, 0.03);
-	--card-border: rgba(255, 255, 255, 0.06);
-	--card-bg-hover: rgba(255, 255, 255, 0.06);
-	--nav-bg: rgba(10, 10, 22, 0.75);
-	--nav-border: rgba(255, 255, 255, 0.04);
+	/* Glass / overlay tokens */
+	--glass-bg: rgba(11, 11, 13, 0.75);
+	--glass-border: rgba(237, 234, 228, 0.06);
+	--card-bg: rgba(237, 234, 228, 0.02);
+	--card-border: rgba(237, 234, 228, 0.06);
+	--card-bg-hover: rgba(237, 234, 228, 0.05);
+	--nav-bg: rgba(11, 11, 13, 0.82);
+	--nav-border: rgba(237, 234, 228, 0.06);
 
-	--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.2);
-	--shadow-md: 0 4px 12px rgb(0 0 0 / 0.3);
-	--shadow-lg: 0 8px 24px rgb(0 0 0 / 0.4);
-	--shadow-poster: 0 8px 24px rgb(0 0 0 / 0.5);
+	/* Shadows — deeper for editorial noir */
+	--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+	--shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+	--shadow-lg: 0 30px 80px -20px rgb(0 0 0 / 0.6);
+	--shadow-poster: 0 12px 32px rgb(0 0 0 / 0.55);
 }
 
 /* Cinema overlays — always dark, used over poster/backdrop imagery in both themes */
@@ -111,14 +172,35 @@
 	--color-text-primary: var(--text-primary);
 	--color-text-secondary: var(--text-secondary);
 	--color-text-muted: var(--text-muted);
+
+	/* New editorial tokens — use these going forward */
+	--color-brand: var(--brand);
+	--color-brand-ink: var(--brand-ink);
+	--color-brand-dim: var(--brand-dim);
+	--color-live: var(--live);
+	--color-ink: var(--ink);
+	--color-ink-2: var(--ink-2);
+	--color-ink-dim: var(--ink-dim);
+	--color-ink-faint: var(--ink-faint);
+	--color-ink-whisper: var(--ink-whisper);
+	--color-panel: var(--panel);
+	--color-panel-2: var(--panel-2);
+	--color-rule: var(--rule);
+	--color-rule-2: var(--rule-2);
+
+	/* Legacy accent tokens — retained as aliases for Phase 1 backwards compat.
+	   Will be cleaned up in Phase 10 after all call sites migrate. */
 	--color-accent-red: var(--accent-red);
 	--color-accent-gold: var(--accent-gold);
 	--color-accent-purple: var(--accent-purple);
 	--color-accent-teal: var(--accent-teal);
+
+	/* Rating colors — scoped exception per ADR-001 */
 	--color-rating-great: var(--rating-great);
 	--color-rating-good: var(--rating-good);
 	--color-rating-meh: var(--rating-meh);
 	--color-rating-bad: var(--rating-bad);
+
 	--color-border: var(--border);
 	--color-border-hover: var(--border-hover);
 
@@ -129,9 +211,13 @@
 	--color-card-border: var(--card-border);
 	--color-card-bg-hover: var(--card-bg-hover);
 
-	/* Fonts */
-	--font-heading: var(--font-space-grotesk);
-	--font-body: var(--font-ibm-plex);
+	/* Fonts — Phase 1 swap: Fraunces + Inter + JetBrains Mono
+	   Keeps font-heading/font-body Tailwind class names working. */
+	--font-heading: var(--font-fraunces), "Canela", Georgia, serif;
+	--font-body: var(--font-inter), system-ui, sans-serif;
+	--font-serif: var(--font-fraunces), "Canela", Georgia, serif;
+	--font-sans: var(--font-inter), system-ui, sans-serif;
+	--font-mono: var(--font-jbm), ui-monospace, monospace;
 
 	/* Shadows */
 	--shadow-sm: var(--shadow-sm);
@@ -144,12 +230,16 @@
 body {
 	background: var(--background);
 	color: var(--text-primary);
-	font-family: var(--font-body), system-ui, sans-serif;
+	font-family: var(--font-inter), system-ui, sans-serif;
+	font-size: 15px;
+	line-height: 1.55;
+	-webkit-font-smoothing: antialiased;
 }
 
-/* Global focus-visible — WCAG AA keyboard accessibility */
+/* Global focus-visible — WCAG AA keyboard accessibility
+   Uses --brand (ember) — previously used --accent-purple which is retired. */
 :focus-visible {
-	outline: 2px solid var(--accent-purple);
+	outline: 2px solid var(--brand);
 	outline-offset: 2px;
 }
 
@@ -192,6 +282,73 @@ body {
 
 .scrollbar-hide::-webkit-scrollbar {
 	display: none;
+}
+
+/* ============================================
+   Grain / film texture overlay
+   Dark theme: overlay blend @ 6% opacity
+   Light theme (Matinee): soft-light blend @ 3% opacity (Phase 9 tune)
+   ============================================ */
+.grain {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 100;
+	background-image: url("/grain.svg");
+	background-repeat: repeat;
+	opacity: 0.03;
+	mix-blend-mode: soft-light;
+}
+
+[data-theme="dark"] .grain {
+	opacity: 0.06;
+	mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.grain {
+		display: none;
+	}
+}
+
+/* ============================================
+   Editorial typographic helpers — prototype parity
+   ============================================ */
+.serif {
+	font-family: var(--font-fraunces), "Canela", Georgia, serif;
+	font-weight: 500;
+}
+
+.serif-i {
+	font-family: var(--font-fraunces), "Canela", Georgia, serif;
+	font-style: italic;
+	font-weight: 400;
+}
+
+.mono {
+	font-family: var(--font-jbm), ui-monospace, monospace;
+	font-size: 11px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.eyebrow {
+	font-family: var(--font-jbm), ui-monospace, monospace;
+	font-size: 11px;
+	letter-spacing: 0.2em;
+	color: var(--ink-dim);
+	text-transform: uppercase;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.eyebrow .num {
+	color: var(--brand-ink);
+}
+
+.eyebrow .mark {
+	color: var(--brand);
 }
 
 /* Keyframe animations */
@@ -271,6 +428,7 @@ body {
 .glass {
 	background: var(--glass-bg);
 	backdrop-filter: blur(36px) saturate(1.3);
+	-webkit-backdrop-filter: blur(36px) saturate(1.3);
 	border: 1px solid var(--glass-border);
 }
 

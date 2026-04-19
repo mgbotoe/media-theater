@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Footer } from "@/components/layout/footer";
 import { MobileNav } from "@/components/layout/mobile-nav";
@@ -13,15 +13,22 @@ import { TraktProgressProvider } from "@/lib/hooks/trakt-progress-context";
 import { TvProgressProvider } from "@/lib/hooks/tv-progress-context";
 import "./globals.css";
 
-const ibmPlexSans = IBM_Plex_Sans({
-	variable: "--font-ibm-plex",
+const fraunces = Fraunces({
+	variable: "--font-fraunces",
 	subsets: ["latin"],
-	weight: ["300", "400", "500", "600"],
+	axes: ["opsz"],
+	style: ["normal", "italic"],
 	display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-	variable: "--font-space-grotesk",
+const inter = Inter({
+	variable: "--font-inter",
+	subsets: ["latin"],
+	display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+	variable: "--font-jbm",
 	subsets: ["latin"],
 	display: "swap",
 });
@@ -56,7 +63,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: "#8B5CF6",
+	themeColor: "#BD5D2F",
 };
 
 export default function RootLayout({
@@ -67,7 +74,7 @@ export default function RootLayout({
 	return (
 		<html
 			lang="en"
-			className={`${ibmPlexSans.variable} ${spaceGrotesk.variable}`}
+			className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}
 			suppressHydrationWarning
 		>
 			<head>
@@ -86,6 +93,7 @@ export default function RootLayout({
 								<Footer />
 								<ScrollToTop />
 								<MobileNav />
+								<div className="grain" aria-hidden="true" />
 							</TraktProgressProvider>
 						</TvProgressProvider>
 					</DiaryProvider>
