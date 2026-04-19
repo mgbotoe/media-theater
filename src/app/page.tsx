@@ -1,4 +1,3 @@
-import { AmbientSection } from "@/components/media/ambient-section";
 import { FeaturedPick } from "@/components/media/featured-pick";
 import { HeroBanner } from "@/components/media/hero-banner";
 import { HomeContinueWatching } from "@/components/media/home-continue-watching";
@@ -22,7 +21,6 @@ import {
 	getTrendingTv,
 } from "@/lib/tmdb";
 import { discoverAnimeTv, discoverMovies, discoverTv } from "@/lib/tmdb-discover";
-import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
 
 export const revalidate = 900; // 15 minutes — must be literal for Next.js 16 (matches CACHE_HOMEPAGE)
@@ -40,7 +38,6 @@ export default async function HomePage() {
 	const [
 		trendingMovies,
 		trendingTv,
-		boxOffice,
 		newThisWeekMovies,
 		newThisWeekTv,
 		seasonalMovies,
@@ -49,7 +46,6 @@ export default async function HomePage() {
 	] = await Promise.all([
 		getTrendingMovies("week"),
 		getTrendingTv("week"),
-		getTraktBoxOffice().catch(() => []),
 		discoverMovies({
 			releaseDateGte: fromDateStr,
 			releaseDateLte: toDateStr,
@@ -128,45 +124,6 @@ export default async function HomePage() {
 
 	const seasonalCards = seasonalMovies?.results.slice(0, 20).map(movieToCard) ?? [];
 	const animeCards = trendingAnime?.results.slice(0, 20).map(tvToCard) ?? [];
-
-	// Box office — enrich with TMDB poster data (batch fetches in parallel)
-	const boxOfficeSlice = boxOffice.slice(0, 10);
-	const existingMovies = trendingMovies.results;
-	const boxOfficeCards: import("@/types/media").MediaCard[] = await Promise.all(
-		boxOfficeSlice.map(async (item) => {
-			const tmdbId = item.movie.ids.tmdb;
-			const existing = existingMovies.find((m) => m.id === tmdbId);
-			if (existing) {
-				return movieToCard(existing);
-			}
-			try {
-				const details = await getMovieDetails(tmdbId);
-				const usCert = details.release_dates?.results
-					.find((r) => r.iso_3166_1 === "US")
-					?.release_dates.find((rd) => rd.certification)?.certification;
-				return {
-					id: slugify("movie", tmdbId),
-					title: details.title,
-					posterPath: details.poster_path,
-					year: details.release_date ? Number(details.release_date.slice(0, 4)) : item.movie.year,
-					mediaType: "movie" as const,
-					score: details.vote_average ? Math.round(details.vote_average * 10) : null,
-					genres: details.genres.map((g) => g.name),
-					certification: usCert || null,
-				};
-			} catch {
-				return {
-					id: slugify("movie", tmdbId),
-					title: item.movie.title,
-					posterPath: null,
-					year: item.movie.year,
-					mediaType: "movie" as const,
-					score: null,
-					genres: [],
-				};
-			}
-		}),
-	);
 
 	const featuredSource = trendingMovies.results.find((m) => m.backdrop_path && m.vote_average >= 7);
 	const featuredCard = featuredSource ? movieToCard(featuredSource) : null;
@@ -292,20 +249,6 @@ export default async function HomePage() {
 				<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
 					<HomePersonalized communityCards={communityCards} />
 				</AnimateIn>
-
-				{/* ── BOX OFFICE ── */}
-				{boxOfficeCards.length > 0 && (
-					<AnimateIn>
-						<AmbientSection
-							posterPath={boxOfficeCards[0]?.posterPath}
-							className="mt-8 py-10 md:mt-10 md:py-12"
-						>
-							<div className="mx-auto max-w-[1400px] px-4 md:px-12">
-								<WatchedCardRow title="Box Office This Week" items={boxOfficeCards} icon="💰" />
-							</div>
-						</AmbientSection>
-					</AnimateIn>
-				)}
 			</div>
 		</HomeRdWrapper>
 	);
