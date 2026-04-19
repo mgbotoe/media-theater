@@ -4,10 +4,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
 import { personCreditToCard, personCrewToCard } from "@/lib/converters";
-import { getPersonCombinedCredits, getPersonDetails, getPersonImages } from "@/lib/tmdb";
+import {
+	getMovieCredits,
+	getPersonCombinedCredits,
+	getPersonDetails,
+	getPersonImages,
+	getTvCredits,
+} from "@/lib/tmdb";
 import { extractYear } from "@/lib/utils";
 import type { PersonCredit } from "@/types/media";
 import { CareerTimeline } from "./career-timeline";
+import { type CollaboratorPick, Collaborators } from "./collaborators";
 import { ExpandableBio } from "./expandable-bio";
 import { KnownForGrid } from "./known-for-grid";
 import { PersonFilmography } from "./person-filmography";
@@ -169,6 +176,91 @@ export default async function PersonPage({ params }: PersonPageProps) {
 	// and the Must-Sees KPI so 6/10 in the ledger always matches 6 watched
 	// cards in the grid above.
 	const mustSee = knownForPool.slice(0, 10);
+
+	// Frequent collaborators — aggregate across the top 15 popular credits.
+	// Each title's credits fetch is cached (CACHE_TMDB_LONG) so repeat visits are cheap.
+	// Limit fetch budget: 15 parallel lookups per page view.
+	const collabPool = knownForPool.slice(0, 15);
+	type CollabTally = {
+		personId: number;
+		name: string;
+		profilePath: string | null;
+		role: string;
+		count: number;
+		maxBillingOrder: number;
+	};
+	const tally = new Map<number, CollabTally>();
+	await Promise.all(
+		collabPool.map(async (credit) => {
+			const type = credit.mediaType;
+			const rawId = Number(credit.id.split("-")[1]);
+			if (!Number.isFinite(rawId)) return;
+			const c = await (type === "movie" ? getMovieCredits(rawId) : getTvCredits(rawId)).catch(
+				() => null,
+			);
+			if (!c) return;
+			// Cast — use order for billing importance
+			for (const cast of c.cast ?? []) {
+				if (cast.id === personId) continue;
+				const t = tally.get(cast.id) ?? {
+					personId: cast.id,
+					name: cast.name,
+					profilePath: cast.profile_path,
+					role: "Actor",
+					count: 0,
+					maxBillingOrder: 999,
+				};
+				t.count += 1;
+				if (cast.order !== undefined && cast.order < t.maxBillingOrder) {
+					t.maxBillingOrder = cast.order;
+				}
+				tally.set(cast.id, t);
+			}
+			// Crew — only keep directors / writers / cinematographers (creative leads)
+			for (const crew of c.crew ?? []) {
+				if (crew.id === personId) continue;
+				const role =
+					crew.job === "Director"
+						? "Director"
+						: crew.job === "Screenplay" || crew.job === "Writer"
+							? "Writer"
+							: crew.job === "Director of Photography"
+								? "DP"
+								: crew.department === "Editing" && crew.job === "Editor"
+									? "Editor"
+									: null;
+				if (!role) continue;
+				const t = tally.get(crew.id) ?? {
+					personId: crew.id,
+					name: crew.name,
+					profilePath: crew.profile_path,
+					role,
+					count: 0,
+					maxBillingOrder: 999,
+				};
+				t.count += 1;
+				// Prefer "Director" role label if they also acted
+				if (role === "Director" || t.role === "Actor") t.role = role;
+				tally.set(crew.id, t);
+			}
+		}),
+	);
+
+	// Filter to people who appear 2+ times; rank by shared count then billing order.
+	const collaborators: CollaboratorPick[] = [...tally.values()]
+		.filter((t) => t.count >= 2)
+		.sort((a, b) => {
+			if (b.count !== a.count) return b.count - a.count;
+			return a.maxBillingOrder - b.maxBillingOrder;
+		})
+		.slice(0, 10)
+		.map((t) => ({
+			personId: t.personId,
+			name: t.name,
+			profilePath: t.profilePath,
+			role: t.role,
+			sharedCount: t.count,
+		}));
 
 	const eyebrow = roleToEyebrow(person.known_for_department);
 	const lastName = person.name.split(" ").pop() ?? person.name;
@@ -387,6 +479,8 @@ export default async function PersonPage({ params }: PersonPageProps) {
 				</div>
 
 				<PersonFilmography castCredits={castCredits} crewCredits={crewCredits} />
+
+				<Collaborators picks={collaborators} sectionNumber={mustSee.length > 0 ? "03" : "02"} />
 			</div>
 		</div>
 	);
