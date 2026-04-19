@@ -13,7 +13,13 @@ import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
 import { getSeasonalConfig } from "@/lib/seasonal-picks";
-import { getMovieDetails, getTitleImages, getTrendingMovies, getTrendingTv } from "@/lib/tmdb";
+import {
+	getMovieDetails,
+	getTitleImages,
+	getTitleVideos,
+	getTrendingMovies,
+	getTrendingTv,
+} from "@/lib/tmdb";
 import { discoverAnimeTv, discoverMovies, discoverTv } from "@/lib/tmdb-discover";
 import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
@@ -65,10 +71,11 @@ export default async function HomePage() {
 	const heroPool = trendingMovies.results.slice(0, 8);
 	const heroData = await Promise.all(
 		heroPool.map(async (movie) => {
-			const [mdb, details, images] = await Promise.all([
+			const [mdb, details, images, videos] = await Promise.all([
 				getMediaByTmdbId("movie", movie.id).catch(() => null),
 				getMovieDetails(movie.id).catch(() => null),
 				getTitleImages("movie", movie.id).catch(() => null),
+				getTitleVideos("movie", movie.id).catch(() => null),
 			]);
 			const logo = images?.logos
 				?.filter((l) => l.iso_639_1 === "en" || l.iso_639_1 === null)
@@ -76,6 +83,13 @@ export default async function HomePage() {
 			const runtime = details?.runtime ?? null;
 			const h = runtime ? Math.floor(runtime / 60) : 0;
 			const m = runtime ? runtime % 60 : 0;
+			// Pick a YouTube trailer (prefer Trailer type, then Teaser, then any)
+			const youtubeVideos = (videos?.results ?? []).filter((v) => v.site === "YouTube");
+			const trailer =
+				youtubeVideos.find((v) => v.type === "Trailer" && v.official) ||
+				youtubeVideos.find((v) => v.type === "Trailer") ||
+				youtubeVideos.find((v) => v.type === "Teaser") ||
+				youtubeVideos[0];
 			return {
 				titleId: slugify("movie", movie.id),
 				title: movie.title,
@@ -89,6 +103,7 @@ export default async function HomePage() {
 					.filter(Boolean),
 				ratings: mdb?.ratings ?? [],
 				logoUrl: logo ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null,
+				trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null,
 			};
 		}),
 	);

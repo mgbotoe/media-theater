@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CalendarEpisode } from "@/app/api/trakt/calendar/route";
 import { updateStoredToken, useAuth } from "@/lib/hooks/use-auth";
 import { CalendarDayGroup } from "./calendar-day-group";
-import { CalendarDayPills } from "./calendar-day-pills";
 import { useDismissedShowIds } from "./use-dismissed-ids";
 
 type DateRange = "week" | "2weeks" | "month";
@@ -141,17 +140,15 @@ export function CalendarContent() {
 				)}
 
 				{/* Range toggle */}
-				<div className="flex gap-1 rounded-lg border border-border bg-surface-elevated p-1">
+				<div className="flex gap-0 border border-rule">
 					{(Object.entries(RANGE_CONFIG) as [DateRange, (typeof RANGE_CONFIG)[DateRange]][]).map(
 						([key, cfg]) => (
 							<button
 								key={key}
 								type="button"
 								onClick={() => setRange(key)}
-								className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-									range === key
-										? "bg-accent-teal text-white"
-										: "text-text-muted hover:text-text-primary"
+								className={`border-r border-rule px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-all last:border-r-0 ${
+									range === key ? "bg-brand text-background" : "text-ink-dim hover:bg-panel hover:text-ink"
 								}`}
 							>
 								{cfg.label}
@@ -161,47 +158,41 @@ export function CalendarContent() {
 				</div>
 			</div>
 
-			{/* Day pills */}
-			{!loading && sortedDays.length > 0 && (
-				<CalendarDayPills
-					days={sortedDays.map((d) => ({
-						dateStr: d,
-						...getDayLabel(d),
-						count: dayGroups.get(d)?.length ?? 0,
-					}))}
-				/>
-			)}
-
 			{/* Content */}
 			{loading ? (
 				<div className="mt-16 flex flex-col items-center gap-3">
-					<Loader2 className="h-8 w-8 animate-spin text-accent-teal/40" />
-					<p className="text-sm text-text-muted">Loading your schedule...</p>
+					<Loader2 className="h-8 w-8 animate-spin text-brand/60" />
+					<p className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+						Loading your schedule…
+					</p>
 				</div>
 			) : error ? (
 				<div className="mt-16 text-center">
-					<p className="text-sm text-text-muted">{error}</p>
+					<p className="font-serif text-xl italic text-ink-dim">{error}</p>
 					<button
 						type="button"
 						onClick={() => {
 							fetchedRef.current = false;
 							fetchCalendar();
 						}}
-						className="mt-3 rounded-lg bg-accent-teal/15 px-4 py-2 text-sm font-semibold text-accent-teal"
+						className="mt-4 inline-flex items-center gap-2 border border-rule px-4 py-2 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase transition-all hover:border-brand hover:text-brand-ink"
 					>
 						Retry
 					</button>
 				</div>
 			) : filtered.length === 0 ? (
-				<div className="mt-16 flex flex-col items-center gap-3 text-center">
-					<Tv className="h-12 w-12 text-text-muted/20" />
-					<h2 className="font-heading text-xl font-bold text-text-primary">All caught up</h2>
-					<p className="max-w-sm text-sm text-text-secondary">
+				<div className="mt-16 flex flex-col items-center gap-4 border-t border-dashed border-rule pt-20 text-center">
+					<Tv className="h-10 w-10 text-ink-faint" />
+					<h2 className="font-serif text-2xl italic text-ink-dim">All caught up.</h2>
+					<p className="max-w-sm font-mono text-[11px] tracking-[0.18em] text-ink-faint uppercase">
 						{episodes.length > 0
 							? "No episodes match your filter."
 							: "None of your shows have episodes in this range."}
 					</p>
-					<Link href="/search?type=tv" className="mt-2 text-sm text-accent-teal hover:underline">
+					<Link
+						href="/search?type=tv"
+						className="mt-2 font-mono text-[11px] tracking-[0.2em] text-brand-ink uppercase hover:text-brand"
+					>
 						Browse TV shows →
 					</Link>
 				</div>

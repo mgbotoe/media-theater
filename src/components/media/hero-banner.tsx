@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useRef } from "react";
 import { RatingPills } from "@/components/media/rating-badge";
 import { HeroRdBadge } from "@/components/media/rd-badge";
+import { TrailerEmbed } from "@/components/media/trailer-embed";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { Rating } from "@/types/media";
 
@@ -18,6 +19,7 @@ export interface HeroCandidate {
 	genreNames: string[];
 	ratings: Rating[];
 	logoUrl: string | null;
+	trailerUrl: string | null;
 }
 
 interface HeroBannerProps {
@@ -212,11 +214,11 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 						<RatingPills ratings={hero.ratings} className="mt-5 !gap-1.5 opacity-75" />
 					)}
 
-					{/* CTA — ember editorial button, no play icon */}
-					<div className="mt-8 flex items-center gap-3">
+					{/* CTAs — primary dossier + ghost trailer (prototype parity) */}
+					<div className="mt-8 flex flex-wrap items-center gap-3">
 						<Link
 							href={`/title/${hero.titleId}`}
-							className="inline-flex items-center gap-2 rounded-sm border border-brand bg-brand px-6 py-3 font-mono text-[11px] tracking-[0.2em] text-background uppercase transition-all duration-200 hover:brightness-110"
+							className="inline-flex items-center gap-2 border border-brand bg-brand px-6 py-3 font-mono text-[11px] tracking-[0.2em] text-background uppercase transition-all duration-200 hover:brightness-110"
 						>
 							<svg
 								width="10"
@@ -229,6 +231,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 							</svg>
 							Open the dossier
 						</Link>
+						{hero.trailerUrl && <TrailerEmbed trailerUrl={hero.trailerUrl} />}
 					</div>
 				</div>
 			</div>

@@ -4,7 +4,7 @@ export const GENERAL_MOODS = [
 		label: "Adrenaline Rush",
 		value: "adrenaline-rush",
 		sub: "kinetic · loud · body",
-		hue: 28,
+		hue: 15,
 		examples: ["Mad Max: Fury Road", "Sicario"],
 	},
 	{
@@ -20,7 +20,7 @@ export const GENERAL_MOODS = [
 		label: "Feel-Good Cry",
 		value: "feel-good-cry",
 		sub: "earned · lifted",
-		hue: 80,
+		hue: 210,
 		examples: ["Inside Out", "Aftersun"],
 	},
 	{
@@ -36,7 +36,7 @@ export const GENERAL_MOODS = [
 		label: "Scare Me",
 		value: "scare-me",
 		sub: "dread · slow-build",
-		hue: 340,
+		hue: 0,
 		examples: ["Hereditary", "The Witch"],
 	},
 	{
@@ -52,7 +52,7 @@ export const GENERAL_MOODS = [
 		label: "Epic Adventure",
 		value: "epic-adventure",
 		sub: "vast · heroic · mythic",
-		hue: 30,
+		hue: 40,
 		examples: ["Dune", "LoTR"],
 	},
 	{
@@ -60,7 +60,7 @@ export const GENERAL_MOODS = [
 		label: "Mystery/Thriller",
 		value: "mystery-thriller",
 		sub: "shadowed · unfolding",
-		hue: 200,
+		hue: 230,
 		examples: ["Se7en", "Zodiac"],
 	},
 	{
@@ -76,7 +76,7 @@ export const GENERAL_MOODS = [
 		label: "Feel-Good Vibes",
 		value: "feel-good-vibes",
 		sub: "bright · kind · gentle",
-		hue: 140,
+		hue: 90,
 		examples: ["Chef", "The Holdovers"],
 	},
 	{
@@ -84,7 +84,7 @@ export const GENERAL_MOODS = [
 		label: "Late Night Chill",
 		value: "late-night-chill",
 		sub: "quiet · patient · ambient",
-		hue: 240,
+		hue: 250,
 		examples: ["Paterson", "Columbus"],
 	},
 	{
@@ -92,7 +92,7 @@ export const GENERAL_MOODS = [
 		label: "Family Friendly",
 		value: "family-friendly",
 		sub: "all-ages · wide appeal",
-		hue: 180,
+		hue: 175,
 		examples: ["Paddington", "Studio Ghibli"],
 	},
 ] as const;
@@ -103,7 +103,7 @@ export const ANIME_MOOD_LIST = [
 		label: "Shonen Power Hour",
 		value: "shonen-power-hour",
 		sub: "power · heart · ascension",
-		hue: 20,
+		hue: 15,
 		examples: ["Attack on Titan", "Jujutsu Kaisen"],
 	},
 	{
@@ -111,7 +111,7 @@ export const ANIME_MOOD_LIST = [
 		label: "Cozy Slice of Life",
 		value: "cozy-slice-of-life",
 		sub: "warm · slow · food",
-		hue: 180,
+		hue: 35,
 		examples: ["Frieren", "A Place Further than the Universe"],
 	},
 	{
@@ -119,7 +119,7 @@ export const ANIME_MOOD_LIST = [
 		label: "Mind-Bending Anime",
 		value: "mind-bending-anime",
 		sub: "recursive · dreamlike",
-		hue: 260,
+		hue: 270,
 		examples: ["Serial Experiments Lain", "Paprika"],
 	},
 	{
@@ -127,7 +127,7 @@ export const ANIME_MOOD_LIST = [
 		label: "Emotional Devastation",
 		value: "emotional-devastation",
 		sub: "heartbreak · weight",
-		hue: 300,
+		hue: 220,
 		examples: ["Grave of the Fireflies", "Clannad"],
 	},
 	{
@@ -135,7 +135,7 @@ export const ANIME_MOOD_LIST = [
 		label: "Isekai Adventure",
 		value: "isekai-adventure",
 		sub: "elsewhere · quest",
-		hue: 160,
+		hue: 135,
 		examples: ["Re:Zero", "Mushoku Tensei"],
 	},
 ] as const;
