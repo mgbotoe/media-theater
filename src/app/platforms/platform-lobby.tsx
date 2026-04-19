@@ -14,22 +14,31 @@ interface PlatformLobbyProps {
 
 export function PlatformLobby({ previews }: PlatformLobbyProps) {
 	return (
-		<div className="mx-auto max-w-[1400px] px-4 py-10 md:px-12">
+		<div className="mx-auto max-w-[1400px] px-4 py-12 md:px-12 md:py-16">
 			<Link
 				href="/"
-				className="mb-4 inline-flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-text-primary md:hidden"
+				className="mb-4 inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase transition-colors hover:text-ink md:hidden"
 			>
-				<ChevronLeft className="h-3.5 w-3.5" />
+				<ChevronLeft className="h-3 w-3" />
 				Home
 			</Link>
-			<div className="mb-10 text-center">
-				<h1 className="font-heading text-3xl font-bold text-text-primary md:text-4xl">
-					Pick Your Theater
+
+			{/* Editorial header */}
+			<div className="mb-12 max-w-[680px] md:mb-16">
+				<div className="mb-4 flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+					<span className="text-brand-ink">/08/</span>
+					<span>The Theater Lobby</span>
+				</div>
+				<h1 className="font-serif text-5xl font-medium leading-[0.95] tracking-[-0.02em] text-ink md:text-7xl">
+					Pick your
+					<em className="italic text-brand-ink"> theater.</em>
 				</h1>
-				<p className="mt-2 text-sm text-text-muted">Browse what's streaming on each platform</p>
+				<p className="mt-4 font-serif text-lg italic text-ink-dim md:text-xl">
+					Walk the marquee. See what&apos;s lit up tonight.
+				</p>
 			</div>
 
-			<div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5">
 				{PLATFORMS.map((platform) => (
 					<TheaterCard
 						key={platform.slug}
@@ -42,7 +51,9 @@ export function PlatformLobby({ previews }: PlatformLobbyProps) {
 				))}
 			</div>
 
-			<p className="mt-8 text-center text-xs text-text-muted/60">Availability based on US region</p>
+			<p className="mt-10 text-center font-mono text-[10px] tracking-[0.2em] text-ink-whisper uppercase">
+				Availability · US Region
+			</p>
 		</div>
 	);
 }
@@ -62,73 +73,60 @@ function TheaterCard({
 }) {
 	const posterRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-	// Filter to previews with valid poster URLs before render
-	const validPreviews = previews.slice(0, 4).filter((p) => tmdbPosterUrl(p.posterPath, "sm"));
+	const validPreviews = previews.slice(0, 5).filter((p) => tmdbPosterUrl(p.posterPath, "sm"));
 	const count = validPreviews.length;
-	const center = (count - 1) / 2;
 
 	const handleMouseEnter = () => {
 		for (let i = 0; i < count; i++) {
 			const el = posterRefs.current[i];
-			if (el) el.style.transform = `translateY(-4px) rotate(${(i - center) * 2}deg)`;
+			if (el) el.style.transform = "translateY(-6px)";
 		}
 	};
 
 	const handleMouseLeave = () => {
 		for (let i = 0; i < count; i++) {
 			const el = posterRefs.current[i];
-			if (el) el.style.transform = `rotate(${(i - center) * 1}deg)`;
+			if (el) el.style.transform = "translateY(0)";
 		}
 	};
 
 	return (
 		<Link
 			href={`/platforms/${slug}`}
-			className="theater-card group relative flex flex-col overflow-hidden rounded-2xl border border-border transition-all duration-300 hover:-translate-y-1"
-			style={
-				{
-					"--brand-color": color,
-					background: "var(--glass-bg)",
-					backdropFilter: "blur(24px)",
-				} as React.CSSProperties
-			}
+			className="group relative flex flex-col overflow-hidden rounded-sm border border-rule bg-panel transition-all duration-300 hover:border-ink-dim"
 			onMouseEnter={handleMouseEnter}
 			onMouseLeave={handleMouseLeave}
 		>
-			{/* Hover shadow/border overlay — pure CSS, no re-render */}
+			{/* Spotlight vignette — brand-tinted wash from top */}
 			<div
-				className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+				className="pointer-events-none absolute inset-x-0 top-0 h-[180px] opacity-40 transition-opacity duration-500 group-hover:opacity-80"
 				style={{
-					boxShadow: `0 8px 40px ${color}25, 0 0 20px ${color}15`,
-					border: `1px solid ${color}30`,
+					background: `radial-gradient(ellipse 80% 100% at 50% 0%, ${color}25 0%, transparent 70%)`,
 				}}
 			/>
 
-			{/* Brand gradient glow */}
-			<div
-				className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-				style={{
-					background: `radial-gradient(ellipse at 50% 0%, ${color}20 0%, transparent 70%)`,
-				}}
-			/>
-
-			{/* Logo + name */}
-			<div className="relative z-10 flex flex-col items-center gap-3 px-4 pt-6 pb-4">
-				<div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-border shadow-md transition-transform duration-300 group-hover:scale-110 md:h-16 md:w-16">
+			{/* Marquee header — logo center */}
+			<div className="relative z-10 flex flex-col items-center gap-3 px-6 pt-10 pb-6">
+				<div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-sm border border-rule bg-background shadow-md transition-transform duration-300 group-hover:scale-105 md:h-20 md:w-20">
 					<Image
 						src={getPlatformLogoUrl(logoPath)}
 						alt={name}
-						width={64}
-						height={64}
+						width={80}
+						height={80}
 						className="h-full w-full object-cover"
 					/>
 				</div>
-				<span className="text-sm font-semibold text-text-primary">{name}</span>
+				<span className="font-serif text-xl font-medium tracking-[-0.01em] text-ink md:text-2xl">
+					{name}
+				</span>
+				<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+					Now showing
+				</span>
 			</div>
 
-			{/* Poster previews — peeking out at the bottom */}
+			{/* Filmstrip — 5 posters edge-to-edge */}
 			{count >= 2 && (
-				<div className="relative z-10 flex justify-center gap-1.5 px-3 pb-4">
+				<div className="relative z-10 flex gap-1.5 border-t border-rule bg-background/40 px-4 py-4">
 					{(() => {
 						posterRefs.current = [];
 						return validPreviews.map((preview, i) => (
@@ -137,18 +135,14 @@ function TheaterCard({
 								ref={(el) => {
 									posterRefs.current[i] = el;
 								}}
-								className="overflow-hidden rounded-md shadow-md transition-transform duration-300"
-								style={{
-									transform: `rotate(${(i - center) * 1}deg)`,
-									width: "48px",
-								}}
+								className="flex-1 overflow-hidden rounded-sm shadow-md transition-all duration-300"
 							>
 								<Image
 									src={tmdbPosterUrl(preview.posterPath, "sm")!}
 									alt=""
-									width={48}
-									height={72}
-									className="h-[72px] w-[48px] object-cover"
+									width={90}
+									height={135}
+									className="aspect-[2/3] w-full object-cover"
 								/>
 							</div>
 						));
