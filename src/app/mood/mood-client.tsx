@@ -30,9 +30,10 @@ interface RoulettePick {
 
 interface MoodClientProps {
 	initialMood?: string;
+	moodBackdrops?: Record<string, string | null>;
 }
 
-export function MoodClient({ initialMood }: MoodClientProps) {
+export function MoodClient({ initialMood, moodBackdrops = {} }: MoodClientProps) {
 	const { entries } = useDiary();
 	const [selectedMood, setSelectedMood] = useState<string | null>(null);
 	const [recommendations, setRecommendations] = useState<RecommendationCard[]>([]);
@@ -189,6 +190,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 							key={mood.value}
 							mood={mood}
 							index={i}
+							backdropPath={moodBackdrops[mood.value] ?? null}
 							isSelected={selectedMood === mood.value}
 							loading={loading}
 							onSelect={handleMoodSelect}
@@ -210,6 +212,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 								key={mood.value}
 								mood={mood}
 								index={GENERAL_MOODS.length + i}
+								backdropPath={moodBackdrops[mood.value] ?? null}
 								isSelected={selectedMood === mood.value}
 								loading={loading}
 								onSelect={handleMoodSelect}
@@ -354,6 +357,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 function MoodButton({
 	mood,
 	index,
+	backdropPath,
 	isSelected,
 	loading,
 	onSelect,
@@ -367,6 +371,7 @@ function MoodButton({
 		examples: readonly string[];
 	};
 	index: number;
+	backdropPath: string | null;
 	isSelected: boolean;
 	loading: boolean;
 	onSelect: (value: string) => void;
@@ -386,18 +391,35 @@ function MoodButton({
 			)}
 			style={{ background: `oklch(0.17 0.03 ${hue})` }}
 		>
-			{/* Hue-tinted background layer: radial highlight + diagonal shade */}
+			{/* Backdrop layer — first example's TMDB image, dim + desaturated (platforms-card pattern) */}
+			{backdropPath && (
+				<span
+					aria-hidden="true"
+					className={cn(
+						"pointer-events-none absolute inset-0 -z-20 bg-cover bg-center transition-[filter,transform] duration-[600ms]",
+						"group-hover:scale-[1.08]",
+					)}
+					style={{
+						backgroundImage: `url(https://image.tmdb.org/t/p/w780${backdropPath})`,
+						filter: isSelected
+							? "brightness(0.55) saturate(0.85)"
+							: "brightness(0.35) saturate(0.5)",
+					}}
+				/>
+			)}
+
+			{/* Hue-tinted gradient layer — colors the tile per genre/theme over the dim image */}
 			<span
 				aria-hidden="true"
 				className={cn(
-					"pointer-events-none absolute inset-0 -z-10 transition-[transform,opacity] duration-500",
-					"group-hover:opacity-100 group-hover:scale-[1.05]",
+					"pointer-events-none absolute inset-0 -z-10 transition-opacity duration-500",
+					"group-hover:opacity-100",
 				)}
 				style={{
-					opacity: isSelected ? 1 : 0.75,
+					opacity: isSelected ? 0.9 : backdropPath ? 0.55 : 0.75,
 					backgroundImage: `
-						radial-gradient(ellipse at 70% 30%, oklch(0.5 0.18 ${hue}) 0%, transparent 65%),
-						linear-gradient(135deg, oklch(0.28 0.09 ${hue}) 0%, oklch(0.14 0.03 ${hue}) 80%)
+						radial-gradient(ellipse at 70% 30%, oklch(0.5 0.18 ${hue} / 0.9) 0%, transparent 65%),
+						linear-gradient(180deg, oklch(0.14 0.03 ${hue} / 0.4) 0%, oklch(0.12 0.02 ${hue} / 0.85) 100%)
 					`,
 				}}
 			/>
