@@ -101,9 +101,9 @@ export function PersonFilmography({ castCredits, crewCredits }: PersonFilmograph
 				{crewCredits.length > 0 && (
 					<PillGroup
 						options={[
-							["all", "All roles"],
-							["cast", "Cast"],
-							["crew", "Crew"],
+							["all", "Cast + Crew"],
+							["cast", "Acted"],
+							["crew", "Directed · Wrote"],
 						]}
 						value={creditFilter}
 						onChange={(v) => setCreditFilter(v as CreditFilter)}
