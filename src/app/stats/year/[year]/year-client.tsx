@@ -16,6 +16,7 @@ import { YirGenres } from "@/components/stats/year/yir-genres";
 import { YirHero } from "@/components/stats/year/yir-hero";
 import { YirPersonality } from "@/components/stats/year/yir-personality";
 import { YirShareCard } from "@/components/stats/year/yir-share-card";
+import { YirSlideshow } from "@/components/stats/year/yir-slideshow";
 import { YirTimeline } from "@/components/stats/year/yir-timeline";
 import { YirTopTen } from "@/components/stats/year/yir-top-ten";
 import { WatchReveal } from "@/components/stats/year/yir-watch-reveal";
@@ -50,6 +51,9 @@ export function YearReviewClient({ year }: { year: number }) {
 	} | null>(null);
 	const [aiLoading, setAiLoading] = useState(false);
 	const aiFetched = useRef(false);
+
+	// Slideshow overlay — opt-in via hero CTA
+	const [showReel, setShowReel] = useState(false);
 
 	const fetchAiReview = useCallback(async () => {
 		if (!stats || aiFetched.current || yearEntries.length < 5) return;
@@ -142,6 +146,36 @@ export function YearReviewClient({ year }: { year: number }) {
 				uniqueTitles={stats.uniqueTitles}
 				backdropPath={firstBackdrop}
 			/>
+
+			{/* Play-the-reel CTA — launches fullscreen auto-advance slideshow */}
+			<div className="mx-auto -mt-10 mb-16 flex max-w-[900px] justify-center px-6">
+				<button
+					type="button"
+					onClick={() => setShowReel(true)}
+					className="inline-flex items-center gap-3 rounded-sm border border-brand bg-brand px-7 py-4 font-mono text-[12px] tracking-[0.22em] text-background uppercase transition-all duration-200 hover:brightness-110"
+				>
+					<svg
+						width="10"
+						height="10"
+						viewBox="0 0 10 10"
+						aria-hidden="true"
+						className="fill-current"
+					>
+						<polygon points="2,1 9,5 2,9" />
+					</svg>
+					Play the reel
+					<span className="text-background/70">→</span>
+				</button>
+			</div>
+
+			{showReel && (
+				<YirSlideshow
+					year={year}
+					stats={stats}
+					aiReview={aiReview}
+					onClose={() => setShowReel(false)}
+				/>
+			)}
 
 			{stats.firstWatch && (
 				<AnimateIn>
