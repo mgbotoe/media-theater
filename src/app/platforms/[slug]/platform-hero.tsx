@@ -6,10 +6,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { tmdbPosterUrl } from "@/lib/constants";
+import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { Platform } from "@/lib/platforms";
 import { getPlatformLogoUrl, PLATFORMS } from "@/lib/platforms";
 import { cn } from "@/lib/utils";
+import { buildWatchedContext, shouldHideForDiscovery } from "@/lib/watched-filter";
 import type { MediaCard } from "@/types/media";
 
 interface PlatformHeroProps {
@@ -23,7 +25,10 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 	const router = useRouter();
 	const backdropUrl = posterPath ? tmdbPosterUrl(posterPath, "xl") : null;
 	const { entries, loaded } = useDiary();
+	const { getCompletedShowIds } = useTraktProgressContext();
 
+	// Display count = any diary entry (loose "you've logged this") — intentional,
+	// unchanged semantics. Canonical hide-rule applies only to the roulette pick.
 	const watchedCount = useMemo(() => {
 		if (!loaded || entries.length === 0) return 0;
 		const watchedIds = new Set(entries.map((e) => e.titleId));
@@ -31,8 +36,9 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 	}, [entries, loaded, allItems]);
 
 	const handleRoulette = () => {
-		const watchedIds = new Set(entries.map((e) => e.titleId));
-		const unwatched = allItems.filter((item) => !watchedIds.has(item.id));
+		// Canonical discovery rule: movies on any diary entry, TV only Trakt-completed.
+		const ctx = buildWatchedContext(entries, getCompletedShowIds());
+		const unwatched = allItems.filter((item) => !shouldHideForDiscovery(item, ctx));
 		const pool = unwatched.length > 0 ? unwatched : allItems;
 		const pick = pool[Math.floor(Math.random() * pool.length)];
 		if (pick) router.push(`/title/${pick.id}`);

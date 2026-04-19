@@ -112,6 +112,26 @@ Source of truth for what's next — preferred over session memory.
 
 ## Debugging / correctness investigations
 
+### 16. Trakt TV sync — possibly broken (investigate)
+Dina reports Trakt TV sync may not be working. Needs debugging session.
+
+Scope to check:
+- `src/lib/trakt.ts` — endpoints used for TV watch history / episode progress / watchlist pull
+- `src/lib/hooks/tv-progress-context.tsx` + `src/lib/hooks/use-tv-progress.ts` — how Trakt episode data flows into the UI
+- `src/app/api/trakt/**/route.ts` — are the server routes returning fresh data? cache TTLs correct?
+- `src/components/media/trakt-progress-bar.tsx` + `src/components/media/tv-progress.tsx` — display layer
+- `src/app/settings/trakt-import.tsx` + `sync-status.tsx` — reimport flow, last-sync timestamp
+- Token refresh logic — is OAuth access token expiring and not refreshing cleanly?
+- Cache layer — Turso `calendarEpisodes` table, `tvProgress` table (if they exist)
+
+Reproduction steps to gather first:
+- What specifically is broken — episode counts stale? Shows not appearing as completed? Calendar missing scheduled eps?
+- When did it last work — is this a regression from a recent change?
+- Does pulling a fresh Trakt import (Settings → Trakt Import) fix it, or does the data stay stale?
+
+Deliverable: diagnostic matrix + root-cause + fix. Investigation-only first pass, fix proposal before code changes.
+
+
 ### 15. Watched-items-hiding audit + fix
 Investigation done (2026-04-19). Findings documented; fix scope locked.
 
