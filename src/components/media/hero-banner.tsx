@@ -20,6 +20,7 @@ export interface HeroCandidate {
 	ratings: Rating[];
 	logoUrl: string | null;
 	trailerUrl: string | null;
+	directors: { id: number; name: string }[];
 }
 
 interface HeroBannerProps {
@@ -182,8 +183,28 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 						))}
 					</div>
 
+					{/* Director credit — serif italic, linked to person pages */}
+					{hero.directors.length > 0 && (
+						<div className="mt-3 font-serif text-[15px] italic text-ink-dim md:text-base">
+							<span className="font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase not-italic">
+								Directed by{" "}
+							</span>
+							{hero.directors.slice(0, 2).map((d, i) => (
+								<span key={d.id}>
+									{i > 0 && <span className="text-ink-whisper">{" · "}</span>}
+									<Link
+										href={`/person/${d.id}`}
+										className="text-ink transition-colors hover:text-brand-ink"
+									>
+										{d.name}
+									</Link>
+								</span>
+							))}
+						</div>
+					)}
+
 					{/* Synopsis — italic lead + body */}
-					<p className="mt-5 line-clamp-3 max-w-[50ch] text-[14px] leading-[1.65] text-ink-2 md:mt-6 md:text-[15px]">
+					<p className="mt-4 line-clamp-3 max-w-[50ch] text-[14px] leading-[1.65] text-ink-2 md:mt-5 md:text-[15px]">
 						{hero.overview}
 					</p>
 

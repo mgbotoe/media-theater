@@ -106,8 +106,11 @@ export default async function WatchlistPage() {
 		}
 	}
 
-	// Enrich with TMDB — pull runtime for the aggregate hours stat.
-	const cards: (MediaCard & { runtime?: number | null })[] = await Promise.all(
+	// Enrich with TMDB — pull runtime + credits (append_to_response) in one request.
+	const cards: (MediaCard & {
+		runtime?: number | null;
+		directors?: { id: number; name: string }[];
+	})[] = await Promise.all(
 		allItems.map(async (item) => {
 			try {
 				const data = await fetchTmdb<{
@@ -118,7 +121,12 @@ export default async function WatchlistPage() {
 					vote_average: number;
 					runtime?: number | null;
 					episode_run_time?: number[];
-				}>(`/${item.type}/${item.tmdbId}`, undefined, CACHE_TMDB_LONG);
+					credits?: {
+						crew?: { id: number; name: string; job: string }[];
+						cast?: { id: number; name: string; order?: number }[];
+					};
+					created_by?: { id: number; name: string }[];
+				}>(`/${item.type}/${item.tmdbId}`, { append_to_response: "credits" }, CACHE_TMDB_LONG);
 
 				const genres = data.genres
 					? data.genres.map((g) => g.name)
@@ -131,6 +139,15 @@ export default async function WatchlistPage() {
 							? data.episode_run_time[0]
 							: null;
 
+				// Movies: crew.job === "Director". TV: created_by (showrunner) is canonical.
+				const directors =
+					item.type === "movie"
+						? (data.credits?.crew ?? [])
+								.filter((c) => c.job === "Director")
+								.slice(0, 2)
+								.map((c) => ({ id: c.id, name: c.name }))
+						: (data.created_by ?? []).slice(0, 2).map((c) => ({ id: c.id, name: c.name }));
+
 				return {
 					id: slugify(item.type, item.tmdbId),
 					title: item.title,
@@ -141,6 +158,7 @@ export default async function WatchlistPage() {
 					genres,
 					score: data.vote_average ? Math.round(data.vote_average * 10) : null,
 					runtime,
+					directors,
 				};
 			} catch {
 				return {
@@ -153,6 +171,7 @@ export default async function WatchlistPage() {
 					genres: [],
 					score: null,
 					runtime: null,
+					directors: [],
 				};
 			}
 		}),

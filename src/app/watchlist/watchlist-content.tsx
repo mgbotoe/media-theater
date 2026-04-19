@@ -20,11 +20,15 @@ interface ResolvedSection {
 	name: string;
 	emoji: string;
 	description: string;
-	cards: MediaCard[];
+	cards: WatchlistCard[];
 }
 
+type WatchlistCard = MediaCard & {
+	directors?: { id: number; name: string }[];
+};
+
 interface WatchlistContentProps {
-	cards: MediaCard[];
+	cards: WatchlistCard[];
 	titlesForAi: { title: string; year: number | null; type: "movie" | "tv" }[];
 }
 
@@ -80,7 +84,7 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 
 		for (const section of aiSections) {
 			const aiTitles = section.titles.map((t) => t.toLowerCase().trim());
-			const matched: MediaCard[] = [];
+			const matched: WatchlistCard[] = [];
 
 			for (const card of cards) {
 				if (claimed.has(card.id)) continue;
@@ -226,7 +230,7 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
  * 72×108 poster · title + mono meta + italic synopsis · CV score · ghost CTA.
  * Hover: bg shifts, left border brand, +10px left-pad. No shadows/glows.
  */
-function WatchlistRow({ card, index }: { card: MediaCard; index: number }) {
+function WatchlistRow({ card, index }: { card: WatchlistCard; index: number }) {
 	const poster = card.posterPath ? tmdbPosterUrl(card.posterPath, "sm") : null;
 	const metaBits = [
 		card.year,
@@ -234,13 +238,21 @@ function WatchlistRow({ card, index }: { card: MediaCard; index: number }) {
 		...card.genres.slice(0, 2),
 	].filter(Boolean);
 
+	// Stacked-links pattern: an absolute-positioned Link overlay handles row click,
+	// while the director <Link>s sit above it (relative + z-10) so nested anchors never occur.
 	return (
-		<Link
-			href={`/title/${card.id}`}
-			className="group grid grid-cols-[72px_1fr_auto] items-center gap-5 border-l-2 border-rule bg-panel px-5 py-4 transition-all hover:border-brand hover:bg-panel-2 hover:pl-[calc(1.25rem+10px)] md:grid-cols-[72px_1fr_auto_auto] md:gap-6"
+		<div
+			className="group relative grid grid-cols-[72px_1fr_auto] items-center gap-5 border-l-2 border-rule bg-panel px-5 py-4 transition-all hover:border-brand hover:bg-panel-2 hover:pl-[calc(1.25rem+10px)] focus-within:border-brand md:grid-cols-[72px_1fr_auto_auto] md:gap-6"
 			style={{ animation: `fadeUp 0.4s ease-out ${index * 0.03}s backwards` }}
 		>
-			<div className="relative h-[108px] w-[72px] flex-shrink-0 overflow-hidden border border-rule bg-panel-2">
+			{/* Invisible overlay link — handles row-wide clicks */}
+			<Link
+				href={`/title/${card.id}`}
+				className="absolute inset-0 z-0"
+				aria-label={`Open ${card.title}`}
+				tabIndex={-1}
+			/>
+			<div className="pointer-events-none relative z-[1] h-[108px] w-[72px] flex-shrink-0 overflow-hidden border border-rule bg-panel-2">
 				{poster ? (
 					<Image
 						src={poster}
@@ -256,7 +268,7 @@ function WatchlistRow({ card, index }: { card: MediaCard; index: number }) {
 				)}
 			</div>
 
-			<div className="min-w-0">
+			<div className="pointer-events-none relative z-[1] min-w-0">
 				<div className="truncate font-serif text-xl font-medium leading-tight text-ink group-hover:text-brand-ink md:text-2xl">
 					{card.title}
 				</div>
@@ -268,6 +280,22 @@ function WatchlistRow({ card, index }: { card: MediaCard; index: number }) {
 						</span>
 					))}
 				</div>
+				{card.directors && card.directors.length > 0 && (
+					<div className="pointer-events-auto mt-1 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+						<span>{card.mediaType === "tv" ? "Created by " : "Directed by "}</span>
+						{card.directors.slice(0, 2).map((d, i) => (
+							<span key={d.id}>
+								{i > 0 && <span className="text-ink-whisper">{" · "}</span>}
+								<Link
+									href={`/person/${d.id}`}
+									className="relative z-[2] text-ink-dim transition-colors hover:text-brand-ink"
+								>
+									{d.name}
+								</Link>
+							</span>
+						))}
+					</div>
+				)}
 				{card.overview && (
 					<p className="mt-2 line-clamp-2 font-serif text-sm italic leading-snug text-ink-dim md:text-[15px]">
 						{card.overview}
@@ -276,7 +304,7 @@ function WatchlistRow({ card, index }: { card: MediaCard; index: number }) {
 			</div>
 
 			{card.score !== null && (
-				<div className="hidden flex-col items-end md:flex">
+				<div className="pointer-events-none relative z-[1] hidden flex-col items-end md:flex">
 					<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">CV</div>
 					<div className="mt-0.5 font-serif text-3xl font-medium text-brand-ink tabular-nums">
 						{card.score}
@@ -284,9 +312,9 @@ function WatchlistRow({ card, index }: { card: MediaCard; index: number }) {
 				</div>
 			)}
 
-			<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase transition-colors group-hover:text-brand-ink">
+			<span className="pointer-events-none relative z-[1] font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase transition-colors group-hover:text-brand-ink">
 				Open →
 			</span>
-		</Link>
+		</div>
 	);
 }

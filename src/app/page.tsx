@@ -14,6 +14,7 @@ import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
 import { getSeasonalConfig } from "@/lib/seasonal-picks";
 import {
+	getMovieCredits,
 	getMovieDetails,
 	getTitleImages,
 	getTitleVideos,
@@ -71,11 +72,12 @@ export default async function HomePage() {
 	const heroPool = trendingMovies.results.slice(0, 8);
 	const heroData = await Promise.all(
 		heroPool.map(async (movie) => {
-			const [mdb, details, images, videos] = await Promise.all([
+			const [mdb, details, images, videos, credits] = await Promise.all([
 				getMediaByTmdbId("movie", movie.id).catch(() => null),
 				getMovieDetails(movie.id).catch(() => null),
 				getTitleImages("movie", movie.id).catch(() => null),
 				getTitleVideos("movie", movie.id).catch(() => null),
+				getMovieCredits(movie.id).catch(() => null),
 			]);
 			const logo = images?.logos
 				?.filter((l) => l.iso_639_1 === "en" || l.iso_639_1 === null)
@@ -104,6 +106,10 @@ export default async function HomePage() {
 				ratings: mdb?.ratings ?? [],
 				logoUrl: logo ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null,
 				trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null,
+				directors: (credits?.crew ?? [])
+					.filter((c) => c.job === "Director")
+					.slice(0, 2)
+					.map((c) => ({ id: c.id, name: c.name })),
 			};
 		}),
 	);
@@ -214,11 +220,7 @@ export default async function HomePage() {
 							</>
 						)}
 						<div className="relative z-10 mx-auto max-w-[1400px] px-4 md:px-12">
-							<SectionHeader
-								title="Trending Now"
-								icon="↗"
-								seeAllHref="/search?type=movie"
-							/>
+							<SectionHeader title="Trending Now" icon="↗" seeAllHref="/search?type=movie" />
 							<WatchedCardRow items={trendingCards} variant="spotlight" minItems={7} />
 						</div>
 					</section>
@@ -299,11 +301,7 @@ export default async function HomePage() {
 							className="mt-8 py-10 md:mt-10 md:py-12"
 						>
 							<div className="mx-auto max-w-[1400px] px-4 md:px-12">
-								<WatchedCardRow
-									title="Box Office This Week"
-									items={boxOfficeCards}
-									icon="💰"
-								/>
+								<WatchedCardRow title="Box Office This Week" items={boxOfficeCards} icon="💰" />
 							</div>
 						</AmbientSection>
 					</AnimateIn>
