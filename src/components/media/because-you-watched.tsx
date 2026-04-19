@@ -1,130 +1,68 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { DiaryPattern, DiaryPatternsResponse } from "@/app/api/diary-patterns/route";
+import {
+	extractCompletedShows,
+	extractRecentForPatterns,
+	extractRewatches,
+} from "@/lib/diary-signals";
 import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
 import { useDiary } from "@/lib/hooks/use-diary";
+import { buildWatchedContext, shouldHideForDiscovery } from "@/lib/watched-filter";
 import type { MediaCard } from "@/types/media";
 import { HomeCardRow } from "./home-card-row";
 
-interface RecommendationRow {
-	sourceId: string;
-	sourceTitle: string;
+const MIN_CARDS = 3;
+const MAX_ROWS = 4;
+const ROW_CACHE_MAX = 5;
+
+interface SignalRow {
+	key: string;
+	eyebrow: string;
+	title: string;
 	cards: MediaCard[];
 }
 
-// Module-level cache — keyed by joined seed IDs, survives client navigations.
-// Bounded to 5 entries to prevent unbounded memory growth.
-const ROW_CACHE_MAX = 5;
-const rowCache = new Map<string, RecommendationRow[]>();
+// Module-level cache keyed by signal fingerprint — survives client navigations.
+// Bounded to ROW_CACHE_MAX entries.
+const rowCache = new Map<string, SignalRow[]>();
 
-function setRowCache(key: string, value: RecommendationRow[]) {
+function setRowCache(key: string, value: SignalRow[]) {
 	if (rowCache.size >= ROW_CACHE_MAX && !rowCache.has(key)) {
-		// Evict oldest entry (first key in insertion order)
 		const oldest = rowCache.keys().next().value;
 		if (oldest !== undefined) rowCache.delete(oldest);
 	}
 	rowCache.set(key, value);
 }
 
-/**
- * Seeded PRNG — deterministic within an hour so cache key is stable,
- * rotates hourly so recommendations feel fresh across sessions.
- */
-function seededRandom(seed: number): () => number {
-	let s = seed;
-	return () => {
-		s = (s * 1664525 + 1013904223) & 0x7fffffff;
-		return s / 0x7fffffff;
-	};
-}
-
-function shuffle<T>(arr: T[], rand: () => number) {
-	for (let i = arr.length - 1; i > 0; i--) {
-		const j = Math.floor(rand() * (i + 1));
-		[arr[i], arr[j]] = [arr[j], arr[i]];
+function patternEyebrow(p: DiaryPattern): string {
+	switch (p.type) {
+		case "director":
+			return "BECAUSE YOU'RE ON A";
+		case "actor":
+			return "BECAUSE YOU KEEP CHOOSING";
+		case "genre":
+			return "BECAUSE YOU'VE BEEN ON A";
+		case "studio":
+			return "BECAUSE OF YOUR";
 	}
 }
 
-/**
- * Get recent unique titles from diary, preferring last 30 days.
- * Falls back to 90 days if fewer than 10 unique titles in 30 days.
- */
-function getRecentUniqueEntries(
-	entries: { titleId: string; title: string; mediaType: "movie" | "tv"; watchedAt: string }[],
-) {
-	const now = Date.now();
-	const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
-	const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;
-
-	// Deduplicate by titleId, keep most recent
-	const seen = new Set<string>();
-	const unique: typeof entries = [];
-	const sorted = [...entries].sort(
-		(a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime(),
-	);
-	for (const e of sorted) {
-		if (seen.has(e.titleId)) continue;
-		seen.add(e.titleId);
-		unique.push(e);
-	}
-
-	// Try 30 days first
-	const cutoff30 = now - THIRTY_DAYS;
-	const recent30 = unique.filter((e) => new Date(e.watchedAt).getTime() > cutoff30);
-	if (recent30.length >= 10) return recent30;
-
-	// Fall back to 90 days
-	const cutoff90 = now - NINETY_DAYS;
-	const recent90 = unique.filter((e) => new Date(e.watchedAt).getTime() > cutoff90);
-	if (recent90.length >= 10) return recent90;
-
-	// Fall back to all unique (already sorted by recency)
-	return unique.slice(0, 50);
-}
-
-/**
- * Pick diverse seeds from recent watches.
- * Alternates between movie/TV pools for variety.
- */
-function pickDiverseSeeds(
-	entries: { titleId: string; title: string; mediaType: "movie" | "tv"; watchedAt: string }[],
-	count: number,
-) {
-	const recent = getRecentUniqueEntries(entries);
-	if (recent.length <= count) return recent;
-
-	const hourlySeed = Math.floor(Date.now() / 3600000);
-	const rand = seededRandom(hourlySeed);
-
-	const movieEntries = recent.filter((e) => e.mediaType === "movie");
-	const tvEntries = recent.filter((e) => e.mediaType === "tv");
-
-	shuffle(movieEntries, rand);
-	shuffle(tvEntries, rand);
-
-	const picked: typeof recent = [];
-	const pools = [movieEntries, tvEntries].filter((p) => p.length > 0);
-	let poolIndex = Math.floor(rand() * pools.length);
-
-	while (picked.length < count && pools.some((p) => p.length > 0)) {
-		const pool = pools[poolIndex % pools.length];
-		if (pool.length > 0) {
-			const item = pool.shift()!;
-			if (!picked.some((p) => p.titleId === item.titleId)) {
-				picked.push(item);
-			}
+function patternTitle(p: DiaryPattern): string {
+	switch (p.type) {
+		case "director": {
+			// "{LastName} streak." — last word of the name
+			const lastName = p.name.split(" ").at(-1) ?? p.name;
+			return `${lastName} streak.`;
 		}
-		poolIndex++;
+		case "actor":
+			return `${p.name}.`;
+		case "genre":
+			return `${p.name} kick.`;
+		case "studio":
+			return `${p.name} run.`;
 	}
-
-	// Fill remaining from any pool
-	while (picked.length < count) {
-		const remaining = recent.filter((e) => !picked.some((p) => p.titleId === e.titleId));
-		if (remaining.length === 0) break;
-		picked.push(remaining[Math.floor(rand() * remaining.length)]);
-	}
-
-	return picked;
 }
 
 interface BecauseYouWatchedProps {
@@ -132,30 +70,58 @@ interface BecauseYouWatchedProps {
 }
 
 export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
-	const { entries, loaded } = useDiary();
+	const { entries, fullLoaded, fetchFullEntries } = useDiary();
 	const { getCompletedShowIds } = useTraktProgressContext();
-	const [rows, setRows] = useState<RecommendationRow[]>([]);
+	const [rows, setRows] = useState<SignalRow[]>([]);
 	const [fetchedKey, setFetchedKey] = useState("");
 	const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
-	const seedEntries = useMemo(() => {
-		if (!loaded || entries.length === 0) return [];
-		return pickDiverseSeeds(entries, 3);
-	}, [loaded, entries]);
+	// Ensure full entries are loaded — patterns need watchedAt which skeletons lack.
+	// Rewatches and completed TV work on id-only data, but we trigger eagerly so
+	// the pattern row doesn't arrive late.
+	useEffect(() => {
+		fetchFullEntries().catch(() => {});
+	}, [fetchFullEntries]);
 
-	const cacheKey = useMemo(
-		() =>
-			seedEntries
-				.map((e) => e.titleId)
-				.sort()
-				.join(","),
-		[seedEntries],
+	const completedShowIds = useMemo(() => getCompletedShowIds(), [getCompletedShowIds]);
+
+	// Signal extraction — pure, client-side
+	const rewatches = useMemo(() => extractRewatches(entries), [entries]);
+	const completedShows = useMemo(
+		() => extractCompletedShows(completedShowIds, entries),
+		[completedShowIds, entries],
+	);
+	const recentForPatterns = useMemo(
+		// Only meaningful once full entries (with watchedAt) are loaded
+		() => (fullLoaded ? extractRecentForPatterns(entries) : []),
+		[fullLoaded, entries],
+	);
+
+	// Fingerprint: changes when signals change, driving cache miss
+	const cacheKey = useMemo(() => {
+		const rewatch = rewatches
+			.slice(0, 4)
+			.map((r) => r.titleId)
+			.join(",");
+		const completed = completedShows
+			.slice(0, 4)
+			.map((s) => s.titleId)
+			.join(",");
+		const patternSlugs = recentForPatterns.map((e) => e.titleId).join(",");
+		return `${rewatch}|${completed}|${patternSlugs}`;
+	}, [rewatches, completedShows, recentForPatterns]);
+
+	const watchedCtx = useMemo(
+		() => buildWatchedContext(entries, completedShowIds),
+		[entries, completedShowIds],
 	);
 
 	useEffect(() => {
-		if (seedEntries.length === 0 || fetchedKey === cacheKey) return;
+		// Wait until we have at least id-level data
+		if (entries.length === 0) return;
+		// Don't re-fetch if fingerprint unchanged
+		if (fetchedKey === cacheKey) return;
 
-		// Check module-level cache
 		const cached = rowCache.get(cacheKey);
 		if (cached) {
 			setRows(cached);
@@ -165,45 +131,132 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 			return;
 		}
 
-		// Movies: filter all watched. TV: filter only fully completed shows.
-		const watchedMovieIds = new Set(
-			entries.filter((e) => e.mediaType === "movie").map((e) => e.titleId),
-		);
-		const completedShowIds = getCompletedShowIds();
-		const seenIds = new Set([...watchedMovieIds, ...completedShowIds]);
+		async function fetchAllSignals() {
+			const pending: Promise<SignalRow | null>[] = [];
+			const globalUsedIds = new Set<string>();
 
-		async function fetchRecs() {
-			const responses = await Promise.allSettled(
-				seedEntries.map(async (entry) => {
-					const res = await fetch(`/api/recommendations?slug=${entry.titleId}`);
-					if (!res.ok) return null;
-					const data: { cards: MediaCard[] } = await res.json();
-					return { sourceTitle: entry.title, cards: data.cards };
-				}),
-			);
-
-			const results: RecommendationRow[] = [];
-			const allUsedIds = new Set<string>();
-			for (let idx = 0; idx < responses.length; idx++) {
-				const response = responses[idx];
-				if (response.status !== "fulfilled" || !response.value) continue;
-				const { sourceTitle, cards } = response.value;
-				const deduped = cards.filter((c) => !seenIds.has(c.id) && !allUsedIds.has(c.id));
-				for (const c of deduped) allUsedIds.add(c.id);
-				if (deduped.length > 0) {
-					results.push({ sourceId: seedEntries[idx].titleId, sourceTitle, cards: deduped });
+			// Helper: fetch cards, dedupe against global set, filter watched
+			async function resolveCards(
+				fetcher: () => Promise<{ cards: MediaCard[] }>,
+			): Promise<MediaCard[]> {
+				try {
+					const { cards } = await fetcher();
+					const filtered = cards.filter(
+						(c) => !shouldHideForDiscovery(c, watchedCtx) && !globalUsedIds.has(c.id),
+					);
+					for (const c of filtered) globalUsedIds.add(c.id);
+					return filtered;
+				} catch {
+					return [];
 				}
 			}
 
-			setRowCache(cacheKey, results);
-			setRows(results);
+			// 1. Rewatch rows — one per title, confidence order = count desc
+			for (const rw of rewatches) {
+				pending.push(
+					(async (): Promise<SignalRow | null> => {
+						const cards = await resolveCards(() =>
+							fetch(`/api/recommendations?slug=${rw.titleId}`).then(
+								(r) => r.json() as Promise<{ cards: MediaCard[] }>,
+							),
+						);
+						if (cards.length < MIN_CARDS) return null;
+						return {
+							key: `rewatch-${rw.titleId}`,
+							eyebrow: "BECAUSE YOU LOVED",
+							title: rw.title,
+							cards,
+						};
+					})(),
+				);
+			}
+
+			// 2. Completed TV rows
+			for (const show of completedShows) {
+				pending.push(
+					(async (): Promise<SignalRow | null> => {
+						const cards = await resolveCards(() =>
+							fetch(`/api/recommendations?slug=${show.titleId}`).then(
+								(r) => r.json() as Promise<{ cards: MediaCard[] }>,
+							),
+						);
+						if (cards.length < MIN_CARDS) return null;
+						return {
+							key: `completed-${show.titleId}`,
+							eyebrow: "BECAUSE YOU FINISHED",
+							title: show.title,
+							cards,
+						};
+					})(),
+				);
+			}
+
+			// 3. Pattern rows — fetch patterns endpoint, then one discover call per pattern
+			if (recentForPatterns.length > 0) {
+				pending.push(
+					(async (): Promise<SignalRow | null> => {
+						let patternsData: DiaryPatternsResponse;
+						try {
+							const res = await fetch("/api/diary-patterns", {
+								method: "POST",
+								headers: { "Content-Type": "application/json" },
+								body: JSON.stringify({ titleIds: recentForPatterns.map((e) => e.titleId) }),
+							});
+							if (!res.ok) return null;
+							patternsData = (await res.json()) as DiaryPatternsResponse;
+						} catch {
+							return null;
+						}
+
+						// Try each pattern in confidence order until we get MIN_CARDS
+						for (const pattern of patternsData.patterns) {
+							const params = new URLSearchParams({ pattern: pattern.type, id: String(pattern.id) });
+							if (pattern.type === "genre") {
+								// Default to movie; TV genre discover is separate
+								params.set("mediaType", "movie");
+							}
+							const cards = await resolveCards(() =>
+								fetch(`/api/recommendations?${params}`).then(
+									(r) => r.json() as Promise<{ cards: MediaCard[] }>,
+								),
+							);
+							if (cards.length < MIN_CARDS) continue;
+							return {
+								key: `pattern-${pattern.type}-${pattern.id}`,
+								eyebrow: patternEyebrow(pattern),
+								title: patternTitle(pattern),
+								cards,
+							};
+						}
+						return null;
+					})(),
+				);
+			}
+
+			const settled = await Promise.allSettled(pending);
+			const resolved = settled
+				.map((r) => (r.status === "fulfilled" ? r.value : null))
+				.filter((r): r is SignalRow => r !== null)
+				.slice(0, MAX_ROWS);
+
+			setRowCache(cacheKey, resolved);
+			setRows(resolved);
 			setFetchedKey(cacheKey);
-			const allCards = results.flatMap((r) => r.cards);
+			const allCards = resolved.flatMap((r) => r.cards);
 			if (allCards.length > 0) onCardsLoaded?.(allCards);
 		}
 
-		fetchRecs();
-	}, [seedEntries, entries, fetchedKey, cacheKey, getCompletedShowIds, onCardsLoaded]);
+		fetchAllSignals();
+	}, [
+		entries,
+		rewatches,
+		completedShows,
+		recentForPatterns,
+		fetchedKey,
+		cacheKey,
+		watchedCtx,
+		onCardsLoaded,
+	]);
 
 	const handleDismiss = useCallback((titleId: string) => {
 		setDismissed((prev) => {
@@ -213,7 +266,6 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 		});
 	}, []);
 
-	// Filter out dismissed cards
 	const visibleRows = useMemo(
 		() =>
 			rows
@@ -221,7 +273,7 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 					...row,
 					cards: row.cards.filter((c) => !dismissed.has(c.id)),
 				}))
-				.filter((row) => row.cards.length >= 3),
+				.filter((row) => row.cards.length >= MIN_CARDS),
 		[rows, dismissed],
 	);
 
@@ -231,9 +283,9 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 		<>
 			{visibleRows.map((row) => (
 				<HomeCardRow
-					key={row.sourceId}
-					eyebrow="Because you watched"
-					title={row.sourceTitle || "a recent watch"}
+					key={row.key}
+					eyebrow={row.eyebrow}
+					title={row.title}
 					items={row.cards}
 					onDismiss={handleDismiss}
 				/>
