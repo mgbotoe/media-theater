@@ -4,15 +4,12 @@ import { AiSummary } from "@/components/media/ai-summary";
 import { DiaryForm } from "@/components/media/diary-form";
 import { RatingPills } from "@/components/media/rating-badge";
 import { RdWatchOption } from "@/components/media/rd-watch-option";
-import { StreamingBadges } from "@/components/media/streaming-badge";
 import { TrailerEmbed } from "@/components/media/trailer-embed";
-import { WatchProviders } from "@/components/media/watch-providers";
 import { TitleExternalLinks } from "@/components/title/title-external-links";
 import { TvStatusBadge } from "@/components/title/tv-status-badge";
 import { StaggerChildren } from "@/components/ui/stagger-children";
 import { ConvinceButton } from "@/components/vote/convince-button";
 import type { MediaTitle, Rating } from "@/types/media";
-import type { TmdbRegionProviders } from "@/types/tmdb";
 
 /** ISO 639-1 → display name (common languages) */
 const LANG_NAMES: Record<string, string> = {
@@ -69,11 +66,10 @@ interface TitleInfoProps {
 	title: MediaTitle;
 	logoUrl: string | null;
 	metaParts: string[];
-	usProviders: TmdbRegionProviders | null;
 	tvDetails: { number_of_seasons: number; number_of_episodes: number } | null;
 }
 
-export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }: TitleInfoProps) {
+export function TitleInfo({ title, logoUrl, metaParts, tvDetails }: TitleInfoProps) {
 	const langName = title.language
 		? (LANG_NAMES[title.language] ?? title.language.toUpperCase())
 		: null;
@@ -251,29 +247,13 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }:
 				{title.trailer && <TrailerEmbed trailerUrl={title.trailer} />}
 			</div>
 
-			{/* Where to stream — full-width strip: heading + providers inline */}
+			{/* Stream — Real-Debrid only. External streaming providers (Netflix, Prime,
+			    rent/buy) were dropped per use case — Real-Debrid + home server is the
+			    actual streaming flow. */}
 			<div className="mt-10 grid gap-5 border-t border-rule pt-6 md:grid-cols-[180px_1fr] md:gap-6">
-				<h3 className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
-					Where to stream
-				</h3>
-				<div className="space-y-4">
+				<h3 className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">Stream</h3>
+				<div>
 					<RdWatchOption titleId={title.id} />
-					{usProviders && <WatchProviders providers={usProviders} />}
-					{!usProviders && title.streams.length > 0 && <StreamingBadges streams={title.streams} />}
-					{!usProviders && title.streams.length === 0 && (
-						<p className="font-serif text-[14px] italic text-ink-dim">
-							No streaming options found. Try{" "}
-							<a
-								href={`https://www.justwatch.com/us/search?q=${encodeURIComponent(title.title)}`}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="text-brand-ink hover:underline"
-							>
-								JustWatch
-							</a>
-							.
-						</p>
-					)}
 				</div>
 			</div>
 

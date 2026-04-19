@@ -21,13 +21,11 @@ import { movieToCard, tvToCard } from "@/lib/converters";
 import { enrichTitle } from "@/lib/enrich";
 import {
 	fetchTmdb,
-	getMovieWatchProviders,
 	getSimilarMovies,
 	getSimilarTv,
 	getTitleImages,
 	getTvDetails,
 	getTvSeasonDetails,
-	getTvWatchProviders,
 } from "@/lib/tmdb";
 import { parseSlug } from "@/lib/utils";
 
@@ -72,12 +70,8 @@ export default async function TitlePage({ params }: TitlePageProps) {
 	const parsed = parseSlug(id);
 	if (!parsed) notFound();
 
-	const [title, watchProvidersData, similarData, tvDetailsData, imagesData] = await Promise.all([
+	const [title, similarData, tvDetailsData, imagesData] = await Promise.all([
 		enrichTitle(parsed.type, parsed.tmdbId),
-		(parsed.type === "movie"
-			? getMovieWatchProviders(parsed.tmdbId)
-			: getTvWatchProviders(parsed.tmdbId)
-		).catch(() => null),
 		(parsed.type === "movie" ? getSimilarMovies(parsed.tmdbId) : getSimilarTv(parsed.tmdbId)).catch(
 			() => null,
 		),
@@ -126,7 +120,6 @@ export default async function TitlePage({ params }: TitlePageProps) {
 	}
 
 	const posterUrl = tmdbPosterUrl(title.posterPath, "lg");
-	const usProviders = watchProvidersData?.results?.US ?? null;
 	const similarCards = similarData
 		? similarData.results
 				.slice(0, 20)
@@ -202,7 +195,6 @@ export default async function TitlePage({ params }: TitlePageProps) {
 					title={title}
 					logoUrl={logoUrl}
 					metaParts={metaParts}
-					usProviders={usProviders}
 					tvDetails={
 						tvDetailsData
 							? {
