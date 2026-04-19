@@ -88,7 +88,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 							type="text"
 							value={name}
 							onChange={(e) => setName(e.target.value)}
-							className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-purple-500"
+							className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
 						/>
 					</div>
 
@@ -106,7 +106,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 								min={1}
 								value={startEpisode}
 								onChange={(e) => setStartEpisode(Number(e.target.value))}
-								className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-purple-500"
+								className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
 							/>
 						</div>
 						<div>
@@ -122,7 +122,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 								min={1}
 								value={endEpisode}
 								onChange={(e) => setEndEpisode(Number(e.target.value))}
-								className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-purple-500"
+								className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
 							/>
 						</div>
 					</div>
@@ -139,7 +139,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 							value={description}
 							onChange={(e) => setDescription(e.target.value)}
 							rows={2}
-							className="w-full resize-none rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-purple-500"
+							className="w-full resize-none rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
 						/>
 					</div>
 
@@ -148,7 +148,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 							type="checkbox"
 							checked={isFiller}
 							onChange={(e) => setIsFiller(e.target.checked)}
-							className="h-4 w-4 accent-purple-500"
+							className="h-4 w-4 accent-[var(--brand)]"
 						/>
 						<span className="text-sm text-text-secondary">Mark as filler arc</span>
 					</label>
@@ -168,7 +168,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 						type="button"
 						onClick={handleSave}
 						disabled={saving}
-						className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700 disabled:opacity-50"
+						className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-ink disabled:opacity-50"
 					>
 						{saving ? "Saving..." : "Save Changes"}
 					</button>

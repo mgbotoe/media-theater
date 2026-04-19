@@ -72,11 +72,7 @@ export function ArcDetailPanel({
 				<div
 					className={cn(
 						"h-full rounded-full transition-all duration-500",
-						isFiller
-							? "bg-text-secondary/60"
-							: percentage === 100
-								? "bg-teal-500"
-								: "bg-purple-500",
+						isFiller ? "bg-text-secondary/60" : percentage === 100 ? "bg-teal-500" : "bg-brand",
 					)}
 					style={{ width: `${percentage}%` }}
 				/>

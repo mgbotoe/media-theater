@@ -1,4 +1,4 @@
-const CACHE_NAME = "cinevault-v2";
+const CACHE_NAME = "cinevault-v3-redesign";
 
 self.addEventListener("install", (event) => {
 	self.skipWaiting();

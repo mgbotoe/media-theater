@@ -94,11 +94,7 @@ export function ArcProgressBar({
 								<div
 									className={cn(
 										"absolute inset-y-0 left-0 transition-all duration-500",
-										isFiller
-											? "bg-text-secondary/50"
-											: isCompleted
-												? "bg-teal-500"
-												: "bg-purple-500",
+										isFiller ? "bg-text-secondary/50" : isCompleted ? "bg-teal-500" : "bg-brand",
 									)}
 									style={{ width: `${progress.percentage}%` }}
 								/>
@@ -126,8 +122,8 @@ export function ArcProgressBar({
 					style={{ left: `${((currentEp - 1) / totalEpisodes) * 100}%` }}
 				>
 					<span className="relative flex h-3 w-3">
-						<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-purple-400 opacity-75" />
-						<span className="relative inline-flex h-3 w-3 rounded-full bg-purple-500" />
+						<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand/70 opacity-75" />
+						<span className="relative inline-flex h-3 w-3 rounded-full bg-brand" />
 					</span>
 				</div>
 			)}
