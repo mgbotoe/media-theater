@@ -373,32 +373,31 @@ function MoodButton({
 	variant?: "anime";
 }) {
 	const example = mood.examples[0];
+	const hue = mood.hue;
 	return (
 		<button
 			type="button"
 			onClick={() => onSelect(mood.value)}
 			disabled={loading}
-			style={
-				{
-					"--hue": mood.hue,
-					animationDelay: `${index * 0.04}s`,
-				} as React.CSSProperties
-			}
 			className={cn(
 				"group relative isolate flex aspect-[4/3] flex-col justify-between overflow-hidden border px-5 py-5 text-left transition-colors duration-300 md:px-6",
 				isSelected ? "border-brand z-10" : "border-rule hover:border-ink-dim",
 				loading && !isSelected && "cursor-wait opacity-40",
 			)}
+			style={{ background: `oklch(0.17 0.03 ${hue})` }}
 		>
 			{/* Hue-tinted background layer: radial highlight + diagonal shade */}
 			<span
 				aria-hidden="true"
-				className="pointer-events-none absolute inset-0 -z-10 transition-[transform,opacity] duration-500 group-hover:opacity-100 group-hover:scale-[1.05]"
+				className={cn(
+					"pointer-events-none absolute inset-0 -z-10 transition-[transform,opacity] duration-500",
+					"group-hover:opacity-100 group-hover:scale-[1.05]",
+				)}
 				style={{
-					opacity: isSelected ? 1 : 0.4,
+					opacity: isSelected ? 1 : 0.75,
 					backgroundImage: `
-						radial-gradient(ellipse at 70% 30%, oklch(0.4 0.12 var(--hue)) 0%, transparent 65%),
-						linear-gradient(135deg, oklch(0.18 0.04 var(--hue)) 0%, var(--bg-2) 90%)
+						radial-gradient(ellipse at 70% 30%, oklch(0.5 0.18 ${hue}) 0%, transparent 65%),
+						linear-gradient(135deg, oklch(0.28 0.09 ${hue}) 0%, oklch(0.14 0.03 ${hue}) 80%)
 					`,
 				}}
 			/>
