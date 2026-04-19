@@ -21,22 +21,36 @@ export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 	const maxCount = Math.max(...years.map(([, c]) => c));
 	const peakYear = years.find(([, c]) => c === maxCount)?.[0];
 
-	// For each year, pick the "pinnacle" entry — highest-rated, most-recent tiebreaker.
+	// For each year, pick the "pinnacle" entry. Logic:
+	// 1) highest-rated entry WITH a poster wins
+	// 2) if no rated-with-poster, take any entry WITH a poster
+	// 3) if nothing has a poster, take highest-rated regardless
+	// Trakt imports often lack posterPath for older watches — this guarantees a
+	// poster whenever the diary has at least one for that year.
 	const pinnacleByYear = useMemo(() => {
-		const map = new Map<number, { title: string; posterPath: string | null; rating: string }>();
+		type Pick = { title: string; posterPath: string | null; rating: string };
+		const map = new Map<number, Pick>();
 		for (const e of entries) {
 			if (!e.watchedAt || e.deletedAt) continue;
 			const y = Number(e.watchedAt.slice(0, 4));
 			if (!Number.isFinite(y)) continue;
-			const ratingNum = Number(e.rating) || 0;
+			const candidate: Pick = {
+				title: e.title,
+				posterPath: e.posterPath,
+				rating: e.rating,
+			};
 			const prev = map.get(y);
-			const prevRating = prev ? Number(prev.rating) || 0 : -1;
-			if (!prev || ratingNum > prevRating) {
-				map.set(y, {
-					title: e.title,
-					posterPath: e.posterPath,
-					rating: e.rating,
-				});
+			if (!prev) {
+				map.set(y, candidate);
+				continue;
+			}
+			const score = (p: Pick) => {
+				const r = Number(p.rating) || 0;
+				// Posters weigh MORE than rating — we want a visible face per year.
+				return (p.posterPath ? 1000 : 0) + r;
+			};
+			if (score(candidate) > score(prev)) {
+				map.set(y, candidate);
 			}
 		}
 		return map;

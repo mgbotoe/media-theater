@@ -46,13 +46,15 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 											<PosterFallback title={title} />
 										</div>
 									)}
-									{/* Rank badge */}
-									<div className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center bg-black/60 font-mono text-[10px] tracking-[0.1em] text-ink-faint backdrop-blur-sm">
+									{/* Rank badge — canonical serif number against dark overlay */}
+									<div className="absolute top-2 left-2 flex h-9 w-9 items-center justify-center border border-rule bg-[rgba(11,11,13,0.85)] font-serif text-lg font-medium text-brand-ink tabular-nums backdrop-blur-sm">
 										{i + 1}
 									</div>
 									{/* Play count */}
-									<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-2">
-										<p className="text-xs font-bold text-white">{count}× played</p>
+									<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[rgba(11,11,13,0.9)] to-transparent px-3 pt-8 pb-2.5">
+										<p className="font-mono text-[10px] tracking-[0.18em] text-ink uppercase tabular-nums">
+											{count}× played
+										</p>
 									</div>
 								</div>
 								<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium text-ink transition-colors group-hover:text-brand-ink">
