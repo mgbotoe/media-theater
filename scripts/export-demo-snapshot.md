@@ -1,8 +1,19 @@
 # Export demo snapshot
 
 Generates `public/demo-snapshot.json` from your current localStorage so the
-public `?demo=1` view renders your real CineVault data without anyone having
+public `/share/*` view renders your real CineVault data without anyone having
 to log in.
+
+## Two URL contexts
+
+- **Share link (public):** `yourdomain.com/share/stats`,
+  `/share/stats/year/2025`, `/share/title/[id]`, `/share/` (home), etc.
+  Always demo mode. No login. Read-only. Banner at top with Exit button.
+- **Your in-house use:** `yourdomain.com/stats`, `/` (home), etc. Normal
+  auth. Your real Trakt session and localStorage. Writes work.
+
+Both URLs serve the same pages via a Next.js rewrite — the `/share` prefix
+is just the signal that flips demo mode on.
 
 ## Quick version — run in browser DevTools
 
@@ -43,13 +54,14 @@ to log in.
 ```
 
 4. Save the downloaded file to `public/demo-snapshot.json`.
-5. Commit. Demo viewers hitting `?demo=1` now see your data.
+5. Commit. Demo viewers hitting `/share/*` URLs now see your data.
 
 ## How it's used
 
-`src/lib/demo.ts` fetches `/demo-snapshot.json` whenever demo mode is active.
-Auth reports `isDemo: true` + a synthetic `madina` user, so pages that were
-gated on "Connect Trakt" now render normally.
+`src/lib/demo.ts` detects demo mode from `/share/*` pathname (canonical) or
+`?demo=1` (fallback/dev). When active, the app fetches `/demo-snapshot.json`
+and auth reports `isDemo: true` + a synthetic `madina` user, so pages that
+were gated on "Connect Trakt" now render normally.
 
 ## Refreshing
 

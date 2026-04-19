@@ -92,13 +92,13 @@ function DemoBanner({ onExit }: { onExit: () => void }) {
 		<div className="fixed top-0 right-0 left-0 z-[110] flex items-center justify-between gap-4 border-b border-brand bg-brand px-4 py-2 font-mono text-[11px] tracking-[0.18em] text-background uppercase md:px-8">
 			<div className="flex items-center gap-2.5">
 				<Eye className="h-3.5 w-3.5" />
-				<span>You&apos;re browsing Madina&apos;s CineVault in demo mode — read-only.</span>
+				<span>Shared view · Madina&apos;s CineVault · read-only</span>
 			</div>
 			<button
 				type="button"
 				onClick={onExit}
 				className="flex items-center gap-1.5 rounded-sm border border-background/40 px-2.5 py-1 transition-colors hover:bg-background/10"
-				aria-label="Exit demo mode"
+				aria-label="Exit to your own account"
 			>
 				<X className="h-3 w-3" />
 				Exit

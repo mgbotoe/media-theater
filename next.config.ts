@@ -20,6 +20,21 @@ const nextConfig: NextConfig = {
 		qualities: [75],
 		minimumCacheTTL: 86400,
 	},
+	// Public share URLs — /share/stats, /share/stats/year/2025, etc. serve the
+	// regular pages but demo mode is forced (see src/lib/demo.ts). Lets Dina
+	// share one link without worrying about viewer logins.
+	async rewrites() {
+		return [
+			{
+				source: "/share",
+				destination: "/",
+			},
+			{
+				source: "/share/:path*",
+				destination: "/:path*",
+			},
+		];
+	},
 };
 
 export default nextConfig;
