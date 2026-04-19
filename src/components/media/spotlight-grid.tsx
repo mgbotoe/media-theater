@@ -18,17 +18,17 @@ interface SpotlightGridProps {
  * grayscale-hover (matches rest of app), mono meta (was text-white font-heading).
  */
 export function SpotlightGrid({ items }: SpotlightGridProps) {
-	if (items.length < 5) return null;
+	if (items.length < 9) return null;
 
 	const [featured, ...rest] = items;
-	const small = rest.slice(0, 4);
+	const small = rest.slice(0, 8);
 
 	return (
-		<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:grid-rows-2 md:gap-4">
+		<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6 md:grid-rows-2 md:gap-4">
 			{/* Featured — spans 2 cols + 2 rows on desktop */}
 			<SpotCard key={featured.id || "featured"} media={featured} big />
 
-			{/* Small companion cards — 4 in a 2x2 grid alongside the featured */}
+			{/* Small companion cards — 8 fill the remaining 4 cols × 2 rows */}
 			{small.map((item, i) => (
 				<SpotCard key={item.id || `spot-${i}`} media={item} />
 			))}
