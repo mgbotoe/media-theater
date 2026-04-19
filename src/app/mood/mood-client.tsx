@@ -1,6 +1,6 @@
 "use client";
 
-import { Dices, Film, Loader2, Play, Sparkles, Tv } from "lucide-react";
+import { Dices, Film, Loader2, Tv } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -28,26 +28,25 @@ interface RoulettePick {
 	score: number | null;
 }
 
-/** Ambient color palette per mood for the atmospheric background shift */
-const MOOD_AMBIENCE: Record<string, { from: string; to: string }> = {
-	"adrenaline-rush": { from: "rgba(255,77,90,0.08)", to: "rgba(224,146,46,0.05)" },
-	"need-a-laugh": { from: "rgba(224,146,46,0.08)", to: "rgba(255,77,90,0.04)" },
-	"feel-good-cry": { from: "rgba(168,85,247,0.06)", to: "rgba(52,209,191,0.04)" },
-	"mind-bending": { from: "rgba(168,85,247,0.1)", to: "rgba(52,209,191,0.06)" },
-	"scare-me": { from: "rgba(255,77,90,0.1)", to: "rgba(0,0,0,0.1)" },
-	romantic: { from: "rgba(255,77,90,0.06)", to: "rgba(168,85,247,0.06)" },
-	"epic-adventure": { from: "rgba(52,209,191,0.08)", to: "rgba(224,146,46,0.05)" },
-	"mystery-thriller": { from: "rgba(168,85,247,0.08)", to: "rgba(255,77,90,0.05)" },
-	"deep-drama": { from: "rgba(168,85,247,0.06)", to: "rgba(224,146,46,0.04)" },
-	"feel-good-vibes": { from: "rgba(52,209,191,0.08)", to: "rgba(224,146,46,0.06)" },
-	"late-night-chill": { from: "rgba(52,209,191,0.06)", to: "rgba(168,85,247,0.06)" },
-	"family-friendly": { from: "rgba(224,146,46,0.06)", to: "rgba(52,209,191,0.05)" },
-	// Anime moods
-	"shonen-power-hour": { from: "rgba(255,77,90,0.1)", to: "rgba(224,146,46,0.08)" },
-	"cozy-slice-of-life": { from: "rgba(52,209,191,0.08)", to: "rgba(168,85,247,0.04)" },
-	"mind-bending-anime": { from: "rgba(168,85,247,0.12)", to: "rgba(52,209,191,0.08)" },
-	"emotional-devastation": { from: "rgba(168,85,247,0.08)", to: "rgba(255,77,90,0.06)" },
-	"isekai-adventure": { from: "rgba(52,209,191,0.1)", to: "rgba(224,146,46,0.06)" },
+/** Hue per mood — drives subtle ambient wash on each card. */
+const MOOD_HUE: Record<string, number> = {
+	"adrenaline-rush": 18,
+	"need-a-laugh": 50,
+	"feel-good-cry": 290,
+	"mind-bending": 260,
+	"scare-me": 10,
+	romantic: 345,
+	"epic-adventure": 30,
+	"mystery-thriller": 240,
+	"deep-drama": 320,
+	"feel-good-vibes": 70,
+	"late-night-chill": 220,
+	"family-friendly": 130,
+	"shonen-power-hour": 20,
+	"cozy-slice-of-life": 180,
+	"mind-bending-anime": 260,
+	"emotional-devastation": 300,
+	"isekai-adventure": 160,
 };
 
 interface MoodClientProps {
@@ -136,55 +135,33 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 	}
 
 	const selectedMoodData = MOODS.find((m) => m.value === selectedMood);
-	const ambience = selectedMood ? MOOD_AMBIENCE[selectedMood] : null;
 	const isAnimeMood = selectedMood ? ANIME_MOODS.has(selectedMood) : false;
 
 	return (
 		<div className="relative min-h-screen">
-			{/* ── Ambient background that shifts with mood ── */}
-			<div
-				className="pointer-events-none fixed inset-0 -z-10 transition-all duration-[1.5s] ease-out"
-				style={{
-					background: ambience
-						? `radial-gradient(ellipse at top left, ${ambience.from}, transparent 50%), radial-gradient(ellipse at bottom right, ${ambience.to}, transparent 50%)`
-						: "transparent",
-				}}
-			/>
-
-			<div className="mx-auto max-w-[1400px] px-4 py-8 md:px-12">
-				{/* ── Header with animated gradient accent ── */}
-				<div className="relative mb-12 overflow-hidden rounded-3xl border border-border bg-surface-secondary/50 px-6 py-8 text-center md:px-12 md:py-14">
-					{/* Subtle animated gradient behind header */}
-					<div
-						className="pointer-events-none absolute inset-0 opacity-30"
-						style={{
-							background:
-								"radial-gradient(ellipse at 30% 50%, var(--accent-purple-glow), transparent 60%), radial-gradient(ellipse at 70% 50%, var(--accent-teal-glow), transparent 60%)",
-						}}
-					/>
-
-					<div className="relative">
-						<div
-							className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-purple/15"
-							style={{ boxShadow: "0 0 40px var(--accent-purple-glow)" }}
-						>
-							<Sparkles className="h-8 w-8 text-accent-purple" />
-						</div>
-						<h1 className="font-heading text-3xl font-bold text-text-primary md:text-5xl">
-							What&apos;s your mood?
-						</h1>
-						<p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-text-secondary">
-							Pick a vibe and let AI curate the perfect watchlist for your evening
-						</p>
+			<div className="mx-auto max-w-[1400px] px-4 py-12 md:px-12 md:py-16">
+				{/* ── Editorial header ── */}
+				<div className="mb-12 max-w-[680px] md:mb-16">
+					<div className="mb-5 flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+						<span className="text-brand-ink">/03/</span>
+						<span>The Mood Room</span>
 					</div>
+					<h1 className="font-serif text-5xl font-medium leading-[0.95] tracking-[-0.025em] text-ink md:text-7xl">
+						Tonight you feel
+						<em className="italic text-brand"> __?</em>
+					</h1>
+					<p className="mt-5 font-serif text-lg italic text-ink-dim md:text-xl">
+						Pick the shape of the evening. We&apos;ll handle the rest.
+					</p>
 				</div>
 
-				{/* ── Mood grid — glass cards with atmosphere ── */}
-				<div className="mx-auto mb-4 grid max-w-3xl grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-					{GENERAL_MOODS.map((mood) => (
+				{/* ── Mood grid — editorial ambient cards ── */}
+				<div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+					{GENERAL_MOODS.map((mood, i) => (
 						<MoodButton
 							key={mood.value}
 							mood={mood}
+							index={i}
 							isSelected={selectedMood === mood.value}
 							loading={loading}
 							onSelect={handleMoodSelect}
@@ -192,20 +169,20 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 					))}
 				</div>
 
-				{/* ── Anime moods — visually distinct section ── */}
-				<div className="mx-auto mb-10 max-w-3xl">
-					<div className="mb-3 flex items-center gap-2 px-1">
-						<div className="h-px flex-1 bg-accent-purple/20" />
-						<span className="text-[11px] font-semibold uppercase tracking-widest text-accent-purple">
-							Anime Vibes
+				{/* ── Anime moods — distinct editorial block ── */}
+				<div className="mt-10 mb-12">
+					<div className="mb-4 flex items-center gap-3">
+						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+							Anime Room
 						</span>
-						<div className="h-px flex-1 bg-accent-purple/20" />
+						<div className="h-px flex-1 bg-rule" />
 					</div>
-					<div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-						{ANIME_MOOD_LIST.map((mood) => (
+					<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+						{ANIME_MOOD_LIST.map((mood, i) => (
 							<MoodButton
 								key={mood.value}
 								mood={mood}
+								index={GENERAL_MOODS.length + i}
 								isSelected={selectedMood === mood.value}
 								loading={loading}
 								onSelect={handleMoodSelect}
@@ -215,28 +192,28 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 					</div>
 				</div>
 
-				{/* ── Roulette ── */}
+				{/* ── Surprise Me — demoted secondary escape hatch ── */}
 				<div className="mb-8 flex flex-col items-center gap-3">
 					<button
 						type="button"
 						onClick={handleRoulette}
 						disabled={rouletteLoading}
-						className="inline-flex items-center gap-2.5 rounded-[14px] border border-accent-gold/30 bg-accent-gold/8 px-7 py-3 text-sm font-semibold text-accent-gold transition-all duration-300 hover:border-accent-gold/50 hover:bg-accent-gold/15 hover:shadow-[0_0_24px_rgba(224,146,46,0.15)] active:scale-[0.97] disabled:opacity-50"
+						className="inline-flex items-center gap-2.5 rounded-sm border border-rule bg-transparent px-5 py-2.5 font-mono text-[11px] tracking-[0.18em] text-ink-dim uppercase transition-all duration-200 hover:border-ink-dim hover:text-ink disabled:opacity-50"
 					>
 						{rouletteLoading ? (
-							<Loader2 className="h-5 w-5 animate-spin" />
+							<Loader2 className="h-4 w-4 animate-spin" />
 						) : (
-							<Dices className="h-5 w-5" />
+							<Dices className="h-4 w-4" />
 						)}
-						Surprise Me — Just Pick Something
+						In a rush · Surprise me
 					</button>
 					{isAnimeMood && (
-						<label className="flex cursor-pointer items-center gap-2 text-xs text-text-muted">
+						<label className="flex cursor-pointer items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-ink-faint uppercase">
 							<input
 								type="checkbox"
 								checked={dubOnly}
 								onChange={(e) => setDubOnly(e.target.checked)}
-								className="h-3.5 w-3.5 rounded border-border accent-accent-purple"
+								className="h-3.5 w-3.5 rounded-sm border-rule accent-brand"
 							/>
 							Dubbed only
 						</label>
@@ -246,18 +223,19 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 				{/* ── Error ── */}
 				{error && <p className="mb-6 text-center text-sm text-accent-red">{error}</p>}
 
-				{/* ── Roulette pick — cinematic spotlight ── */}
+				{/* ── Roulette pick — editorial spotlight ── */}
 				{roulettePick && (
 					<div
 						className="mx-auto mb-14 max-w-3xl"
 						style={{ animation: "fadeUp 0.5s ease-out both" }}
 					>
-						<h2 className="mb-5 text-center font-heading text-lg font-semibold text-accent-gold">
-							🎰 Tonight&apos;s Pick
-						</h2>
+						<div className="mb-5 flex items-center gap-2.5 text-center font-mono text-[11px] tracking-[0.2em] text-brand-ink uppercase">
+							<span className="text-brand">●</span>
+							Tonight&apos;s pick
+						</div>
 						<Link
 							href={`/title/${roulettePick.id}`}
-							className="group relative block overflow-hidden rounded-2xl border border-accent-gold/20"
+							className="group relative block overflow-hidden rounded-sm border border-rule"
 						>
 							{/* Blurred poster backdrop */}
 							<div className="absolute inset-0">
@@ -280,33 +258,30 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 											alt={roulettePick.title}
 											width={140}
 											height={210}
-											className="rounded-xl shadow-[0_16px_48px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]"
+											className="rounded-sm shadow-[0_16px_48px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]"
 										/>
 									</div>
 								)}
 								<div className="flex-1">
-									<div className="mb-2 flex items-center gap-2">
-										<span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm">
-											{roulettePick.type === "tv" ? (
-												<Tv className="h-2.5 w-2.5 text-accent-teal" />
-											) : (
-												<Film className="h-2.5 w-2.5 text-accent-gold" />
-											)}
-										</span>
-										<span className="text-xs text-text-muted">
+									<div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-ink-dim uppercase">
+										{roulettePick.type === "tv" ? (
+											<Tv className="h-3 w-3" />
+										) : (
+											<Film className="h-3 w-3" />
+										)}
+										<span>
 											{roulettePick.year} · {roulettePick.type === "tv" ? "TV Show" : "Movie"}
 										</span>
 									</div>
-									<h3 className="font-heading text-2xl font-bold text-white transition-colors group-hover:text-accent-gold md:text-3xl">
+									<h3 className="font-serif text-3xl font-medium tracking-[-0.015em] text-ink transition-colors group-hover:text-brand-ink md:text-4xl">
 										{roulettePick.title}
 									</h3>
-									<p className="mt-3 max-w-[500px] text-sm leading-[1.7] text-text-secondary">
+									<p className="mt-3 max-w-[500px] text-[15px] leading-[1.7] text-ink-2">
 										{roulettePick.pitch}
 									</p>
-									<div className="mt-4 flex flex-wrap items-center gap-3">
-										<span className="inline-flex items-center gap-2 rounded-[10px] bg-accent-red px-5 py-2 text-[13px] font-semibold text-white shadow-[0_4px_16px_var(--accent-red-glow)]">
-											<Play className="h-3.5 w-3.5 fill-current" />
-											View Details
+									<div className="mt-5 flex flex-wrap items-center gap-3">
+										<span className="inline-flex items-center gap-2 rounded-sm border border-brand bg-brand px-5 py-2 font-mono text-[11px] tracking-[0.2em] text-background uppercase">
+											Open the dossier →
 										</span>
 										{roulettePick.score && <ScoreRing score={roulettePick.score} size="sm" />}
 									</div>
@@ -315,7 +290,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 											{roulettePick.vibe_tags.map((tag) => (
 												<span
 													key={tag}
-													className="rounded-full border border-accent-purple/20 bg-accent-purple/8 px-3 py-0.5 text-[11px] font-medium text-accent-purple"
+													className="rounded-sm border border-rule px-3 py-0.5 font-mono text-[10px] tracking-[0.14em] text-ink-dim uppercase"
 												>
 													{tag}
 												</span>
@@ -331,43 +306,38 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 				{/* ── Loading ── */}
 				{loading && (
 					<div className="py-20 text-center" style={{ animation: "fadeIn 0.3s ease-out both" }}>
-						<div className="relative mx-auto mb-5 h-14 w-14">
-							<Loader2 className="h-14 w-14 animate-spin text-accent-purple/40" />
-							<div
-								className="absolute inset-0 rounded-full blur-[20px]"
-								style={{ background: "var(--accent-purple-glow)" }}
-							/>
+						<div className="mx-auto mb-5 h-10 w-10">
+							<Loader2 className="h-10 w-10 animate-spin text-brand/60" />
 						</div>
-						<p className="text-sm text-text-muted">
-							AI is curating{" "}
+						<p className="font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+							Curating{" "}
 							{selectedMoodData ? (
-								<>
-									<span className="text-text-secondary">
-										{selectedMoodData.emoji} {selectedMoodData.label}
-									</span>{" "}
-									picks
-								</>
+								<span className="text-brand-ink">{selectedMoodData.label}</span>
 							) : (
 								"recommendations"
 							)}
-							...
+							…
 						</p>
 					</div>
 				)}
 
-				{/* ── Recommendations — poster-forward cinematic cards ── */}
+				{/* ── Recommendations ── */}
 				{!loading && recommendations.length > 0 && (
 					<div style={{ animation: "fadeUp 0.5s ease-out both" }}>
-						<h2 className="mb-6 font-heading text-xl font-semibold text-text-primary">
-							{selectedMoodData
-								? `${selectedMoodData.emoji} Picks for "${selectedMoodData.label}"`
-								: "Recommended for you"}
-						</h2>
+						<div className="mb-6 flex items-end justify-between border-b border-rule pb-4">
+							<div>
+								<div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+									For tonight&apos;s mood
+								</div>
+								<h2 className="font-serif text-3xl font-medium leading-none tracking-[-0.015em] text-ink md:text-4xl">
+									{selectedMoodData?.label ?? "Recommended"}
+									<em className="italic text-brand-ink"> — {recommendations.length} picks.</em>
+								</h2>
+							</div>
+						</div>
 
-						{/* First rec — large featured card */}
 						{recommendations.length > 0 && <FeaturedRec rec={recommendations[0]} />}
 
-						{/* Remaining recs — poster grid with info */}
 						{recommendations.length > 1 && (
 							<div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 								{recommendations.slice(1).map((rec, i) => (
@@ -384,40 +354,50 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 
 function MoodButton({
 	mood,
+	index,
 	isSelected,
 	loading,
 	onSelect,
-	variant,
 }: {
 	mood: { emoji: string; label: string; value: string };
+	index: number;
 	isSelected: boolean;
 	loading: boolean;
 	onSelect: (value: string) => void;
 	variant?: "anime";
 }) {
-	const isAnimeVariant = variant === "anime";
+	const hue = MOOD_HUE[mood.value] ?? 30;
 	return (
 		<button
-			key={mood.value}
 			type="button"
 			onClick={() => onSelect(mood.value)}
 			disabled={loading}
 			className={cn(
-				"group flex flex-col items-center gap-2.5 rounded-2xl border px-3 py-5 transition-all duration-300",
+				"group relative flex min-h-[130px] flex-col items-start justify-between overflow-hidden rounded-sm border px-4 py-5 text-left transition-all duration-300 md:min-h-[150px]",
 				isSelected
-					? isAnimeVariant
-						? "border-accent-purple/50 bg-accent-purple/15 shadow-[0_0_24px_var(--accent-purple-glow)] scale-[1.05]"
-						: "border-accent-purple/40 bg-accent-purple/10 shadow-[0_0_24px_var(--accent-purple-glow)] scale-[1.05]"
-					: isAnimeVariant
-						? "border-accent-purple/15 bg-accent-purple/[0.05] hover:border-accent-purple/30 hover:bg-accent-purple/10 hover:scale-[1.05]"
-						: "border-border bg-surface-secondary hover:border-accent-purple/20 hover:bg-accent-purple/[0.06] hover:scale-[1.05]",
+					? "border-brand bg-brand/10"
+					: "border-rule bg-panel hover:border-ink-dim",
 				loading && !isSelected && "opacity-40",
 			)}
+			style={{
+				backgroundImage: isSelected
+					? `linear-gradient(135deg, hsl(${hue} 40% 45% / 0.22), hsl(${hue} 30% 30% / 0.06))`
+					: `linear-gradient(135deg, hsl(${hue} 30% 35% / 0.07), transparent 60%)`,
+			}}
 		>
-			<span className="text-3xl transition-transform duration-300 group-hover:scale-110">
-				{mood.emoji}
+			<span className="font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+				{String(index + 1).padStart(2, "0")}
 			</span>
-			<span className="text-[11px] font-medium leading-tight text-text-primary">{mood.label}</span>
+			<div className="mt-auto">
+				<div className="font-serif text-xl font-medium leading-[1.1] tracking-[-0.015em] text-ink md:text-2xl">
+					{mood.label}
+				</div>
+				{isSelected && loading && (
+					<div className="mt-2 font-mono text-[10px] tracking-[0.2em] text-brand-ink uppercase">
+						Curating…
+					</div>
+				)}
+			</div>
 		</button>
 	);
 }
@@ -430,7 +410,7 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 	const content = (
 		<div className="flex flex-col gap-5 p-5 sm:flex-row sm:gap-8 sm:p-6">
 			{/* Large poster */}
-			<div className="relative mx-auto w-[180px] flex-shrink-0 overflow-hidden rounded-xl sm:mx-0 sm:w-[200px]">
+			<div className="relative mx-auto w-[180px] flex-shrink-0 overflow-hidden rounded-sm sm:mx-0 sm:w-[200px]">
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
@@ -450,16 +430,16 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 			<div className="flex-1 py-2">
 				<div className="flex items-start justify-between gap-3">
 					<div>
-						<h3 className="font-heading text-xl font-bold text-text-primary transition-colors group-hover:text-accent-purple md:text-2xl">
+						<h3 className="font-serif text-2xl font-medium tracking-[-0.015em] text-ink transition-colors group-hover:text-brand-ink md:text-3xl">
 							{rec.title}
 						</h3>
-						<p className="mt-1 flex items-center gap-2 text-[13px] text-text-muted">
+						<p className="mt-1 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-ink-dim uppercase">
 							{rec.mediaType === "tv" ? (
-								<Tv className="h-3 w-3 text-accent-teal" />
+								<Tv className="h-3 w-3" />
 							) : (
-								<Film className="h-3 w-3 text-accent-gold" />
+								<Film className="h-3 w-3" />
 							)}
-							{rec.year} · {rec.mediaType === "tv" ? "TV Show" : "Movie"}
+							{rec.year} · {rec.mediaType === "tv" ? "TV" : "Movie"}
 						</p>
 					</div>
 					{rec.score !== null && rec.score > 0 && <ScoreRing score={rec.score} size="sm" />}
@@ -470,7 +450,7 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 						{rec.genres.slice(0, 4).map((g) => (
 							<span
 								key={g}
-								className="rounded-full border border-accent-purple/12 bg-accent-purple/8 px-3 py-0.5 text-[11px] font-medium text-accent-purple"
+								className="rounded-sm border border-rule px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] text-ink-dim uppercase"
 							>
 								{g}
 							</span>
@@ -478,16 +458,16 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 					</div>
 				)}
 
-				<p className="mt-4 text-sm leading-[1.7] text-text-secondary">{rec.reason}</p>
+				<p className="mt-4 text-[14px] leading-[1.7] text-ink-2">{rec.reason}</p>
 
 				{rec.vibe_tags.length > 0 && (
 					<div className="mt-4 flex flex-wrap gap-1.5">
 						{rec.vibe_tags.map((tag) => (
 							<span
 								key={tag}
-								className="rounded-full border border-border bg-surface-secondary px-2.5 py-0.5 text-[10px] font-medium text-text-muted"
+								className="rounded-sm px-2.5 py-0.5 font-mono text-[10px] tracking-[0.14em] text-ink-faint uppercase"
 							>
-								{tag}
+								· {tag}
 							</span>
 						))}
 					</div>
@@ -497,7 +477,7 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 	);
 
 	const cardClass =
-		"group overflow-hidden rounded-2xl border border-border bg-surface-secondary transition-all duration-300 hover:border-accent-purple/20 hover:shadow-[0_12px_40px_rgba(0,0,0,0.2)]";
+		"group overflow-hidden rounded-sm border border-rule bg-panel transition-all duration-300 hover:border-ink-dim";
 
 	if (hasLink) {
 		return (
@@ -524,7 +504,7 @@ function RecCard({ rec, index }: { rec: RecommendationCard; index: number }) {
 
 	const content = (
 		<div className="flex gap-4">
-			<div className="relative w-[90px] flex-shrink-0 overflow-hidden rounded-xl">
+			<div className="relative w-[90px] flex-shrink-0 overflow-hidden rounded-sm">
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
@@ -542,29 +522,23 @@ function RecCard({ rec, index }: { rec: RecommendationCard; index: number }) {
 			<div className="flex-1 py-1">
 				<div className="flex items-start justify-between gap-2">
 					<div>
-						<h3 className="font-heading text-[15px] font-semibold text-text-primary transition-colors group-hover:text-accent-purple">
+						<h3 className="font-serif text-lg font-medium leading-tight tracking-[-0.01em] text-ink transition-colors group-hover:text-brand-ink">
 							{rec.title}
 						</h3>
-						<p className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted">
-							{rec.mediaType === "tv" ? (
-								<Tv className="h-3 w-3 text-accent-teal" />
-							) : (
-								<Film className="h-3 w-3 text-accent-gold" />
-							)}
+						<p className="mt-1 flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-ink-dim uppercase">
+							{rec.mediaType === "tv" ? <Tv className="h-3 w-3" /> : <Film className="h-3 w-3" />}
 							{rec.year}
 						</p>
 					</div>
 					{rec.score !== null && rec.score > 0 && <ScoreRing score={rec.score} size="sm" />}
 				</div>
-				<p className="mt-2 line-clamp-2 text-xs leading-relaxed text-text-secondary">
-					{rec.reason}
-				</p>
+				<p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink-2">{rec.reason}</p>
 				{rec.vibe_tags.length > 0 && (
 					<div className="mt-2.5 flex flex-wrap gap-1">
 						{rec.vibe_tags.slice(0, 3).map((tag) => (
 							<span
 								key={tag}
-								className="rounded-full border border-accent-purple/15 bg-accent-purple/8 px-2 py-0.5 text-[10px] font-medium text-accent-purple"
+								className="rounded-sm border border-rule px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-ink-faint uppercase"
 							>
 								{tag}
 							</span>
@@ -576,7 +550,7 @@ function RecCard({ rec, index }: { rec: RecommendationCard; index: number }) {
 	);
 
 	const cardClass =
-		"group overflow-hidden rounded-2xl border border-border bg-surface-secondary p-4 transition-all duration-300 hover:border-accent-purple/20 hover:shadow-[0_8px_32px_rgba(0,0,0,0.2)]";
+		"group overflow-hidden rounded-sm border border-rule bg-panel p-4 transition-all duration-300 hover:border-ink-dim";
 
 	if (hasLink) {
 		return (
