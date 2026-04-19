@@ -155,6 +155,54 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 					</p>
 				</div>
 
+				{/* ── Surprise Me — prominent primary action at the top ── */}
+				<div className="mb-12 flex flex-col items-start gap-5 border-y border-rule py-8 md:mb-16 md:flex-row md:items-center md:justify-between md:gap-10 md:py-10">
+					<div>
+						<div className="mb-2 font-mono text-[11px] tracking-[0.22em] text-brand-ink uppercase">
+							In a rush?
+						</div>
+						<p className="font-serif text-2xl font-medium leading-tight tracking-[-0.015em] text-ink md:text-3xl">
+							Roll the dice — we&apos;ll pick something
+							<em className="italic text-brand-ink"> just right.</em>
+						</p>
+					</div>
+					<div className="flex flex-col items-start gap-2 md:items-end">
+						<button
+							type="button"
+							onClick={handleRoulette}
+							disabled={rouletteLoading}
+							className="inline-flex items-center gap-3 rounded-sm border border-brand bg-brand px-7 py-4 font-mono text-[12px] tracking-[0.22em] text-background uppercase transition-all duration-200 hover:brightness-110 disabled:opacity-60 md:text-[13px]"
+						>
+							{rouletteLoading ? (
+								<Loader2 className="h-5 w-5 animate-spin" />
+							) : (
+								<Dices className="h-5 w-5" />
+							)}
+							Surprise me
+							<span className="text-background/70">→</span>
+						</button>
+						{isAnimeMood && (
+							<label className="flex cursor-pointer items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-ink-faint uppercase">
+								<input
+									type="checkbox"
+									checked={dubOnly}
+									onChange={(e) => setDubOnly(e.target.checked)}
+									className="h-3.5 w-3.5 rounded-sm border-rule accent-[var(--brand)]"
+								/>
+								Dubbed only
+							</label>
+						)}
+					</div>
+				</div>
+
+				{/* ── Mood section eyebrow ── */}
+				<div className="mb-6 flex items-center gap-3">
+					<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+						Or pick a mood
+					</span>
+					<div className="h-px flex-1 bg-rule" />
+				</div>
+
 				{/* ── Mood grid — editorial ambient cards ── */}
 				<div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
 					{GENERAL_MOODS.map((mood, i) => (
