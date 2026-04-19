@@ -209,17 +209,17 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 	const gridItems = page === 1 ? results.slice(4) : results;
 	const hasQuery = Boolean(debouncedQuery || filters.genre || filters.year || filters.minRating);
 
-	// Scroll to results when a filter pill is clicked while a query is active.
+	// Scroll to results on any pill change — Everything/Films/TV/Anime/People.
 	const resultsRef = useRef<HTMLDivElement>(null);
 	const prevTypeRef = useRef(filters.type);
 	useEffect(() => {
 		if (prevTypeRef.current !== filters.type) {
 			prevTypeRef.current = filters.type;
-			if (hasQuery && resultsRef.current) {
+			if (resultsRef.current) {
 				resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
 			}
 		}
-	}, [filters.type, hasQuery]);
+	}, [filters.type]);
 
 	return (
 		<div className="mx-auto max-w-[1400px] px-6 py-10 md:px-12 md:py-14">
