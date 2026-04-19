@@ -96,15 +96,11 @@ const TraktProgressContext = createContext<TraktProgressContextValue | null>(nul
 export function TraktProgressProvider({ children }: { children: ReactNode }) {
 	const [progressMap, setProgressMap] = useState<Record<string, CachedProgress>>({});
 	const [loaded, setLoaded] = useState(false);
-	const { token, isAuthenticated, isDemo } = useAuth();
+	const { token, isAuthenticated } = useAuth();
 
-	// Load from Turso on mount
+	// Load from Turso on mount.
+	// Demo mode relies on validatePublicRead server-side (same pattern as diary).
 	useEffect(() => {
-		if (isDemo) {
-			// Demo mode — no Trakt progress to load. Mark as loaded so UI proceeds.
-			setLoaded(true);
-			return;
-		}
 		if (!isAuthenticated || !token) {
 			setLoaded(true);
 			return;

@@ -2,26 +2,27 @@
  * Demo / public view mode.
  *
  * Two ways to enter:
- * 1. `/share/*` route prefix — this is the canonical share URL. Dina sends
- *    `/share/stats` or `/share/stats/year/2025` to anyone; they see her data
- *    without logging in.
- * 2. `?demo=1` URL param — legacy / dev testing flag. Sets sessionStorage so
- *    the flag survives in-session navigation.
+ * 1. `/share/*` route prefix — canonical share URL. Dina sends `/share/stats`
+ *    or `/share/stats/year/2025` to anyone; they see her data without logging in.
+ * 2. `?demo=1` URL param — legacy / dev testing flag. Sets sessionStorage.
  *
  * In demo mode:
  * - `useAuth` returns a synthetic logged-in state (username="madina") so
  *   auth-gated UIs render instead of showing "Connect Trakt" prompts.
- * - Data contexts (diary, tv-progress) load from `/demo-snapshot.json`
- *   instead of localStorage (see diary-context etc.).
+ * - Data is live — diary/tv-progress/list-snapshot hooks send their normal
+ *   fetches with a placeholder token. Server-side `validatePublicRead` can't
+ *   match the fake token, falls back to the `PUBLIC_USER_ID` env var, and
+ *   returns Dina's latest Turso data. Always current, no manual snapshot.
  * - Write actions (diary form submits, vote session creation) still no-op —
  *   the fake token can't hit Trakt.
  *
- * Real viewer data lives in `public/demo-snapshot.json`. Dina generates it
- * by running the export script in `scripts/export-demo-snapshot.md`.
+ * Setup requirement: set `PUBLIC_USER_ID=<Dina's trakt_users.id>` in
+ * `.env.local` (and Vercel env). Without it, public reads return 401 and
+ * demo pages show empty states.
  *
  * Her personal in-house use: just hit `/stats`, `/stats/year/2025`, etc.
  * without the `/share/` prefix — normal auth flow runs, her real Trakt
- * session loads. `/share/*` and bare routes don't collide.
+ * session loads.
  */
 
 const SS_KEY = "cinevault-demo-mode";
@@ -81,36 +82,5 @@ export function exitDemoMode() {
 		}
 	} catch {
 		// ignore
-	}
-}
-
-export interface DemoSnapshot {
-	diary: unknown[];
-	tvProgress: unknown[];
-	listSnapshots: unknown[];
-	generatedAt: string | null;
-}
-
-const EMPTY_SNAPSHOT: DemoSnapshot = {
-	diary: [],
-	tvProgress: [],
-	listSnapshots: [],
-	generatedAt: null,
-};
-
-let snapshotCache: DemoSnapshot | null = null;
-
-/** Fetch the demo snapshot once, cache the result. Returns empty on failure. */
-export async function loadDemoSnapshot(): Promise<DemoSnapshot> {
-	if (snapshotCache) return snapshotCache;
-	if (typeof window === "undefined") return EMPTY_SNAPSHOT;
-	try {
-		const res = await fetch("/demo-snapshot.json", { cache: "force-cache" });
-		if (!res.ok) return EMPTY_SNAPSHOT;
-		const data = (await res.json()) as DemoSnapshot;
-		snapshotCache = data;
-		return data;
-	} catch {
-		return EMPTY_SNAPSHOT;
 	}
 }

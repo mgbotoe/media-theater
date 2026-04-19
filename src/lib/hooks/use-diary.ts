@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { loadDemoSnapshot } from "@/lib/demo";
 import { updateStoredToken, useAuth } from "./use-auth";
 
 /** Normalize timestamps to second precision for consistent dedup across CineVault (ms) and Trakt (s) */
@@ -45,31 +44,14 @@ export function useDiaryInternal() {
 	const [entries, setEntries] = useState<DiaryEntry[]>([]);
 	const [idsLoaded, setIdsLoaded] = useState(false);
 	const [fullLoaded, setFullLoaded] = useState(false);
-	const { token, isAuthenticated, isDemo } = useAuth();
+	const { token, isAuthenticated } = useAuth();
 	const fullFetchedRef = useRef(false);
 	const fetchPromiseRef = useRef<Promise<DiaryEntry[]> | null>(null);
 
-	// Demo mode — load from static snapshot JSON instead of Turso.
+	// On mount: fetch lightweight IDs for watchedIds Set.
+	// Demo mode is handled server-side: the fake token fails validateSyncRequest,
+	// then validatePublicRead falls back to PUBLIC_USER_ID and returns live data.
 	useEffect(() => {
-		if (!isDemo) return;
-		let cancelled = false;
-		(async () => {
-			const snapshot = await loadDemoSnapshot();
-			if (cancelled) return;
-			const diary = Array.isArray(snapshot.diary) ? (snapshot.diary as DiaryEntry[]) : [];
-			setEntries(diary);
-			setIdsLoaded(true);
-			setFullLoaded(true);
-			fullFetchedRef.current = true;
-		})();
-		return () => {
-			cancelled = true;
-		};
-	}, [isDemo]);
-
-	// On mount: fetch lightweight IDs for watchedIds Set
-	useEffect(() => {
-		if (isDemo) return; // handled by the demo effect above
 		if (!isAuthenticated || !token) {
 			setIdsLoaded(true);
 			return;

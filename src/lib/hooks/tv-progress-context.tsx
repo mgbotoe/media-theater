@@ -84,30 +84,12 @@ const TvProgressContext = createContext<TvProgressContextValue | null>(null);
 export function TvProgressProvider({ children }: { children: ReactNode }) {
 	const [progressData, setProgressData] = useState<Record<string, TvProgress>>({});
 	const [loaded, setLoaded] = useState(false);
-	const { token, isAuthenticated, isDemo } = useAuth();
+	const { token, isAuthenticated } = useAuth();
 
-	// Demo mode: load from snapshot JSON instead of Turso
+	// Load from Turso on mount.
+	// Demo mode uses the same fetch — the server falls back to PUBLIC_USER_ID
+	// when the fake token can't be validated (validatePublicRead).
 	useEffect(() => {
-		if (!isDemo) return;
-		let cancelled = false;
-		(async () => {
-			const { loadDemoSnapshot } = await import("@/lib/demo");
-			const snapshot = await loadDemoSnapshot();
-			if (cancelled) return;
-			const flat = Array.isArray(snapshot.tvProgress)
-				? (snapshot.tvProgress as FlatEpisode[])
-				: [];
-			setProgressData(unflattenProgress(flat));
-			setLoaded(true);
-		})();
-		return () => {
-			cancelled = true;
-		};
-	}, [isDemo]);
-
-	// Load from Turso on mount
-	useEffect(() => {
-		if (isDemo) return;
 		if (!isAuthenticated || !token) {
 			setLoaded(true);
 			return;
