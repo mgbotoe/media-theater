@@ -230,8 +230,10 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }:
 			{/* KPI ledger — 4-col full width */}
 			<TitleLedger title={title} tvDetails={tvDetails} />
 
-			{/* Actions — 4 buttons equal-share across the full info width */}
-			<div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+			{/* Actions — 4 buttons equal-share across the full info width.
+			    [&>*]:w-full + [&_button]:w-full forces the button components (which have
+			    natural widths) to stretch to their grid cell. */}
+			<div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 [&>*]:w-full [&_button]:w-full [&_a]:w-full">
 				<DiaryForm
 					titleId={title.id}
 					title={title.title}
