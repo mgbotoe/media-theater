@@ -10,75 +10,76 @@
    ============================================ */
 
 :root {
-	/* Background & Surface — Matinee (light) */
-	--background: #faf5f0;
-	--bg-alt: #f2ede7;
-	--surface: #ffffff;
-	--surface-raised: #f5f0eb;
+	/* ========== Matinee — Editorial Cream (Phase 9 rewrite 2026-04-19) ==========
+	   Warm paper-cream ground, deep-ink type, ember + teal accents stay constant
+	   with dark theme, ink ramp inverts (warm-leaning greys, not cool). */
 
-	/* Text — Matinee */
-	--text-primary: #1a1a2e;
-	--text-secondary: #4a4a5a;
-	--text-muted: #7a7a8a;
+	/* Background & Surface — warm paper ground */
+	--background: #f5efe5;
+	--bg-alt: #ede6d9;
+	--surface: #fbf6eb;
+	--surface-raised: #f0e9db;
 
-	/* Accents — Matinee (unchanged until Phase 9) */
-	--accent-red: #e63946;
-	--accent-red-glow: rgba(230, 57, 70, 0.2);
-	--accent-gold: #c77a20;
-	--accent-purple: #7b2d8e;
-	--accent-purple-glow: rgba(123, 45, 142, 0.1);
-	--accent-teal: #2a9d8f;
-	--accent-teal-glow: rgba(42, 157, 143, 0.15);
+	/* Text — deep editorial ink, not pure black */
+	--text-primary: #1a1a1e;
+	--text-secondary: #3a3a3e;
+	--text-muted: #72706a;
 
-	/* Rating colors — Matinee (scoped exception per ADR-001) */
-	--rating-great: #2a9d8f;
-	--rating-good: #4caf50;
-	--rating-meh: #c77a20;
-	--rating-bad: #e63946;
-
-	/* Borders & Dividers — Matinee */
-	--border: #e0dbd5;
-	--border-hover: #c8c2bb;
-
-	/* Glass / overlay tokens — Matinee */
-	--glass-bg: rgba(255, 255, 255, 0.7);
-	--glass-border: rgba(0, 0, 0, 0.08);
-	--card-bg: rgba(0, 0, 0, 0.03);
-	--card-border: rgba(0, 0, 0, 0.06);
-	--card-bg-hover: rgba(0, 0, 0, 0.06);
-	--nav-bg: rgba(250, 245, 240, 0.85);
-	--nav-border: rgba(0, 0, 0, 0.06);
-
-	/* Shadows — Matinee */
-	--shadow-sm: 0 1px 2px rgb(26 26 46 / 0.06);
-	--shadow-md: 0 4px 12px rgb(26 26 46 / 0.08);
-	--shadow-lg: 0 8px 24px rgb(26 26 46 / 0.12);
-	--shadow-poster: 0 6px 20px rgb(26 26 46 / 0.18);
-
-	/* ========== Editorial redesign tokens (Phase 1) ========== */
-	/* Name-preserving aliases so existing primitives continue to work
-	   during Phase 2 primitive rewrite. */
-
-	/* Brand ember — the ONE brand accent (CTAs, wordmark, current-context) */
-	--brand: oklch(0.58 0.16 32);
-	--brand-ink: oklch(0.5 0.15 32);
-	--brand-dim: oklch(0.42 0.1 30);
-
-	/* Signal teal — the ONE semantic accent (streamable/live/available) */
-	--live: oklch(0.6 0.12 195);
-
-	/* Ink ramp (Matinee variant — dark text on cream ground) */
-	--ink: #1a1a2e;
-	--ink-2: #2a2a3e;
-	--ink-dim: #4a4a5a;
-	--ink-faint: #7a7a8a;
-	--ink-whisper: #bdb7af;
+	/* Ink ramp — warm-leaning for cream ground */
+	--ink: #1a1a1e;
+	--ink-2: #3a3a3e;
+	--ink-dim: #72706a;
+	--ink-faint: #a19e94;
+	--ink-whisper: rgba(161, 158, 148, 0.45);
 
 	/* Panel / rule (Matinee) */
-	--panel: #f5f0eb;
-	--panel-2: #ece6df;
-	--rule: #e0dbd5;
-	--rule-2: #ece6df;
+	--panel: #ede6d9;
+	--panel-2: #e4ddce;
+	--rule: #d8d0bf;
+	--rule-2: #e4ddce;
+
+	/* Brand ember — tuned for cream (slightly darker L for contrast) */
+	--brand: oklch(0.52 0.17 32);
+	--brand-ink: oklch(0.44 0.15 30);
+	--brand-dim: oklch(0.38 0.1 30);
+
+	/* Signal teal — tuned for cream ground */
+	--live: oklch(0.52 0.11 195);
+
+	/* Legacy accent aliases — route to new tokens so existing Tailwind class
+	   names (bg-accent-red, etc.) continue to resolve correctly. */
+	--accent-red: oklch(0.52 0.17 32);
+	--accent-red-glow: oklch(0.52 0.17 32 / 0.2);
+	--accent-gold: #72706a;
+	--accent-purple: oklch(0.52 0.17 32);
+	--accent-purple-glow: oklch(0.52 0.17 32 / 0.12);
+	--accent-teal: oklch(0.52 0.11 195);
+	--accent-teal-glow: oklch(0.52 0.11 195 / 0.18);
+
+	/* Rating colors — scoped exception per ADR-001 */
+	--rating-great: oklch(0.52 0.11 195);
+	--rating-good: #4e9b52;
+	--rating-meh: #b8741c;
+	--rating-bad: #c53040;
+
+	/* Borders & Dividers */
+	--border: #d8d0bf;
+	--border-hover: #bfb7a5;
+
+	/* Glass / overlay tokens — subtle on cream */
+	--glass-bg: rgba(251, 246, 235, 0.75);
+	--glass-border: rgba(26, 26, 30, 0.08);
+	--card-bg: rgba(26, 26, 30, 0.02);
+	--card-border: rgba(26, 26, 30, 0.08);
+	--card-bg-hover: rgba(26, 26, 30, 0.04);
+	--nav-bg: rgba(245, 239, 229, 0.85);
+	--nav-border: rgba(26, 26, 30, 0.08);
+
+	/* Shadows — sepia-tinted, not cool grey */
+	--shadow-sm: 0 1px 2px rgba(90, 70, 40, 0.08);
+	--shadow-md: 0 4px 14px rgba(90, 70, 40, 0.1);
+	--shadow-lg: 0 16px 40px rgba(90, 70, 40, 0.12);
+	--shadow-poster: 0 10px 28px rgba(90, 70, 40, 0.2);
 }
 
 [data-theme="dark"] {
