@@ -18,17 +18,17 @@ interface SpotlightGridProps {
  * grayscale-hover (matches rest of app), mono meta (was text-white font-heading).
  */
 export function SpotlightGrid({ items }: SpotlightGridProps) {
-	if (items.length < 7) return null;
+	if (items.length < 5) return null;
 
 	const [featured, ...rest] = items;
-	const small = rest.slice(0, 6);
+	const small = rest.slice(0, 4);
 
 	return (
-		<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:grid-rows-2 md:gap-4">
+		<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:grid-rows-2 md:gap-4">
 			{/* Featured — spans 2 cols + 2 rows on desktop */}
 			<SpotCard key={featured.id || "featured"} media={featured} big />
 
-			{/* Small companion cards */}
+			{/* Small companion cards — 4 in a 2x2 grid alongside the featured */}
 			{small.map((item, i) => (
 				<SpotCard key={item.id || `spot-${i}`} media={item} />
 			))}
@@ -49,7 +49,7 @@ function SpotCard({ media, big = false }: { media: MediaCard; big?: boolean }) {
 			{/* Image */}
 			<div
 				className={`relative w-full overflow-hidden ${
-					big ? "aspect-[2/3] sm:aspect-auto sm:h-full sm:min-h-[360px]" : "aspect-[2/3]"
+					big ? "aspect-[2/3] sm:aspect-auto sm:h-full sm:min-h-[320px]" : "aspect-[2/3]"
 				}`}
 			>
 				{posterUrl ? (
