@@ -15,17 +15,17 @@ interface ContentFilterToggleProps {
 
 export function ContentFilterToggle({ filter, onChange }: ContentFilterToggleProps) {
 	return (
-		<div className="mx-auto flex max-w-[1400px] items-center gap-1.5 px-4 pt-6 md:px-12">
-			{CONTENT_FILTERS.map((f) => (
+		<div className="mx-auto flex max-w-[1400px] items-center px-4 pt-6 md:px-12">
+			{CONTENT_FILTERS.map((f, i) => (
 				<button
 					key={f.value}
 					type="button"
 					onClick={() => onChange(f.value)}
-					className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ${
+					className={`border px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] uppercase transition-all ${
 						filter === f.value
-							? "bg-brand text-white shadow-[0_0_12px_var(--brand)]"
-							: "border border-border bg-black/[0.04] text-text-muted hover:bg-black/[0.07] hover:text-text-primary"
-					}`}
+							? "border-brand bg-brand text-background"
+							: "border-rule bg-transparent text-ink-dim hover:border-ink-dim hover:text-ink"
+					} ${i > 0 ? "-ml-px" : ""}`}
 				>
 					{f.label}
 				</button>

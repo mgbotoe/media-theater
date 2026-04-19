@@ -68,15 +68,16 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 			<div className="relative z-10 mx-auto max-w-[1400px] px-4 pt-10 md:px-12 md:pt-14">
 				<Link
 					href="/platforms"
-					className="mb-4 inline-flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-text-primary md:hidden"
+					className="mb-4 inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] text-ink-dim uppercase transition-colors hover:text-brand-ink md:hidden"
 				>
 					<ChevronLeft className="h-3.5 w-3.5" />
 					Platforms
 				</Link>
+
 				{/* Platform identity + roulette */}
-				<div className="flex items-center justify-between">
-					<div className="flex items-center gap-4">
-						<div className="flex h-16 w-16 items-center justify-center overflow-hidden border border-rule md:h-20 md:w-20">
+				<div className="flex items-center justify-between gap-4">
+					<div className="flex items-center gap-4 min-w-0">
+						<div className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden border border-rule md:h-20 md:w-20">
 							<Image
 								src={getPlatformLogoUrl(platform.logoPath)}
 								alt={platform.name}
@@ -86,51 +87,55 @@ export function PlatformHero({ platform, posterPath, allItems }: PlatformHeroPro
 								className="h-full w-full object-cover"
 							/>
 						</div>
-						<div>
-							<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">
+						<div className="min-w-0">
+							<div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+								<span className="text-brand-ink">PLATFORM</span>
+								<span className="text-brand">·</span>
+								<span>Streaming · US</span>
+							</div>
+							<h1 className="mt-2 font-serif text-3xl font-medium leading-[0.95] tracking-[-0.02em] text-ink md:text-5xl">
 								{platform.name}
 							</h1>
-							<p className="mt-0.5 text-sm text-text-muted">
-								Streaming in US
-								{loaded && watchedCount > 0 && (
-									<span className="ml-2 text-text-secondary">· {watchedCount} watched</span>
-								)}
-							</p>
+							{loaded && watchedCount > 0 && (
+								<p className="mt-2 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase tabular-nums">
+									{watchedCount} watched from this catalog
+								</p>
+							)}
 						</div>
 					</div>
 
 					<button
 						type="button"
 						onClick={handleRoulette}
-						className="flex items-center gap-2 rounded-[2px] border border-brand/30 bg-brand/8 px-4 py-2.5 font-mono text-[11px] tracking-[0.18em] text-brand-ink uppercase transition-all duration-200 hover:bg-brand/15 hover:border-brand"
+						className="flex flex-shrink-0 items-center gap-2 border border-rule bg-transparent px-4 py-2.5 font-mono text-[11px] tracking-[0.18em] text-ink-dim uppercase transition-colors hover:border-brand hover:text-brand-ink"
 					>
 						<Dice5 className="h-4 w-4" />
 						<span className="hidden sm:inline">Surprise Me</span>
 					</button>
 				</div>
 
-				{/* Provider switcher */}
-				<div className="mt-6 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-					{PLATFORMS.map((p) => {
+				{/* Provider switcher — canonical sharp buttons, no glow */}
+				<div className="mt-6 flex gap-0 overflow-x-auto pb-2 scrollbar-hide">
+					{PLATFORMS.map((p, i) => {
 						const isActive = pathname === `/platforms/${p.slug}`;
 						return (
 							<Link
 								key={p.slug}
 								href={`/platforms/${p.slug}`}
 								className={cn(
-									"flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200",
+									"flex shrink-0 items-center gap-2 border px-3 py-2 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors",
 									isActive
-										? "border-brand/20 bg-black/[0.08] text-text-primary"
-										: "border-border bg-surface-secondary text-text-muted hover:bg-black/[0.06] hover:text-text-primary",
+										? "border-brand bg-panel-2 text-ink"
+										: "border-rule bg-transparent text-ink-dim hover:border-ink-dim hover:text-ink",
+									i > 0 && "-ml-px",
 								)}
-								style={isActive ? { boxShadow: `0 0 12px ${p.color}30` } : undefined}
 							>
 								<Image
 									src={getPlatformLogoUrl(p.logoPath)}
 									alt={p.name}
 									width={20}
 									height={20}
-									className="h-5 w-5 rounded"
+									className="h-5 w-5"
 								/>
 								<span className="hidden sm:inline">{p.name}</span>
 							</Link>
