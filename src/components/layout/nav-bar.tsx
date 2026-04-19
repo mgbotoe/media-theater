@@ -12,11 +12,11 @@ import { ThemeToggle } from "./theme-toggle";
 const NAV_LINKS = [
 	{ href: "/", label: "Home" },
 	{ href: "/search", label: "Search" },
-	{ href: "/platforms", label: "Platforms" },
+	{ href: "/platforms", label: "Theaters" },
 	{ href: "/watchlist", label: "Watchlist" },
 	{ href: "/calendar", label: "Calendar" },
 	{ href: "/mood", label: "Mood" },
-	{ href: "/vote", label: "Vote Night" },
+	{ href: "/vote", label: "Vote" },
 	{ href: "/stats", label: "Stats" },
 ] as const;
 
@@ -25,20 +25,25 @@ export function NavBar() {
 
 	return (
 		<nav
-			className="fixed top-0 left-0 right-0 z-[100] flex h-14 items-center gap-2 border-b px-4 backdrop-blur-[24px] backdrop-saturate-[1.4] md:px-10"
+			className="fixed top-0 left-0 right-0 z-[100] flex h-14 items-center gap-6 border-b px-4 backdrop-blur-[24px] backdrop-saturate-[1.4] md:px-8"
 			style={{ background: "var(--nav-bg)", borderColor: "var(--nav-border)" }}
 		>
-			{/* Logo */}
+			{/* Logo — italic wordmark */}
 			<Link
 				href="/"
-				className="mr-6 flex items-center gap-2 font-heading text-lg font-bold text-text-primary"
+				className="flex items-baseline gap-2 font-serif text-[19px] font-medium tracking-[-0.01em] text-ink"
 			>
-				<Image src="/icon-32.png" alt="" width={28} height={28} className="rounded-md" />
-				CineVault
+				<Image src="/icon-32.png" alt="" width={24} height={24} className="rounded" />
+				<span>
+					Cine<em className="not-italic text-brand italic">Vault</em>
+				</span>
+				<span className="ml-1 hidden font-mono text-[9px] tracking-[0.3em] text-ink-faint uppercase md:inline">
+					Est · '26
+				</span>
 			</Link>
 
-			{/* Nav links — text only, no icons */}
-			<div className="hidden items-center gap-1 md:flex">
+			{/* Nav links — mono uppercase, ember underline on active */}
+			<div className="hidden items-center gap-6 md:flex">
 				{NAV_LINKS.map((link) => {
 					const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
 					return (
@@ -46,15 +51,13 @@ export function NavBar() {
 							key={link.href}
 							href={link.href}
 							className={cn(
-								"relative rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-all duration-250",
-								isActive
-									? "bg-surface-raised text-text-primary"
-									: "text-text-muted hover:bg-surface-raised/60 hover:text-text-primary",
+								"relative py-1.5 font-mono text-[11px] tracking-[0.18em] uppercase transition-colors duration-200",
+								isActive ? "text-ink" : "text-ink-dim hover:text-ink",
 							)}
 						>
 							{link.label}
 							{isActive && (
-								<span className="absolute -bottom-[7px] left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-accent-red shadow-[0_0_8px_var(--accent-red-glow)]" />
+								<span className="absolute -bottom-[1px] left-0 right-0 h-px bg-brand" />
 							)}
 						</Link>
 					);
@@ -68,7 +71,7 @@ export function NavBar() {
 			<ShareButton />
 			<Link
 				href="/settings"
-				className="relative flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 before:absolute before:inset-[-5px] before:content-[''] hover:border-border-hover hover:text-text-primary"
+				className="relative flex h-[34px] w-[34px] items-center justify-center rounded-sm border border-rule text-ink-dim transition-all duration-200 hover:border-ink-dim hover:text-ink"
 				aria-label="Settings"
 			>
 				<Settings className="h-3.5 w-3.5" />
@@ -107,14 +110,10 @@ function ShareButton() {
 		<button
 			type="button"
 			onClick={handleShare}
-			className="relative flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-border text-text-muted transition-all duration-200 before:absolute before:inset-[-5px] before:content-[''] hover:border-accent-teal/30 hover:text-accent-teal"
+			className="relative flex h-[34px] w-[34px] items-center justify-center rounded-sm border border-rule text-ink-dim transition-all duration-200 hover:border-live/50 hover:text-live"
 			aria-label="Share"
 		>
-			{copied ? (
-				<Check className="h-3.5 w-3.5 text-accent-teal" />
-			) : (
-				<Share2 className="h-3.5 w-3.5" />
-			)}
+			{copied ? <Check className="h-3.5 w-3.5 text-live" /> : <Share2 className="h-3.5 w-3.5" />}
 		</button>
 	);
 }

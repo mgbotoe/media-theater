@@ -5,25 +5,36 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 	size?: "sm" | "md" | "lg";
 }
 
+/**
+ * Editorial button primitive — ember brand, 2px corners, rule borders.
+ *
+ * Variant legacy map (Phase 2 — kept for back-compat during migration):
+ * - `teal` → live (signal-teal) semantic: streamable / available
+ * - `purple` → migrates to primary ember visually (--accent-purple aliased in Phase 1)
+ */
 export function Button({ className, variant = "primary", size = "md", ...props }: ButtonProps) {
 	return (
 		<button
 			type="button"
 			className={cn(
-				"inline-flex items-center justify-center rounded-[10px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-purple disabled:pointer-events-none disabled:opacity-50",
-				variant === "primary" && "bg-accent-red text-white hover:bg-accent-red/90",
-				variant === "secondary" && "bg-surface-raised text-text-primary hover:bg-border",
+				"inline-flex items-center justify-center gap-2 rounded-sm border font-medium tracking-[0.02em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50",
+				variant === "primary" &&
+					"border-brand bg-brand text-background hover:brightness-110",
+				variant === "secondary" &&
+					"border-rule bg-transparent text-ink hover:border-ink-dim hover:bg-panel",
 				variant === "ghost" &&
-					"text-text-secondary hover:bg-surface-raised hover:text-text-primary",
-				variant === "teal" && "bg-accent-teal/10 text-accent-teal hover:bg-accent-teal/20",
-				variant === "purple" && "bg-accent-purple/10 text-accent-purple hover:bg-accent-purple/20",
+					"border-transparent bg-transparent text-ink-dim hover:border-rule hover:text-ink",
+				variant === "teal" &&
+					"border-live/40 bg-live/10 text-live hover:border-live hover:bg-live/20",
+				variant === "purple" &&
+					"border-brand/40 bg-brand/10 text-brand-ink hover:border-brand hover:bg-brand/20",
 				variant === "ghost-danger" &&
-					"border border-border bg-surface-raised text-text-secondary hover:text-accent-red",
+					"border-rule bg-transparent text-ink-dim hover:border-accent-red/40 hover:text-accent-red",
 				variant === "outline" &&
-					"border border-border bg-surface-raised text-text-primary hover:bg-border",
-				size === "sm" && "h-8 gap-1.5 px-3 text-[13px]",
-				size === "md" && "h-10 gap-2 px-4 text-[13px]",
-				size === "lg" && "h-12 gap-2 px-6 text-sm",
+					"border-rule bg-transparent text-ink hover:border-ink-dim hover:bg-panel",
+				size === "sm" && "h-8 px-3 text-[12px]",
+				size === "md" && "h-10 px-5 text-[13px]",
+				size === "lg" && "h-12 px-7 text-sm",
 				className,
 			)}
 			{...props}
