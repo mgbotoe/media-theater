@@ -244,20 +244,25 @@ export function StatsProfile() {
 				maxStreak={stats.streaks.maxStreak}
 				heroBg={stats.heroBg}
 			/>
-			{/* Act 1: The Overview */}
+			{/* Act I: The Archive — year rail, teleport to any year's story */}
+			<StatsYearLinks years={stats.years} entries={entries} />
+
+			<ActDivider color="var(--brand)" label="Act II — The Hall of Fame" />
+
+			{/* Act II: The Hall of Fame — top watched */}
 			<StatsTopWatched topTitles={stats.topTitles} />
 
-			<ActDivider color="var(--brand)" label="Act II — Your Taste" />
+			<ActDivider color="var(--brand)" label="Act III — Your Taste" />
 
-			{/* Act 2: Your Taste */}
+			{/* Act III: Your Taste */}
 			<StatsDirectors directors={stats.directorData} accent="var(--brand)" />
 			<StatsGenres genreData={stats.genreData} totalEntries={stats.totalEntries} />
 			<StatsActors actorData={stats.actorData} />
 			<StatsRadar profile={stats.tasteProfile} accent="var(--brand)" />
 
-			<ActDivider color="var(--brand)" label="Act III — The Numbers" />
+			<ActDivider color="var(--brand)" label="Act IV — The Numbers" />
 
-			{/* Act 3: The Numbers */}
+			{/* Act IV: The Numbers */}
 			<StatsMediaSplit
 				movieHours={stats.mediaSplit.movieHours}
 				tvHours={stats.mediaSplit.tvHours}
@@ -273,10 +278,9 @@ export function StatsProfile() {
 
 			<StatsTraktProfile />
 
-			<ActDivider color="var(--brand)" label="Act IV — Hidden Discoveries" />
+			<ActDivider label="Act V — The Rhythm" />
 
-			{/* Act 4: Hidden Discoveries */}
-			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--brand)" />
+			{/* Act V: The Rhythm — cadence patterns + hidden gems */}
 			<StatsPatterns
 				peakHour={stats.peakHour}
 				peakDay={stats.peakDay}
@@ -285,11 +289,7 @@ export function StatsProfile() {
 				hourCounts={stats.hourCounts}
 			/>
 			<StatsHeatmap entries={entries} accent="var(--brand)" />
-
-			<ActDivider label="Act V — The Journey" />
-
-			{/* Act 5: The Journey */}
-			<StatsYearLinks years={stats.years} />
+			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--brand)" />
 		</div>
 	);
 }
