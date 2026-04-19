@@ -12,6 +12,7 @@ import { WatchedCardRow } from "@/components/media/watched-filter";
 import { TitleHero } from "@/components/title/title-hero";
 import { TitleHistory } from "@/components/title/title-history";
 import { TitleInfo } from "@/components/title/title-info";
+import { TitleSeasons } from "@/components/title/title-seasons";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { isArcEligible } from "@/lib/arc-utils";
 import { CACHE_TMDB_LONG } from "@/lib/config";
@@ -92,10 +93,12 @@ export default async function TitlePage({ params }: TitlePageProps) {
 		.sort((a, b) => b.vote_average - a.vote_average)[0];
 	const logoUrl = titleLogo ? `https://image.tmdb.org/t/p/w500${titleLogo.file_path}` : null;
 
-	// TV season data
+	// TV season data — include poster + air year for the editorial seasons grid
 	let tvSeasons: {
 		seasonNumber: number;
 		name: string;
+		posterPath: string | null;
+		airYear: string | null;
 		episodes: import("@/types/tmdb").TmdbEpisode[];
 	}[] = [];
 
@@ -113,6 +116,8 @@ export default async function TitlePage({ params }: TitlePageProps) {
 				.map((s) => ({
 					seasonNumber: s.season_number,
 					name: s.name,
+					posterPath: s.poster_path ?? null,
+					airYear: s.air_date ? s.air_date.slice(0, 4) : null,
 					episodes: s.episodes,
 				}));
 		} catch {
@@ -247,94 +252,127 @@ export default async function TitlePage({ params }: TitlePageProps) {
 			{/* Your History — client-side editorial beat (only renders when you've watched it) */}
 			<TitleHistory titleId={title.id} />
 
-			{/* Cast — /01/ The Company */}
-			{title.cast.length > 0 && (
-				<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 md:px-12">
-					<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
-						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
-							01
-						</span>
-						<div>
-							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
-								<span className="text-brand-ink">/01/</span>
-								<span>The Company</span>
-							</div>
-							<h2
-								className="font-serif text-3xl font-medium text-ink md:text-4xl"
-								style={{ letterSpacing: "-0.01em" }}
-							>
-								The{" "}
-								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
-									cast.
-								</em>
-							</h2>
-						</div>
-						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
-							{title.cast.length} credits
-						</span>
-					</div>
-					<CastList cast={title.cast} />
-				</AnimateIn>
+			{/* Section numbering: Seasons (if TV) → Cast → Collection → Similar.
+			    All shift down by 1 when Seasons is present. */}
+
+			{/* Seasons grid (TV only) — /01/ */}
+			{tvSeasons.length > 0 && (
+				<TitleSeasons
+					showId={title.id}
+					seasons={tvSeasons.map((s) => ({
+						seasonNumber: s.seasonNumber,
+						name: s.name,
+						posterPath: s.posterPath,
+						airYear: s.airYear,
+						episodeCount: s.episodes.length,
+					}))}
+				/>
 			)}
 
-			{/* Collection — /02/ if present */}
-			{collectionCards.length > 1 && title.collection && (
-				<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 md:px-12">
-					<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
-						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
-							02
-						</span>
-						<div>
-							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
-								<span className="text-brand-ink">/02/</span>
-								<span>The Collection</span>
-							</div>
-							<h2
-								className="font-serif text-3xl font-medium text-ink md:text-4xl"
-								style={{ letterSpacing: "-0.01em" }}
-							>
-								Part of{" "}
-								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
-									{title.collection.name}
-								</em>
-							</h2>
-						</div>
-						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
-							{collectionCards.length} films
-						</span>
-					</div>
-					<HomeCardRow title="" items={collectionCards} />
-				</AnimateIn>
-			)}
-
-			{/* Similar titles — next section number */}
-			{similarCards.length > 0 && (
-				<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 pb-14 md:px-12">
-					<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
-						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
-							{collectionCards.length > 1 && title.collection ? "03" : "02"}
-						</span>
-						<div>
-							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
-								<span className="text-brand-ink">
-									/{collectionCards.length > 1 && title.collection ? "03" : "02"}/
+			{/* Cast — /01/ (movies) or /02/ (TV) */}
+			{title.cast.length > 0 &&
+				(() => {
+					const castNum = tvSeasons.length > 0 ? "02" : "01";
+					return (
+						<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 md:px-12">
+							<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+								<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+									{castNum}
 								</span>
-								<span>Further Viewing</span>
+								<div>
+									<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+										<span className="text-brand-ink">/{castNum}/</span>
+										<span>The Company</span>
+									</div>
+									<h2
+										className="font-serif text-3xl font-medium text-ink md:text-4xl"
+										style={{ letterSpacing: "-0.01em" }}
+									>
+										The{" "}
+										<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+											cast.
+										</em>
+									</h2>
+								</div>
+								<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+									{title.cast.length} credits
+								</span>
 							</div>
-							<h2
-								className="font-serif text-3xl font-medium text-ink md:text-4xl"
-								style={{ letterSpacing: "-0.01em" }}
-							>
-								You might{" "}
-								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
-									also like.
-								</em>
-							</h2>
-						</div>
-					</div>
-					<WatchedCardRow items={similarCards} minItems={3} title="" />
-				</AnimateIn>
-			)}
+							<CastList cast={title.cast} />
+						</AnimateIn>
+					);
+				})()}
+
+			{/* Collection — shifts down with Seasons */}
+			{collectionCards.length > 1 &&
+				title.collection &&
+				(() => {
+					const colNum = tvSeasons.length > 0 ? "03" : "02";
+					return (
+						<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 md:px-12">
+							<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+								<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+									{colNum}
+								</span>
+								<div>
+									<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+										<span className="text-brand-ink">/{colNum}/</span>
+										<span>The Collection</span>
+									</div>
+									<h2
+										className="font-serif text-3xl font-medium text-ink md:text-4xl"
+										style={{ letterSpacing: "-0.01em" }}
+									>
+										Part of{" "}
+										<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+											{title.collection.name}
+										</em>
+									</h2>
+								</div>
+								<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+									{collectionCards.length} films
+								</span>
+							</div>
+							<HomeCardRow title="" items={collectionCards} />
+						</AnimateIn>
+					);
+				})()}
+
+			{/* Similar titles — last numbered section, shifts with Seasons + Collection */}
+			{similarCards.length > 0 &&
+				(() => {
+					const simNum = String(
+						1 +
+							(tvSeasons.length > 0 ? 1 : 0) +
+							(collectionCards.length > 1 && title.collection ? 1 : 0) +
+							1,
+					).padStart(2, "0");
+					return (
+						<AnimateIn className="mx-auto mt-14 max-w-[1400px] px-4 pb-14 md:px-12">
+							<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+								<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+									{simNum}
+								</span>
+								<div>
+									<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+										<span className="text-brand-ink">/{simNum}/</span>
+										<span>Further Viewing</span>
+									</div>
+									<h2
+										className="font-serif text-3xl font-medium text-ink md:text-4xl"
+										style={{ letterSpacing: "-0.01em" }}
+									>
+										You might{" "}
+										<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+											also like.
+										</em>
+									</h2>
+								</div>
+							</div>
+							<WatchedCardRow items={similarCards} minItems={3} title="" />
+						</AnimateIn>
+					);
+				})()}
 		</div>
 	);
 }

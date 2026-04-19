@@ -204,6 +204,7 @@ export interface TmdbSeasonDetails {
 	name: string;
 	overview: string;
 	air_date: string | null;
+	poster_path: string | null;
 	episodes: TmdbEpisode[];
 }
 
