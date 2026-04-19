@@ -8,6 +8,7 @@ import { getPersonCombinedCredits, getPersonDetails } from "@/lib/tmdb";
 import { extractYear } from "@/lib/utils";
 import type { PersonCredit } from "@/types/media";
 import { ExpandableBio } from "./expandable-bio";
+import { KnownForGrid } from "./known-for-grid";
 import { PersonFilmography } from "./person-filmography";
 import { PersonLedger } from "./watched-stats";
 
@@ -150,8 +151,10 @@ export default async function PersonPage({ params }: PersonPageProps) {
 					.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
 					.slice(0, 10)
 					.map((c) => ("character" in c ? personCreditToCard(c) : personCrewToCard(c as never)));
+	// Must-sees = 10 top-popular credits. Same set drives the Known For grid
+	// and the Must-Sees KPI so 6/10 in the ledger always matches 6 watched
+	// cards in the grid above.
 	const mustSee = knownForPool.slice(0, 10);
-	const knownFor = knownForPool.slice(0, 6);
 
 	const eyebrow = roleToEyebrow(person.known_for_department);
 	const lastName = person.name.split(" ").pop() ?? person.name;
@@ -199,11 +202,11 @@ export default async function PersonPage({ params }: PersonPageProps) {
 					}}
 				/>
 
-				<div className="relative mx-auto max-w-[1400px] px-6 py-14 md:px-12 md:py-20">
+				<div className="relative mx-auto max-w-[1400px] px-6 pt-12 pb-8 md:px-12 md:pt-16 md:pb-10">
 					{/* Back */}
 					<Link
 						href="/search"
-						className="mb-12 inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-ink-dim uppercase transition-colors hover:text-brand-ink"
+						className="mb-8 inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-ink-dim uppercase transition-colors hover:text-brand-ink"
 					>
 						← Back
 					</Link>
@@ -301,9 +304,9 @@ export default async function PersonPage({ params }: PersonPageProps) {
 			</section>
 
 			{/* ── Known For ── */}
-			{knownFor.length > 0 && (
-				<div className="mx-auto max-w-[1400px] px-6 pt-20 md:px-12">
-					<div className="mb-10 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+			{mustSee.length > 0 && (
+				<div className="mx-auto max-w-[1400px] px-6 pt-12 md:px-12 md:pt-16">
+					<div className="mb-8 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
 						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
 							01
 						</span>
@@ -323,66 +326,23 @@ export default async function PersonPage({ params }: PersonPageProps) {
 							</h2>
 						</div>
 						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
-							{knownFor.length} picks
+							{mustSee.length} picks
 						</span>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-6 md:gap-5">
-						{knownFor.map((item, i) => (
-							<Link
-								key={`known-${item.id}`}
-								href={`/title/${item.id}`}
-								className="group"
-								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s backwards` }}
-							>
-								<div className="relative aspect-[2/3] overflow-hidden border border-rule bg-panel transition-all group-hover:border-brand group-hover:-translate-y-1">
-									{item.posterPath ? (
-										<Image
-											src={tmdbPosterUrl(item.posterPath, "md")!}
-											alt={item.title}
-											fill
-											sizes="(min-width: 768px) 220px, 50vw"
-											className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-										/>
-									) : (
-										<div className="flex h-full w-full items-center justify-center font-serif text-2xl text-ink-faint">
-											{item.title.slice(0, 2)}
-										</div>
-									)}
-									{item.score !== null && item.score > 0 && (
-										<div className="absolute right-2 bottom-2 border border-rule bg-[rgba(11,11,13,0.85)] px-2 py-0.5 font-mono text-[11px] text-brand-ink tabular-nums backdrop-blur-sm">
-											{item.score}
-										</div>
-									)}
-								</div>
-								<h4 className="mt-3 line-clamp-2 font-serif text-base font-medium leading-tight text-ink group-hover:text-brand-ink">
-									{item.title}
-								</h4>
-								{item.role && (
-									<p className="mt-1 line-clamp-1 font-serif text-[13px] italic text-ink-dim">
-										as {item.role}
-									</p>
-								)}
-								{item.year && (
-									<p className="mt-1 font-mono text-[9px] tracking-[0.18em] text-ink-faint uppercase">
-										{item.year}
-									</p>
-								)}
-							</Link>
-						))}
-					</div>
+					<KnownForGrid items={mustSee} />
 				</div>
 			)}
 
 			{/* ── Filmography section ── */}
-			<div className="mx-auto max-w-[1400px] px-6 pt-20 pb-24 md:px-12">
-				<div className="mb-10 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+			<div className="mx-auto max-w-[1400px] px-6 pt-14 pb-20 md:px-12 md:pt-16">
+				<div className="mb-8 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
 					<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
-						{knownFor.length > 0 ? "02" : "01"}
+						{mustSee.length > 0 ? "02" : "01"}
 					</span>
 					<div>
 						<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
-							<span className="text-brand-ink">/{knownFor.length > 0 ? "02" : "01"}/</span>
+							<span className="text-brand-ink">/{mustSee.length > 0 ? "02" : "01"}/</span>
 							<span>The Filmography</span>
 						</div>
 						<h2
