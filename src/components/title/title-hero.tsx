@@ -8,6 +8,10 @@ interface TitleHeroProps {
 	tagline: string | null;
 }
 
+/**
+ * Editorial title backdrop — ember-tinted radial vignette, duotone-ready
+ * gradient, Fraunces italic tagline overlay.
+ */
 export function TitleHero({ title, backdropPath, tagline }: TitleHeroProps) {
 	const backdropUrl = tmdbBackdropUrl(backdropPath, "original");
 
@@ -26,31 +30,31 @@ export function TitleHero({ title, backdropPath, tagline }: TitleHeroProps) {
 					priority
 				/>
 			) : (
-				<div className="h-full w-full bg-gradient-to-br from-accent-purple/20 via-surface to-accent-red/20" />
+				<div className="h-full w-full bg-gradient-to-br from-panel via-background to-panel-2" />
 			)}
 
-			{/* Gradient overlays */}
+			{/* Gradient overlays — editorial noir */}
 			<div
 				className="absolute inset-0"
 				style={{
 					background: [
-						"linear-gradient(to top, var(--background) 0%, var(--cinema-overlay-medium) 40%, var(--cinema-overlay-subtle) 100%)",
-						"linear-gradient(to right, var(--cinema-overlay-medium) 0%, transparent 50%)",
+						"linear-gradient(to top, var(--background) 0%, color-mix(in oklch, var(--background), transparent 40%) 40%, transparent 100%)",
+						"linear-gradient(to right, color-mix(in oklch, var(--background), transparent 35%) 0%, transparent 50%)",
 					].join(", "),
 				}}
 			/>
 
-			{/* Ambient glow */}
+			{/* Ember radial glow bottom-left */}
 			<div
-				className="pointer-events-none absolute bottom-0 left-0 h-[300px] w-[400px] blur-[60px] md:h-[400px] md:w-[500px]"
+				className="pointer-events-none absolute bottom-0 left-0 h-[350px] w-[500px] blur-[80px] md:h-[450px] md:w-[650px]"
 				style={{
 					background:
-						"radial-gradient(ellipse at bottom left, var(--accent-purple-glow), transparent 70%)",
+						"radial-gradient(ellipse at bottom left, color-mix(in oklch, var(--brand) 18%, transparent) 0%, transparent 65%)",
 				}}
 			/>
 
 			{tagline && (
-				<p className="absolute bottom-6 left-4 z-10 max-w-[500px] text-[15px] italic text-text-muted md:left-12">
+				<p className="absolute bottom-6 left-4 z-10 max-w-[500px] font-serif text-[16px] italic text-ink-dim md:left-12 md:text-[18px]">
 					&ldquo;{tagline}&rdquo;
 				</p>
 			)}
