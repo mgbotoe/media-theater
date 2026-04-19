@@ -240,34 +240,6 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 					</div>
 				</div>
 
-				{/* ── Surprise Me — demoted secondary escape hatch ── */}
-				<div className="mb-8 flex flex-col items-center gap-3">
-					<button
-						type="button"
-						onClick={handleRoulette}
-						disabled={rouletteLoading}
-						className="inline-flex items-center gap-2.5 rounded-sm border border-rule bg-transparent px-5 py-2.5 font-mono text-[11px] tracking-[0.18em] text-ink-dim uppercase transition-all duration-200 hover:border-ink-dim hover:text-ink disabled:opacity-50"
-					>
-						{rouletteLoading ? (
-							<Loader2 className="h-4 w-4 animate-spin" />
-						) : (
-							<Dices className="h-4 w-4" />
-						)}
-						In a rush · Surprise me
-					</button>
-					{isAnimeMood && (
-						<label className="flex cursor-pointer items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-ink-faint uppercase">
-							<input
-								type="checkbox"
-								checked={dubOnly}
-								onChange={(e) => setDubOnly(e.target.checked)}
-								className="h-3.5 w-3.5 rounded-sm border-rule accent-brand"
-							/>
-							Dubbed only
-						</label>
-					)}
-				</div>
-
 				{/* ── Error ── */}
 				{error && <p className="mb-6 text-center text-sm text-accent-red">{error}</p>}
 
