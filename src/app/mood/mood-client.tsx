@@ -28,27 +28,6 @@ interface RoulettePick {
 	score: number | null;
 }
 
-/** Hue per mood — drives subtle ambient wash on each card. */
-const MOOD_HUE: Record<string, number> = {
-	"adrenaline-rush": 18,
-	"need-a-laugh": 50,
-	"feel-good-cry": 290,
-	"mind-bending": 260,
-	"scare-me": 10,
-	romantic: 345,
-	"epic-adventure": 30,
-	"mystery-thriller": 240,
-	"deep-drama": 320,
-	"feel-good-vibes": 70,
-	"late-night-chill": 220,
-	"family-friendly": 130,
-	"shonen-power-hour": 20,
-	"cozy-slice-of-life": 180,
-	"mind-bending-anime": 260,
-	"emotional-devastation": 300,
-	"isekai-adventure": 160,
-};
-
 interface MoodClientProps {
 	initialMood?: string;
 }
@@ -204,7 +183,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 				</div>
 
 				{/* ── Mood grid — editorial ambient cards ── */}
-				<div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+				<div className="mb-4 grid grid-cols-2 gap-[2px] border border-rule sm:grid-cols-3 md:grid-cols-4">
 					{GENERAL_MOODS.map((mood, i) => (
 						<MoodButton
 							key={mood.value}
@@ -225,7 +204,7 @@ export function MoodClient({ initialMood }: MoodClientProps) {
 						</span>
 						<div className="h-px flex-1 bg-rule" />
 					</div>
-					<div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+					<div className="grid grid-cols-2 gap-[2px] border border-rule sm:grid-cols-3 md:grid-cols-5">
 						{ANIME_MOOD_LIST.map((mood, i) => (
 							<MoodButton
 								key={mood.value}
@@ -379,43 +358,80 @@ function MoodButton({
 	loading,
 	onSelect,
 }: {
-	mood: { emoji: string; label: string; value: string };
+	mood: {
+		emoji: string;
+		label: string;
+		value: string;
+		sub: string;
+		hue: number;
+		examples: readonly string[];
+	};
 	index: number;
 	isSelected: boolean;
 	loading: boolean;
 	onSelect: (value: string) => void;
 	variant?: "anime";
 }) {
-	const hue = MOOD_HUE[mood.value] ?? 30;
+	const example = mood.examples[0];
 	return (
 		<button
 			type="button"
 			onClick={() => onSelect(mood.value)}
 			disabled={loading}
+			style={
+				{
+					"--hue": mood.hue,
+					animationDelay: `${index * 0.04}s`,
+				} as React.CSSProperties
+			}
 			className={cn(
-				"group relative flex min-h-[130px] flex-col items-start justify-between overflow-hidden rounded-sm border px-4 py-5 text-left transition-all duration-300 md:min-h-[150px]",
-				isSelected ? "border-brand bg-brand/10" : "border-rule bg-panel hover:border-ink-dim",
-				loading && !isSelected && "opacity-40",
+				"group relative isolate flex aspect-[4/3] flex-col justify-between overflow-hidden border px-5 py-5 text-left transition-colors duration-300 md:px-6",
+				isSelected ? "border-brand z-10" : "border-rule hover:border-ink-dim",
+				loading && !isSelected && "cursor-wait opacity-40",
 			)}
-			style={{
-				backgroundImage: isSelected
-					? `linear-gradient(135deg, hsl(${hue} 40% 45% / 0.22), hsl(${hue} 30% 30% / 0.06))`
-					: `linear-gradient(135deg, hsl(${hue} 30% 35% / 0.07), transparent 60%)`,
-			}}
 		>
-			<span className="font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+			{/* Hue-tinted background layer: radial highlight + diagonal shade */}
+			<span
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-0 -z-10 transition-[transform,opacity] duration-500 group-hover:opacity-100 group-hover:scale-[1.05]"
+				style={{
+					opacity: isSelected ? 1 : 0.4,
+					backgroundImage: `
+						radial-gradient(ellipse at 70% 30%, oklch(0.4 0.12 var(--hue)) 0%, transparent 65%),
+						linear-gradient(135deg, oklch(0.18 0.04 var(--hue)) 0%, var(--bg-2) 90%)
+					`,
+				}}
+			/>
+
+			{/* Top-left: index number */}
+			<span className="relative font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
 				{String(index + 1).padStart(2, "0")}
 			</span>
-			<div className="mt-auto">
-				<div className="font-serif text-xl font-medium leading-[1.1] tracking-[-0.015em] text-ink md:text-2xl">
+
+			{/* Middle-bottom: name + sub */}
+			<div className="relative">
+				<div className="font-serif text-[28px] font-medium leading-[1] tracking-[-0.015em] text-ink transition-transform duration-300 group-hover:-translate-y-1 md:text-[32px]">
 					{mood.label}
 				</div>
-				{isSelected && loading && (
-					<div className="mt-2 font-mono text-[10px] tracking-[0.2em] text-brand-ink uppercase">
-						Curating…
-					</div>
-				)}
+				<div className="mt-1.5 font-serif text-[14px] italic text-ink-dim md:text-[15px]">
+					{mood.sub}
+				</div>
 			</div>
+
+			{/* Bottom: example */}
+			<div className="relative mt-2 font-mono text-[10px] tracking-[0.14em] text-ink-faint uppercase">
+				e.g. {example}
+			</div>
+
+			{/* Curating overlay when this card is the selected mood + loading */}
+			{isSelected && loading && (
+				<div
+					className="absolute inset-0 z-20 grid place-items-center bg-background/85 font-mono text-[11px] tracking-[0.3em] text-brand-ink uppercase backdrop-blur-[4px]"
+					style={{ animation: "pulse 1s ease-in-out infinite" }}
+				>
+					Curating…
+				</div>
+			)}
 		</button>
 	);
 }
