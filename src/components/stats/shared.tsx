@@ -1,18 +1,25 @@
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 
-/** Accent-colored section label used across stats pages */
+/**
+ * Editorial section label — mono uppercase eyebrow. Used across the 11 stats
+ * subsections (decades, directors, heatmap, etc.). Legacy `color` prop is
+ * accepted but ignored under the one-brand-one-signal system; eyebrows stay
+ * in ink-faint for consistency. If a genre-tint style color is truly needed,
+ * pass it via className in the call site.
+ */
 export function SectionLabel({ label, color }: { label: string; color?: string }) {
+	// Color prop kept for back-compat (year-themes pipes accent); ignored visually.
+	void color;
 	return (
-		<p
-			className="text-[11px] font-semibold uppercase tracking-[2px]"
-			style={color ? { color } : undefined}
-		>
-			{label}
-		</p>
+		<p className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">{label}</p>
 	);
 }
 
-/** Pill showing an icon + animated number + label */
+/**
+ * Editorial stat pill — rule-bordered panel with mono/serif hybrid. Used in
+ * the stats hero as quiet metric chips. Legacy `color` enum is accepted but
+ * visually neutralized — brand ember is the only emphasis color.
+ */
 export function StatPill({
 	icon,
 	value,
@@ -23,29 +30,28 @@ export function StatPill({
 	icon: React.ReactNode;
 	value: number;
 	label: string;
-	color: "red" | "gold" | "teal" | "purple";
+	/** Legacy — accepted for back-compat, visually ignored. */
+	color?: "red" | "gold" | "teal" | "purple";
 	animateDelay?: number;
 }) {
-	const colors = {
-		red: "border-accent-red/30 bg-accent-red/15 text-accent-red",
-		gold: "border-brand/30 bg-brand/15 text-ink-dim",
-		teal: "border-accent-teal/30 bg-accent-teal/15 text-accent-teal",
-		purple: "border-brand/30 bg-brand/15 text-brand-ink",
-	};
+	void color;
 	return (
-		<div
-			className={`flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur-sm ${colors[color]}`}
-		>
-			{icon}
-			<span className="font-heading text-sm font-bold">
+		<div className="inline-flex items-center gap-2.5 rounded-sm border border-rule bg-panel px-4 py-2 text-ink">
+			<span className="text-ink-dim">{icon}</span>
+			<span className="font-serif text-base font-medium tabular-nums">
 				<AnimatedCounter value={value} delay={animateDelay} duration={800} />
 			</span>
-			<span className="text-xs opacity-70">{label}</span>
+			<span className="font-mono text-[10px] tracking-[0.14em] text-ink-faint uppercase">
+				{label}
+			</span>
 		</div>
 	);
 }
 
-/** Glass card for pattern stats (peak hour, day, streak) */
+/**
+ * Editorial glass card — rule-bordered panel with mono label + Fraunces value.
+ * Used in stats-patterns for peak hour / peak day / streak.
+ */
 export function GlassCard({
 	label,
 	value,
@@ -55,19 +61,19 @@ export function GlassCard({
 	label: string;
 	value: string;
 	sublabel: string;
-	color: "red" | "gold" | "teal" | "purple";
+	/** Legacy — accepted for back-compat, visually ignored. */
+	color?: "red" | "gold" | "teal" | "purple";
 }) {
-	const accent = {
-		red: "text-accent-red",
-		gold: "text-ink-dim",
-		teal: "text-accent-teal",
-		purple: "text-brand-ink",
-	};
+	void color;
 	return (
-		<div className="rounded-2xl border border-border bg-surface-secondary p-6 transition-all duration-300 hover:bg-surface-raised">
-			<p className={`text-xs font-semibold uppercase tracking-wide ${accent[color]}`}>{label}</p>
-			<p className="mt-2 font-heading text-3xl font-bold text-text-primary">{value}</p>
-			<p className="mt-1 text-sm text-text-muted">{sublabel}</p>
+		<div className="rounded-sm border border-rule bg-panel p-6 transition-all duration-300 hover:border-ink-dim">
+			<p className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">{label}</p>
+			<p className="mt-3 font-serif text-4xl font-medium leading-none tracking-[-0.02em] text-brand-ink tabular-nums">
+				{value}
+			</p>
+			<p className="mt-2 font-mono text-[11px] tracking-[0.14em] text-ink-dim uppercase">
+				{sublabel}
+			</p>
 		</div>
 	);
 }
@@ -79,8 +85,8 @@ export function formatHour(hour: number): string {
 }
 
 export function getTimePersonality(hour: number): string {
-	if (hour >= 21 || hour < 5) return "Night owl 🦉";
-	if (hour < 12) return "Early bird 🌅";
-	if (hour < 17) return "Afternoon viewer 🌤️";
-	return "Evening watcher 🌙";
+	if (hour >= 21 || hour < 5) return "Night owl";
+	if (hour < 12) return "Early bird";
+	if (hour < 17) return "Afternoon viewer";
+	return "Evening watcher";
 }

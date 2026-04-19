@@ -49,25 +49,21 @@ export function AnimatedBar({
 	);
 }
 
-/** Gradient divider between stat page sections */
+/**
+ * Editorial act divider — centered mono label flanked by rule lines.
+ * Used between YIR Acts ("Act I — Most Played" etc.).
+ */
 export function ActDivider({ color = "var(--brand)", label }: { color?: string; label?: string }) {
+	void color; // legacy prop, visually neutralized — uses --brand via eyebrow text
 	return (
-		<div className="mx-auto my-16 flex max-w-[500px] flex-col items-center gap-3">
-			<div
-				className="h-px w-full"
-				style={{
-					background: `linear-gradient(90deg, transparent, ${color} 30%, ${color} 70%, transparent)`,
-					opacity: 0.3,
-				}}
-			/>
+		<div className="mx-auto my-20 flex max-w-[720px] items-center gap-6 px-6 md:my-24">
+			<div className="h-px flex-1 bg-rule" />
 			{label && (
-				<p
-					className="text-[10px] font-semibold uppercase tracking-[3px]"
-					style={{ color, opacity: 0.4 }}
-				>
+				<p className="font-mono text-[11px] tracking-[0.28em] text-brand-ink uppercase">
 					{label}
 				</p>
 			)}
+			<div className="h-px flex-1 bg-rule" />
 		</div>
 	);
 }
