@@ -3,7 +3,6 @@
 import { useMemo, useRef } from "react";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { useInView } from "@/lib/hooks/use-in-view";
-import { SectionLabel } from "./shared";
 
 export interface TasteProfile {
 	explorer: number;
@@ -26,6 +25,11 @@ const AXES: { key: keyof TasteProfile; label: string }[] = [
 	{ key: "timeTraveler", label: "Time Traveler" },
 ];
 
+/** a/an article selection — fixes "A adventurous" grammar bug flagged in critique. */
+function article(word: string): string {
+	return /^[aeiou]/i.test(word) ? "an" : "a";
+}
+
 /** Get a one-liner personality from the profile shape */
 function getPersonality(profile: TasteProfile): string {
 	const entries = Object.entries(profile) as [keyof TasteProfile, number][];
@@ -40,14 +44,16 @@ function getPersonality(profile: TasteProfile): string {
 		timeTraveler: "nostalgic",
 	};
 
-	if (top[1] < 30) return "Just getting started — keep watching!";
+	if (top[1] < 30) return "Just getting started — keep watching.";
 	if (top[1] - second[1] > 30) return `Strongly ${labels[top[0]]} — that's your signature.`;
-	return `A ${labels[top[0]]}, ${labels[second[0]]} viewer.`;
+	const a = labels[top[0]];
+	const b = labels[second[0]];
+	return `${article(a).replace(/^./, (c) => c.toUpperCase())} ${a}, ${b} viewer.`;
 }
 
-const SIZE = 240;
+const SIZE = 280;
 const CENTER = SIZE / 2;
-const RADIUS = 95;
+const RADIUS = 110;
 
 /** Convert polar to cartesian. Angle 0 = top (12 o'clock). */
 function polarToXY(angleDeg: number, r: number): [number, number] {
@@ -75,7 +81,14 @@ function buildGridPolygon(fraction: number): string {
 	}).join(" ");
 }
 
-export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRadarProps) {
+/**
+ * Viewer DNA radar. Per critique #4:
+ * - Kills the duplicate bar chart (radar carries the "shape of a viewer"
+ *   framing; bars were saying the same thing twice).
+ * - Fixes the "A adventurous" article grammar bug.
+ * - Default accent migrates from --accent-purple to --brand.
+ */
+export function StatsRadar({ profile, accent = "var(--brand)" }: StatsRadarProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	const visible = useInView(ref, { threshold: 0.3 });
 	const { personality, values, avg } = useMemo(() => {
@@ -89,18 +102,26 @@ export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRa
 
 	return (
 		<AnimateIn>
-			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
-				<SectionLabel label="Your Viewer DNA" color={accent} />
-				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
-					{personality}
-				</h2>
+			<section className="mx-auto max-w-[1400px] px-4 pt-16 md:px-12 md:pt-24">
+				{/* Editorial section head */}
+				<div className="mb-10 border-b border-rule pb-6">
+					<div className="mb-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+						Viewer DNA
+					</div>
+					<h2 className="font-serif text-3xl font-medium leading-[1.1] tracking-[-0.015em] text-ink md:text-5xl">
+						{personality}
+					</h2>
+					<p className="mt-3 font-mono text-[11px] tracking-[0.16em] text-ink-dim uppercase">
+						Overall · {avg}/100
+					</p>
+				</div>
 
-				<div ref={ref} className="mt-8 flex flex-col items-center gap-8 md:flex-row md:gap-16">
-					{/* Radar SVG */}
+				<div ref={ref} className="flex flex-col items-center gap-10 md:flex-row md:gap-20">
+					{/* Radar SVG — the shape of a viewer */}
 					<div className="relative flex-shrink-0">
 						<svg
 							viewBox={`0 0 ${SIZE} ${SIZE}`}
-							className="h-[240px] w-[240px] md:h-[280px] md:w-[280px]"
+							className="h-[280px] w-[280px] md:h-[340px] md:w-[340px]"
 							aria-label="Taste profile radar chart"
 						>
 							<title>Viewer DNA radar chart</title>
@@ -110,7 +131,7 @@ export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRa
 									key={f}
 									points={buildGridPolygon(f)}
 									fill="none"
-									stroke="rgba(255,255,255,0.08)"
+									stroke="var(--rule)"
 									strokeWidth="1"
 								/>
 							))}
@@ -125,7 +146,7 @@ export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRa
 										y1={CENTER}
 										x2={x}
 										y2={y}
-										stroke="rgba(255,255,255,0.06)"
+										stroke="var(--rule-2)"
 										strokeWidth="1"
 									/>
 								);
@@ -134,9 +155,9 @@ export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRa
 							{/* Data polygon */}
 							<polygon
 								points={visible ? buildPolygonPoints(values) : buildPolygonPoints([0, 0, 0, 0, 0])}
-								fill={`color-mix(in srgb, ${accent} 20%, transparent)`}
+								fill={`color-mix(in oklch, ${accent} 18%, transparent)`}
 								stroke={accent}
-								strokeWidth="2"
+								strokeWidth="1.5"
 								style={{
 									transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
 								}}
@@ -151,7 +172,7 @@ export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRa
 										key={i}
 										cx={x}
 										cy={y}
-										r="4"
+										r="3.5"
 										fill={accent}
 										style={{
 											transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
@@ -161,50 +182,55 @@ export function StatsRadar({ profile, accent = "var(--accent-purple)" }: StatsRa
 							})}
 						</svg>
 
-						{/* Axis labels positioned outside the pentagon */}
+						{/* Axis labels positioned outside the pentagon — mono, editorial */}
 						{AXES.map((axis, i) => {
-							const [x, y] = polarToXY(i * (360 / 5), RADIUS + 28);
+							const [x, y] = polarToXY(i * (360 / 5), RADIUS + 36);
 							return (
-								<span
+								<div
 									key={axis.key}
-									className="absolute text-[11px] font-semibold text-text-secondary"
+									className="absolute font-mono text-[10px] tracking-[0.18em] text-ink-dim uppercase"
 									style={{
 										left: `${(x / SIZE) * 100}%`,
 										top: `${(y / SIZE) * 100}%`,
 										transform: "translate(-50%, -50%)",
+										whiteSpace: "nowrap",
 									}}
 								>
+									<span className="text-brand-ink tabular-nums">
+										{String(i + 1).padStart(2, "0")}
+									</span>{" "}
 									{axis.label}
-								</span>
+								</div>
 							);
 						})}
 					</div>
 
-					{/* Score breakdown */}
-					<div className="flex-1 space-y-3">
-						{AXES.map((axis) => {
-							const value = profile[axis.key];
-							return (
-								<div key={axis.key} className="flex items-center gap-3">
-									<span className="w-28 text-right text-sm font-medium text-text-secondary">
-										{axis.label}
-									</span>
-									<div className="h-2 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
-										<div
-											className="h-full rounded-full transition-all duration-700"
-											style={{
-												width: visible ? `${Math.max(value, 3)}%` : "0%",
-												background: accent,
-											}}
-										/>
+					{/* Right column — top axes as editorial mono list (not bars) */}
+					<div className="flex-1 space-y-4">
+						<div className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+							Signal strength
+						</div>
+						{[...AXES]
+							.map((a) => ({ ...a, value: profile[a.key] }))
+							.sort((x, y) => y.value - x.value)
+							.map((axis, i) => (
+								<div
+									key={axis.key}
+									className="flex items-baseline justify-between gap-6 border-b border-rule-2 pb-3"
+								>
+									<div className="flex items-baseline gap-4">
+										<span className="font-mono text-[10px] tracking-[0.18em] text-ink-faint tabular-nums uppercase">
+											{String(i + 1).padStart(2, "0")}
+										</span>
+										<span className="font-serif text-xl font-medium tracking-[-0.01em] text-ink md:text-2xl">
+											{axis.label}
+										</span>
 									</div>
-									<span className="w-8 text-right text-sm font-bold" style={{ color: accent }}>
-										{value}
+									<span className="font-serif text-3xl font-medium text-brand-ink tabular-nums md:text-4xl">
+										{axis.value}
 									</span>
 								</div>
-							);
-						})}
-						<p className="pt-2 text-xs text-text-muted">Overall score: {avg}/100</p>
+							))}
 					</div>
 				</div>
 			</section>
