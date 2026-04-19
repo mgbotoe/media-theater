@@ -144,13 +144,23 @@ export default async function PersonPage({ params }: PersonPageProps) {
 			return bVotes * bBilling - aVotes * aBilling;
 		});
 	// Fall back to crew popularity for directors/writers whose cast list is thin.
-	const knownForPool =
+	const rawKnownForPool =
 		knownForSorted.length >= 5
 			? knownForSorted.map(personCreditToCard)
 			: [...credits.cast, ...(credits.crew ?? [])]
 					.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
-					.slice(0, 10)
 					.map((c) => ("character" in c ? personCreditToCard(c) : personCrewToCard(c as never)));
+
+	// Dedupe by id — TMDB returns separate entries per voiced character on the same show
+	// (e.g. Bryan Cranston appears multiple times for The Simpsons). Slug collision causes
+	// visual duplicates. Keep the first occurrence (popularity-sorted = most meaningful role).
+	const knownForSeen = new Set<string>();
+	const knownForPool = rawKnownForPool.filter((c) => {
+		if (knownForSeen.has(c.id)) return false;
+		knownForSeen.add(c.id);
+		return true;
+	});
+
 	// Must-sees = 10 top-popular credits. Same set drives the Known For grid
 	// and the Must-Sees KPI so 6/10 in the ledger always matches 6 watched
 	// cards in the grid above.
