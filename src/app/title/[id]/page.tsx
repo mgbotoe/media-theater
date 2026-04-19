@@ -173,19 +173,20 @@ export default async function TitlePage({ params }: TitlePageProps) {
 
 	return (
 		<div className="-mt-14">
-			<TitleHero title={title.title} backdropPath={title.backdropPath} tagline={title.tagline} />
+			<TitleHero title={title.title} backdropPath={title.backdropPath} />
 
-			{/* Main content — poster + info grid */}
-			<div className="relative z-10 mx-auto -mt-20 grid max-w-[1400px] gap-8 overflow-hidden px-4 md:grid-cols-[240px_1fr] md:gap-10 md:px-12">
+			{/* Main content — poster + info grid, capped at ~1040px so info doesn't stretch
+			    beyond readable line length. Sections below the grid still use full 1400px. */}
+			<div className="relative z-10 mx-auto -mt-16 grid max-w-[1040px] gap-8 px-4 md:grid-cols-[220px_1fr] md:gap-10 md:px-8">
 				{/* Poster — canonical: sharp corners, rule border, no shadow */}
 				<div className="mx-auto md:mx-0">
-					<div className="group/poster w-[160px] md:w-[240px]">
+					<div className="group/poster w-[160px] md:w-[220px]">
 						{posterUrl ? (
 							<Image
 								src={posterUrl}
 								alt={title.title}
-								width={240}
-								height={360}
+								width={220}
+								height={330}
 								className="w-full border border-rule transition-transform duration-[400ms] ease-out group-hover/poster:-translate-y-1"
 								priority
 							/>

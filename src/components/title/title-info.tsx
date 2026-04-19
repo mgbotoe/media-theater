@@ -103,6 +103,13 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }:
 				</h1>
 			)}
 
+			{/* Tagline — italic serif beat, right below the logo/title */}
+			{title.tagline && (
+				<p className="mt-4 max-w-[60ch] font-serif text-[16px] italic leading-relaxed text-ink-dim md:text-[18px]">
+					&ldquo;{title.tagline}&rdquo;
+				</p>
+			)}
+
 			{/* Meta line — editorial mono */}
 			{(metaParts.length > 0 || title.certification || langName) && (
 				<div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px] tracking-[0.16em] text-ink-dim uppercase">
@@ -209,7 +216,7 @@ export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }:
 					<h3 className="mb-3 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
 						Overview
 					</h3>
-					<p className="max-w-[640px] text-[15px] leading-[1.75] text-ink-2">{title.overview}</p>
+					<p className="text-[15px] leading-[1.75] text-ink-2">{title.overview}</p>
 				</div>
 			)}
 
