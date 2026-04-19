@@ -1,9 +1,18 @@
 import Image from "next/image";
 
+import { AiSummary } from "@/components/media/ai-summary";
+import { DiaryForm } from "@/components/media/diary-form";
 import { RatingPills } from "@/components/media/rating-badge";
+import { RdWatchOption } from "@/components/media/rd-watch-option";
+import { StreamingBadges } from "@/components/media/streaming-badge";
+import { TrailerEmbed } from "@/components/media/trailer-embed";
+import { WatchProviders } from "@/components/media/watch-providers";
+import { TitleExternalLinks } from "@/components/title/title-external-links";
 import { TvStatusBadge } from "@/components/title/tv-status-badge";
 import { StaggerChildren } from "@/components/ui/stagger-children";
+import { ConvinceButton } from "@/components/vote/convince-button";
 import type { MediaTitle, Rating } from "@/types/media";
+import type { TmdbRegionProviders } from "@/types/tmdb";
 
 /** ISO 639-1 → display name (common languages) */
 const LANG_NAMES: Record<string, string> = {
@@ -60,9 +69,11 @@ interface TitleInfoProps {
 	title: MediaTitle;
 	logoUrl: string | null;
 	metaParts: string[];
+	usProviders: TmdbRegionProviders | null;
+	tvDetails: { number_of_seasons: number; number_of_episodes: number } | null;
 }
 
-export function TitleInfo({ title, logoUrl, metaParts }: TitleInfoProps) {
+export function TitleInfo({ title, logoUrl, metaParts, usProviders, tvDetails }: TitleInfoProps) {
 	const langName = title.language
 		? (LANG_NAMES[title.language] ?? title.language.toUpperCase())
 		: null;
@@ -189,7 +200,6 @@ export function TitleInfo({ title, logoUrl, metaParts }: TitleInfoProps) {
 				</div>
 			)}
 
-			{/* If no aggregate score, still show pills in compact strip */}
 			{score === null && title.ratings.length > 0 && (
 				<RatingPills
 					ratings={title.ratings}
@@ -199,22 +209,165 @@ export function TitleInfo({ title, logoUrl, metaParts }: TitleInfoProps) {
 				/>
 			)}
 
-			{/* Overview */}
+			{/* Overview — capped for readable line length (narrow editorial beat) */}
 			{title.overview && (
 				<div className="mt-8">
 					<h3 className="mb-3 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
 						Overview
 					</h3>
-					<p className="text-[15px] leading-[1.75] text-ink-2">{title.overview}</p>
+					<p className="max-w-[65ch] text-[15px] leading-[1.75] text-ink-2">{title.overview}</p>
 				</div>
 			)}
 
-			{/* Collection / Franchise pointer — the rest of the utility content
-			    (actions, KPI ledger, where to stream, external links) lives in TitleRail */}
 			{title.collection && (
-				<p className="mt-8 font-mono text-[11px] tracking-[0.16em] text-ink-dim uppercase">
+				<p className="mt-6 font-mono text-[11px] tracking-[0.16em] text-ink-dim uppercase">
 					Part of <span className="text-brand-ink">{title.collection.name}</span>
 				</p>
+			)}
+
+			{/* ── Utility zone — full-width stretched rows (wide editorial rhythm) ── */}
+
+			{/* KPI ledger — 4-col full width */}
+			<TitleLedger title={title} tvDetails={tvDetails} />
+
+			{/* Actions — 4 buttons equal-share across the full info width */}
+			<div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+				<DiaryForm
+					titleId={title.id}
+					title={title.title}
+					posterPath={title.posterPath}
+					mediaType={title.mediaType}
+					year={title.year}
+				/>
+				<AiSummary
+					title={title.title}
+					year={title.year}
+					overview={title.overview}
+					genres={title.genres}
+				/>
+				<ConvinceButton titleId={title.id} />
+				{title.trailer && <TrailerEmbed trailerUrl={title.trailer} />}
+			</div>
+
+			{/* Where to stream — full-width strip: heading + providers inline */}
+			<div className="mt-10 grid gap-5 border-t border-rule pt-6 md:grid-cols-[180px_1fr] md:gap-6">
+				<h3 className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+					Where to stream
+				</h3>
+				<div className="space-y-4">
+					<RdWatchOption titleId={title.id} />
+					{usProviders && <WatchProviders providers={usProviders} />}
+					{!usProviders && title.streams.length > 0 && <StreamingBadges streams={title.streams} />}
+					{!usProviders && title.streams.length === 0 && (
+						<p className="font-serif text-[14px] italic text-ink-dim">
+							No streaming options found. Try{" "}
+							<a
+								href={`https://www.justwatch.com/us/search?q=${encodeURIComponent(title.title)}`}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="text-brand-ink hover:underline"
+							>
+								JustWatch
+							</a>
+							.
+						</p>
+					)}
+				</div>
+			</div>
+
+			{/* External links — full-width strip */}
+			<div className="mt-8 grid gap-5 border-t border-rule pt-6 md:grid-cols-[180px_1fr] md:gap-6">
+				<h3 className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+					External
+				</h3>
+				<TitleExternalLinks ids={title.ids} mediaType={title.mediaType} />
+			</div>
+		</div>
+	);
+}
+
+function TitleLedger({
+	title,
+	tvDetails,
+}: {
+	title: MediaTitle;
+	tvDetails: { number_of_seasons: number; number_of_episodes: number } | null;
+}) {
+	const isMovie = title.mediaType === "movie";
+	const runtime = title.runtime
+		? `${Math.floor(title.runtime / 60)}h ${title.runtime % 60}m`
+		: null;
+
+	const money = (n: number): string => {
+		if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(1)}B`;
+		if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(0)}M`;
+		return `$${n.toLocaleString()}`;
+	};
+
+	return (
+		<div className="mt-8 grid grid-cols-2 gap-6 border-t border-rule pt-6 md:grid-cols-4 md:gap-10">
+			<Kpi label={isMovie ? "Runtime" : "Per Episode"} value={runtime ?? "—"} />
+			{isMovie ? (
+				<>
+					<Kpi
+						label="Budget"
+						value={title.budget ? money(title.budget) : "—"}
+						sub={title.budget ? "" : "not disclosed"}
+					/>
+					<Kpi
+						label="Revenue"
+						value={title.revenue ? money(title.revenue) : "—"}
+						sub={
+							title.revenue && title.budget
+								? `${(title.revenue / title.budget).toFixed(1)}× BUDGET`
+								: title.revenue
+									? "box office"
+									: "unreported"
+						}
+						highlight={!!(title.revenue && title.budget && title.revenue > title.budget * 2)}
+					/>
+					<Kpi label="Released" value={title.year ? String(title.year) : "—"} />
+				</>
+			) : (
+				<>
+					<Kpi label="Seasons" value={tvDetails ? String(tvDetails.number_of_seasons) : "—"} />
+					<Kpi
+						label="Episodes"
+						value={tvDetails ? String(tvDetails.number_of_episodes) : "—"}
+						highlight
+					/>
+					<Kpi label="First Aired" value={title.year ? String(title.year) : "—"} />
+				</>
+			)}
+		</div>
+	);
+}
+
+function Kpi({
+	label,
+	value,
+	sub,
+	highlight,
+}: {
+	label: string;
+	value: string;
+	sub?: string;
+	highlight?: boolean;
+}) {
+	return (
+		<div>
+			<div className="font-mono text-[9px] tracking-[0.2em] text-ink-faint uppercase">{label}</div>
+			<div
+				className={`mt-1.5 font-serif text-3xl font-medium tabular-nums md:text-4xl ${
+					highlight ? "text-brand-ink" : "text-ink"
+				}`}
+			>
+				{value}
+			</div>
+			{sub && (
+				<div className="mt-1 font-mono text-[9px] tracking-[0.16em] text-ink-faint uppercase">
+					{sub}
+				</div>
 			)}
 		</div>
 	);

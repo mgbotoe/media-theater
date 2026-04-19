@@ -12,7 +12,6 @@ import { WatchedCardRow } from "@/components/media/watched-filter";
 import { TitleHero } from "@/components/title/title-hero";
 import { TitleHistory } from "@/components/title/title-history";
 import { TitleInfo } from "@/components/title/title-info";
-import { TitleRail } from "@/components/title/title-rail";
 import { TitleSeasons } from "@/components/title/title-seasons";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { isArcEligible } from "@/lib/arc-utils";
@@ -176,11 +175,10 @@ export default async function TitlePage({ params }: TitlePageProps) {
 		<div className="-mt-14">
 			<TitleHero title={title.title} backdropPath={title.backdropPath} />
 
-			{/* Main content — poster + info + right-rail utility. Reads as magazine
-			    layout: masthead (poster) + body (info) + utility rail. Rail stacks
-			    under info on mobile/tablet via grid auto-reflow. */}
-			<div className="relative z-10 mx-auto -mt-16 grid max-w-[1280px] gap-8 px-4 md:grid-cols-[220px_1fr] md:gap-10 md:px-8 lg:grid-cols-[220px_minmax(0,1fr)_300px] lg:gap-12">
-				{/* Poster — canonical: sharp corners, rule border, no shadow */}
+			{/* Main content — poster + info. Utility content (actions, ledger, stream,
+			    external links) lives inside TitleInfo now, stretched to full info width
+			    so wide editorial rhythm (narrow overview → wide strip → narrow strip) works. */}
+			<div className="relative z-10 mx-auto -mt-16 grid max-w-[1200px] gap-8 px-4 md:grid-cols-[220px_1fr] md:gap-10 md:px-8">
 				<div className="mx-auto md:mx-0">
 					<div className="group/poster w-[160px] md:w-[220px]">
 						{posterUrl ? (
@@ -200,10 +198,10 @@ export default async function TitlePage({ params }: TitlePageProps) {
 					</div>
 				</div>
 
-				<TitleInfo title={title} logoUrl={logoUrl} metaParts={metaParts} />
-
-				<TitleRail
+				<TitleInfo
 					title={title}
+					logoUrl={logoUrl}
+					metaParts={metaParts}
 					usProviders={usProviders}
 					tvDetails={
 						tvDetailsData

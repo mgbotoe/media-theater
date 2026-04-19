@@ -61,20 +61,27 @@ Extracted from the CineVault prototype. Use as the template for rebuilding Watch
 
 ---
 
-## 4. Hero / Spotlight Card
+## 4. Hero / Spotlight Card — two DETAIL subtypes
 
-**Used in:** Home hero, Platform cards
+**Subtype A — Identity (overlay)**: used for Person. Portrait + info overlaid on backdrop. Canonical per prototype.
 
-**CSS Classes:**
+**Subtype B — Artifact (backdrop + masthead)**: used for Title. Backdrop-only hero (no info overlay); below hero is a poster column + info column. The poster IS the primary identifying asset, which the identity subtype doesn't need. Diverges from the prototype's strict pattern but is the right fit for title pages.
+
+**CSS Classes (both):**
 ```
-.hero { position: relative; height: clamp(620px, 88vh, 880px); }
+.hero { position: relative; height: clamp(620px, 88vh, 880px); }  /* identity */
+.hero { aspect-ratio: 21/8; max-height: 420px; }                   /* artifact */
 .hero-bg { position: absolute; inset: 0; filter: saturate(0.7) contrast(1.05); }
 .hero-grade { position: absolute; inset: 0; background: radial-gradient(...); }
 .hero-title { font-size: clamp(64px, 8vw, 112px); font-weight: 500; }
-.hero-stats { display: grid; grid-template-columns: auto auto auto auto; gap: 40px; }
 ```
 
-**Pattern:** Full-bleed backdrop + grade + vignette overlay, left-side text (eyebrow + H1 + metaline + synopsis + 4-col stats + buttons).
+**Layout for Artifact subtype:**
+- Hero: 420px max backdrop + gradient + ember radial glow
+- Below hero (pulled up `-mt-16`): grid `[220px_1fr]` poster | info
+- Info column holds: narrative beats (FILE eyebrow, logo, tagline, meta, director, genres, CineVault score + pills, overview, collection pointer) → utility rows (KPI ledger 4-col, actions 4-col, where-to-stream strip, external links strip)
+
+**Rejected: right-rail variant.** Tried `[220_1fr_300]` 3-col grid to move utility (actions, ledger, stream, external) into a dedicated rail. Failed because rail at 300px cramps buttons (wrap to 2-3 rows), squeezes KPI cells, and narrows the info column further. Intentional narrow-to-wide rhythm within a 2-col layout works better.
 
 ---
 
