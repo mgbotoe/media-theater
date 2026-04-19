@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, Settings, Share2 } from "lucide-react";
+import { Check, Eye, Settings, Share2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { useAuth } from "@/lib/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -22,8 +23,11 @@ const NAV_LINKS = [
 
 export function NavBar() {
 	const pathname = usePathname();
+	const { isDemo, logout } = useAuth();
 
 	return (
+		<>
+		{isDemo && <DemoBanner onExit={logout} />}
 		<nav
 			className="fixed top-0 left-0 right-0 z-[100] flex h-14 items-center gap-6 border-b px-4 backdrop-blur-[24px] backdrop-saturate-[1.4] md:px-8"
 			style={{ background: "var(--nav-bg)", borderColor: "var(--nav-border)" }}
@@ -76,6 +80,30 @@ export function NavBar() {
 			</Link>
 			<ThemeToggle />
 		</nav>
+		</>
+	);
+}
+
+function DemoBanner({ onExit }: { onExit: () => void }) {
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
+	if (!mounted) return null;
+	return (
+		<div className="fixed top-0 right-0 left-0 z-[110] flex items-center justify-between gap-4 border-b border-brand bg-brand px-4 py-2 font-mono text-[11px] tracking-[0.18em] text-background uppercase md:px-8">
+			<div className="flex items-center gap-2.5">
+				<Eye className="h-3.5 w-3.5" />
+				<span>You&apos;re browsing Madina&apos;s CineVault in demo mode — read-only.</span>
+			</div>
+			<button
+				type="button"
+				onClick={onExit}
+				className="flex items-center gap-1.5 rounded-sm border border-background/40 px-2.5 py-1 transition-colors hover:bg-background/10"
+				aria-label="Exit demo mode"
+			>
+				<X className="h-3 w-3" />
+				Exit
+			</button>
+		</div>
 	);
 }
 
