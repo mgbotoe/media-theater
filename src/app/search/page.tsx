@@ -19,7 +19,7 @@ export const revalidate = 43200;
 const JUMP_TO_IDS: { id: number; role: "Director" | "Actor"; signature: string }[] = [
 	{ id: 137427, role: "Director", signature: "Patience · palette · time." },
 	{ id: 1190668, role: "Actor", signature: "Quiet intensity · range." },
-	{ id: 525, role: "Director", signature: "Structure as spectacle." },
+	{ id: 608, role: "Director", signature: "Studio Ghibli · wonder · wind." },
 	{ id: 54693, role: "Actor", signature: "Wit · vulnerability · edge." },
 ];
 

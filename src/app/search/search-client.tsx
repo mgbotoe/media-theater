@@ -43,6 +43,7 @@ const FILTER_PILLS = [
 	{ id: "all", label: "Everything" },
 	{ id: "movie", label: "Films" },
 	{ id: "tv", label: "TV" },
+	{ id: "anime", label: "Anime" },
 	{ id: "people", label: "People" },
 ] as const;
 
@@ -451,7 +452,8 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 			{!loading &&
 				people.length > 0 &&
 				filters.type !== "movie" &&
-				filters.type !== "tv" && (
+				filters.type !== "tv" &&
+				filters.type !== "anime" && (
 					<div className="mt-10 border-t border-rule pt-6">
 						<div className="mb-5 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
 							People · {people.length} match{people.length === 1 ? "" : "es"}
