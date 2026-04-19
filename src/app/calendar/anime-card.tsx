@@ -38,43 +38,43 @@ function CardContent({
 }) {
 	return (
 		<>
-			<div className="relative aspect-[2/3] w-full overflow-hidden bg-surface-secondary">
+			<div className="relative aspect-[2/3] w-full overflow-hidden border border-rule bg-panel-2 transition-colors group-hover:border-brand">
 				{entry.coverImage ? (
 					<img
 						src={entry.coverImage}
 						alt={title}
-						className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+						className="h-full w-full object-cover grayscale-[0.25] transition-all duration-300 group-hover:scale-[1.03] group-hover:grayscale-0"
 						loading="lazy"
 					/>
 				) : (
-					<div className="flex h-full w-full items-center justify-center text-text-muted">
-						<span className="text-xs">No image</span>
+					<div className="flex h-full w-full items-center justify-center">
+						<span className="font-serif text-xs italic text-ink-faint">No image</span>
 					</div>
 				)}
-				<span className="absolute top-2 right-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+				<span className="absolute top-2 right-2 border border-rule bg-[rgba(11,11,13,0.85)] px-1.5 py-0.5 font-mono text-[9px] tracking-[0.16em] text-ink uppercase backdrop-blur-sm">
 					{formatLabel}
 				</span>
 				{entry.averageScore !== null && (
-					<span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-accent-teal backdrop-blur-sm">
-						{entry.averageScore}%
+					<span className="absolute bottom-2 left-2 border border-rule bg-[rgba(11,11,13,0.85)] px-2 py-0.5 font-mono text-[10px] text-brand-ink tabular-nums backdrop-blur-sm">
+						{entry.averageScore}
 					</span>
 				)}
 			</div>
-			<div className="flex flex-1 flex-col gap-1.5 p-3">
-				<h3 className="line-clamp-2 text-[13px] font-semibold leading-snug text-text-primary transition-colors group-hover:text-accent-teal">
+			<div className="flex flex-1 flex-col gap-1.5 pt-3">
+				<h3 className="line-clamp-2 font-serif text-sm font-medium leading-snug text-ink transition-colors group-hover:text-brand-ink">
 					{title}
 				</h3>
 				{entry.nextAiringAt !== null ? (
-					<p className="text-[11px] font-medium text-brand-ink">
-						Ep {entry.nextEpisode} &mdash; {formatCountdown(entry.nextAiringAt)}
+					<p className="font-mono text-[10px] tracking-[0.15em] text-brand-ink uppercase">
+						Ep {entry.nextEpisode} · {formatCountdown(entry.nextAiringAt)}
 					</p>
 				) : (
-					<p className="text-[11px] text-text-muted capitalize">
+					<p className="font-mono text-[10px] tracking-[0.15em] text-ink-faint uppercase">
 						{entry.status.toLowerCase().replace("_", " ")}
 					</p>
 				)}
 				{entry.airingDay && (
-					<span className="w-fit rounded-md border border-border px-1.5 py-0.5 text-[10px] text-text-muted">
+					<span className="w-fit border border-rule px-1.5 py-0.5 font-mono text-[9px] tracking-[0.16em] text-ink-faint uppercase">
 						{entry.airingDay}s
 					</span>
 				)}
@@ -83,8 +83,7 @@ function CardContent({
 	);
 }
 
-const CARD_CLASS =
-	"group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-secondary transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-lg";
+const CARD_CLASS = "group flex flex-col transition-all duration-200 hover:-translate-y-1";
 
 export function AnimeCard({ entry }: AnimeCardProps) {
 	const title = entry.titleEnglish ?? entry.titleRomaji;

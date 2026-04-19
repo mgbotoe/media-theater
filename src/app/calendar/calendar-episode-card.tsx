@@ -49,65 +49,67 @@ export function CalendarEpisodeCard({ episode, isToday, isPast }: CalendarEpisod
 	return (
 		<Link
 			href={`/title/${showSlug}`}
-			className={`group flex items-center gap-4 border p-3 transition-all duration-300 hover:-translate-y-0.5 md:p-4 ${
+			className={`group flex items-center gap-4 border-l-2 bg-panel p-3 transition-all duration-200 hover:bg-panel-2 hover:pl-[calc(0.75rem+8px)] md:p-4 md:hover:pl-[calc(1rem+8px)] ${
 				isWatched
-					? "border-accent-teal/20 bg-accent-teal/5 opacity-60"
+					? "border-brand/30 opacity-60"
 					: isToday
-						? "border-accent-teal/15 bg-accent-teal/[0.03] hover:border-accent-teal/30"
+						? "border-brand hover:border-brand"
 						: isPast
-							? "border-border/50 bg-black/[0.02] opacity-60"
-							: "border-border bg-black/[0.03] hover:border-brand/20"
+							? "border-rule/50 opacity-60"
+							: "border-rule hover:border-brand"
 			}`}
 		>
-			{/* Poster */}
-			<div className="relative h-16 w-11 flex-shrink-0 overflow-hidden rounded-lg md:h-20 md:w-14">
+			{/* Poster — canonical sharp corners + rule border */}
+			<div className="relative h-16 w-11 flex-shrink-0 overflow-hidden border border-rule bg-panel-2 md:h-20 md:w-14">
 				{poster ? (
 					<Image src={poster} alt={episode.showTitle} fill sizes="56px" className="object-cover" />
 				) : (
-					<div className="flex h-full w-full items-center justify-center bg-surface-raised">
-						<Tv className="h-4 w-4 text-text-muted" />
+					<div className="flex h-full w-full items-center justify-center">
+						<Tv className="h-4 w-4 text-ink-faint" />
 					</div>
 				)}
 			</div>
 
 			{/* Info */}
 			<div className="min-w-0 flex-1">
-				<h3 className="truncate text-sm font-semibold text-text-primary transition-colors group-hover:text-accent-teal">
+				<h3 className="truncate font-serif text-base font-medium leading-tight text-ink transition-colors group-hover:text-brand-ink">
 					{episode.showTitle}
 				</h3>
-				<p className="mt-0.5 truncate text-xs text-text-muted">
+				<p className="mt-1 truncate font-mono text-[10px] tracking-[0.15em] text-ink-faint uppercase">
 					S{String(episode.seasonNumber).padStart(2, "0")}E
 					{String(episode.episodeNumber).padStart(2, "0")}
 					{episode.episodeTitle && ` · ${episode.episodeTitle}`}
 				</p>
 				{episode.runtime && (
-					<p className="mt-0.5 text-[10px] text-text-muted">{episode.runtime}m</p>
+					<p className="mt-0.5 font-mono text-[9px] tracking-[0.16em] text-ink-faint uppercase">
+						{episode.runtime}m
+					</p>
 				)}
 			</div>
 
 			{/* Countdown chip */}
 			<div className="flex flex-shrink-0 flex-col items-end gap-2">
 				<span
-					className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+					className={`inline-flex items-center border px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] uppercase ${
 						isAiringNow
-							? "animate-pulse bg-accent-teal/20 text-accent-teal"
+							? "animate-pulse border-brand text-brand"
 							: isPast
-								? "bg-black/[0.04] text-text-muted"
-								: "bg-black/[0.06] text-text-secondary"
+								? "border-rule/50 text-ink-faint"
+								: "border-rule text-ink-dim"
 					}`}
 				>
 					{isAiringNow && <Clock className="mr-1 inline h-2.5 w-2.5" />}
 					{countdown}
 				</span>
 
-				{/* Mark as watched button */}
+				{/* Mark as watched — canonical sharp button */}
 				<button
 					type="button"
 					onClick={toggleWatched}
-					className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-all duration-200 ${
+					className={`flex h-7 w-7 items-center justify-center border transition-all duration-200 ${
 						isWatched
-							? "border-accent-teal/30 bg-accent-teal/20 text-accent-teal"
-							: "border-border bg-transparent text-text-muted opacity-0 group-hover:opacity-100 hover:border-accent-teal/30 hover:text-accent-teal"
+							? "border-brand bg-brand text-background"
+							: "border-rule bg-transparent text-ink-faint opacity-0 group-hover:opacity-100 hover:border-brand hover:text-brand-ink"
 					}`}
 					aria-label={isWatched ? "Mark as unwatched" : "Mark as watched"}
 				>

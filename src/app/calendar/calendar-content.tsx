@@ -131,8 +131,38 @@ export function CalendarContent() {
 
 	const isPublicView = !isAuthenticated;
 
+	// Stats block — mono meta line: N episodes · M shows · next {day}
+	const uniqueFilteredShows = useMemo(() => {
+		const s = new Set<number>();
+		for (const ep of filtered) s.add(ep.showTmdbId);
+		return s.size;
+	}, [filtered]);
+	const nextAiringLabel = useMemo(() => {
+		const now = Date.now();
+		const future = filtered
+			.map((ep) => new Date(ep.airsAt).getTime())
+			.filter((t) => Number.isFinite(t) && t >= now)
+			.sort((a, b) => a - b);
+		if (future.length === 0) return null;
+		return new Date(future[0]).toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+	}, [filtered]);
+
 	return (
 		<div>
+			{/* Meta stats line — mirrors INDEX template stat ribbon */}
+			{!loading && !error && filtered.length > 0 && (
+				<div className="mb-5 font-mono text-[10px] tracking-[0.18em] text-ink-dim uppercase">
+					{filtered.length} episode{filtered.length === 1 ? "" : "s"} · {uniqueFilteredShows} show
+					{uniqueFilteredShows === 1 ? "" : "s"}
+					{nextAiringLabel && (
+						<>
+							<span className="text-ink-whisper"> · </span>
+							<span>Next {nextAiringLabel}</span>
+						</>
+					)}
+				</div>
+			)}
+
 			{/* Controls row */}
 			<div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
 				{/* Show filter */}
@@ -141,7 +171,7 @@ export function CalendarContent() {
 						<select
 							value={filterShow ?? ""}
 							onChange={(e) => setFilterShow(e.target.value ? Number(e.target.value) : null)}
-							className="w-full appearance-none rounded-[2px] border border-rule bg-black/[0.06] px-3.5 py-2 pr-9 text-sm font-medium text-ink transition-colors focus:border-brand focus:outline-none sm:w-auto sm:min-w-[220px] [&>option]:bg-panel [&>option]:text-ink"
+							className="w-full appearance-none border border-rule bg-panel px-3.5 py-2 pr-9 font-mono text-[11px] tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink-dim focus:border-brand focus:outline-none sm:w-auto sm:min-w-[220px] [&>option]:bg-panel [&>option]:normal-case [&>option]:text-ink"
 						>
 							<option value="">All Shows ({uniqueShows.length})</option>
 							{uniqueShows.map(([tmdbId, title]) => (
@@ -150,7 +180,7 @@ export function CalendarContent() {
 								</option>
 							))}
 						</select>
-						<div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-text-muted">
+						<div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-ink-faint">
 							▾
 						</div>
 					</div>
@@ -164,7 +194,9 @@ export function CalendarContent() {
 							type="button"
 							onClick={() => setRange(key)}
 							className={`border-r border-rule px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-all last:border-r-0 ${
-								range === key ? "bg-brand text-background" : "text-ink-dim hover:bg-panel hover:text-ink"
+								range === key
+									? "bg-brand text-background"
+									: "text-ink-dim hover:bg-panel hover:text-ink"
 							}`}
 						>
 							{label}
@@ -176,7 +208,7 @@ export function CalendarContent() {
 			{/* Content */}
 			{loading ? (
 				<div className="mt-16 flex flex-col items-center gap-3">
-					<Loader2 className="h-8 w-8 animate-spin text-brand/60" />
+					<Loader2 className="h-4 w-4 animate-spin text-ink-faint" />
 					<p className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
 						Loading your schedule…
 					</p>

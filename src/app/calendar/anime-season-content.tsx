@@ -92,19 +92,20 @@ export function AnimeSeasonContent() {
 
 	return (
 		<div>
-			{/* Season tabs + year selector */}
-			<div className="mb-6 flex flex-wrap items-center gap-3">
-				<div className="flex rounded-xl border border-border bg-surface-secondary p-1">
-					{SEASONS.map((s) => (
+			{/* Season tabs + year selector — canonical butted pill group */}
+			<div className="mb-5 flex flex-wrap items-center gap-2">
+				<div className="flex">
+					{SEASONS.map((s, i) => (
 						<button
 							key={s}
 							type="button"
 							onClick={() => setSeason(s)}
 							className={cn(
-								"rounded-lg px-4 py-1.5 text-[13px] font-medium capitalize transition-all duration-200",
+								"border px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] uppercase transition-all",
 								season === s
-									? "bg-accent-teal text-white"
-									: "text-text-muted hover:text-text-primary",
+									? "border-brand bg-brand text-background"
+									: "border-rule text-ink-dim hover:border-ink-dim hover:text-ink",
+								i > 0 && "-ml-px",
 							)}
 						>
 							{s.charAt(0) + s.slice(1).toLowerCase()}
@@ -115,7 +116,7 @@ export function AnimeSeasonContent() {
 				<select
 					value={year}
 					onChange={(e) => setYear(Number(e.target.value))}
-					className="rounded-xl border border-border bg-surface-secondary px-3 py-2 text-[13px] text-text-primary focus:outline-none"
+					className="border border-rule bg-panel px-3 py-2 font-mono text-[10px] tracking-[0.18em] text-ink uppercase hover:border-ink-dim focus:border-brand focus:outline-none [&>option]:bg-panel [&>option]:normal-case"
 				>
 					{[defaultYear - 1, defaultYear, defaultYear + 1].map((y) => (
 						<option key={y} value={y}>
@@ -126,65 +127,70 @@ export function AnimeSeasonContent() {
 			</div>
 
 			{/* Filters */}
-			<div className="mb-8 flex flex-wrap gap-3">
-				<select
-					value={genreFilter}
-					onChange={(e) => setGenreFilter(e.target.value)}
-					className="rounded-xl border border-border bg-surface-secondary px-3 py-2 text-[13px] text-text-muted focus:outline-none"
-				>
-					{allGenres.map((g) => (
-						<option key={g} value={g}>
-							{g === "All" ? "All Genres" : g}
-						</option>
-					))}
-				</select>
-
-				<select
-					value={formatFilter}
-					onChange={(e) => setFormatFilter(e.target.value)}
-					className="rounded-xl border border-border bg-surface-secondary px-3 py-2 text-[13px] text-text-muted focus:outline-none"
-				>
-					{FORMAT_OPTIONS.map((f) => (
-						<option key={f} value={f}>
-							{f === "All" ? "All Formats" : f}
-						</option>
-					))}
-				</select>
-
-				<select
-					value={dayFilter}
-					onChange={(e) => setDayFilter(e.target.value)}
-					className="rounded-xl border border-border bg-surface-secondary px-3 py-2 text-[13px] text-text-muted focus:outline-none"
-				>
-					<option value="All">All Days</option>
-					{DAYS_ORDER.map((d) => (
-						<option key={d} value={d}>
-							{d}
-						</option>
-					))}
-				</select>
+			<div className="mb-8 flex flex-wrap gap-2">
+				{(
+					[
+						{
+							value: genreFilter,
+							onChange: setGenreFilter,
+							options: allGenres,
+							allLabel: "All genres",
+						},
+						{
+							value: formatFilter,
+							onChange: setFormatFilter,
+							options: FORMAT_OPTIONS,
+							allLabel: "All formats",
+						},
+						{
+							value: dayFilter,
+							onChange: setDayFilter,
+							options: ["All", ...DAYS_ORDER],
+							allLabel: "All days",
+						},
+					] as const
+				).map((f, i) => (
+					<select
+						// biome-ignore lint/suspicious/noArrayIndexKey: positional filter bank
+						key={i}
+						value={f.value}
+						onChange={(e) => f.onChange(e.target.value)}
+						className="border border-rule bg-panel px-3 py-2 font-mono text-[10px] tracking-[0.16em] text-ink-dim uppercase hover:border-ink-dim hover:text-ink focus:border-brand focus:outline-none [&>option]:bg-panel [&>option]:normal-case [&>option]:text-ink"
+					>
+						{f.options.map((opt) => (
+							<option key={opt} value={opt}>
+								{opt === "All" ? f.allLabel : opt}
+							</option>
+						))}
+					</select>
+				))}
 			</div>
 
 			{/* States */}
 			{loading && (
-				<p className="text-center text-sm text-text-muted">
-					Loading {season.toLowerCase()} {year} anime...
+				<p className="mt-8 text-center font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+					Loading {season.toLowerCase()} {year} anime…
 				</p>
 			)}
-			{error && <p className="text-center text-sm text-red-400">{error}</p>}
+			{error && <p className="mt-8 text-center font-serif text-xl italic text-ink-dim">{error}</p>}
 
 			{/* Grouped by airing day */}
 			{!loading && !error && (
-				<div className="space-y-10">
+				<div className="space-y-12">
 					{DAYS_ORDER.map((day) => {
 						const items = grouped.get(day) ?? [];
 						if (items.length === 0) return null;
 						return (
 							<section key={day}>
-								<h2 className="mb-4 font-heading text-lg font-semibold text-text-primary">
-									{day}
-									<span className="ml-2 text-sm font-normal text-text-muted">({items.length})</span>
-								</h2>
+								<div className="mb-5 flex items-center gap-3 border-b border-rule pb-3">
+									<h2 className="font-mono text-[11px] tracking-[0.2em] text-brand-ink uppercase">
+										{day}
+									</h2>
+									<div className="h-px flex-1 bg-rule" />
+									<span className="font-mono text-[10px] tracking-[0.16em] text-ink-faint tabular-nums">
+										{items.length}
+									</span>
+								</div>
 								<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
 									{items.map((entry) => (
 										<AnimeCard key={entry.anilistId} entry={entry} />
@@ -194,9 +200,9 @@ export function AnimeSeasonContent() {
 						);
 					})}
 					{filtered.length === 0 && (
-						<p className="text-center text-sm text-text-muted">
-							No anime found for the selected filters.
-						</p>
+						<div className="mt-10 border-t border-dashed border-rule pt-16 text-center">
+							<p className="font-serif text-2xl italic text-ink-dim">No anime for these filters.</p>
+						</div>
 					)}
 				</div>
 			)}
