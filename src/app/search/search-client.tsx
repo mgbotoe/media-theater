@@ -100,13 +100,6 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 		skipPageResetRef.current = false;
 
 		async function fetchResults() {
-			if (!debouncedQuery && filters.type === "all" && !filters.genre && !filters.year && !filters.minRating) {
-				setResults([]);
-				setPeople([]);
-				setTotalPages(0);
-				setTotalResults(0);
-				return;
-			}
 			setLoading(true);
 			try {
 				const peoplePromise = debouncedQuery
@@ -214,9 +207,7 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 	const featured = results.length > 0 && page === 1 ? results[0] : null;
 	const spotlight = page === 1 ? results.slice(1, 4) : [];
 	const gridItems = page === 1 ? results.slice(4) : results;
-	const hasQuery = Boolean(
-		debouncedQuery || filters.genre || filters.year || filters.minRating,
-	);
+	const hasQuery = Boolean(debouncedQuery || filters.genre || filters.year || filters.minRating);
 
 	// Scroll to results when a filter pill is clicked while a query is active.
 	const resultsRef = useRef<HTMLDivElement>(null);
@@ -380,7 +371,10 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 											{p.name}
 										</div>
 										<div className="font-mono text-[9px] tracking-[0.18em] text-ink-faint uppercase">
-											{p.role} · <span className="font-serif italic normal-case text-ink-dim tracking-normal">{p.signature}</span>
+											{p.role} ·{" "}
+											<span className="font-serif italic normal-case text-ink-dim tracking-normal">
+												{p.signature}
+											</span>
 										</div>
 									</div>
 									<span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">→</span>
@@ -504,16 +498,13 @@ export function SearchClient({ jumpToPeople, popularTonight }: SearchClientProps
 				)}
 
 			{/* People-only filter: no-results state */}
-			{!loading &&
-				filters.type === "people" &&
-				people.length === 0 &&
-				debouncedQuery && (
-					<div className="mt-16 border-t border-dashed border-rule pt-20 text-center">
-						<p className="font-serif text-3xl italic text-ink-dim">
-							No people for &ldquo;{debouncedQuery}.&rdquo;
-						</p>
-					</div>
-				)}
+			{!loading && filters.type === "people" && people.length === 0 && debouncedQuery && (
+				<div className="mt-16 border-t border-dashed border-rule pt-20 text-center">
+					<p className="font-serif text-3xl italic text-ink-dim">
+						No people for &ldquo;{debouncedQuery}.&rdquo;
+					</p>
+				</div>
+			)}
 
 			{/* No-results with query */}
 			{hasQuery && !loading && results.length === 0 && filters.type !== "people" && (
