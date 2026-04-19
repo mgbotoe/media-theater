@@ -1,47 +1,51 @@
 import Link from "next/link";
 
-const CHIP_COLORS = {
-	red: "bg-[rgba(255,77,90,0.12)] text-accent-red",
-	teal: "bg-[rgba(52,209,191,0.12)] text-accent-teal",
-	gold: "bg-[rgba(224,146,46,0.12)] text-accent-gold",
-	purple: "bg-[rgba(168,85,247,0.12)] text-accent-purple",
-} as const;
-
 interface SectionHeaderProps {
 	title: string;
 	icon?: string;
-	iconColor?: keyof typeof CHIP_COLORS;
+	/** Legacy color enum — kept for back-compat; visually neutralized per ADR-001. */
+	iconColor?: "red" | "teal" | "gold" | "purple";
 	seeAllHref?: string;
-	/** Optional RGBA color string to tint the title text (e.g. from user genre preferences) */
+	/** Optional color tint for title text (e.g. from user genre preferences) */
 	genreTint?: string | null;
+	/** Mono eyebrow label above the title (e.g. "AFTER-PROGRAM · 12 PICKS") */
+	eyebrow?: string;
 }
 
+/**
+ * Editorial section header — mono eyebrow + Fraunces title + ember "See all".
+ * Replaces the old colored-chip-icon treatment per ADR-001.
+ *
+ * Legacy `iconColor` prop is accepted but ignored (no chip color); the inline
+ * `icon` glyph renders in ink-dim. Cleanup of call sites is Phase 10.
+ */
 export function SectionHeader({
 	title,
 	icon,
-	iconColor = "red",
 	seeAllHref,
 	genreTint,
+	eyebrow,
 }: SectionHeaderProps) {
 	return (
-		<div className="mb-4 flex items-center justify-between px-0.5 md:mb-[22px]">
-			<h2
-				className="flex items-center gap-2 font-heading text-lg font-semibold text-text-primary md:gap-2.5 md:text-[21px]"
-				style={genreTint ? { color: genreTint } : undefined}
-			>
-				{icon && (
-					<span
-						className={`inline-flex h-[22px] w-[22px] items-center justify-center rounded-md text-[11px] ${CHIP_COLORS[iconColor]}`}
-					>
-						{icon}
-					</span>
+		<div className="mb-6 flex items-end justify-between gap-4 border-b border-rule pb-4 md:mb-8 md:pb-5">
+			<div>
+				{eyebrow && (
+					<div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+						{eyebrow}
+					</div>
 				)}
-				{title}
-			</h2>
+				<h2
+					className="flex items-baseline gap-3 font-serif text-2xl font-medium leading-none tracking-[-0.015em] text-ink md:text-[32px]"
+					style={genreTint ? { color: genreTint } : undefined}
+				>
+					{icon && <span className="text-[18px] text-ink-dim md:text-[22px]">{icon}</span>}
+					{title}
+				</h2>
+			</div>
 			{seeAllHref && (
 				<Link
 					href={seeAllHref}
-					className="flex items-center gap-1 text-[13px] font-medium text-text-muted transition-colors duration-200 hover:text-accent-red"
+					className="shrink-0 font-mono text-[10px] tracking-[0.2em] text-ink-dim uppercase transition-colors hover:text-brand-ink md:text-[11px]"
 				>
 					See all →
 				</Link>
