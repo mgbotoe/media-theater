@@ -35,26 +35,34 @@ function CalendarTabsInner() {
 	return (
 		<div className="mx-auto max-w-[1000px] px-4 pt-20 pb-24 md:px-8">
 			{/* Header + Tabs */}
-			<div className="mb-5">
-				<p className="text-[11px] font-semibold uppercase tracking-[2px] text-accent-teal">
-					Calendar
+			<div className="mb-8 border-b border-rule pb-6">
+				<p className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+					/08/ Calendar
 				</p>
-				<h1 className="mt-1 font-heading text-3xl font-bold text-text-primary md:text-4xl">
-					{activeTab === "shows" ? "Coming Up" : "Anime Season"}
+				<h1 className="mt-3 font-serif text-4xl font-medium leading-none tracking-[-0.02em] text-ink md:text-6xl">
+					{activeTab === "shows" ? (
+						<>
+							Coming <em className="italic text-brand-ink">up.</em>
+						</>
+					) : (
+						<>
+							Anime <em className="italic text-brand-ink">season.</em>
+						</>
+					)}
 				</h1>
 
-				{/* Tab switcher */}
-				<div className="mt-4 flex gap-1 rounded-xl border border-border bg-surface-elevated p-1">
+				{/* Tab switcher — editorial pill strip */}
+				<div className="mt-6 inline-flex gap-0 rounded-sm border border-rule">
 					{TABS.map((tab) => (
 						<button
 							key={tab.id}
 							type="button"
 							onClick={() => handleTabChange(tab.id)}
 							className={cn(
-								"flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-medium transition-all duration-200",
+								"flex items-center gap-2 border-r border-rule px-5 py-2.5 font-mono text-[11px] tracking-[0.18em] uppercase transition-all duration-200 last:border-r-0",
 								activeTab === tab.id
-									? "bg-accent-teal text-white"
-									: "text-text-muted hover:text-text-primary",
+									? "bg-brand text-background"
+									: "text-ink-dim hover:bg-panel hover:text-ink",
 							)}
 						>
 							<tab.icon className="h-3.5 w-3.5" />
