@@ -52,7 +52,7 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 									</div>
 									{/* Play count */}
 									<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[rgba(11,11,13,0.9)] to-transparent px-3 pt-8 pb-2.5">
-										<p className="font-mono text-[10px] tracking-[0.18em] text-ink uppercase tabular-nums">
+										<p className="font-mono text-[10px] tracking-[0.18em] text-white uppercase tabular-nums">
 											{count}× played
 										</p>
 									</div>
