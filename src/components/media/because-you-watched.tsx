@@ -151,8 +151,10 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 				}
 			}
 
-			// 1. Rewatch rows — one per title, confidence order = count desc
-			for (const rw of rewatches) {
+			// 1. Rewatch rows — cap fetches at MAX_ROWS (only that many can render).
+			// Without this cap users with many rewatches fire 50+ parallel requests
+			// and hit rate limits (429 cascade observed on home page load).
+			for (const rw of rewatches.slice(0, MAX_ROWS)) {
 				pending.push(
 					(async (): Promise<SignalRow | null> => {
 						const cards = await resolveCards(() =>
@@ -171,8 +173,9 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 				);
 			}
 
-			// 2. Completed TV rows
-			for (const show of completedShows) {
+			// 2. Completed TV rows — same cap. Completed TV was the 429 trigger
+			// (users with 50+ completed shows via Trakt fired that many requests).
+			for (const show of completedShows.slice(0, MAX_ROWS)) {
 				pending.push(
 					(async (): Promise<SignalRow | null> => {
 						const cards = await resolveCards(() =>
