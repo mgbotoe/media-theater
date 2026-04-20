@@ -34,7 +34,21 @@ export default async function ConvinceCardPage({ params }: Props) {
 
 	return (
 		<div className="mx-auto max-w-2xl px-4 pt-20 pb-24 md:px-12">
-			<p className="mb-6 text-center text-sm text-text-muted">Someone thinks you should watch...</p>
+			{/* Page Head — canonical eyebrow + serif H1 w/ italic brand accent */}
+			<div className="mb-10">
+				<div className="eyebrow mb-3">
+					<span className="num">/09/</span> CONVINCE ME
+				</div>
+				<h1
+					className="font-serif text-4xl font-medium leading-none tracking-tight text-ink"
+					style={{ fontFamily: "var(--serif)", letterSpacing: "-0.02em" }}
+				>
+					Someone thinks you should{" "}
+					<em className="not-italic" style={{ color: "var(--brand-ink)" }}>
+						watch this.
+					</em>
+				</h1>
+			</div>
 			<ConvinceCard card={card} />
 		</div>
 	);

@@ -21,11 +21,11 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 	return (
 		<div
 			className={cn(
-				"group/card relative overflow-hidden rounded-2xl border transition-all duration-300",
-				isWinner
-					? "border-brand/40 shadow-[0_0_24px_rgba(139,92,246,0.2)]"
-					: "border-border hover:border-border/80",
+				"group/card relative overflow-hidden border transition-all duration-300",
+				isWinner ? "border-rule" : "border-rule hover:border-brand/40",
+				isWinner && "bg-brand/5",
 			)}
+			style={{ borderRadius: 0 }}
 		>
 			{/* Backdrop */}
 			{backdropUrl && (
@@ -36,7 +36,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 						fill
 						className="object-cover opacity-20 transition-opacity duration-300 group-hover/card:opacity-30"
 					/>
-					<div className="absolute inset-0 bg-gradient-to-t from-surface-primary via-surface-primary/80 to-transparent" />
+					<div className="absolute inset-0 bg-gradient-to-t from-panel via-panel/80 to-transparent" />
 				</div>
 			)}
 
@@ -52,7 +52,8 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 							alt={card.title}
 							width={compact ? 64 : 96}
 							height={compact ? 96 : 144}
-							className="rounded-lg shadow-md"
+							className="border border-rule"
+							style={{ borderRadius: 0 }}
 						/>
 					</Link>
 				)}
@@ -63,7 +64,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 						<Link href={`/title/${card.titleId}`} className="group/title">
 							<h3
 								className={cn(
-									"font-heading font-bold text-text-primary transition-colors group-hover/title:text-brand-ink",
+									"font-heading font-bold text-ink transition-colors group-hover/title:text-brand-ink",
 									compact ? "text-sm" : "text-lg",
 								)}
 							>
@@ -71,14 +72,17 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 							</h3>
 						</Link>
 						{isWinner && (
-							<span className="shrink-0 rounded-full bg-brand/20 px-2 py-0.5 text-xs font-medium text-brand-ink">
+							<span
+								className="shrink-0 border border-brand/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-brand-ink"
+								style={{ borderRadius: "2px" }}
+							>
 								Winner
 							</span>
 						)}
 					</div>
 
 					{/* Meta */}
-					<div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text-muted">
+					<div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-faint">
 						{card.year && <span>{card.year}</span>}
 						{card.mediaType === "tv" && card.episodeCount && <span>{card.episodeCount} eps</span>}
 						{card.runtime && <span>{formatRuntime(card.runtime)}</span>}
@@ -95,7 +99,8 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 							{card.genres.slice(0, 3).map((g) => (
 								<span
 									key={g}
-									className="rounded-full bg-black/[0.04] px-2 py-0.5 text-[10px] text-text-muted"
+									className="border border-rule px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-ink-faint"
+									style={{ borderRadius: "2px" }}
 								>
 									{g}
 								</span>
@@ -105,10 +110,7 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 
 					{/* Pitch */}
 					<p
-						className={cn(
-							"mt-2 italic text-text-secondary",
-							compact ? "text-xs line-clamp-2" : "text-sm",
-						)}
+						className={cn("mt-2 italic text-ink-dim", compact ? "text-xs line-clamp-2" : "text-sm")}
 					>
 						"{card.pitch}"
 					</p>
@@ -119,7 +121,8 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 							{card.vibeTags.map((tag) => (
 								<span
 									key={tag}
-									className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-medium text-brand-ink"
+									className="border border-rule px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-brand-ink"
+									style={{ borderRadius: "2px" }}
 								>
 									{tag}
 								</span>

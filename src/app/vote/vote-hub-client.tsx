@@ -59,70 +59,125 @@ export function VoteHubClient() {
 		}
 	}, [title, theme, token]);
 
+	// Shared page head — rendered for both auth states
+	const pageHead = (
+		<div className="mb-10">
+			<div className="eyebrow mb-3">
+				<span className="num">/08/</span> VOTE NIGHT
+			</div>
+			<h1
+				className="font-serif text-4xl font-medium leading-none text-ink"
+				style={{ fontFamily: "var(--serif)", letterSpacing: "-0.02em" }}
+			>
+				Pick what you{" "}
+				<em className="not-italic" style={{ color: "var(--brand-ink)" }}>
+					watch next.
+				</em>
+			</h1>
+		</div>
+	);
+
 	if (!isAuthenticated) {
 		return (
-			<div className="flex flex-col items-center gap-4 pt-16 text-center">
-				<Users className="h-12 w-12 text-text-muted" />
-				<h1 className="font-heading text-2xl font-bold text-text-primary">Vote Night</h1>
-				<p className="text-text-muted">Sign in with Trakt to create vote sessions.</p>
-				<Link
-					href="/settings"
-					className="rounded-lg bg-brand px-6 py-2 text-sm font-medium text-white transition-all hover:bg-brand/80"
+			<div>
+				{pageHead}
+				{/* Empty/unauthenticated state — canonical: dashed border, italic serif, mono hint */}
+				<div
+					className="flex flex-col items-center gap-4 py-16 text-center"
+					style={{ borderTop: "1px dashed var(--rule)" }}
 				>
-					Go to Settings
-				</Link>
+					<Users className="h-10 w-10 text-ink-faint" />
+					<p
+						className="font-serif text-lg italic text-ink-dim"
+						style={{ fontFamily: "var(--serif)" }}
+					>
+						Sign in to create and join vote sessions.
+					</p>
+					<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+						Trakt account required
+					</p>
+					<Link
+						href="/settings"
+						className="mt-2 inline-flex items-center border border-brand bg-brand px-6 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-background transition-all hover:brightness-110"
+						style={{ borderRadius: "2px" }}
+					>
+						Go to Settings
+					</Link>
+				</div>
 			</div>
 		);
 	}
 
 	return (
 		<div>
-			<div className="flex items-center justify-between">
-				<h1 className="font-heading text-2xl font-bold text-text-primary">Vote Night</h1>
+			{pageHead}
+			<div className="flex items-center justify-between border-b border-rule pb-6">
+				<div />
 				<button
 					type="button"
 					onClick={() => setShowForm(!showForm)}
-					className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-all hover:bg-brand/80"
+					className="inline-flex items-center gap-2 border border-brand bg-brand px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-background transition-all hover:brightness-110"
+					style={{ borderRadius: "2px" }}
 				>
-					<Plus className="h-4 w-4" />
+					<Plus className="h-3.5 w-3.5" />
 					New Session
 				</button>
 			</div>
 
 			{/* Create form */}
 			{showForm && (
-				<div className="mt-6 rounded-xl border border-border bg-surface-secondary p-5">
-					<h2 className="mb-4 font-heading text-lg font-bold text-text-primary">
-						Create a Vote Session
-					</h2>
-					<div className="space-y-3">
+				<div className="mt-6 border border-rule bg-panel p-5">
+					{/* Section head for form */}
+					<div className="mb-5 flex items-baseline gap-4 border-b border-rule pb-4">
+						<span
+							className="font-serif text-5xl font-medium leading-none text-ink-faint"
+							style={{ fontFamily: "var(--serif)" }}
+						>
+							01
+						</span>
+						<h2
+							className="font-serif text-2xl font-medium text-ink"
+							style={{ fontFamily: "var(--serif)" }}
+						>
+							Create a{" "}
+							<em className="not-italic" style={{ color: "var(--brand-ink)" }}>
+								session
+							</em>
+						</h2>
+					</div>
+					<div className="space-y-4">
 						<label className="block">
-							<span className="mb-1 block text-xs text-text-muted">Session Name *</span>
+							<span className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+								Session Name *
+							</span>
 							<input
 								type="text"
 								value={title}
 								onChange={(e) => setTitle(e.target.value)}
 								placeholder="e.g. Friday Anime Night"
-								className="h-10 w-full rounded-lg border border-border bg-surface-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand/40 focus:outline-none"
+								className="h-10 w-full border border-rule bg-panel px-3 font-sans text-sm text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+								style={{ borderRadius: "2px" }}
 							/>
 						</label>
 						<label className="block">
-							<span className="mb-1 block text-xs text-text-muted">
-								Theme (optional — guides AI curation)
+							<span className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+								Theme — guides AI curation
 							</span>
 							<input
 								type="text"
 								value={theme}
 								onChange={(e) => setTheme(e.target.value)}
 								placeholder="e.g. Mind-bending sci-fi, Cozy anime"
-								className="h-10 w-full rounded-lg border border-border bg-surface-primary px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand/40 focus:outline-none"
+								className="h-10 w-full border border-rule bg-panel px-3 font-sans text-sm text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+								style={{ borderRadius: "2px" }}
 							/>
 						</label>
 						<button
 							type="button"
 							onClick={handleCreate}
 							disabled={!title.trim() || creating}
-							className="h-10 rounded-lg bg-brand px-6 text-sm font-medium text-white transition-all hover:bg-brand/80 disabled:opacity-40"
+							className="h-10 border border-brand bg-brand px-6 font-mono text-[11px] uppercase tracking-[0.18em] text-background transition-all hover:brightness-110 disabled:opacity-40"
+							style={{ borderRadius: "2px" }}
 						>
 							{creating ? "Creating..." : "Create Session"}
 						</button>
@@ -133,36 +188,71 @@ export function VoteHubClient() {
 			{/* Sessions list */}
 			<div className="mt-8">
 				{loading ? (
-					<div className="flex justify-center py-12">
-						<div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+					/* Loading state — canonical: dashed border, italic serif, mono hint */
+					<div
+						className="flex flex-col items-center gap-3 py-16 text-center"
+						style={{ borderTop: "1px dashed var(--rule)" }}
+					>
+						<p
+							className="font-serif text-lg italic text-ink-dim"
+							style={{ fontFamily: "var(--serif)" }}
+						>
+							Loading your sessions…
+						</p>
+						<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+							One moment
+						</p>
 					</div>
 				) : sessions.length === 0 ? (
-					<div className="flex flex-col items-center gap-3 py-12 text-center">
-						<Users className="h-10 w-10 text-text-muted/50" />
-						<p className="text-sm text-text-muted">No sessions yet. Create your first one!</p>
+					/* Empty state — canonical: dashed border, italic serif, mono hint */
+					<div
+						className="flex flex-col items-center gap-3 py-16 text-center"
+						style={{ borderTop: "1px dashed var(--rule)" }}
+					>
+						<Users className="h-10 w-10 text-ink-faint" />
+						<p
+							className="font-serif text-lg italic text-ink-dim"
+							style={{ fontFamily: "var(--serif)" }}
+						>
+							No sessions yet.
+						</p>
+						<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+							Create your first one above
+						</p>
 					</div>
 				) : (
-					<div className="space-y-3">
+					<div className="space-y-2">
 						{sessions.map((s) => (
 							<Link
 								key={s.id}
 								href={`/vote/${s.id}`}
 								className={cn(
-									"flex items-center justify-between rounded-xl border border-border bg-surface-secondary p-4 transition-all hover:border-brand/20",
+									"flex items-center justify-between border border-rule bg-panel p-4 transition-all hover:border-brand/40 hover:bg-panel-2",
 								)}
+								style={{ borderRadius: 0 }}
 							>
 								<div>
-									<h3 className="font-heading text-sm font-bold text-text-primary">{s.title}</h3>
-									{s.theme && <p className="mt-0.5 text-xs text-text-muted">Theme: {s.theme}</p>}
+									<h3
+										className="font-serif text-base font-medium text-ink"
+										style={{ fontFamily: "var(--serif)" }}
+									>
+										{s.title}
+									</h3>
+									{s.theme && (
+										<p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+											{s.theme}
+										</p>
+									)}
 								</div>
-								<div className="flex items-center gap-3 text-xs text-text-muted">
+								<div className="flex items-center gap-3 font-mono text-[10px] text-ink-faint">
 									<span
 										className={cn(
-											"rounded-full px-2 py-0.5 text-[10px] font-medium",
+											"border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em]",
 											s.status === "open"
-												? "bg-accent-teal/10 text-accent-teal"
-												: "bg-black/[0.04] text-text-muted",
+												? "border-brand/40 bg-brand/5 text-brand-ink"
+												: "border-rule text-ink-faint",
 										)}
+										style={{ borderRadius: "2px" }}
 									>
 										{s.status === "open" ? "Open" : "Closed"}
 									</span>
