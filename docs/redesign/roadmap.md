@@ -110,6 +110,28 @@ Source of truth for what's next — preferred over session memory.
 
 ---
 
+## Known bugs / tech debt
+
+### BYW pattern row never renders
+Investigated 2026-04-19, not solved. After multiple attempts (90-day window removal, dedup-before-slice fix), pattern row still doesn't surface.
+
+Symptoms: BYW shows 2 "Because you loved" + 2 "Because you finished" rows, but no 5th pattern row with eyebrows like `BECAUSE YOU'RE ON A [X] streak.` / `BECAUSE YOU KEEP CHOOSING [X].` / `BECAUSE YOU'VE BEEN ON A [X] kick.` / `BECAUSE OF YOUR [X] run.`
+
+Confirmed working:
+- `/api/diary-patterns` endpoint is reachable and returns patterns when given dummy input (tested via Playwright)
+- BYW client DOES POST to /api/diary-patterns with 30 titleIds
+- Dedup of titleIds works — we iterate fine
+
+Unknowns / next steps to investigate:
+- **Thresholds may still be too strict for user's actual data** — director≥3, actor≥3, genre≥4, studio≥2. With 30 unique recent titles, user's catalog may not hit these. Try loosening (director≥2, genre≥3).
+- **Credit fetch costs / failures** — diary-patterns server route fetches credits per title. If those fail or throw, patterns aggregate empty. Server logs may show the issue.
+- **Pattern endpoint may return `[]`** — could add logging server-side to see what credits actually come back per title.
+- **The inner recommendation fetch per pattern** may return <3 cards after hide-filter. If so, row falls below MIN_CARDS threshold and is dropped silently.
+
+Workaround: add a log in the fetchAllSignals flow to see where patterns drop — "no patterns from endpoint" vs "patterns exist but recommendations empty" vs "recommendations exist but filtered to <3 cards."
+
+---
+
 ## Debugging / correctness investigations
 
 ### 16. Trakt TV sync — possibly broken (investigate)
