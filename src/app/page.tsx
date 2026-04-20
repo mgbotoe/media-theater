@@ -178,7 +178,7 @@ export default async function HomePage() {
 						)}
 						<div className="relative z-10 mx-auto max-w-[1400px] px-4 md:px-12">
 							<SectionHeader title="Trending Now" icon="↗" seeAllHref="/search?type=movie" />
-							<WatchedCardRow items={trendingCards} variant="spotlight" minItems={9} />
+							<WatchedCardRow items={trendingCards} variant="spotlight" minItems={5} />
 						</div>
 					</section>
 				</AnimateIn>

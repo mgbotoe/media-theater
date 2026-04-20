@@ -18,7 +18,9 @@ interface SpotlightGridProps {
  * grayscale-hover (matches rest of app), mono meta (was text-white font-heading).
  */
 export function SpotlightGrid({ items }: SpotlightGridProps) {
-	if (items.length < 9) return null;
+	// Render gracefully with as few as 5 items (1 big + 4 small). Prior threshold of 9
+	// was hiding the whole Trending section when the user had watched enough of the top 20.
+	if (items.length < 5) return null;
 
 	const [featured, ...rest] = items;
 	const small = rest.slice(0, 8);
