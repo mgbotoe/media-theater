@@ -219,7 +219,6 @@ export default function DevPatternsPage() {
 							eyebrow="Because you watched"
 							title="You might"
 							titleItalic="also like"
-							onSeeAll={() => undefined}
 							className="mt-4"
 						/>
 					</div>
