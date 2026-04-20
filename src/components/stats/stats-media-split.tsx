@@ -48,7 +48,7 @@ export function StatsMediaSplit({
 				<div ref={barRef} className="mt-8 h-6 overflow-hidden rounded-full">
 					<div className="flex h-full">
 						<div
-							className="flex items-center justify-center text-[10px] font-bold text-white"
+							className="flex items-center justify-center text-[10px] font-bold text-ink"
 							style={{
 								width: visible ? `${moviePercent}%` : "0%",
 								background: "var(--brand)",
@@ -59,7 +59,7 @@ export function StatsMediaSplit({
 							{visible && moviePercent > 10 ? `${moviePercent}%` : ""}
 						</div>
 						<div
-							className="flex items-center justify-center text-[10px] font-bold text-white"
+							className="flex items-center justify-center text-[10px] font-bold text-ink"
 							style={{
 								width: visible ? `${tvPercent}%` : "0%",
 								background: "var(--accent-teal)",

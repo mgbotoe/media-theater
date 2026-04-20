@@ -61,7 +61,7 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 
 								{/* Rank badge */}
 								<div
-									className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center font-mono text-sm font-medium text-white backdrop-blur-sm"
+									className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center font-mono text-sm font-medium text-ink backdrop-blur-sm"
 									style={{ background: i < 3 ? `${accent}cc` : "rgba(0,0,0,0.6)" }}
 								>
 									{i + 1}
@@ -69,10 +69,8 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 
 								{/* Bottom overlay */}
 								<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3 pt-8">
-									<h3 className="line-clamp-2 text-[13px] font-semibold text-white">
-										{entry.title}
-									</h3>
-									<div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/80">
+									<h3 className="line-clamp-2 text-[13px] font-semibold text-ink">{entry.title}</h3>
+									<div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-ink-dim">
 										{entry.mediaType === "tv" ? (
 											<Tv className="h-2.5 w-2.5" />
 										) : (
