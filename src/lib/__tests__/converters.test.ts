@@ -160,15 +160,9 @@ describe("personCreditToCard", () => {
 			genre_ids: [18],
 			overview: "Test",
 			character: "Tyler Durden",
-			credit_id: "abc",
 			order: 0,
-			adult: false,
-			original_language: "en",
-			original_title: "Fight Club",
 			popularity: 50,
-			video: false,
 			vote_count: 1000,
-			backdrop_path: null,
 		};
 
 		const card = personCreditToCard(credit);
@@ -188,15 +182,9 @@ describe("personCreditToCard", () => {
 			genre_ids: [18],
 			overview: "Test",
 			character: "Walter White",
-			credit_id: "def",
 			order: 0,
-			adult: false,
-			original_language: "en",
-			original_name: "Breaking Bad",
-			origin_country: ["US"],
 			popularity: 80,
 			vote_count: 2000,
-			backdrop_path: null,
 		};
 
 		const card = personCreditToCard(credit);
@@ -219,14 +207,8 @@ describe("personCrewToCard", () => {
 			overview: "Test",
 			job: "Director",
 			department: "Directing",
-			credit_id: "xyz",
-			adult: false,
-			original_language: "en",
-			original_title: "Fight Club",
 			popularity: 50,
-			video: false,
 			vote_count: 1000,
-			backdrop_path: null,
 		};
 
 		const card = personCrewToCard(credit);
