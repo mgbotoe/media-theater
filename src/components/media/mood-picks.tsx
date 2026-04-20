@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePreferences } from "@/lib/hooks/use-preferences";
 
 const GENERAL_MOODS = [
@@ -28,11 +29,17 @@ const ANIME_MOODS = [
  * Shows personalized greeting when user preferences are available.
  */
 export function MoodPicks() {
+	const [mounted, setMounted] = useState(false);
 	const prefs = usePreferences();
+
+	// Gate personalized greeting on client mount — usePreferences reads localStorage
+	// in its useState initializer, which produces null on server but cached data on
+	// client, causing a hydration mismatch. Suppress until after mount.
+	useEffect(() => setMounted(true), []);
 
 	return (
 		<div className="space-y-3">
-			{prefs?.topGenre && (
+			{mounted && prefs?.topGenre && (
 				<p className="text-center text-[13px] font-medium text-ink-faint">
 					Welcome back,{" "}
 					<span
