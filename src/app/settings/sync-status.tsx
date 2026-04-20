@@ -14,6 +14,11 @@ import { DEFAULT_IMPORT_RATING } from "@/lib/ratings";
 import type { TraktNextEpisode } from "@/types/trakt";
 
 const LAST_SYNC_KEY = "cinevault-trakt-last-sync";
+// Manual "Refresh Trakt Progress" writes its own key — it only pulls show-progress,
+// not the full sync pipeline (history/ratings/watchlist/collection). Sharing the
+// auto-sync key would silently defer the next full auto-sync by 15min.
+// See trakt-auto-sync.tsx for the full-sync timer.
+const LAST_PROGRESS_REFRESH_KEY = "cinevault-trakt-last-progress-refresh";
 
 function formatRelativeTime(ms: number): string {
 	const diff = Date.now() - ms;
@@ -50,8 +55,10 @@ export function SyncStatus() {
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => {
 		setMounted(true);
-		const ls = localStorage.getItem(LAST_SYNC_KEY);
-		setLastSyncMs(ls ? Number(ls) : null);
+		const full = Number(localStorage.getItem(LAST_SYNC_KEY) ?? 0);
+		const progress = Number(localStorage.getItem(LAST_PROGRESS_REFRESH_KEY) ?? 0);
+		const latest = Math.max(full, progress);
+		setLastSyncMs(latest > 0 ? latest : null);
 	}, []);
 
 	const fetchCounts = useCallback(async () => {
@@ -216,8 +223,10 @@ export function SyncStatus() {
 				});
 			}
 
-			// 6. Update last-sync timestamp
-			localStorage.setItem(LAST_SYNC_KEY, String(now));
+			// 6. Update progress-refresh timestamp (NOT the full-sync key — this only
+			// pulled show-progress, so the auto-sync gate should stay armed for the
+			// next full sync cycle). Display still advances because it reads max(keys).
+			localStorage.setItem(LAST_PROGRESS_REFRESH_KEY, String(now));
 			setLastSyncMs(now);
 			setProgressRefreshMsg(`Refreshed ${Object.keys(allResults).length} shows.`);
 			// Auto-refresh counts to reflect new data
