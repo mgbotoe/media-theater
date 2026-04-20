@@ -97,34 +97,44 @@ export function VoteSessionClient({ initialSession, initialCards, initialTallies
 
 	return (
 		<div>
-			{/* Header */}
-			<div className="flex items-start justify-between gap-4">
-				<div>
-					<h1 className="font-heading text-2xl font-bold text-text-primary">
-						{initialSession.title}
-					</h1>
+			{/* Page Head — canonical eyebrow + serif H1 */}
+			<div className="mb-8">
+				<div className="eyebrow mb-3">
+					<span className="num">/08/</span> VOTE NIGHT
+				</div>
+				<h1
+					className="font-serif text-4xl font-medium leading-none text-ink"
+					style={{ fontFamily: "var(--serif)", letterSpacing: "-0.02em" }}
+				>
+					{initialSession.title}{" "}
 					{initialSession.theme && (
-						<p className="mt-1 text-sm text-text-muted">Theme: {initialSession.theme}</p>
+						<em className="not-italic" style={{ color: "var(--brand-ink)" }}>
+							— {initialSession.theme}
+						</em>
 					)}
-				</div>
-				<div className="flex items-center gap-2">
-					<span
-						className={cn(
-							"rounded-full px-3 py-1 text-xs font-medium",
-							isOpen ? "bg-accent-teal/10 text-accent-teal" : "bg-black/[0.04] text-text-muted",
-						)}
-					>
-						{isOpen ? "Voting Open" : "Closed"}
-					</span>
-					<button
-						type="button"
-						onClick={handleShare}
-						className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-muted transition-all hover:border-accent-teal/30 hover:text-accent-teal"
-						aria-label="Share"
-					>
-						{copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
-					</button>
-				</div>
+				</h1>
+			</div>
+
+			{/* Status + share row */}
+			<div className="flex items-center gap-3 border-b border-rule pb-6">
+				<span
+					className={cn(
+						"border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em]",
+						isOpen ? "border-brand/40 bg-brand/5 text-brand-ink" : "border-rule text-ink-faint",
+					)}
+					style={{ borderRadius: "2px" }}
+				>
+					{isOpen ? "Voting Open" : "Closed"}
+				</span>
+				<button
+					type="button"
+					onClick={handleShare}
+					className="ml-auto flex h-8 w-8 items-center justify-center border border-rule text-ink-dim transition-all hover:border-brand/40 hover:text-brand-ink"
+					style={{ borderRadius: "2px" }}
+					aria-label="Share"
+				>
+					{copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+				</button>
 			</div>
 
 			{/* Host controls */}
@@ -134,12 +144,13 @@ export function VoteSessionClient({ initialSession, initialCards, initialTallies
 						type="button"
 						onClick={handleCurate}
 						disabled={curating}
-						className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-all hover:bg-brand/80 disabled:opacity-40"
+						className="inline-flex items-center gap-2 border border-brand bg-brand px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-background transition-all hover:brightness-110 disabled:opacity-40"
+						style={{ borderRadius: "2px" }}
 					>
 						{curating ? (
-							<Loader2 className="h-4 w-4 animate-spin" />
+							<Loader2 className="h-3.5 w-3.5 animate-spin" />
 						) : (
-							<Sparkles className="h-4 w-4" />
+							<Sparkles className="h-3.5 w-3.5" />
 						)}
 						{curating ? "AI Curating..." : "AI Curate Picks"}
 					</button>
@@ -147,12 +158,13 @@ export function VoteSessionClient({ initialSession, initialCards, initialTallies
 						type="button"
 						onClick={handleClose}
 						disabled={closing}
-						className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-muted transition-all hover:border-red-400/30 hover:text-red-400 disabled:opacity-40"
+						className="inline-flex items-center gap-2 border border-rule bg-transparent px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-dim transition-all hover:border-accent-red/40 hover:text-accent-red disabled:opacity-40"
+						style={{ borderRadius: "2px" }}
 					>
 						{closing ? (
-							<Loader2 className="h-4 w-4 animate-spin" />
+							<Loader2 className="h-3.5 w-3.5 animate-spin" />
 						) : (
-							<Trophy className="h-4 w-4" />
+							<Trophy className="h-3.5 w-3.5" />
 						)}
 						Close Voting
 					</button>
@@ -161,13 +173,23 @@ export function VoteSessionClient({ initialSession, initialCards, initialTallies
 
 			{/* Cards */}
 			{cards.length === 0 ? (
-				<div className="mt-12 flex flex-col items-center gap-3 text-center">
-					<Sparkles className="h-10 w-10 text-text-muted/50" />
-					<p className="text-sm text-text-muted">
-						{isHost
-							? "No picks yet. Click 'AI Curate Picks' to get started!"
-							: "The host hasn't added any picks yet."}
+				/* Empty state — canonical: dashed border, italic serif, mono hint */
+				<div
+					className="mt-12 flex flex-col items-center gap-3 py-16 text-center"
+					style={{ borderTop: "1px dashed var(--rule)" }}
+				>
+					<Sparkles className="h-10 w-10 text-ink-faint" />
+					<p
+						className="font-serif text-lg italic text-ink-dim"
+						style={{ fontFamily: "var(--serif)" }}
+					>
+						{isHost ? "No picks yet." : "The host hasn't added any picks yet."}
 					</p>
+					{isHost && (
+						<p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+							Click AI Curate Picks to get started
+						</p>
+					)}
 				</div>
 			) : (
 				<div className="mt-8 space-y-4">
@@ -181,10 +203,42 @@ export function VoteSessionClient({ initialSession, initialCards, initialTallies
 				</div>
 			)}
 
-			{/* Results */}
+			{/* Results — canonical section head */}
 			{activeTallies.length > 0 && (
-				<div className="mt-10">
-					<h2 className="mb-4 font-heading text-lg font-bold text-text-primary">Results</h2>
+				<div className="mt-12">
+					<div
+						className="mb-6 grid gap-6 border-b border-rule pb-6"
+						style={{ gridTemplateColumns: "auto 1fr auto" }}
+					>
+						<span
+							className="font-serif font-medium leading-none text-ink-faint"
+							style={{
+								fontFamily: "var(--serif)",
+								fontSize: "72px",
+								lineHeight: 0.85,
+								letterSpacing: "-0.03em",
+							}}
+						>
+							02
+						</span>
+						<div>
+							<div className="eyebrow mb-1">
+								<span className="num">/02/</span> STANDINGS
+							</div>
+							<h2
+								className="font-serif text-4xl font-medium text-ink"
+								style={{ fontFamily: "var(--serif)", letterSpacing: "-0.02em" }}
+							>
+								The{" "}
+								<em className="not-italic" style={{ color: "var(--brand-ink)" }}>
+									results.
+								</em>
+							</h2>
+						</div>
+						<span className="self-end font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+							{activeTallies.reduce((sum, t) => sum + t.votes, 0)} votes
+						</span>
+					</div>
 					<VoteResults cards={cards} tallies={activeTallies} winnerId={winnerId} />
 				</div>
 			)}

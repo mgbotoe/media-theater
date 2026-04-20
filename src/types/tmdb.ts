@@ -61,6 +61,7 @@ export interface TmdbMovieDetails {
 	status: string;
 	original_language: string;
 	production_countries: { iso_3166_1: string; name: string }[];
+	production_companies: { id: number; name: string; logo_path: string | null }[];
 	adult: boolean;
 	imdb_id: string | null;
 	/** Appended via append_to_response=release_dates */
@@ -76,6 +77,11 @@ export interface TmdbMovieDetails {
 		poster_path: string | null;
 		backdrop_path: string | null;
 	} | null;
+	/** Appended via append_to_response=credits */
+	credits?: {
+		cast: TmdbCastMember[];
+		crew: TmdbCrewMember[];
+	};
 }
 
 /** TMDB full TV show details */
@@ -204,6 +210,7 @@ export interface TmdbSeasonDetails {
 	name: string;
 	overview: string;
 	air_date: string | null;
+	poster_path: string | null;
 	episodes: TmdbEpisode[];
 }
 

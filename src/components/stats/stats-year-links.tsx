@@ -1,85 +1,184 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo } from "react";
 
 import { AnimateIn } from "@/components/ui/animate-in";
-import { SectionLabel } from "./shared";
+import { tmdbPosterUrl } from "@/lib/constants";
+import type { DiaryEntry } from "@/lib/hooks/use-diary";
 
-export function StatsYearLinks({ years }: { years: [number, number][] }) {
+interface StatsYearLinksProps {
+	years: [number, number][];
+	entries: DiaryEntry[];
+}
+
+/**
+ * Editorial year rail — each year is a poster card with its top-rated film as
+ * the face, year overlaid, count + top-pick title as meta. Horizontal scroll
+ * with fade edges (matches Known For / Company Kept pattern).
+ */
+export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 	const maxCount = Math.max(...years.map(([, c]) => c));
 	const peakYear = years.find(([, c]) => c === maxCount)?.[0];
+
+	// For each year, pick the "pinnacle" entry. Logic:
+	// 1) highest-rated entry WITH a poster wins
+	// 2) if no rated-with-poster, take any entry WITH a poster
+	// 3) if nothing has a poster, take highest-rated regardless
+	// Trakt imports often lack posterPath for older watches — this guarantees a
+	// poster whenever the diary has at least one for that year.
+	const pinnacleByYear = useMemo(() => {
+		type Pick = { title: string; posterPath: string | null; rating: string };
+		const map = new Map<number, Pick>();
+		for (const e of entries) {
+			if (!e.watchedAt || e.deletedAt) continue;
+			const y = Number(e.watchedAt.slice(0, 4));
+			if (!Number.isFinite(y)) continue;
+			const candidate: Pick = {
+				title: e.title,
+				posterPath: e.posterPath,
+				rating: e.rating,
+			};
+			const prev = map.get(y);
+			if (!prev) {
+				map.set(y, candidate);
+				continue;
+			}
+			const score = (p: Pick) => {
+				const r = Number(p.rating) || 0;
+				// Posters weigh MORE than rating — we want a visible face per year.
+				return (p.posterPath ? 1000 : 0) + r;
+			};
+			if (score(candidate) > score(prev)) {
+				map.set(y, candidate);
+			}
+		}
+		return map;
+	}, [entries]);
+
+	// Sort descending so most recent year sits on the left (entry point).
+	const sortedYears = useMemo(() => [...years].sort((a, b) => b[0] - a[0]), [years]);
 
 	return (
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:px-12 md:pt-16">
-				<SectionLabel label="Year in Review" />
-				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
-					Your story, year by year
-				</h2>
+				<div className="mb-6 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+					<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+						01
+					</span>
+					<div>
+						<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+							<span className="text-brand-ink">/01/</span>
+							<span>The Archive</span>
+						</div>
+						<h2
+							className="font-serif text-3xl font-medium text-ink md:text-4xl"
+							style={{ letterSpacing: "-0.01em" }}
+						>
+							Your story,{" "}
+							<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+								year by year.
+							</em>
+						</h2>
+					</div>
+					<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+						{years.length} {years.length === 1 ? "year" : "years"}
+					</span>
+				</div>
 
-				<div className="relative mt-10">
-					{/* Timeline connector line */}
-					<div className="absolute left-[23px] top-2 bottom-2 w-px bg-gradient-to-b from-brand/40 via-brand/20 to-transparent md:left-[27px]" />
+				{/* Horizontal year rail — fade edges hint at more */}
+				<div className="relative">
+					<div
+						className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-10 md:-left-12 md:w-16"
+						style={{
+							background: "linear-gradient(to right, var(--background) 0%, transparent 100%)",
+						}}
+					/>
+					<div
+						className="pointer-events-none absolute inset-y-0 right-0 z-[1] w-10 md:-right-12 md:w-16"
+						style={{
+							background: "linear-gradient(to left, var(--background) 0%, transparent 100%)",
+						}}
+					/>
 
-					<div className="flex flex-col gap-1">
-						{years.map(([year, count], i) => {
+					<div
+						className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:-mx-12 md:gap-5 md:px-12"
+						style={{ scrollPaddingLeft: "1rem" }}
+					>
+						{sortedYears.map(([year, count], i) => {
+							const pinnacle = pinnacleByYear.get(year);
+							const posterUrl = pinnacle?.posterPath
+								? tmdbPosterUrl(pinnacle.posterPath, "md")
+								: null;
 							const isPeak = year === peakYear;
-							const pct = Math.round((count / maxCount) * 100);
 
 							return (
 								<Link
 									key={year}
 									href={`/stats/year/${year}`}
-									className="group relative flex items-center gap-4 rounded-xl py-3 pl-2 pr-4 transition-all duration-300 hover:bg-black/[0.04] md:gap-6 md:pl-3 md:pr-6"
-									style={{
-										animation: `fadeUp 0.35s ease-out ${0.05 + i * 0.06}s both`,
-									}}
+									className="group w-[180px] flex-shrink-0 snap-start md:w-[220px]"
+									style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s backwards` }}
 								>
-									{/* Timeline dot */}
-									<div className="relative z-10 flex shrink-0 items-center justify-center">
-										<div
-											className={`size-3 rounded-full border-2 transition-all duration-300 ${
-												isPeak
-													? "border-rule bg-panel shadow-[0_0_8px_var(--brand)]"
-													: "border-brand/50 bg-surface-elevated group-hover:border-brand group-hover:bg-brand/30"
-											}`}
-										/>
-									</div>
-
-									{/* Year label */}
-									<span
-										className={`w-14 shrink-0 font-heading text-xl font-bold transition-colors md:w-16 md:text-2xl ${
-											isPeak ? "text-ink-dim" : "text-text-primary group-hover:text-brand-ink"
+									<div
+										className={`relative aspect-[2/3] overflow-hidden border bg-panel transition-all group-hover:-translate-y-1 ${
+											isPeak
+												? "border-brand/50 group-hover:border-brand"
+												: "border-rule group-hover:border-brand"
 										}`}
 									>
-										{year}
-									</span>
-
-									{/* Activity bar + count */}
-									<div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
-										<div className="relative h-6 min-w-0 flex-1 overflow-hidden rounded-full bg-black/[0.04] md:h-7">
-											<div
-												className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 group-hover:brightness-125 ${
-													isPeak
-														? "bg-gradient-to-r from-brand/60 to-brand/25"
-														: "bg-gradient-to-r from-brand/50 to-brand/15"
+										{posterUrl ? (
+											// biome-ignore lint/performance/noImgElement: remote TMDB URL
+											<img
+												src={posterUrl}
+												alt={pinnacle?.title ?? String(year)}
+												className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+													isPeak ? "grayscale-0" : "grayscale-[0.35] group-hover:grayscale-0"
 												}`}
-												style={{ width: `${Math.max(pct, 8)}%` }}
+												loading="lazy"
 											/>
-											<span className="relative z-10 flex h-full items-center px-3 text-xs font-medium text-text-muted">
-												{count} {count === 1 ? "play" : "plays"}
-											</span>
+										) : (
+											<div className="flex h-full w-full items-center justify-center bg-panel-2 font-serif text-6xl text-ink-faint tabular-nums">
+												{year}
+											</div>
+										)}
+
+										{/* Bottom gradient + year overlay */}
+										<div
+											className="absolute inset-x-0 bottom-0 h-3/5"
+											style={{
+												background:
+													"linear-gradient(to top, rgba(11,11,13,0.95) 0%, rgba(11,11,13,0.5) 60%, transparent 100%)",
+											}}
+										/>
+										<div className="absolute right-0 bottom-0 left-0 px-3 pb-3">
+											<div className="font-serif text-4xl font-medium text-ink tabular-nums md:text-5xl">
+												{year}
+											</div>
 										</div>
 
+										{/* Peak ribbon */}
 										{isPeak && (
-											<span className="hidden shrink-0 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-dim sm:inline-block">
+											<div className="absolute top-2 left-2 border border-brand/50 bg-[rgba(11,11,13,0.85)] px-2 py-0.5 font-mono text-[9px] tracking-[0.2em] text-brand uppercase backdrop-blur-sm">
 												Peak
-											</span>
+											</div>
 										)}
+
+										{/* Play count top-right */}
+										<div className="absolute top-2 right-2 border border-rule bg-[rgba(11,11,13,0.85)] px-2 py-0.5 font-mono text-[10px] tracking-[0.15em] text-ink uppercase backdrop-blur-sm">
+											{count}
+										</div>
 									</div>
 
-									{/* Arrow */}
-									<span className="shrink-0 text-sm text-text-muted transition-all duration-200 group-hover:translate-x-1 group-hover:text-brand-ink">
-										→
-									</span>
+									{/* Under-card meta — pinnacle title */}
+									{pinnacle?.title ? (
+										<p className="mt-3 line-clamp-1 font-serif text-sm italic text-ink-dim group-hover:text-brand-ink">
+											Highlight · {pinnacle.title}
+										</p>
+									) : (
+										<p className="mt-3 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+											{count} {count === 1 ? "play" : "plays"}
+										</p>
+									)}
 								</Link>
 							);
 						})}

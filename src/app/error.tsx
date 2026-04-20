@@ -1,8 +1,5 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
 export default function HomeError({
 	reset,
 }: {
@@ -10,16 +7,26 @@ export default function HomeError({
 	reset: () => void;
 }) {
 	return (
-		<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-			<AlertCircle className="h-12 w-12 text-accent-red" />
-			<h2 className="font-heading text-2xl font-bold text-text-primary">Something went wrong</h2>
-			<p className="max-w-md text-text-secondary">
-				We couldn&apos;t load the latest movies and shows. This might be a temporary issue with our
-				data providers.
+		<div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center gap-4 px-4 text-center">
+			<div className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+				Error · Home
+			</div>
+			<h2
+				className="font-serif text-3xl font-medium italic text-ink md:text-4xl"
+				style={{ letterSpacing: "-0.01em" }}
+			>
+				Something went dark.
+			</h2>
+			<p className="max-w-md font-serif text-[15px] italic leading-relaxed text-ink-dim md:text-base">
+				We couldn&apos;t load the latest picks. Likely a temporary hiccup with our data sources.
 			</p>
-			<Button onClick={reset} variant="secondary">
+			<button
+				type="button"
+				onClick={reset}
+				className="mt-2 border border-rule bg-transparent px-5 py-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase transition-colors hover:border-brand hover:text-brand-ink"
+			>
 				Try again
-			</Button>
+			</button>
 		</div>
 	);
 }

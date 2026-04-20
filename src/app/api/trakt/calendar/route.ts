@@ -33,9 +33,18 @@ export async function GET(request: NextRequest) {
 		const futureDays = Number(request.nextUrl.searchParams.get("future") ?? DEFAULT_FUTURE_DAYS);
 		const totalDays = pastDays + futureDays;
 
-		const startDate = new Date();
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+		const startDate = new Date(today);
 		startDate.setDate(startDate.getDate() - pastDays);
 		const startStr = startDate.toISOString().slice(0, 10);
+
+		// Inclusive end boundary — end of the last day in the requested future range.
+		const endDate = new Date(today);
+		endDate.setDate(endDate.getDate() + futureDays);
+		endDate.setHours(23, 59, 59, 999);
+		const rangeStartMs = startDate.getTime();
+		const rangeEndMs = endDate.getTime();
 
 		// Check Turso cache freshness
 		let episodes: CalendarEpisode[] = [];
@@ -159,8 +168,16 @@ export async function GET(request: NextRequest) {
 			).catch((err) => console.error("[Calendar] cache write failed:", err));
 		}
 
+		// Filter cached/returned episodes to the requested [past, future] window.
+		// The cache holds the union of all prior fetches, but every response must
+		// respect the caller's range params.
+		const filteredEpisodes = episodes.filter((ep) => {
+			const t = new Date(ep.airsAt).getTime();
+			return Number.isFinite(t) && t >= rangeStartMs && t <= rangeEndMs;
+		});
+
 		return NextResponse.json({
-			episodes,
+			episodes: filteredEpisodes,
 			cachedAt,
 			...(auth.newToken ? { newToken: auth.newToken } : {}),
 		});

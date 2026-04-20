@@ -64,8 +64,8 @@ export function RdWatchOption({ titleId }: RdWatchOptionProps) {
 
 	if (status === "loading") {
 		return (
-			<div className="flex items-center gap-2 rounded-[10px] border border-accent-teal/15 bg-accent-teal/5 px-4 py-2 text-[13px] font-medium text-text-muted">
-				<Loader2 className="h-4 w-4 animate-spin text-accent-teal/50" />
+			<div className="flex items-center gap-2 rounded-[2px] border border-live/15 bg-live/5 px-4 py-2 text-[13px] font-medium text-ink-faint">
+				<Loader2 className="h-4 w-4 animate-spin text-live/50" />
 				Checking Real-Debrid...
 			</div>
 		);
@@ -74,10 +74,10 @@ export function RdWatchOption({ titleId }: RdWatchOptionProps) {
 	if (status === "unavailable") return null;
 
 	return (
-		<div className="flex items-center gap-2 rounded-[10px] border border-accent-teal/25 bg-accent-teal/10 px-4 py-2 text-[13px] font-medium text-accent-teal transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-teal/40">
+		<div className="flex items-center gap-2 rounded-[2px] border border-live/25 bg-live/10 px-4 py-2 text-[13px] font-medium text-live transition-all duration-200 hover:-translate-y-0.5 hover:border-live/40">
 			<Zap className="h-4 w-4 fill-current" />
 			Real-Debrid
-			<span className="text-[11px] text-accent-teal/70">Streamable</span>
+			<span className="text-[11px] text-live/70">Streamable</span>
 		</div>
 	);
 }

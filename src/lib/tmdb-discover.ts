@@ -21,6 +21,12 @@ export async function discoverMovies(
 		certificationCountry?: string;
 		withOriginalLanguage?: string;
 		withKeywords?: string;
+		/** Filter by person ID in director/crew role (TMDB with_crew param) */
+		withCrew?: number;
+		/** Filter by person ID in cast (TMDB with_cast param) */
+		withCast?: number;
+		/** Filter by production company ID (TMDB with_companies param) */
+		withCompanies?: number;
 	} = {},
 ): Promise<TmdbPaginatedResponse<TmdbMovieListItem>> {
 	const params: Record<string, string> = {};
@@ -41,6 +47,9 @@ export async function discoverMovies(
 	if (filters.certificationCountry) params.certification_country = filters.certificationCountry;
 	if (filters.withOriginalLanguage) params.with_original_language = filters.withOriginalLanguage;
 	if (filters.withKeywords) params.with_keywords = filters.withKeywords;
+	if (filters.withCrew !== undefined) params.with_crew = String(filters.withCrew);
+	if (filters.withCast !== undefined) params.with_cast = String(filters.withCast);
+	if (filters.withCompanies !== undefined) params.with_companies = String(filters.withCompanies);
 	return fetchTmdb("/discover/movie", params);
 }
 

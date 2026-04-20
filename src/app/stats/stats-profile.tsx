@@ -178,8 +178,10 @@ export function StatsProfile() {
 	if (!loaded || (enrichLoading && enrichedData.length === 0)) {
 		return (
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-				<Loader2 className="h-10 w-10 animate-spin text-brand-ink/40" />
-				<p className="text-sm text-text-muted">Building your cinematic profile...</p>
+				<Loader2 className="h-4 w-4 animate-spin text-ink-faint" />
+				<p className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+					Building your cinematic profile...
+				</p>
 			</div>
 		);
 	}
@@ -187,18 +189,21 @@ export function StatsProfile() {
 	if (entries.length === 0) {
 		return (
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-				<Film className="h-16 w-16 text-text-muted/20" />
+				<Film className="h-16 w-16 text-ink-faint/20" />
 				{!isAuthenticated ? (
 					<>
-						<h1 className="font-heading text-2xl font-bold text-text-primary">
-							Connect Trakt to see your stats
+						<h1
+							className="font-serif text-3xl font-medium italic text-ink md:text-4xl"
+							style={{ letterSpacing: "-0.01em" }}
+						>
+							Connect Trakt to see your stats.
 						</h1>
-						<p className="max-w-md text-sm text-text-secondary">
+						<p className="max-w-md font-serif text-[15px] italic leading-relaxed text-ink-dim md:text-base">
 							Link your Trakt account to import your watch history and build your cinematic profile.
 						</p>
 						<Link
 							href="/settings"
-							className="mt-2 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand/80"
+							className="mt-2 inline-flex items-center gap-2 rounded-[2px] border border-brand bg-brand px-5 py-2.5 font-mono text-[11px] tracking-[0.2em] text-background uppercase transition-colors hover:brightness-110"
 						>
 							<LogIn className="h-4 w-4" />
 							Go to Settings
@@ -206,8 +211,13 @@ export function StatsProfile() {
 					</>
 				) : (
 					<>
-						<h1 className="font-heading text-2xl font-bold text-text-primary">No stats yet</h1>
-						<p className="max-w-md text-sm text-text-secondary">
+						<h1
+							className="font-serif text-3xl font-medium italic text-ink md:text-4xl"
+							style={{ letterSpacing: "-0.01em" }}
+						>
+							No stats yet.
+						</h1>
+						<p className="max-w-md font-serif text-[15px] italic leading-relaxed text-ink-dim md:text-base">
 							Import your Trakt history in{" "}
 							<Link href="/settings" className="text-brand-ink underline">
 								Settings
@@ -234,20 +244,25 @@ export function StatsProfile() {
 				maxStreak={stats.streaks.maxStreak}
 				heroBg={stats.heroBg}
 			/>
-			{/* Act 1: The Overview */}
+			{/* Act I: The Archive — year rail, teleport to any year's story */}
+			<StatsYearLinks years={stats.years} entries={entries} />
+
+			<ActDivider color="var(--brand)" label="Act II — The Hall of Fame" />
+
+			{/* Act II: The Hall of Fame — top watched */}
 			<StatsTopWatched topTitles={stats.topTitles} />
 
-			<ActDivider color="var(--accent-teal)" label="Act II — Your Taste" />
+			<ActDivider color="var(--brand)" label="Act III — Your Taste" />
 
-			{/* Act 2: Your Taste */}
-			<StatsDirectors directors={stats.directorData} accent="var(--accent-teal)" />
+			{/* Act III: Your Taste */}
+			<StatsDirectors directors={stats.directorData} accent="var(--brand)" />
 			<StatsGenres genreData={stats.genreData} totalEntries={stats.totalEntries} />
 			<StatsActors actorData={stats.actorData} />
 			<StatsRadar profile={stats.tasteProfile} accent="var(--brand)" />
 
-			<ActDivider color="var(--brand)" label="Act III — The Numbers" />
+			<ActDivider color="var(--brand)" label="Act IV — The Numbers" />
 
-			{/* Act 3: The Numbers */}
+			{/* Act IV: The Numbers */}
 			<StatsMediaSplit
 				movieHours={stats.mediaSplit.movieHours}
 				tvHours={stats.mediaSplit.tvHours}
@@ -257,16 +272,15 @@ export function StatsProfile() {
 			<StatsRatingDistribution distribution={stats.ratingDistribution} accent="var(--brand)" />
 			<StatsDecades
 				decades={stats.decades}
-				accent="var(--accent-teal)"
+				accent="var(--brand)"
 				totalEntries={stats.totalEntries}
 			/>
 
 			<StatsTraktProfile />
 
-			<ActDivider color="var(--accent-red)" label="Act IV — Hidden Discoveries" />
+			<ActDivider label="Act V — The Rhythm" />
 
-			{/* Act 4: Hidden Discoveries */}
-			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--accent-red)" />
+			{/* Act V: The Rhythm — cadence patterns + hidden gems */}
 			<StatsPatterns
 				peakHour={stats.peakHour}
 				peakDay={stats.peakDay}
@@ -274,12 +288,8 @@ export function StatsProfile() {
 				currentStreak={stats.streaks.currentStreak}
 				hourCounts={stats.hourCounts}
 			/>
-			<StatsHeatmap entries={entries} accent="var(--accent-red)" />
-
-			<ActDivider label="Act V — The Journey" />
-
-			{/* Act 5: The Journey */}
-			<StatsYearLinks years={stats.years} />
+			<StatsHeatmap entries={entries} accent="var(--brand)" />
+			<StatsHiddenGems gems={stats.hiddenGems} accent="var(--brand)" />
 		</div>
 	);
 }

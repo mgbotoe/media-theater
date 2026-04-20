@@ -112,8 +112,10 @@ export function YearReviewClient({ year }: { year: number }) {
 	if (!loaded || enrichLoading) {
 		return (
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-				<Loader2 className="h-10 w-10 animate-spin" style={{ color: theme.accent }} />
-				<p className="text-sm text-text-muted">Loading your {year} story...</p>
+				<Loader2 className="h-4 w-4 animate-spin text-ink-faint" />
+				<p className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+					Loading your {year} story...
+				</p>
 			</div>
 		);
 	}
@@ -121,9 +123,17 @@ export function YearReviewClient({ year }: { year: number }) {
 	if (!stats || yearEntries.length === 0) {
 		return (
 			<div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-				<Film className="h-16 w-16 text-text-muted/20" />
-				<h1 className="font-heading text-2xl font-bold">No data for {year}</h1>
-				<Link href="/stats" className="text-sm text-brand-ink hover:underline">
+				<Film className="h-16 w-16 text-ink-faint/20" />
+				<h1
+					className="font-serif text-3xl font-medium italic text-ink md:text-4xl"
+					style={{ letterSpacing: "-0.01em" }}
+				>
+					No data for {year}.
+				</h1>
+				<Link
+					href="/stats"
+					className="font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase hover:text-ink"
+				>
 					← Back to Stats
 				</Link>
 			</div>
@@ -264,7 +274,10 @@ export function YearReviewClient({ year }: { year: number }) {
 			/>
 
 			<div className="mt-16 text-center">
-				<Link href="/stats" className="text-sm text-text-muted hover:text-text-primary">
+				<Link
+					href="/stats"
+					className="font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase hover:text-ink"
+				>
 					← Back to Your CineVault
 				</Link>
 			</div>

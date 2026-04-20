@@ -25,7 +25,7 @@ export function BackdropHero({ title }: BackdropHeroProps) {
 						priority
 					/>
 				) : (
-					<div className="h-full w-full bg-gradient-to-br from-brand/20 via-surface to-accent-red/20" />
+					<div className="h-full w-full bg-gradient-to-br from-brand/20 via-panel to-brand/20" />
 				)}
 
 				{/* Gradient overlay */}
@@ -36,30 +36,28 @@ export function BackdropHero({ title }: BackdropHeroProps) {
 			{/* Title info — offset left on desktop to leave room for poster */}
 			<div className="absolute bottom-0 left-0 right-0 px-4 pb-6 md:px-8">
 				<div className="mx-auto max-w-7xl md:pl-[280px] lg:pl-[300px]">
-					{title.tagline && (
-						<p className="mb-2 text-sm italic text-text-secondary">{title.tagline}</p>
-					)}
-					<h1 className="mb-2 font-heading text-3xl font-bold text-text-primary md:text-5xl">
+					{title.tagline && <p className="mb-2 text-sm italic text-ink-dim">{title.tagline}</p>}
+					<h1 className="mb-2 font-serif text-3xl font-medium text-ink md:text-5xl">
 						{title.title}
 					</h1>
 
-					<div className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+					<div className="flex flex-wrap items-center gap-2 text-sm text-ink-dim">
 						{title.year && <span>{title.year}</span>}
 						{title.runtime && (
 							<>
-								<span className="text-text-muted">·</span>
+								<span className="text-ink-faint">·</span>
 								<span>{formatRuntime(title.runtime)}</span>
 							</>
 						)}
 						{title.certification && (
 							<>
-								<span className="text-text-muted">·</span>
+								<span className="text-ink-faint">·</span>
 								<Badge variant="outline">{title.certification}</Badge>
 							</>
 						)}
 						{title.mediaType === "tv" && (
 							<>
-								<span className="text-text-muted">·</span>
+								<span className="text-ink-faint">·</span>
 								<Badge variant="accent">TV Series</Badge>
 							</>
 						)}

@@ -18,6 +18,8 @@ interface HomeCardRowProps {
 	icon?: string;
 	iconColor?: "red" | "teal" | "gold" | "purple";
 	seeAllHref?: string;
+	/** Optional mono eyebrow label shown above the title (e.g. 'BECAUSE YOU WATCHED') */
+	eyebrow?: string;
 	/** Per-card dismiss callback (used by BYW rows) */
 	onDismiss?: (titleId: string) => void;
 }
@@ -32,13 +34,14 @@ export function HomeCardRow({
 	icon,
 	iconColor,
 	seeAllHref,
+	eyebrow,
 	onDismiss,
 }: HomeCardRowProps) {
 	if (items.length === 0) return null;
 
 	return (
 		<section>
-			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
+			<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} eyebrow={eyebrow} />
 			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{items.map((item, i) => (
 					<HomeCard
@@ -57,7 +60,7 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 
 	return (
 		<Link href={`/title/${media.id}`} className="group w-[165px] flex-shrink-0 cursor-pointer">
-			<div className="relative overflow-hidden rounded-[10px] transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
+			<div className="relative overflow-hidden transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
 				{posterUrl ? (
 					<div className="relative aspect-[2/3]">
 						<div className="shimmer-skeleton absolute inset-0" />
@@ -91,7 +94,7 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 					{media.isAnime && <AnimeBadge />}
 					<div className="flex h-5 w-5 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
 						{media.mediaType === "tv" ? (
-							<Tv className="h-2.5 w-2.5 text-accent-teal" />
+							<Tv className="h-2.5 w-2.5 text-brand" />
 						) : (
 							<Film className="h-2.5 w-2.5 text-ink-dim" />
 						)}
@@ -100,7 +103,7 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 
 				{/* Score badge */}
 				{media.score !== null && media.score > 0 && (
-					<div className="absolute bottom-2 left-2 z-20 rounded-md border border-[rgba(52,209,191,0.2)] bg-black/50 px-2 py-0.5 font-heading text-xs font-bold text-accent-teal backdrop-blur-lg">
+					<div className="absolute bottom-2 left-2 z-20 rounded-[2px] border border-rule bg-black/50 px-2 py-0.5 font-mono text-xs font-medium text-brand-ink backdrop-blur-lg">
 						{media.score}
 					</div>
 				)}
@@ -112,11 +115,11 @@ function HomeCard({ media, onDismiss }: { media: MediaCard; onDismiss?: () => vo
 				<WatchedBadge titleId={media.id} mediaType={media.mediaType} />
 			</div>
 
-			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-text-primary transition-colors duration-200 group-hover:text-accent-red">
+			<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-ink transition-colors duration-200 group-hover:text-brand">
 				{media.title}
 			</h4>
 			{(media.year || media.certification) && (
-				<span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-text-muted">
+				<span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-faint">
 					{media.year}
 					{media.certification && (
 						<span className="rounded border border-black/[0.12] px-1 py-px text-[9px] font-bold leading-none">

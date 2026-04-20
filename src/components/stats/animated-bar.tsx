@@ -36,7 +36,7 @@ export function AnimatedBar({
 	return (
 		<div
 			ref={ref}
-			className={`flex items-center rounded-full px-3 text-xs font-bold text-white ${heightClass}`}
+			className={`flex items-center rounded-full px-3 text-xs font-bold text-ink ${heightClass}`}
 			style={{
 				width: visible ? `${Math.max(width, 6)}%` : "0%",
 				background: color,

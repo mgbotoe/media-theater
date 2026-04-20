@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 interface ExpandableBioProps {
@@ -12,10 +11,10 @@ export function ExpandableBio({ text }: ExpandableBioProps) {
 	const isLong = text.length > 300;
 
 	return (
-		<div className="mt-4 max-w-3xl rounded-2xl border border-border bg-surface-secondary px-5 py-4 backdrop-blur-sm md:mx-0">
+		<div className="mt-6 max-w-[60ch]">
 			<p
-				className={`text-sm leading-[1.75] text-text-secondary transition-all duration-300 ${
-					!expanded && isLong ? "line-clamp-3" : ""
+				className={`font-serif text-[15px] leading-[1.75] text-ink-dim transition-all duration-300 md:text-base ${
+					!expanded && isLong ? "line-clamp-4" : ""
 				}`}
 			>
 				{text}
@@ -24,12 +23,9 @@ export function ExpandableBio({ text }: ExpandableBioProps) {
 				<button
 					type="button"
 					onClick={() => setExpanded(!expanded)}
-					className="mt-2 flex items-center gap-1 text-xs font-medium text-brand-ink transition-colors hover:text-brand-ink/80"
+					className="mt-3 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase transition-colors hover:text-brand-ink"
 				>
-					<ChevronDown
-						className={`h-3.5 w-3.5 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-					/>
-					{expanded ? "Show less" : "Read more"}
+					{expanded ? "Show less ↑" : "Read more ↓"}
 				</button>
 			)}
 		</div>

@@ -31,40 +31,42 @@ export function VoteResults({ cards, tallies, winnerId }: VoteResultsProps) {
 					<div
 						key={card.id}
 						className={cn(
-							"relative overflow-hidden rounded-xl border p-3 transition-all",
-							isWinner ? "border-brand/40 bg-brand/5" : "border-border bg-surface-secondary",
+							"relative overflow-hidden border p-3 transition-all",
+							isWinner ? "border-brand/40 bg-brand/5" : "border-rule bg-panel",
 						)}
 					>
 						{/* Progress bar background */}
 						<div
 							className={cn(
 								"absolute inset-y-0 left-0 transition-all duration-700 ease-out",
-								isWinner ? "bg-brand/15" : "bg-black/[0.04]",
+								isWinner ? "bg-brand/15" : "bg-panel-2",
 							)}
 							style={{ width: `${pct}%` }}
 						/>
 
 						<div className="relative z-10 flex items-center justify-between">
 							<div className="flex items-center gap-3">
-								<span className="text-lg font-bold text-text-muted">#{index + 1}</span>
+								<span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
+									#{index + 1}
+								</span>
 								<div>
-									<h4 className="font-heading text-sm font-bold text-text-primary">
+									<h4
+										className="font-serif text-sm font-medium text-ink"
+										style={{ fontFamily: "var(--serif)" }}
+									>
 										{card.title}
 										{isWinner && (
-											<span className="ml-2 text-xs font-medium text-brand-ink">Winner</span>
+											<span className="ml-2 font-mono text-[10px] uppercase tracking-[0.14em] text-brand-ink">
+												Winner
+											</span>
 										)}
 									</h4>
 									{tally?.voters && tally.voters.length > 0 && (
-										<p className="text-xs text-text-muted">{tally.voters.join(", ")}</p>
+										<p className="text-xs text-ink-faint">{tally.voters.join(", ")}</p>
 									)}
 								</div>
 							</div>
-							<span
-								className={cn(
-									"text-lg font-bold",
-									isWinner ? "text-brand-ink" : "text-text-primary",
-								)}
-							>
+							<span className={cn("text-lg font-bold", isWinner ? "text-brand-ink" : "text-ink")}>
 								{votes}
 							</span>
 						</div>

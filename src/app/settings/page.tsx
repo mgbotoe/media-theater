@@ -1,4 +1,3 @@
-import { Settings } from "lucide-react";
 import type { Metadata } from "next";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { DataExport } from "./data-export";
@@ -15,15 +14,14 @@ export const metadata: Metadata = {
 export default function SettingsPage() {
 	return (
 		<div className="mx-auto max-w-[900px] px-4 py-8 md:px-12">
-			{/* Header */}
-			<div className="mb-10 flex items-center gap-3">
-				<div
-					className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10"
-					style={{ boxShadow: "0 0 20px var(--brand)" }}
-				>
-					<Settings className="h-5 w-5 text-brand-ink" />
+			{/* Page head — eyebrow + serif H1 per component-patterns §1 */}
+			<div className="mb-10">
+				<div className="eyebrow mb-3">
+					<span className="num">/01/</span> SETTINGS
 				</div>
-				<h1 className="font-heading text-2xl font-bold text-text-primary md:text-3xl">Settings</h1>
+				<h1 className="font-serif text-4xl font-medium leading-none tracking-tight text-ink md:text-5xl">
+					Your <em className="italic text-brand-ink">settings.</em>
+				</h1>
 			</div>
 
 			<div className="space-y-6">

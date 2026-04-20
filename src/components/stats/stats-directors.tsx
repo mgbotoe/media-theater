@@ -31,9 +31,7 @@ export function StatsDirectors({
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
 				<SectionLabel label={label} color={accent} />
-				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
-					{heading}
-				</h2>
+				<h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">{heading}</h2>
 				<div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
 					{directors.slice(0, 5).map(({ name, id, profilePath, count }, i) => {
 						const photoUrl = profilePath ? tmdbProfileUrl(profilePath, "md") : null;
@@ -44,11 +42,11 @@ export function StatsDirectors({
 								className="group flex flex-col items-center text-center"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.06}s both` }}
 							>
-								<div className="relative h-28 w-28 overflow-hidden rounded-2xl border-2 border-border transition-all duration-300 group-hover:border-brand group-hover:scale-[1.06] group-hover:shadow-[0_0_24px_var(--brand)]">
+								<div className="relative h-28 w-28 overflow-hidden border border-rule transition-all duration-300 group-hover:border-brand group-hover:scale-[1.06]">
 									{photoUrl ? (
 										<Image src={photoUrl} alt={name} fill sizes="112px" className="object-cover" />
 									) : (
-										<div className="flex h-full w-full items-center justify-center bg-surface-raised text-xl font-bold text-text-muted">
+										<div className="flex h-full w-full items-center justify-center bg-panel-2 text-xl font-medium text-ink-faint">
 											{name
 												.split(" ")
 												.map((n) => n[0])
@@ -57,7 +55,7 @@ export function StatsDirectors({
 										</div>
 									)}
 									<div
-										className="absolute top-1.5 right-1.5 flex h-6 min-w-6 items-center justify-center rounded-lg px-1.5 text-[10px] font-bold text-white backdrop-blur-sm"
+										className="absolute top-1.5 right-1.5 flex h-6 min-w-6 items-center justify-center rounded-[2px] px-1.5 font-mono text-[10px] tracking-[0.1em] text-white backdrop-blur-sm"
 										style={{
 											backgroundColor: `color-mix(in srgb, ${accent || "var(--brand)"} 70%, black)`,
 										}}
@@ -65,10 +63,10 @@ export function StatsDirectors({
 										{count}
 									</div>
 								</div>
-								<p className="mt-3 line-clamp-1 text-sm font-semibold text-text-primary transition-colors group-hover:text-brand-ink">
+								<p className="mt-3 line-clamp-1 font-serif text-[15px] font-medium text-ink transition-colors group-hover:text-brand-ink">
 									{name}
 								</p>
-								<p className="text-xs text-text-muted">
+								<p className="font-mono text-[10px] tracking-[0.1em] text-ink-faint uppercase">
 									{count} {count === 1 ? "title" : "titles"}
 								</p>
 							</Link>

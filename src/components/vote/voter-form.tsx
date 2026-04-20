@@ -70,7 +70,11 @@ export function VoterForm({ sessionId, cardId, disabled, onVoted }: VoterFormPro
 	}, [name, sessionId, cardId, onVoted]);
 
 	if (voted) {
-		return <span className="text-xs font-medium text-accent-teal">Voted as {name.trim()}</span>;
+		return (
+			<span className="font-mono text-[11px] uppercase tracking-[0.18em] text-brand-ink">
+				Voted as {name.trim()}
+			</span>
+		);
 	}
 
 	return (
@@ -80,18 +84,20 @@ export function VoterForm({ sessionId, cardId, disabled, onVoted }: VoterFormPro
 				value={name}
 				onChange={(e) => setName(e.target.value)}
 				placeholder="Your name"
-				className="h-8 rounded-lg border border-border bg-surface-secondary px-3 text-xs text-text-primary placeholder:text-text-muted focus:border-brand/40 focus:outline-none"
+				className="h-8 border border-rule bg-panel px-3 font-mono text-[12px] text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+				style={{ borderRadius: "2px" }}
 				disabled={disabled || loading}
 			/>
 			<button
 				type="button"
 				onClick={handleVote}
 				disabled={!name.trim() || disabled || loading}
-				className="h-8 rounded-lg bg-brand px-4 text-xs font-medium text-white transition-all hover:bg-brand/80 disabled:opacity-40"
+				className="h-8 border border-brand bg-brand px-4 font-mono text-[11px] uppercase tracking-[0.18em] text-background transition-all hover:brightness-110 disabled:opacity-40"
+				style={{ borderRadius: "2px" }}
 			>
 				{loading ? "..." : "Vote"}
 			</button>
-			{error && <span className="text-xs text-red-400">{error}</span>}
+			{error && <span className="font-mono text-[11px] text-accent-red">{error}</span>}
 		</div>
 	);
 }

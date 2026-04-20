@@ -51,7 +51,8 @@ export function ConvinceButton({ titleId }: ConvinceButtonProps) {
 				href={cardUrl}
 				target="_blank"
 				rel="noopener noreferrer"
-				className="inline-flex items-center gap-1.5 rounded-full border border-accent-teal/20 bg-accent-teal/10 px-3.5 py-1.5 text-xs font-medium text-accent-teal transition-all hover:bg-accent-teal/20"
+				className="inline-flex items-center gap-1.5 border border-brand/40 bg-brand/5 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-brand-ink transition-all hover:bg-brand/10"
+				style={{ borderRadius: "2px" }}
 			>
 				<ExternalLink className="h-3 w-3" />
 				Link Copied — View Card
@@ -64,7 +65,8 @@ export function ConvinceButton({ titleId }: ConvinceButtonProps) {
 			type="button"
 			onClick={handleConvince}
 			disabled={loading}
-			className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-secondary px-3.5 py-1.5 text-xs font-medium text-text-muted transition-all hover:border-brand/20 hover:text-brand-ink disabled:opacity-40"
+			className="inline-flex items-center gap-1.5 border border-rule bg-transparent px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-dim transition-all hover:border-brand/40 hover:text-brand-ink disabled:opacity-40"
+			style={{ borderRadius: "2px" }}
 		>
 			{loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Share2 className="h-3 w-3" />}
 			Convince a Friend

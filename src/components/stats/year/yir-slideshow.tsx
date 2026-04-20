@@ -19,14 +19,7 @@ interface YirSlideshowProps {
 
 const SLIDE_DURATION_MS = 6500;
 
-type SlideKind =
-	| "title"
-	| "hours"
-	| "director"
-	| "genre"
-	| "top"
-	| "personality"
-	| "closer";
+type SlideKind = "title" | "hours" | "director" | "genre" | "top" | "personality" | "closer";
 
 /**
  * YIR slideshow — Instagram Stories-style auto-advance reel of the year's
@@ -100,18 +93,13 @@ export function YirSlideshow({ year, stats, aiReview, onClose }: YirSlideshowPro
 			{/* Progress pips */}
 			<div className="absolute top-0 right-0 left-0 z-10 flex gap-1.5 px-4 pt-4">
 				{slides.map((_, i) => (
-					<div
-						key={i}
-						className="h-[2px] flex-1 overflow-hidden rounded-sm bg-ink-whisper"
-					>
+					<div key={i} className="h-[2px] flex-1 overflow-hidden rounded-sm bg-ink-whisper">
 						<div
 							className="h-full bg-brand-ink"
 							style={{
 								width: i < index ? "100%" : i === index ? undefined : "0%",
 								animation:
-									i === index
-										? `yir-pip-fill ${SLIDE_DURATION_MS}ms linear forwards`
-										: undefined,
+									i === index ? `yir-pip-fill ${SLIDE_DURATION_MS}ms linear forwards` : undefined,
 								animationPlayState: paused && i === index ? "paused" : "running",
 							}}
 						/>
@@ -197,16 +185,14 @@ function Slide({
 }
 
 function TitleSlide({ year, stats }: { year: number; stats: YearStats }) {
-	const posters = [...stats.enrichedMap.values()]
-		.filter((e) => e.posterPath)
-		.slice(0, 6);
+	const posters = [...stats.enrichedMap.values()].filter((e) => e.posterPath).slice(0, 6);
 	return (
 		<div className="relative mx-auto flex w-full max-w-[900px] flex-col items-center">
 			<div className="pointer-events-none absolute inset-0 -z-10">
 				{posters.map((p, i) => (
 					<div
 						key={p.titleId}
-						className="absolute h-[260px] w-[180px] overflow-hidden rounded-sm opacity-30 shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+						className="absolute h-[260px] w-[180px] overflow-hidden opacity-30"
 						style={{
 							left: `${10 + i * 14}%`,
 							top: `${8 + (i % 3) * 25}%`,
@@ -260,12 +246,13 @@ function HoursSlide({ stats }: { stats: YearStats }) {
 
 function DirectorSlide({ stats }: { stats: YearStats }) {
 	const d = stats.directorData[0];
-	const filmography = stats.directorData.slice(0, 1).flatMap((dd) =>
-		[...stats.enrichedMap.values()].filter(
-			(e) =>
-				e.directors?.some((x: { name: string }) => x.name === dd.name) && e.posterPath,
-		),
-	);
+	const filmography = stats.directorData
+		.slice(0, 1)
+		.flatMap((dd) =>
+			[...stats.enrichedMap.values()].filter(
+				(e) => e.directors?.some((x: { name: string }) => x.name === dd.name) && e.posterPath,
+			),
+		);
 	return (
 		<div className="grid w-full max-w-[1100px] grid-cols-1 items-center gap-12 md:grid-cols-2">
 			<div>
@@ -288,7 +275,7 @@ function DirectorSlide({ stats }: { stats: YearStats }) {
 				{filmography.slice(0, 4).map((f, i) => (
 					<div
 						key={f.titleId}
-						className="aspect-[2/3] flex-1 overflow-hidden rounded-sm shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+						className="aspect-[2/3] flex-1 overflow-hidden"
 						style={{ transform: `translateY(${i % 2 === 0 ? "-12px" : "12px"})` }}
 					>
 						<Image
@@ -301,7 +288,7 @@ function DirectorSlide({ stats }: { stats: YearStats }) {
 					</div>
 				))}
 				{filmography.length === 0 && d.profilePath && (
-					<div className="mx-auto aspect-[2/3] w-[260px] overflow-hidden rounded-sm shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
+					<div className="mx-auto aspect-[2/3] w-[260px] overflow-hidden">
 						<Image
 							src={tmdbProfileUrl(d.profilePath, "md")!}
 							alt={d.name}
@@ -346,7 +333,7 @@ function TopSlide({ stats }: { stats: YearStats }) {
 	return (
 		<div className="grid w-full max-w-[1000px] grid-cols-1 items-center gap-12 md:grid-cols-[auto_1fr]">
 			{enriched?.posterPath && (
-				<div className="mx-auto aspect-[2/3] w-[220px] overflow-hidden rounded-sm shadow-[0_30px_80px_rgba(0,0,0,0.6)] md:w-[300px]">
+				<div className="mx-auto aspect-[2/3] w-[220px] overflow-hidden md:w-[300px]">
 					<Image
 						src={tmdbPosterUrl(enriched.posterPath, "lg")!}
 						alt=""
@@ -360,7 +347,9 @@ function TopSlide({ stats }: { stats: YearStats }) {
 				<div className="mb-8 font-mono text-[11px] tracking-[0.24em] text-ink-faint uppercase">
 					04 · Your most-played
 				</div>
-				<p className="font-serif text-xl italic text-ink-dim md:text-2xl">You kept coming back to</p>
+				<p className="font-serif text-xl italic text-ink-dim md:text-2xl">
+					You kept coming back to
+				</p>
 				<h2 className="mt-3 font-serif text-5xl font-medium leading-[0.95] tracking-[-0.02em] text-ink md:text-7xl">
 					{top.entry.title}
 				</h2>

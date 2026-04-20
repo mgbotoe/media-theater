@@ -113,7 +113,7 @@ export function MobileNav() {
 								<div className="relative">
 									<item.icon className="h-5 w-5" />
 									{isActive && (
-										<span className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_6px_var(--brand)]" />
+										<span className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand" />
 									)}
 								</div>
 								{item.label}
@@ -133,7 +133,7 @@ export function MobileNav() {
 						<div className="relative">
 							{open ? <X className="h-5 w-5" /> : <MoreHorizontal className="h-5 w-5" />}
 							{!open && isMoreActive(pathname) && (
-								<span className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_6px_var(--brand)]" />
+								<span className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand" />
 							)}
 						</div>
 						More

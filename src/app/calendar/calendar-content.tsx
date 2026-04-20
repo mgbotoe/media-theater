@@ -6,16 +6,32 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CalendarEpisode } from "@/app/api/trakt/calendar/route";
 import { updateStoredToken, useAuth } from "@/lib/hooks/use-auth";
 import { CalendarDayGroup } from "./calendar-day-group";
-import { CalendarDayPills } from "./calendar-day-pills";
 import { useDismissedShowIds } from "./use-dismissed-ids";
 
 type DateRange = "week" | "2weeks" | "month";
 
-const RANGE_CONFIG: Record<DateRange, { past: number; future: number; label: string }> = {
-	week: { past: 3, future: 7, label: "This Week" },
-	"2weeks": { past: 7, future: 14, label: "2 Weeks" },
-	month: { past: 7, future: 30, label: "Month" },
+const RANGE_LABEL: Record<DateRange, string> = {
+	week: "This Week",
+	"2weeks": "2 Weeks",
+	month: "Month",
 };
+
+/**
+ * Compute past/future days from today for each range.
+ * - 'week' — Sunday (start of calendar week) through Saturday
+ * - '2weeks' — this week's Sunday through next week's Saturday
+ * - 'month' — 1st through last day of current calendar month
+ */
+function getRangeDays(range: DateRange): { past: number; future: number } {
+	const now = new Date();
+	const dow = now.getDay(); // 0 = Sunday … 6 = Saturday
+	const dom = now.getDate();
+	const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+
+	if (range === "week") return { past: dow, future: 6 - dow };
+	if (range === "2weeks") return { past: dow, future: 6 - dow + 7 };
+	return { past: dom - 1, future: daysInMonth - dom };
+}
 
 function groupByDay(episodes: CalendarEpisode[]): Map<string, CalendarEpisode[]> {
 	const groups = new Map<string, CalendarEpisode[]>();
@@ -60,10 +76,10 @@ export function CalendarContent() {
 		setLoading(true);
 		setError(null);
 		try {
-			const cfg = RANGE_CONFIG[range];
+			const { past, future } = getRangeDays(range);
 			const headers: Record<string, string> = {};
 			if (token) headers.Authorization = `Bearer ${token}`;
-			const res = await fetch(`/api/trakt/calendar?past=${cfg.past}&future=${cfg.future}`, {
+			const res = await fetch(`/api/trakt/calendar?past=${past}&future=${future}`, {
 				headers,
 			});
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -115,8 +131,38 @@ export function CalendarContent() {
 
 	const isPublicView = !isAuthenticated;
 
+	// Stats block — mono meta line: N episodes · M shows · next {day}
+	const uniqueFilteredShows = useMemo(() => {
+		const s = new Set<number>();
+		for (const ep of filtered) s.add(ep.showTmdbId);
+		return s.size;
+	}, [filtered]);
+	const nextAiringLabel = useMemo(() => {
+		const now = Date.now();
+		const future = filtered
+			.map((ep) => new Date(ep.airsAt).getTime())
+			.filter((t) => Number.isFinite(t) && t >= now)
+			.sort((a, b) => a - b);
+		if (future.length === 0) return null;
+		return new Date(future[0]).toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+	}, [filtered]);
+
 	return (
 		<div>
+			{/* Meta stats line — mirrors INDEX template stat ribbon */}
+			{!loading && !error && filtered.length > 0 && (
+				<div className="mb-5 font-mono text-[10px] tracking-[0.18em] text-ink-dim uppercase">
+					{filtered.length} episode{filtered.length === 1 ? "" : "s"} · {uniqueFilteredShows} show
+					{uniqueFilteredShows === 1 ? "" : "s"}
+					{nextAiringLabel && (
+						<>
+							<span className="text-ink-whisper"> · </span>
+							<span>Next {nextAiringLabel}</span>
+						</>
+					)}
+				</div>
+			)}
+
 			{/* Controls row */}
 			<div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
 				{/* Show filter */}
@@ -125,7 +171,7 @@ export function CalendarContent() {
 						<select
 							value={filterShow ?? ""}
 							onChange={(e) => setFilterShow(e.target.value ? Number(e.target.value) : null)}
-							className="w-full appearance-none rounded-lg border border-border bg-black/[0.06] px-3.5 py-2 pr-9 text-sm font-medium text-text-primary transition-colors focus:border-accent-teal focus:outline-none sm:w-auto sm:min-w-[220px] [&>option]:bg-surface-primary [&>option]:text-text-primary"
+							className="w-full appearance-none border border-rule bg-panel px-3.5 py-2 pr-9 font-mono text-[11px] tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink-dim focus:border-brand focus:outline-none sm:w-auto sm:min-w-[220px] [&>option]:bg-panel [&>option]:normal-case [&>option]:text-ink"
 						>
 							<option value="">All Shows ({uniqueShows.length})</option>
 							{uniqueShows.map(([tmdbId, title]) => (
@@ -134,74 +180,66 @@ export function CalendarContent() {
 								</option>
 							))}
 						</select>
-						<div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-text-muted">
+						<div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-ink-faint">
 							▾
 						</div>
 					</div>
 				)}
 
 				{/* Range toggle */}
-				<div className="flex gap-1 rounded-lg border border-border bg-surface-elevated p-1">
-					{(Object.entries(RANGE_CONFIG) as [DateRange, (typeof RANGE_CONFIG)[DateRange]][]).map(
-						([key, cfg]) => (
-							<button
-								key={key}
-								type="button"
-								onClick={() => setRange(key)}
-								className={`rounded-md px-3 py-1.5 text-xs font-medium transition-all ${
-									range === key
-										? "bg-accent-teal text-white"
-										: "text-text-muted hover:text-text-primary"
-								}`}
-							>
-								{cfg.label}
-							</button>
-						),
-					)}
+				<div className="flex gap-0 border border-rule">
+					{(Object.entries(RANGE_LABEL) as [DateRange, string][]).map(([key, label]) => (
+						<button
+							key={key}
+							type="button"
+							onClick={() => setRange(key)}
+							className={`border-r border-rule px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-all last:border-r-0 ${
+								range === key
+									? "bg-brand text-background"
+									: "text-ink-dim hover:bg-panel hover:text-ink"
+							}`}
+						>
+							{label}
+						</button>
+					))}
 				</div>
 			</div>
-
-			{/* Day pills */}
-			{!loading && sortedDays.length > 0 && (
-				<CalendarDayPills
-					days={sortedDays.map((d) => ({
-						dateStr: d,
-						...getDayLabel(d),
-						count: dayGroups.get(d)?.length ?? 0,
-					}))}
-				/>
-			)}
 
 			{/* Content */}
 			{loading ? (
 				<div className="mt-16 flex flex-col items-center gap-3">
-					<Loader2 className="h-8 w-8 animate-spin text-accent-teal/40" />
-					<p className="text-sm text-text-muted">Loading your schedule...</p>
+					<Loader2 className="h-4 w-4 animate-spin text-ink-faint" />
+					<p className="font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+						Loading your schedule…
+					</p>
 				</div>
 			) : error ? (
 				<div className="mt-16 text-center">
-					<p className="text-sm text-text-muted">{error}</p>
+					<p className="font-serif text-xl italic text-ink-dim">{error}</p>
 					<button
 						type="button"
 						onClick={() => {
 							fetchedRef.current = false;
 							fetchCalendar();
 						}}
-						className="mt-3 rounded-lg bg-accent-teal/15 px-4 py-2 text-sm font-semibold text-accent-teal"
+						className="mt-4 inline-flex items-center gap-2 border border-rule px-4 py-2 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase transition-all hover:border-brand hover:text-brand-ink"
 					>
 						Retry
 					</button>
 				</div>
 			) : filtered.length === 0 ? (
-				<div className="mt-16 flex flex-col items-center gap-3 text-center">
-					<Tv className="h-12 w-12 text-text-muted/20" />
-					<h2 className="font-heading text-xl font-bold text-text-primary">All caught up</h2>
-					<p className="max-w-sm text-sm text-text-secondary">
+				<div className="mt-16 flex flex-col items-center gap-4 border-t border-dashed border-rule pt-20 text-center">
+					<Tv className="h-10 w-10 text-ink-faint" />
+					<h2 className="font-serif text-2xl italic text-ink-dim">All caught up.</h2>
+					<p className="max-w-sm font-mono text-[11px] tracking-[0.18em] text-ink-faint uppercase">
 						{episodes.length > 0
 							? "No episodes match your filter."
 							: "None of your shows have episodes in this range."}
 					</p>
-					<Link href="/search?type=tv" className="mt-2 text-sm text-accent-teal hover:underline">
+					<Link
+						href="/search?type=tv"
+						className="mt-2 font-mono text-[11px] tracking-[0.2em] text-brand-ink uppercase hover:text-brand"
+					>
 						Browse TV shows →
 					</Link>
 				</div>

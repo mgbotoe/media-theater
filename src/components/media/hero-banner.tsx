@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useRef } from "react";
 import { RatingPills } from "@/components/media/rating-badge";
 import { HeroRdBadge } from "@/components/media/rd-badge";
+import { TrailerEmbed } from "@/components/media/trailer-embed";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { Rating } from "@/types/media";
 
@@ -18,6 +19,8 @@ export interface HeroCandidate {
 	genreNames: string[];
 	ratings: Rating[];
 	logoUrl: string | null;
+	trailerUrl: string | null;
+	directors: { id: number; name: string }[];
 }
 
 interface HeroBannerProps {
@@ -96,7 +99,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 	const score = cineVaultScore(hero.ratings);
 
 	return (
-		<section className="group/hero relative h-[88vh] min-h-[560px] w-full overflow-hidden md:h-[94vh]">
+		<section className="group/hero relative h-[88vh] min-h-[560px] w-full overflow-hidden bg-background md:h-[94vh]">
 			{/* Backdrop — subject ideally sits right side */}
 			{hero.backdropUrl && (
 				<div className="absolute inset-0">
@@ -158,10 +161,10 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 							alt={hero.title}
 							width={480}
 							height={160}
-							className="max-h-[72px] w-auto max-w-[360px] object-contain drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)] md:max-h-[110px] md:max-w-[440px]"
+							className="max-h-[72px] w-auto max-w-[360px] object-contain md:max-h-[110px] md:max-w-[440px]"
 						/>
 					) : (
-						<h1 className="font-serif text-5xl font-medium leading-[0.95] tracking-[-0.02em] text-ink md:text-7xl">
+						<h1 className="font-serif text-5xl font-medium leading-[0.9] tracking-[-0.02em] text-ink md:text-7xl">
 							{hero.title}
 						</h1>
 					)}
@@ -180,8 +183,28 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 						))}
 					</div>
 
+					{/* Director credit — serif italic, linked to person pages */}
+					{hero.directors.length > 0 && (
+						<div className="mt-3 font-serif text-[15px] italic text-ink-dim md:text-base">
+							<span className="font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase not-italic">
+								Directed by{" "}
+							</span>
+							{hero.directors.slice(0, 2).map((d, i) => (
+								<span key={d.id}>
+									{i > 0 && <span className="text-ink-whisper">{" · "}</span>}
+									<Link
+										href={`/person/${d.id}`}
+										className="text-ink transition-colors hover:text-brand-ink"
+									>
+										{d.name}
+									</Link>
+								</span>
+							))}
+						</div>
+					)}
+
 					{/* Synopsis — italic lead + body */}
-					<p className="mt-5 line-clamp-3 max-w-[50ch] text-[14px] leading-[1.65] text-ink-2 md:mt-6 md:text-[15px]">
+					<p className="mt-4 line-clamp-3 max-w-[50ch] text-[14px] leading-[1.65] text-ink-2 md:mt-5 md:text-[15px]">
 						{hero.overview}
 					</p>
 
@@ -212,11 +235,11 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 						<RatingPills ratings={hero.ratings} className="mt-5 !gap-1.5 opacity-75" />
 					)}
 
-					{/* CTA — ember editorial button, no play icon */}
-					<div className="mt-8 flex items-center gap-3">
+					{/* CTAs — primary dossier + ghost trailer (prototype parity) */}
+					<div className="mt-8 flex flex-wrap items-center gap-3">
 						<Link
 							href={`/title/${hero.titleId}`}
-							className="inline-flex items-center gap-2 rounded-sm border border-brand bg-brand px-6 py-3 font-mono text-[11px] tracking-[0.2em] text-background uppercase transition-all duration-200 hover:brightness-110"
+							className="inline-flex items-center gap-2 border border-brand bg-brand px-6 py-3 font-mono text-[11px] tracking-[0.2em] text-background uppercase transition-all duration-200 hover:brightness-110"
 						>
 							<svg
 								width="10"
@@ -229,6 +252,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 							</svg>
 							Open the dossier
 						</Link>
+						{hero.trailerUrl && <TrailerEmbed trailerUrl={hero.trailerUrl} />}
 					</div>
 				</div>
 			</div>

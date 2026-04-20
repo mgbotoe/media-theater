@@ -1,17 +1,25 @@
-import { ExternalLink, Film, MapPin, Star, Tv, User } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PosterFallback } from "@/components/media/poster-fallback";
-import { AnimateIn } from "@/components/ui/animate-in";
+import { notFound } from "next/navigation";
 import { tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
 import { personCreditToCard, personCrewToCard } from "@/lib/converters";
-import { getPersonCombinedCredits, getPersonDetails } from "@/lib/tmdb";
+import {
+	getMovieCredits,
+	getPersonCombinedCredits,
+	getPersonDetails,
+	getPersonImages,
+	getTvCredits,
+} from "@/lib/tmdb";
 import { extractYear } from "@/lib/utils";
 import type { PersonCredit } from "@/types/media";
+import { CareerTimeline } from "./career-timeline";
+import { type CollaboratorPick, Collaborators } from "./collaborators";
 import { ExpandableBio } from "./expandable-bio";
+import { KnownForGrid } from "./known-for-grid";
 import { PersonFilmography } from "./person-filmography";
-import { WatchedStats } from "./watched-stats";
+import { PhotoGallery } from "./photo-gallery";
+import { PersonLedger } from "./watched-stats";
 
 interface PersonPageProps {
 	params: Promise<{ id: string }>;
@@ -49,6 +57,20 @@ export async function generateMetadata({ params }: PersonPageProps): Promise<Met
 	}
 }
 
+function roleToEyebrow(dept: string | undefined): string {
+	if (!dept) return "Credits of record";
+	const map: Record<string, string> = {
+		Directing: "Director of record",
+		Acting: "Actor of record",
+		Writing: "Writer of record",
+		Production: "Producer of record",
+		Sound: "Composer of record",
+		Editing: "Editor of record",
+		Camera: "Cinematographer of record",
+	};
+	return map[dept] ?? `${dept} of record`;
+}
+
 export default async function PersonPage({ params }: PersonPageProps) {
 	const { id } = await params;
 	const personId = Number(id);
@@ -56,11 +78,13 @@ export default async function PersonPage({ params }: PersonPageProps) {
 
 	let person: Awaited<ReturnType<typeof getPersonDetails>>;
 	let credits: Awaited<ReturnType<typeof getPersonCombinedCredits>>;
+	let images: Awaited<ReturnType<typeof getPersonImages>> | null = null;
 
 	try {
-		[person, credits] = await Promise.all([
+		[person, credits, images] = await Promise.all([
 			getPersonDetails(personId),
 			getPersonCombinedCredits(personId),
+			getPersonImages(personId).catch(() => null),
 		]);
 	} catch {
 		notFound();
@@ -68,12 +92,10 @@ export default async function PersonPage({ params }: PersonPageProps) {
 
 	const profileUrl = tmdbProfileUrl(person.profile_path, "lg");
 
-	// Build cast credits
 	const castCredits = credits.cast
 		.sort((a, b) => b.popularity - a.popularity)
 		.map(personCreditToCard);
 
-	// Build crew credits — deduplicate by title (person can have multiple crew roles on same title)
 	const crewSeen = new Set<string>();
 	const crewCredits = (credits.crew || [])
 		.sort((a, b) => b.popularity - a.popularity)
@@ -85,7 +107,6 @@ export default async function PersonPage({ params }: PersonPageProps) {
 		})
 		.map(personCrewToCard);
 
-	// Merge all credits, deduplicate (same title can appear in cast + crew)
 	const allCreditMap = new Map<string, PersonCredit>();
 	for (const c of castCredits) allCreditMap.set(c.id, c);
 	for (const c of crewCredits) {
@@ -93,19 +114,13 @@ export default async function PersonPage({ params }: PersonPageProps) {
 	}
 	const totalCredits = allCreditMap.size;
 
-	// "Known For" uses significance: vote_count × top billing bonus
-	const knownForSorted = [...credits.cast]
-		.filter((c) => (c.vote_count ?? 0) > 50)
-		.sort((a, b) => {
-			const aVotes = a.vote_count ?? 0;
-			const bVotes = b.vote_count ?? 0;
-			const aBilling = a.order !== undefined && a.order < 5 ? 1.5 : 1;
-			const bBilling = b.order !== undefined && b.order < 5 ? 1.5 : 1;
-			return bVotes * bBilling - aVotes * aBilling;
-		});
-	const knownFor = knownForSorted.slice(0, 5).map(personCreditToCard);
+	// Hero backdrop — use the most popular credit's poster (backdrop_path isn't on
+	// the combined credits shape; poster scales fine for blurred bg tint).
+	const heroBackdropPath =
+		credits.cast.find((c) => c.poster_path)?.poster_path ??
+		credits.crew?.find((c) => c.poster_path)?.poster_path ??
+		null;
 
-	// Life info
 	const birthYear = extractYear(person.birthday);
 	const deathYear = extractYear(person.deathday);
 
@@ -115,234 +130,358 @@ export default async function PersonPage({ params }: PersonPageProps) {
 		age = endYear - birthYear;
 	}
 
-	const lifespan = birthYear
-		? deathYear
-			? `${birthYear}–${deathYear} (${age})`
-			: `Born ${birthYear} (age ${age})`
-		: null;
-
-	// Career stats
+	// Career span — filter out bad TMDB data (pre-birth credits, far-future placeholders).
+	// Without this, a single outlier credit can inflate the span past the person's age.
+	const currentYear = new Date().getFullYear();
 	const years = [...allCreditMap.values()]
 		.map((c) => c.year)
-		.filter((y): y is number => y !== null);
+		.filter((y): y is number => y !== null)
+		.filter((y) => y >= (birthYear ?? 1900) && y <= currentYear + 3);
 	const firstYear = years.length > 0 ? Math.min(...years) : null;
 	const lastYear = years.length > 0 ? Math.max(...years) : null;
-	const careerSpan =
-		firstYear && lastYear && lastYear > firstYear ? `${lastYear - firstYear} years active` : null;
+	const rawSpan = firstYear && lastYear && lastYear > firstYear ? lastYear - firstYear : null;
+	// Clamp to age — can't have been working longer than you've been alive.
+	const careerYears = rawSpan && age ? Math.min(rawSpan, age) : rawSpan;
 
-	// Also known as (filter out duplicates of main name)
-	const aliases = person.also_known_as?.filter((n) => n !== person.name) ?? [];
+	// Must-see set for the Catalog KPI + Known For section — top 10 popular cast credits
+	// with meaningful vote count, weighted toward top billing.
+	const knownForSorted = [...credits.cast]
+		.filter((c) => (c.vote_count ?? 0) > 50)
+		.sort((a, b) => {
+			const aVotes = a.vote_count ?? 0;
+			const bVotes = b.vote_count ?? 0;
+			const aBilling = a.order !== undefined && a.order < 5 ? 1.5 : 1;
+			const bBilling = b.order !== undefined && b.order < 5 ? 1.5 : 1;
+			return bVotes * bBilling - aVotes * aBilling;
+		});
+	// Fall back to crew popularity for directors/writers whose cast list is thin.
+	const rawKnownForPool =
+		knownForSorted.length >= 5
+			? knownForSorted.map(personCreditToCard)
+			: [...credits.cast, ...(credits.crew ?? [])]
+					.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
+					.map((c) => ("character" in c ? personCreditToCard(c) : personCrewToCard(c as never)));
+
+	// Dedupe by id — TMDB returns separate entries per voiced character on the same show
+	// (e.g. Bryan Cranston appears multiple times for The Simpsons). Slug collision causes
+	// visual duplicates. Keep the first occurrence (popularity-sorted = most meaningful role).
+	const knownForSeen = new Set<string>();
+	const knownForPool = rawKnownForPool.filter((c) => {
+		if (knownForSeen.has(c.id)) return false;
+		knownForSeen.add(c.id);
+		return true;
+	});
+
+	// Must-sees = 10 top-popular credits. Same set drives the Known For grid
+	// and the Must-Sees KPI so 6/10 in the ledger always matches 6 watched
+	// cards in the grid above.
+	const mustSee = knownForPool.slice(0, 10);
+
+	// Frequent collaborators — aggregate across the top 15 popular credits.
+	// Each title's credits fetch is cached (CACHE_TMDB_LONG) so repeat visits are cheap.
+	// Limit fetch budget: 15 parallel lookups per page view.
+	const collabPool = knownForPool.slice(0, 15);
+	type CollabTally = {
+		personId: number;
+		name: string;
+		profilePath: string | null;
+		role: string;
+		count: number;
+		maxBillingOrder: number;
+	};
+	const tally = new Map<number, CollabTally>();
+	await Promise.all(
+		collabPool.map(async (credit) => {
+			const type = credit.mediaType;
+			const rawId = Number(credit.id.split("-")[1]);
+			if (!Number.isFinite(rawId)) return;
+			const c = await (type === "movie" ? getMovieCredits(rawId) : getTvCredits(rawId)).catch(
+				() => null,
+			);
+			if (!c) return;
+			// Cast — use order for billing importance
+			for (const cast of c.cast ?? []) {
+				if (cast.id === personId) continue;
+				const t = tally.get(cast.id) ?? {
+					personId: cast.id,
+					name: cast.name,
+					profilePath: cast.profile_path,
+					role: "Actor",
+					count: 0,
+					maxBillingOrder: 999,
+				};
+				t.count += 1;
+				if (cast.order !== undefined && cast.order < t.maxBillingOrder) {
+					t.maxBillingOrder = cast.order;
+				}
+				tally.set(cast.id, t);
+			}
+			// Crew — only keep directors / writers / cinematographers (creative leads)
+			for (const crew of c.crew ?? []) {
+				if (crew.id === personId) continue;
+				const role =
+					crew.job === "Director"
+						? "Director"
+						: crew.job === "Screenplay" || crew.job === "Writer"
+							? "Writer"
+							: crew.job === "Director of Photography"
+								? "DP"
+								: crew.department === "Editing" && crew.job === "Editor"
+									? "Editor"
+									: null;
+				if (!role) continue;
+				const t = tally.get(crew.id) ?? {
+					personId: crew.id,
+					name: crew.name,
+					profilePath: crew.profile_path,
+					role,
+					count: 0,
+					maxBillingOrder: 999,
+				};
+				t.count += 1;
+				// Prefer "Director" role label if they also acted
+				if (role === "Director" || t.role === "Actor") t.role = role;
+				tally.set(crew.id, t);
+			}
+		}),
+	);
+
+	// Filter to people who appear 2+ times; rank by shared count then billing order.
+	const collaborators: CollaboratorPick[] = [...tally.values()]
+		.filter((t) => t.count >= 2)
+		.sort((a, b) => {
+			if (b.count !== a.count) return b.count - a.count;
+			return a.maxBillingOrder - b.maxBillingOrder;
+		})
+		.slice(0, 10)
+		.map((t) => ({
+			personId: t.personId,
+			name: t.name,
+			profilePath: t.profilePath,
+			role: t.role,
+			sharedCount: t.count,
+		}));
+
+	const eyebrow = roleToEyebrow(person.known_for_department);
+	const lastName = person.name.split(" ").pop() ?? person.name;
+
+	const originLine = [
+		person.place_of_birth?.toUpperCase(),
+		birthYear && deathYear
+			? `${birthYear}–${deathYear}`
+			: birthYear
+				? `${birthYear}${age ? ` · ${age}` : ""}`
+				: null,
+	]
+		.filter(Boolean)
+		.join(" · ");
 
 	return (
 		<div className="-mt-14">
-			{/* ── Backdrop — blurred poster with slow-zoom ── */}
-			<section className="group/hero relative h-[300px] w-full overflow-hidden md:h-[380px]">
-				{knownFor[0]?.posterPath && (
-					<Image
-						src={tmdbPosterUrl(knownFor[0].posterPath, "lg")!}
-						alt=""
-						fill
-						sizes="100vw"
-						className="object-cover blur-[3px] brightness-[0.35] saturate-[1.3] transition-transform duration-[10s] ease-out group-hover/hero:scale-[1.03]"
-					/>
+			{/* ── Hero ── */}
+			<section className="relative w-full overflow-hidden">
+				{/* Backdrop layer — heavily tinted poster */}
+				{heroBackdropPath && (
+					<div className="absolute inset-0">
+						<Image
+							src={`https://image.tmdb.org/t/p/w780${heroBackdropPath}`}
+							alt=""
+							fill
+							sizes="100vw"
+							className="scale-110 object-cover brightness-[0.35] blur-[2px] saturate-[0.8]"
+							priority
+						/>
+						<div
+							className="absolute inset-0"
+							style={{
+								background:
+									"linear-gradient(to bottom, rgba(11,11,13,0.55) 0%, rgba(11,11,13,0.85) 60%, var(--background) 100%)",
+							}}
+						/>
+					</div>
 				)}
 				<div
 					className="absolute inset-0"
 					style={{
-						background: [
-							"linear-gradient(to top, var(--background) 0%, var(--cinema-overlay-medium) 50%, var(--cinema-overlay-light) 100%)",
-							"linear-gradient(to right, var(--cinema-overlay-medium) 0%, transparent 50%)",
-						].join(", "),
+						background:
+							"radial-gradient(ellipse at top right, oklch(from var(--brand) l c h / 0.08) 0%, transparent 55%)",
 					}}
 				/>
-				<div
-					className="pointer-events-none absolute bottom-0 left-0 h-[300px] w-[400px] blur-[60px]"
-					style={{
-						background: "radial-gradient(ellipse at bottom left, var(--brand), transparent 70%)",
-					}}
-				/>
-			</section>
 
-			{/* ── Profile + Bio ── */}
-			<div className="relative z-10 mx-auto -mt-28 max-w-[1400px] px-4 md:-mt-32 md:px-12">
-				<div className="flex flex-col gap-6 md:flex-row md:gap-10">
-					{/* Photo */}
-					<div className="mx-auto flex-shrink-0 md:mx-0">
-						<div className="group/photo h-[180px] w-[120px] overflow-hidden rounded-2xl border-2 border-border bg-surface-raised shadow-[0_16px_56px_rgba(0,0,0,0.6)] transition-all duration-500 hover:border-brand/40 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_var(--brand)] sm:h-[240px] sm:w-[160px] md:h-[300px] md:w-[200px]">
-							{profileUrl ? (
-								<Image
-									src={profileUrl}
-									alt={person.name}
-									width={200}
-									height={300}
-									className="h-full w-full object-cover transition-transform duration-500 group-hover/photo:scale-[1.03]"
-									priority
-								/>
-							) : (
-								<div className="flex h-full items-center justify-center">
-									<User className="h-16 w-16 text-text-muted" />
+				<div className="relative mx-auto max-w-[1400px] px-6 pt-12 pb-8 md:px-12 md:pt-16 md:pb-10">
+					{/* Back */}
+					<Link
+						href="/search"
+						className="mb-8 inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-ink-dim uppercase transition-colors hover:text-brand-ink"
+					>
+						← Back
+					</Link>
+
+					<div className="grid gap-10 md:grid-cols-[240px_1fr] md:gap-16">
+						{/* Portrait + alt-photo gallery */}
+						<div>
+							<div className="relative h-[360px] w-[240px] overflow-hidden border border-rule bg-panel">
+								{profileUrl ? (
+									<Image
+										src={profileUrl}
+										alt={person.name}
+										width={240}
+										height={360}
+										className="h-full w-full object-cover"
+										priority
+									/>
+								) : (
+									<div className="flex h-full w-full items-center justify-center font-serif text-6xl text-ink-faint">
+										{person.name
+											.split(" ")
+											.map((w) => w[0])
+											.slice(0, 2)
+											.join("")}
+									</div>
+								)}
+								{birthYear && (
+									<div className="absolute right-0 bottom-0 left-0 bg-[rgba(11,11,13,0.8)] px-3 py-2 text-center font-mono text-[9px] tracking-[0.2em] text-ink-dim uppercase backdrop-blur-sm">
+										{birthYear}
+										{deathYear ? `–${deathYear}` : ""}
+									</div>
+								)}
+							</div>
+
+							{images?.profiles && images.profiles.length > 1 && (
+								<PhotoGallery profiles={images.profiles} personName={person.name} />
+							)}
+						</div>
+
+						{/* Info */}
+						<div>
+							{/* Eyebrow */}
+							<div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase">
+								<span className="text-brand-ink">FILE</span>
+								<span className="text-brand">·</span>
+								<span>{eyebrow}</span>
+							</div>
+
+							{/* Name */}
+							<h1
+								className="mt-5 font-serif text-5xl font-medium leading-[0.95] text-ink md:text-7xl lg:text-[88px]"
+								style={{ letterSpacing: "-0.02em" }}
+							>
+								{person.name}
+							</h1>
+
+							{/* Underline accent */}
+							<div className="mt-6 h-px w-24 bg-brand" />
+
+							{/* Origin line */}
+							{originLine && (
+								<div className="mt-5 font-mono text-[10px] tracking-[0.18em] text-ink-dim uppercase">
+									{originLine}
 								</div>
 							)}
-						</div>
-					</div>
 
-					{/* Info */}
-					<div className="flex-1 pt-2 text-center md:pt-4 md:text-left">
-						<h1 className="font-heading text-2xl font-bold text-text-primary md:text-[38px] md:leading-[1.1]">
-							{person.name}
-						</h1>
-
-						{/* Meta row */}
-						<div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 text-[13px] text-text-muted md:justify-start">
-							{person.known_for_department && (
-								<span className="flex items-center gap-1.5">
-									<Star className="h-3 w-3 text-ink-dim" />
-									{person.known_for_department}
-								</span>
-							)}
-							{lifespan && (
-								<>
-									<span>·</span>
-									<span>{lifespan}</span>
-								</>
-							)}
-							{person.place_of_birth && (
-								<>
-									<span>·</span>
-									<span className="flex items-center gap-1">
-										<MapPin className="h-3 w-3" />
-										{person.place_of_birth}
-									</span>
-								</>
-							)}
-						</div>
-
-						{/* Career stats */}
-						<div className="mt-2 flex flex-wrap items-center justify-center gap-3 text-[13px] text-text-muted md:justify-start">
-							<span>{totalCredits} credits</span>
-							{careerSpan && (
-								<>
-									<span>·</span>
-									<span>{careerSpan}</span>
-								</>
-							)}
-							{person.imdb_id && (
-								<>
-									<span>·</span>
+							{/* Credit summary */}
+							<div className="mt-2 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+								{totalCredits} credits
+								{careerYears ? ` · ${careerYears} years active` : ""}
+								{person.imdb_id ? " · " : ""}
+								{person.imdb_id && (
 									<a
 										href={`https://www.imdb.com/name/${person.imdb_id}/`}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="inline-flex items-center gap-1 text-[#f5c518] hover:underline"
+										className="text-ink-dim transition-colors hover:text-brand-ink"
 									>
-										<ExternalLink className="h-3 w-3" />
-										IMDb
+										IMDb ↗
 									</a>
-								</>
-							)}
+								)}
+							</div>
+
+							{/* Bio */}
+							{person.biography && <ExpandableBio text={person.biography} />}
+
+							{/* Ledger — 4 KPIs */}
+							<PersonLedger
+								creditIds={[...allCreditMap.keys()]}
+								mustSeeIds={mustSee.map((m) => m.id)}
+								totalCredits={totalCredits}
+								firstYear={firstYear}
+								lastYear={lastYear}
+								careerYears={careerYears}
+							/>
+
+							{/* Career timeline — one bar per year, brand-tinted if you've watched any of it */}
+							<CareerTimeline
+								credits={[...allCreditMap.values()]}
+								firstYear={firstYear}
+								lastYear={lastYear}
+							/>
 						</div>
-
-						{/* Also known as */}
-						{aliases.length > 0 && (
-							<p className="mt-2 text-[12px] text-text-muted">
-								Also known as {aliases.slice(0, 3).join(", ")}
-								{aliases.length > 3 && ` +${aliases.length - 3} more`}
-							</p>
-						)}
-
-						{/* Watched stats */}
-						<WatchedStats creditIds={[...allCreditMap.keys()]} personName={person.name} />
-
-						{/* Bio */}
-						{person.biography && <ExpandableBio text={person.biography} />}
 					</div>
 				</div>
-			</div>
+			</section>
 
-			{/* ── Known For — spotlight row ── */}
-			{knownFor.length > 0 && (
-				<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 md:px-12">
-					<h2 className="mb-5 font-heading text-xl font-semibold text-text-primary">Known For</h2>
-					<div className="scrollbar-hide flex gap-4 overflow-x-auto pb-2">
-						{knownFor.map((item, i) => (
-							<KnownForCard key={item.id} item={item} index={i} />
-						))}
+			{/* ── Known For ── */}
+			{mustSee.length > 0 && (
+				<div className="mx-auto max-w-[1400px] px-6 pt-12 md:px-12 md:pt-16">
+					<div className="mb-8 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+						<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+							01
+						</span>
+						<div>
+							<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+								<span className="text-brand-ink">/01/</span>
+								<span>Known For</span>
+							</div>
+							<h2
+								className="font-serif text-3xl font-medium text-ink md:text-5xl"
+								style={{ letterSpacing: "-0.01em" }}
+							>
+								The{" "}
+								<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+									must-sees.
+								</em>
+							</h2>
+						</div>
+						<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+							{mustSee.length} picks
+						</span>
 					</div>
-				</AnimateIn>
+
+					<KnownForGrid items={mustSee} />
+				</div>
 			)}
 
-			{/* ── Filterable Filmography ── */}
-			<AnimateIn className="mx-auto mt-10 max-w-[1400px] px-4 pb-12 md:px-12">
+			{/* ── Filmography section ── */}
+			<div className="mx-auto max-w-[1400px] px-6 pt-14 pb-20 md:px-12 md:pt-16">
+				<div className="mb-8 grid grid-cols-[auto_1fr_auto] items-baseline gap-6 border-b border-rule pb-5">
+					<span className="font-serif text-5xl font-medium text-ink-faint tabular-nums md:text-6xl">
+						{mustSee.length > 0 ? "02" : "01"}
+					</span>
+					<div>
+						<div className="mb-2 flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-ink-faint uppercase">
+							<span className="text-brand-ink">/{mustSee.length > 0 ? "02" : "01"}/</span>
+							<span>The Filmography</span>
+						</div>
+						<h2
+							className="font-serif text-3xl font-medium text-ink md:text-5xl"
+							style={{ letterSpacing: "-0.01em" }}
+						>
+							Every{" "}
+							<em className="text-brand-ink" style={{ fontStyle: "italic" }}>
+								{lastName}
+							</em>{" "}
+							in the archive
+						</h2>
+					</div>
+					<span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+						{totalCredits} credits
+					</span>
+				</div>
+
 				<PersonFilmography castCredits={castCredits} crewCredits={crewCredits} />
-			</AnimateIn>
-		</div>
-	);
-}
 
-function notFound(): never {
-	const { notFound: nf } = require("next/navigation");
-	nf();
-	throw new Error("Not found");
-}
-
-/** Known For — larger cards with character name + overview on hover */
-function KnownForCard({ item, index }: { item: PersonCredit; index: number }) {
-	const posterUrl = tmdbPosterUrl(item.posterPath, "lg");
-
-	return (
-		<Link
-			href={`/title/${item.id}`}
-			className="group w-[200px] flex-shrink-0 md:w-[220px]"
-			style={{ animation: `fadeUp 0.4s ease-out ${0.05 + index * 0.06}s both` }}
-		>
-			<div className="relative overflow-hidden rounded-xl transition-all duration-[400ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:-translate-y-1.5 group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.5),0_0_20px_var(--brand)]">
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={item.title}
-						width={220}
-						height={330}
-						className="aspect-[2/3] w-full object-cover transition-transform duration-600 group-hover:scale-[1.05]"
-					/>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={item.title} />
-					</div>
-				)}
-
-				{/* Media type */}
-				<div className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
-					{item.mediaType === "tv" ? (
-						<Tv className="h-3 w-3 text-accent-teal" />
-					) : (
-						<Film className="h-3 w-3 text-ink-dim" />
-					)}
-				</div>
-
-				{/* Score */}
-				{item.score !== null && item.score > 0 && (
-					<div className="absolute bottom-2.5 left-2.5 rounded-md border border-[rgba(52,209,191,0.2)] bg-black/50 px-2.5 py-0.5 font-heading text-sm font-bold text-accent-teal backdrop-blur-lg">
-						{item.score}
-					</div>
-				)}
-
-				{/* Hover overlay */}
-				<div className="absolute inset-0 hidden flex-col justify-end bg-gradient-to-t from-[var(--cinema-overlay-heavy)] via-[var(--cinema-overlay-light)] to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
-					{item.overview && (
-						<p className="line-clamp-3 text-xs leading-relaxed text-text-secondary">
-							{item.overview}
-						</p>
-					)}
-				</div>
+				<Collaborators picks={collaborators} sectionNumber={mustSee.length > 0 ? "03" : "02"} />
 			</div>
-
-			<h4 className="mt-2.5 line-clamp-2 text-[14px] font-semibold leading-tight text-text-primary transition-colors duration-200 group-hover:text-accent-red">
-				{item.title}
-			</h4>
-			{item.role && (
-				<span className="mt-0.5 block text-[11px] italic text-text-muted">as {item.role}</span>
-			)}
-			{item.year && <span className="mt-0.5 block text-[11px] text-text-muted">{item.year}</span>}
-		</Link>
+		</div>
 	);
 }

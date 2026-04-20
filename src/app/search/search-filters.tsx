@@ -125,7 +125,7 @@ export function SearchFilterBar({
 							onClick={() => update({ type: t.value })}
 							className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-200 ${
 								filters.type === t.value
-									? "bg-brand text-white shadow-[0_0_12px_var(--brand)]"
+									? "bg-brand text-white"
 									: "border border-border bg-surface-secondary text-text-muted hover:border-brand/20 hover:text-text-primary"
 							}`}
 						>
@@ -231,7 +231,7 @@ function FilterSelect({
 				id={id}
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
-				className="h-9 w-full rounded-[10px] border border-border bg-surface-secondary px-3 text-sm text-text-primary focus:border-brand/40 focus:outline-none focus:shadow-[0_0_12px_var(--brand)] [&>option]:bg-surface-primary [&>option]:text-text-primary"
+				className="h-9 w-full rounded-[10px] border border-border bg-surface-secondary px-3 text-sm text-text-primary focus:border-brand/40 focus:outline-none [&>option]:bg-surface-primary [&>option]:text-text-primary"
 			>
 				{options.map((o) => (
 					<option key={o.value} value={o.value}>

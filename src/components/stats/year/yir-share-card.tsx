@@ -24,47 +24,45 @@ export function YirShareCard({
 		<AnimateIn>
 			<section className="mx-auto max-w-[600px] px-4 pt-10 md:pt-16 md:px-12">
 				<div
-					className="overflow-hidden rounded-3xl border p-8 text-center md:p-12"
+					className="overflow-hidden border p-8 text-center md:p-12"
 					style={{
 						borderColor: `${accent}30`,
 						background: `linear-gradient(160deg, ${accent}15, ${accent}05 50%, ${accent}10)`,
 					}}
 					id="year-summary-card"
 				>
-					<p className="text-[10px] font-semibold uppercase tracking-[3px] text-text-muted">
+					<p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">
 						CineVault · Year in Review
 					</p>
 					<h3
-						className="mt-4 font-heading text-6xl font-bold md:text-7xl"
+						className="mt-4 font-serif text-6xl font-medium md:text-7xl"
 						style={{ color: accent }}
 					>
 						{year}
 					</h3>
 
 					{personalityType && (
-						<p className="mt-3 font-heading text-xl font-bold text-text-primary">
-							{personalityType}
-						</p>
+						<p className="mt-3 font-serif text-xl font-medium text-ink">{personalityType}</p>
 					)}
 
 					<div className="mt-6 grid grid-cols-3 gap-4">
 						<div>
-							<p className="font-heading text-3xl font-bold text-text-primary md:text-4xl">
+							<p className="font-serif text-3xl font-medium text-ink md:text-4xl">
 								<AnimatedCounter value={totalPlays} />
 							</p>
-							<p className="mt-0.5 text-[11px] text-text-muted">plays</p>
+							<p className="mt-0.5 font-mono text-[11px] text-ink-faint">plays</p>
 						</div>
 						<div>
-							<p className="font-heading text-3xl font-bold text-text-primary md:text-4xl">
+							<p className="font-serif text-3xl font-medium text-ink md:text-4xl">
 								<AnimatedCounter value={totalHours} delay={100} />
 							</p>
-							<p className="mt-0.5 text-[11px] text-text-muted">hours</p>
+							<p className="mt-0.5 font-mono text-[11px] text-ink-faint">hours</p>
 						</div>
 						<div>
-							<p className="font-heading text-3xl font-bold text-text-primary md:text-4xl">
+							<p className="font-serif text-3xl font-medium text-ink md:text-4xl">
 								<AnimatedCounter value={uniqueTitles} delay={200} />
 							</p>
-							<p className="mt-0.5 text-[11px] text-text-muted">titles</p>
+							<p className="mt-0.5 font-mono text-[11px] text-ink-faint">titles</p>
 						</div>
 					</div>
 
@@ -73,7 +71,7 @@ export function YirShareCard({
 							{topGenreNames.map((g) => (
 								<span
 									key={g}
-									className="rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:brightness-125"
+									className="rounded-[2px] px-3 py-1 font-mono text-[11px] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-125"
 									style={{ background: `${accent}20`, color: accent }}
 								>
 									{g}
@@ -82,7 +80,7 @@ export function YirShareCard({
 						</div>
 					)}
 				</div>
-				<p className="mt-3 text-center text-[10px] text-text-muted">
+				<p className="mt-3 text-center font-mono text-[10px] text-ink-faint">
 					Screenshot to share your year
 				</p>
 			</section>

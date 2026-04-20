@@ -45,10 +45,10 @@ export function TrailerEmbed({ trailerUrl }: TrailerEmbedProps) {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				className="inline-flex items-center gap-2 rounded-lg border border-border bg-black/[0.04] px-4 py-2.5 text-[13px] font-medium text-text-secondary transition-all duration-200 hover:border-accent-red/30 hover:bg-accent-red/10 hover:text-white"
+				className="inline-flex items-center gap-2 border border-rule bg-transparent px-5 py-3 font-mono text-[11px] tracking-[0.2em] text-ink-dim uppercase transition-all duration-200 hover:border-brand hover:text-brand-ink"
 			>
-				<Play className="h-4 w-4 fill-current" />
-				Watch Trailer
+				<Play className="h-3 w-3 fill-current" />
+				Trailer →
 			</button>
 
 			{/* Modal */}
@@ -82,7 +82,7 @@ export function TrailerEmbed({ trailerUrl }: TrailerEmbedProps) {
 						</button>
 
 						{/* Video */}
-						<div className="aspect-video w-full overflow-hidden rounded-xl bg-black shadow-[0_32px_80px_rgba(0,0,0,0.6)]">
+						<div className="aspect-video w-full overflow-hidden bg-black">
 							<iframe
 								src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
 								title="Trailer"

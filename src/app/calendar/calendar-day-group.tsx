@@ -20,11 +20,11 @@ export function CalendarDayGroup({
 	return (
 		<AnimateIn>
 			<section id={`day-${dateStr}`}>
-				{/* Day header */}
+				{/* Day header — canonical mono label + rule accent */}
 				<div className="mb-3 flex items-center gap-3">
 					<h2
-						className={`font-heading text-sm font-bold uppercase tracking-wider ${
-							isToday ? "text-accent-teal" : isPast ? "text-text-muted" : "text-text-secondary"
+						className={`font-mono text-[11px] tracking-[0.2em] uppercase ${
+							isToday ? "text-brand-ink" : isPast ? "text-ink-faint" : "text-ink-dim"
 						}`}
 					>
 						{label}
@@ -33,11 +33,13 @@ export function CalendarDayGroup({
 						className="h-px flex-1"
 						style={{
 							background: isToday
-								? "linear-gradient(90deg, var(--accent-teal), transparent)"
-								: "var(--border)",
+								? "linear-gradient(90deg, var(--brand), transparent)"
+								: "var(--rule)",
 						}}
 					/>
-					<span className="text-xs text-text-muted">{episodes.length}</span>
+					<span className="font-mono text-[10px] tracking-[0.16em] text-ink-faint tabular-nums">
+						{episodes.length}
+					</span>
 				</div>
 
 				{/* Episode cards */}

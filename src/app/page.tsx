@@ -1,4 +1,3 @@
-import { AmbientSection } from "@/components/media/ambient-section";
 import { FeaturedPick } from "@/components/media/featured-pick";
 import { HeroBanner } from "@/components/media/hero-banner";
 import { HomeContinueWatching } from "@/components/media/home-continue-watching";
@@ -13,9 +12,15 @@ import { GENRES, tmdbBackdropUrl } from "@/lib/constants";
 import { movieToCard, tvToCard } from "@/lib/enrich";
 import { getMediaByTmdbId } from "@/lib/mdblist";
 import { getSeasonalConfig } from "@/lib/seasonal-picks";
-import { getMovieDetails, getTitleImages, getTrendingMovies, getTrendingTv } from "@/lib/tmdb";
+import {
+	getMovieCredits,
+	getMovieDetails,
+	getTitleImages,
+	getTitleVideos,
+	getTrendingMovies,
+	getTrendingTv,
+} from "@/lib/tmdb";
 import { discoverAnimeTv, discoverMovies, discoverTv } from "@/lib/tmdb-discover";
-import { getTraktBoxOffice } from "@/lib/trakt";
 import { slugify } from "@/lib/utils";
 
 export const revalidate = 900; // 15 minutes — must be literal for Next.js 16 (matches CACHE_HOMEPAGE)
@@ -33,7 +38,6 @@ export default async function HomePage() {
 	const [
 		trendingMovies,
 		trendingTv,
-		boxOffice,
 		newThisWeekMovies,
 		newThisWeekTv,
 		seasonalMovies,
@@ -42,7 +46,6 @@ export default async function HomePage() {
 	] = await Promise.all([
 		getTrendingMovies("week"),
 		getTrendingTv("week"),
-		getTraktBoxOffice().catch(() => []),
 		discoverMovies({
 			releaseDateGte: fromDateStr,
 			releaseDateLte: toDateStr,
@@ -65,10 +68,12 @@ export default async function HomePage() {
 	const heroPool = trendingMovies.results.slice(0, 8);
 	const heroData = await Promise.all(
 		heroPool.map(async (movie) => {
-			const [mdb, details, images] = await Promise.all([
+			const [mdb, details, images, videos, credits] = await Promise.all([
 				getMediaByTmdbId("movie", movie.id).catch(() => null),
 				getMovieDetails(movie.id).catch(() => null),
 				getTitleImages("movie", movie.id).catch(() => null),
+				getTitleVideos("movie", movie.id).catch(() => null),
+				getMovieCredits(movie.id).catch(() => null),
 			]);
 			const logo = images?.logos
 				?.filter((l) => l.iso_639_1 === "en" || l.iso_639_1 === null)
@@ -76,6 +81,13 @@ export default async function HomePage() {
 			const runtime = details?.runtime ?? null;
 			const h = runtime ? Math.floor(runtime / 60) : 0;
 			const m = runtime ? runtime % 60 : 0;
+			// Pick a YouTube trailer (prefer Trailer type, then Teaser, then any)
+			const youtubeVideos = (videos?.results ?? []).filter((v) => v.site === "YouTube");
+			const trailer =
+				youtubeVideos.find((v) => v.type === "Trailer" && v.official) ||
+				youtubeVideos.find((v) => v.type === "Trailer") ||
+				youtubeVideos.find((v) => v.type === "Teaser") ||
+				youtubeVideos[0];
 			return {
 				titleId: slugify("movie", movie.id),
 				title: movie.title,
@@ -89,6 +101,11 @@ export default async function HomePage() {
 					.filter(Boolean),
 				ratings: mdb?.ratings ?? [],
 				logoUrl: logo ? `https://image.tmdb.org/t/p/w500${logo.file_path}` : null,
+				trailerUrl: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : null,
+				directors: (credits?.crew ?? [])
+					.filter((c) => c.job === "Director")
+					.slice(0, 2)
+					.map((c) => ({ id: c.id, name: c.name })),
 			};
 		}),
 	);
@@ -107,45 +124,6 @@ export default async function HomePage() {
 
 	const seasonalCards = seasonalMovies?.results.slice(0, 20).map(movieToCard) ?? [];
 	const animeCards = trendingAnime?.results.slice(0, 20).map(tvToCard) ?? [];
-
-	// Box office — enrich with TMDB poster data (batch fetches in parallel)
-	const boxOfficeSlice = boxOffice.slice(0, 10);
-	const existingMovies = trendingMovies.results;
-	const boxOfficeCards: import("@/types/media").MediaCard[] = await Promise.all(
-		boxOfficeSlice.map(async (item) => {
-			const tmdbId = item.movie.ids.tmdb;
-			const existing = existingMovies.find((m) => m.id === tmdbId);
-			if (existing) {
-				return movieToCard(existing);
-			}
-			try {
-				const details = await getMovieDetails(tmdbId);
-				const usCert = details.release_dates?.results
-					.find((r) => r.iso_3166_1 === "US")
-					?.release_dates.find((rd) => rd.certification)?.certification;
-				return {
-					id: slugify("movie", tmdbId),
-					title: details.title,
-					posterPath: details.poster_path,
-					year: details.release_date ? Number(details.release_date.slice(0, 4)) : item.movie.year,
-					mediaType: "movie" as const,
-					score: details.vote_average ? Math.round(details.vote_average * 10) : null,
-					genres: details.genres.map((g) => g.name),
-					certification: usCert || null,
-				};
-			} catch {
-				return {
-					id: slugify("movie", tmdbId),
-					title: item.movie.title,
-					posterPath: null,
-					year: item.movie.year,
-					mediaType: "movie" as const,
-					score: null,
-					genres: [],
-				};
-			}
-		}),
-	);
 
 	const featuredSource = trendingMovies.results.find((m) => m.backdrop_path && m.vote_average >= 7);
 	const featuredCard = featuredSource ? movieToCard(featuredSource) : null;
@@ -199,13 +177,8 @@ export default async function HomePage() {
 							</>
 						)}
 						<div className="relative z-10 mx-auto max-w-[1400px] px-4 md:px-12">
-							<SectionHeader
-								title="Trending Now"
-								icon="↗"
-								iconColor="purple"
-								seeAllHref="/search?type=movie"
-							/>
-							<WatchedCardRow items={trendingCards} variant="spotlight" minItems={7} />
+							<SectionHeader title="Trending Now" icon="↗" seeAllHref="/search?type=movie" />
+							<WatchedCardRow items={trendingCards} variant="spotlight" minItems={5} />
 						</div>
 					</section>
 				</AnimateIn>
@@ -218,7 +191,6 @@ export default async function HomePage() {
 							minItems={3}
 							title="New This Week"
 							icon="🆕"
-							iconColor="purple"
 							seeAllHref="/search"
 						/>
 					</AnimateIn>
@@ -232,7 +204,6 @@ export default async function HomePage() {
 							minItems={3}
 							title={seasonal.title}
 							icon={seasonal.icon}
-							iconColor={seasonal.iconColor}
 							seeAllHref={`/search?type=movie&genre=${seasonal.genres.split(",")[0]}`}
 						/>
 					</AnimateIn>
@@ -246,7 +217,6 @@ export default async function HomePage() {
 							minItems={3}
 							title="Trending Anime"
 							icon="⚔️"
-							iconColor="purple"
 							seeAllHref="/search?type=anime"
 						/>
 					</AnimateIn>
@@ -269,7 +239,6 @@ export default async function HomePage() {
 								variant="expanding"
 								title="Popular TV Shows"
 								icon="▶"
-								iconColor="gold"
 								seeAllHref="/search?type=tv"
 							/>
 						</div>
@@ -280,25 +249,6 @@ export default async function HomePage() {
 				<AnimateIn className="mx-auto mt-8 max-w-[1400px] px-4 md:mt-10 md:px-12">
 					<HomePersonalized communityCards={communityCards} />
 				</AnimateIn>
-
-				{/* ── BOX OFFICE ── */}
-				{boxOfficeCards.length > 0 && (
-					<AnimateIn>
-						<AmbientSection
-							posterPath={boxOfficeCards[0]?.posterPath}
-							className="mt-8 py-10 md:mt-10 md:py-12"
-						>
-							<div className="mx-auto max-w-[1400px] px-4 md:px-12">
-								<WatchedCardRow
-									title="Box Office This Week"
-									items={boxOfficeCards}
-									icon="💰"
-									iconColor="gold"
-								/>
-							</div>
-						</AmbientSection>
-					</AnimateIn>
-				)}
 			</div>
 		</HomeRdWrapper>
 	);

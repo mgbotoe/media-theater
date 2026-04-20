@@ -25,12 +25,24 @@ export function NavBar() {
 	const pathname = usePathname();
 	const { isDemo, logout } = useAuth();
 
+	// When demo banner is up, nav sits below it and the main content column
+	// gets pushed down by the banner's height. CSS var drives both so the
+	// offset stays in sync if we ever change banner height.
+	useEffect(() => {
+		if (typeof document === "undefined") return;
+		document.documentElement.style.setProperty("--demo-offset", isDemo ? "36px" : "0px");
+	}, [isDemo]);
+
 	return (
 		<>
 		{isDemo && <DemoBanner onExit={logout} />}
 		<nav
-			className="fixed top-0 left-0 right-0 z-[100] flex h-14 items-center gap-6 border-b px-4 backdrop-blur-[24px] backdrop-saturate-[1.4] md:px-8"
-			style={{ background: "var(--nav-bg)", borderColor: "var(--nav-border)" }}
+			className="fixed left-0 right-0 z-[100] flex h-14 items-center gap-6 border-b px-4 backdrop-blur-[24px] backdrop-saturate-[1.4] md:px-8"
+			style={{
+				top: "var(--demo-offset, 0px)",
+				background: "var(--nav-bg)",
+				borderColor: "var(--nav-border)",
+			}}
 		>
 			{/* Logo — italic wordmark */}
 			<Link
@@ -89,7 +101,7 @@ function DemoBanner({ onExit }: { onExit: () => void }) {
 	useEffect(() => setMounted(true), []);
 	if (!mounted) return null;
 	return (
-		<div className="fixed top-0 right-0 left-0 z-[110] flex items-center justify-between gap-4 border-b border-brand bg-brand px-4 py-2 font-mono text-[11px] tracking-[0.18em] text-background uppercase md:px-8">
+		<div className="fixed top-0 right-0 left-0 z-[120] flex h-9 items-center justify-between gap-4 border-b border-brand bg-brand px-4 font-mono text-[11px] tracking-[0.18em] text-background uppercase md:px-8">
 			<div className="flex items-center gap-2.5">
 				<Eye className="h-3.5 w-3.5" />
 				<span>Shared view · Madina&apos;s CineVault · read-only</span>

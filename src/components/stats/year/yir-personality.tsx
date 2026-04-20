@@ -39,21 +39,18 @@ export function YirPersonality({
 				{aiLoading ? (
 					<div className="flex flex-col items-center gap-3 py-16 text-center">
 						<Sparkles className="h-10 w-10 animate-pulse" style={{ color: accent }} />
-						<p className="text-sm text-text-muted">AI is analyzing your {year}...</p>
+						<p className="text-sm text-ink-dim">AI is analyzing your {year}...</p>
 					</div>
 				) : aiReview ? (
 					<div
-						className="rounded-3xl border px-6 py-10 text-center md:px-16 md:py-16"
+						className="border px-6 py-10 text-center md:px-16 md:py-16"
 						style={{ borderColor: `${accent}20`, background: `${accent}05` }}
 					>
 						<Sparkles className="mx-auto mb-4 h-10 w-10" style={{ color: accent }} />
-						<p
-							className="text-[11px] font-semibold uppercase tracking-[2px]"
-							style={{ color: accent }}
-						>
+						<p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">
 							Your {year} Personality
 						</p>
-						<h2 className="mt-3 font-heading text-4xl font-bold text-text-primary md:text-5xl">
+						<h2 className="mt-3 font-serif text-4xl font-medium text-ink md:text-5xl">
 							{aiReview.personality_type}
 						</h2>
 
@@ -62,7 +59,7 @@ export function YirPersonality({
 								{/* One-liner */}
 								{aiReview.one_liner && (
 									<p
-										className="mx-auto mt-4 max-w-xl text-lg italic text-text-secondary"
+										className="mx-auto mt-4 max-w-xl text-lg italic text-ink-dim"
 										style={{ color: accent }}
 									>
 										"{aiReview.one_liner}"
@@ -71,7 +68,7 @@ export function YirPersonality({
 
 								{/* Deep read */}
 								{aiReview.deep_read && (
-									<p className="mx-auto mt-5 max-w-2xl text-base leading-[1.8] text-text-secondary">
+									<p className="mx-auto mt-5 max-w-2xl text-base leading-[1.8] text-ink-dim">
 										{aiReview.deep_read}
 									</p>
 								)}
@@ -82,7 +79,7 @@ export function YirPersonality({
 										{aiReview.superlatives.map((award, i) => (
 											<p
 												key={award}
-												className="text-sm text-text-muted"
+												className="text-sm text-ink-faint"
 												style={{ animation: `fadeUp 0.4s ease-out ${0.3 + i * 0.12}s both` }}
 											>
 												<span style={{ color: accent }}>🏆</span> {award}
@@ -94,15 +91,15 @@ export function YirPersonality({
 								{/* Prediction — delayed entrance */}
 								{aiReview.prediction && (
 									<div
-										className="mx-auto mt-6 max-w-md rounded-2xl border border-border bg-surface-secondary p-4 transition-colors duration-300 hover:bg-black/[0.06]"
+										className="mx-auto mt-6 max-w-md border border-rule bg-panel p-4 transition-colors duration-300 hover:bg-panel-2"
 										style={{
 											animation: `fadeUp 0.5s ease-out ${0.3 + (aiReview.superlatives?.length ?? 0) * 0.12 + 0.2}s both`,
 										}}
 									>
-										<p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+										<p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">
 											Prediction
 										</p>
-										<p className="mt-1 text-sm text-text-secondary">{aiReview.prediction}</p>
+										<p className="mt-1 text-sm text-ink-dim">{aiReview.prediction}</p>
 									</div>
 								)}
 							</>
@@ -110,14 +107,14 @@ export function YirPersonality({
 							/* Legacy format fallback */
 							<>
 								{aiReview.narrative && (
-									<p className="mx-auto mt-5 max-w-2xl text-base leading-[1.8] text-text-secondary">
+									<p className="mx-auto mt-5 max-w-2xl text-base leading-[1.8] text-ink-dim">
 										{aiReview.narrative}
 									</p>
 								)}
 								{aiReview.fun_facts && aiReview.fun_facts.length > 0 && (
 									<div className="mx-auto mt-8 max-w-lg space-y-2.5">
 										{aiReview.fun_facts.map((fact) => (
-											<p key={fact} className="text-sm text-text-muted">
+											<p key={fact} className="text-sm text-ink-faint">
 												<span style={{ color: accent }}>✦</span> {fact}
 											</p>
 										))}
@@ -131,7 +128,7 @@ export function YirPersonality({
 						<button
 							type="button"
 							onClick={onRetry}
-							className="inline-flex items-center gap-2 rounded-[14px] px-6 py-3 text-sm font-semibold transition-all duration-200"
+							className="inline-flex items-center gap-2 rounded-[2px] px-6 py-3 text-sm font-medium transition-all duration-200"
 							style={{
 								background: `${accent}15`,
 								color: accent,

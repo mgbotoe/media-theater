@@ -72,15 +72,12 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 
 	return (
 		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-			<div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
-				<h2 className="mb-4 font-heading text-lg font-bold text-text-primary">Edit Arc</h2>
+			<div className="w-full max-w-md border border-rule bg-panel p-6">
+				<h2 className="mb-4 font-serif text-lg font-medium text-ink">Edit Arc</h2>
 
 				<div className="space-y-3">
 					<div>
-						<label
-							className="mb-1 block text-xs font-medium text-text-secondary"
-							htmlFor="arc-name"
-						>
+						<label className="mb-1 block text-xs font-medium text-ink-dim" htmlFor="arc-name">
 							Arc Name
 						</label>
 						<input
@@ -88,16 +85,13 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 							type="text"
 							value={name}
 							onChange={(e) => setName(e.target.value)}
-							className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
+							className="w-full rounded-[2px] border border-rule bg-panel-2 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
 						/>
 					</div>
 
 					<div className="grid grid-cols-2 gap-3">
 						<div>
-							<label
-								className="mb-1 block text-xs font-medium text-text-secondary"
-								htmlFor="arc-start"
-							>
+							<label className="mb-1 block text-xs font-medium text-ink-dim" htmlFor="arc-start">
 								Start Episode
 							</label>
 							<input
@@ -106,14 +100,11 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 								min={1}
 								value={startEpisode}
 								onChange={(e) => setStartEpisode(Number(e.target.value))}
-								className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
+								className="w-full rounded-[2px] border border-rule bg-panel-2 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
 							/>
 						</div>
 						<div>
-							<label
-								className="mb-1 block text-xs font-medium text-text-secondary"
-								htmlFor="arc-end"
-							>
+							<label className="mb-1 block text-xs font-medium text-ink-dim" htmlFor="arc-end">
 								End Episode
 							</label>
 							<input
@@ -122,14 +113,14 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 								min={1}
 								value={endEpisode}
 								onChange={(e) => setEndEpisode(Number(e.target.value))}
-								className="w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
+								className="w-full rounded-[2px] border border-rule bg-panel-2 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
 							/>
 						</div>
 					</div>
 
 					<div>
 						<label
-							className="mb-1 block text-xs font-medium text-text-secondary"
+							className="mb-1 block text-xs font-medium text-ink-dim"
 							htmlFor="arc-description"
 						>
 							Description
@@ -139,7 +130,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 							value={description}
 							onChange={(e) => setDescription(e.target.value)}
 							rows={2}
-							className="w-full resize-none rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none focus:border-brand"
+							className="w-full resize-none rounded-[2px] border border-rule bg-panel-2 px-3 py-2 text-sm text-ink outline-none focus:border-brand"
 						/>
 					</div>
 
@@ -150,7 +141,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 							onChange={(e) => setIsFiller(e.target.checked)}
 							className="h-4 w-4 accent-[var(--brand)]"
 						/>
-						<span className="text-sm text-text-secondary">Mark as filler arc</span>
+						<span className="text-sm text-ink-dim">Mark as filler arc</span>
 					</label>
 				</div>
 
@@ -160,7 +151,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 					<button
 						type="button"
 						onClick={onClose}
-						className="rounded-lg px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-surface-raised"
+						className="rounded-[2px] px-4 py-2 text-sm text-ink-dim transition-colors hover:bg-panel-2"
 					>
 						Cancel
 					</button>
@@ -168,7 +159,7 @@ export function ArcEditModal({ arc, onClose, onSaved }: ArcEditModalProps) {
 						type="button"
 						onClick={handleSave}
 						disabled={saving}
-						className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-ink disabled:opacity-50"
+						className="rounded-[2px] bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-ink disabled:opacity-50"
 					>
 						{saving ? "Saving..." : "Save Changes"}
 					</button>

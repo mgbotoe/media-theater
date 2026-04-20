@@ -5,20 +5,20 @@ import { tmdbBackdropUrl } from "@/lib/constants";
 interface TitleHeroProps {
 	title: string;
 	backdropPath: string | null;
-	tagline: string | null;
 }
 
 /**
- * Editorial title backdrop — ember-tinted radial vignette, duotone-ready
- * gradient, Fraunces italic tagline overlay.
+ * Editorial title backdrop — ember-tinted radial vignette + duotone gradient.
+ * Tagline lives in TitleInfo now (used to be absolutely positioned here but
+ * collided with the overlapping poster when the grid pulled -mt-16).
  */
-export function TitleHero({ title, backdropPath, tagline }: TitleHeroProps) {
+export function TitleHero({ title, backdropPath }: TitleHeroProps) {
 	const backdropUrl = tmdbBackdropUrl(backdropPath, "original");
 
 	return (
 		<section
 			className="group/hero relative w-full overflow-hidden"
-			style={{ aspectRatio: "21/9", maxHeight: 560 }}
+			style={{ aspectRatio: "21/8", maxHeight: 420 }}
 		>
 			{backdropUrl ? (
 				<Image
@@ -53,11 +53,8 @@ export function TitleHero({ title, backdropPath, tagline }: TitleHeroProps) {
 				}}
 			/>
 
-			{tagline && (
-				<p className="absolute bottom-6 left-4 z-10 max-w-[500px] font-serif text-[16px] italic text-ink-dim md:left-12 md:text-[18px]">
-					&ldquo;{tagline}&rdquo;
-				</p>
-			)}
+			{/* Tagline moved into the info column (below the logo) so it doesn't
+			    collide with the overlapping poster that sits at -mt-16. */}
 		</section>
 	);
 }

@@ -63,15 +63,22 @@ function loadCached(): CachedPreferences | null {
  */
 export function usePreferences(): UserPreferences | null {
 	const { entries, fullLoaded } = useDiary();
-	const [prefs, setPrefs] = useState<UserPreferences | null>(() => {
+	// Always start null on both server + client to avoid hydration mismatch.
+	// (Previously used a useState initializer that called loadCached() → localStorage,
+	// which read as null on SSR and as cached data on client hydration → mismatch.)
+	const [prefs, setPrefs] = useState<UserPreferences | null>(null);
+
+	// Hydrate from cache after mount — client-only, no SSR drift.
+	useEffect(() => {
 		const cached = loadCached();
-		if (!cached) return null;
-		return {
-			topGenre: cached.topGenre,
-			topActor: cached.topActor,
-			genreTint: GENRE_TINTS[cached.topGenre] ?? null,
-		};
-	});
+		if (cached) {
+			setPrefs({
+				topGenre: cached.topGenre,
+				topActor: cached.topActor,
+				genreTint: GENRE_TINTS[cached.topGenre] ?? null,
+			});
+		}
+	}, []);
 
 	useEffect(() => {
 		if (!fullLoaded) return;

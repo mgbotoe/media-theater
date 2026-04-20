@@ -26,8 +26,7 @@ function makeDiaryEntry(overrides: Partial<DiaryEntry> = {}): DiaryEntry {
 		rating: "",
 		notes: "",
 		source: "cinevault",
-		createdAt: "2024-03-15T20:00:00Z",
-		updatedAt: "2024-03-15T20:00:00Z",
+		updatedAt: 1710532800000,
 		deletedAt: null,
 		...overrides,
 	};
@@ -36,19 +35,15 @@ function makeDiaryEntry(overrides: Partial<DiaryEntry> = {}): DiaryEntry {
 function makeEnrichedEntry(overrides: Partial<EnrichedDiaryEntry> = {}): EnrichedDiaryEntry {
 	return {
 		titleId: "movie-550",
-		title: "Fight Club",
 		posterPath: "/poster.jpg",
 		backdropPath: "/backdrop.jpg",
-		year: 1999,
-		mediaType: "movie",
 		genres: ["Drama", "Thriller"],
 		runtime: 139,
-		cast: [
-			{ name: "Brad Pitt", character: "Tyler Durden", profilePath: null, personId: 287, order: 0 },
-		],
+		cast: [{ name: "Brad Pitt", id: 287, profilePath: null }],
 		directors: [{ name: "David Fincher", id: 7467, profilePath: null }],
 		mdblistRatings: { imdb: 8.8 },
 		countries: ["US"],
+		voteAverage: 8.4,
 		...overrides,
 	};
 }
@@ -114,12 +109,12 @@ describe("aggregateActors", () => {
 		const data = [
 			makeEnrichedEntry({
 				cast: [
-					{ name: "Brad Pitt", character: "A", profilePath: null, personId: 287, order: 0 },
-					{ name: "Ed Norton", character: "B", profilePath: null, personId: 819, order: 1 },
+					{ name: "Brad Pitt", id: 287, profilePath: null },
+					{ name: "Ed Norton", id: 819, profilePath: null },
 				],
 			}),
 			makeEnrichedEntry({
-				cast: [{ name: "Brad Pitt", character: "C", profilePath: null, personId: 287, order: 0 }],
+				cast: [{ name: "Brad Pitt", id: 287, profilePath: null }],
 			}),
 		];
 		const counts = aggregateActors(data);

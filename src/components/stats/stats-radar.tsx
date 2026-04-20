@@ -86,7 +86,7 @@ function buildGridPolygon(fraction: number): string {
  * - Kills the duplicate bar chart (radar carries the "shape of a viewer"
  *   framing; bars were saying the same thing twice).
  * - Fixes the "A adventurous" article grammar bug.
- * - Default accent migrates from --accent-purple to --brand.
+ * - Default accent uses --brand (canonical brand ember token).
  */
 export function StatsRadar({ profile, accent = "var(--brand)" }: StatsRadarProps) {
 	const ref = useRef<HTMLDivElement>(null);

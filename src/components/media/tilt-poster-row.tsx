@@ -26,7 +26,7 @@ export function TiltPosterRow({ title, items, icon, iconColor, seeAllHref }: Til
 
 	return (
 		<section>
-			<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
+			<SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />
 			<ScrollRow className="gap-[18px] py-2 pb-5">
 				{items.map((item, i) => (
 					<TiltCard key={item.id || `tilt-${i}`} media={item} />
@@ -66,7 +66,7 @@ function TiltCard({ media }: { media: MediaCard }) {
 			style={{ perspective: "800px" }}
 		>
 			{/* 3D transform container */}
-			<div className="relative overflow-hidden rounded-xl transition-all duration-500 ease-out md:[transform-style:preserve-3d] md:group-hover:[transform:rotateY(-4deg)_rotateX(2deg)_translateY(-8px)_scale(1.02)] md:group-hover:[box-shadow:14px_14px_40px_rgba(0,0,0,0.5),-3px_-3px_12px_var(--brand),0_0_24px_rgba(0,0,0,0.3)]">
+			<div className="relative overflow-hidden transition-all duration-500 ease-out md:[transform-style:preserve-3d] md:group-hover:[transform:rotateY(-4deg)_rotateX(2deg)_translateY(-8px)_scale(1.02)]">
 				{posterUrl ? (
 					<Image
 						src={posterUrl}
@@ -93,7 +93,7 @@ function TiltCard({ media }: { media: MediaCard }) {
 
 				{/* NEW recency badge — top-right to avoid RD badge overlap */}
 				{recency && (
-					<span className="absolute top-2 right-2 z-20 rounded-md bg-accent-red px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-[0_2px_8px_var(--accent-red-glow)]">
+					<span className="absolute top-2 right-2 z-20 rounded-[2px] bg-brand px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white">
 						{recency}
 					</span>
 				)}
@@ -112,11 +112,11 @@ function TiltCard({ media }: { media: MediaCard }) {
 				/>
 			</div>
 
-			<h4 className="mt-3 text-center text-[13px] font-medium text-text-primary transition-colors duration-200 group-hover:text-accent-red">
+			<h4 className="mt-3 text-center text-[13px] font-medium text-ink transition-colors duration-200 group-hover:text-brand">
 				{media.title}
 			</h4>
 			{media.year && (
-				<span className="mt-0.5 block text-center text-[11px] text-text-muted">{media.year}</span>
+				<span className="mt-0.5 block text-center text-[11px] text-ink-faint">{media.year}</span>
 			)}
 		</Link>
 	);

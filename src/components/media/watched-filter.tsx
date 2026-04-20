@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
 import { useDiary } from "@/lib/hooks/use-diary";
+import { buildWatchedContext, shouldHideForDiscovery } from "@/lib/watched-filter";
 import type { MediaCard } from "@/types/media";
 import { CinematicRow } from "./cinematic-row";
 import { ExpandingRow } from "./expanding-row";
@@ -44,44 +45,23 @@ export function WatchedCardRow({
 
 	const filtered = useMemo(() => {
 		// Wait for both diary AND Trakt progress to load before filtering
-		const loaded = diaryLoaded && progressLoaded;
-		if (!loaded) return items;
+		if (!diaryLoaded || !progressLoaded) return items;
 
-		const watchedMovieIds = new Set(
-			entries.filter((e) => e.mediaType === "movie").map((e) => e.titleId),
-		);
-		const watchedTvIds = new Set(entries.filter((e) => e.mediaType === "tv").map((e) => e.titleId));
-
-		return items.filter((item) => {
-			if (item.mediaType === "movie") {
-				return !watchedMovieIds.has(item.id);
-			}
-			// TV: filter if fully completed via Trakt OR logged in diary
-			return !completedShows.has(item.id) && !watchedTvIds.has(item.id);
-		});
+		const ctx = buildWatchedContext(entries, completedShows);
+		return items.filter((item) => !shouldHideForDiscovery(item, ctx));
 	}, [items, entries, diaryLoaded, progressLoaded, completedShows]);
 
 	if (filtered.length < minItems) return null;
 
 	if (variant === "tilt") {
-		return (
-			<TiltPosterRow
-				title={title}
-				icon={icon}
-				iconColor={iconColor}
-				seeAllHref={seeAllHref}
-				items={filtered}
-			/>
-		);
+		return <TiltPosterRow title={title} icon={icon} seeAllHref={seeAllHref} items={filtered} />;
 	}
 
 	// These variants don't have a built-in SectionHeader, so wrap them
 	if (variant === "expanding") {
 		return (
 			<section>
-				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
-				)}
+				{title && <SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />}
 				<ExpandingRow items={filtered} />
 			</section>
 		);
@@ -90,9 +70,7 @@ export function WatchedCardRow({
 	if (variant === "spotlight") {
 		return (
 			<section>
-				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
-				)}
+				{title && <SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />}
 				<SpotlightGrid items={filtered} />
 			</section>
 		);
@@ -101,9 +79,7 @@ export function WatchedCardRow({
 	if (variant === "cinematic") {
 		return (
 			<section>
-				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
-				)}
+				{title && <SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />}
 				<CinematicRow items={filtered} />
 			</section>
 		);
@@ -112,33 +88,15 @@ export function WatchedCardRow({
 	if (variant === "leaderboard") {
 		return (
 			<section>
-				{title && (
-					<SectionHeader title={title} icon={icon} iconColor={iconColor} seeAllHref={seeAllHref} />
-				)}
+				{title && <SectionHeader title={title} icon={icon} seeAllHref={seeAllHref} />}
 				<LeaderboardRow items={filtered} />
 			</section>
 		);
 	}
 
 	if (variant === "tv") {
-		return (
-			<TvCardRow
-				title={title}
-				icon={icon}
-				iconColor={iconColor}
-				seeAllHref={seeAllHref}
-				items={filtered}
-			/>
-		);
+		return <TvCardRow title={title} icon={icon} seeAllHref={seeAllHref} items={filtered} />;
 	}
 
-	return (
-		<HomeCardRow
-			title={title}
-			icon={icon}
-			iconColor={iconColor}
-			seeAllHref={seeAllHref}
-			items={filtered}
-		/>
-	);
+	return <HomeCardRow title={title} icon={icon} seeAllHref={seeAllHref} items={filtered} />;
 }

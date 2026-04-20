@@ -140,9 +140,9 @@ export function ArcTracker({
 		return (
 			<section>
 				<div className="mb-3 flex items-center justify-between">
-					<h2 className="font-heading text-xl font-bold text-text-primary">Arc Tracker</h2>
+					<h2 className="font-serif text-xl font-medium text-ink">Arc Tracker</h2>
 				</div>
-				<div className="h-3 w-full animate-pulse rounded-full bg-surface-raised" />
+				<div className="h-3 w-full animate-pulse rounded-full bg-panel-2" />
 			</section>
 		);
 	}
@@ -150,27 +150,25 @@ export function ArcTracker({
 	return (
 		<section>
 			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-				<h2 className="font-heading text-xl font-bold text-text-primary">Arc Tracker</h2>
+				<h2 className="font-serif text-xl font-medium text-ink">Arc Tracker</h2>
 
 				<div className="flex items-center gap-3">
 					{arcs && arcs.some((a) => a.isFiller === 1) && (
 						<button
 							type="button"
 							onClick={() => setShowFiller((v) => !v)}
-							className="text-xs text-text-secondary transition-colors hover:text-text-primary"
+							className="text-xs text-ink-dim transition-colors hover:text-ink"
 						>
 							{showFiller ? "Hide filler" : "Show filler"}
 						</button>
 					)}
-					{arcs && unwatchedEps > 0 && (
-						<span className="text-xs text-text-secondary">{timeLabel}</span>
-					)}
+					{arcs && unwatchedEps > 0 && <span className="text-xs text-ink-dim">{timeLabel}</span>}
 				</div>
 			</div>
 
 			{!arcs ? (
-				<div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-surface px-6 py-8 text-center">
-					<p className="text-sm text-text-secondary">
+				<div className="flex flex-col items-center gap-3 border border-rule bg-panel px-6 py-8 text-center">
+					<p className="text-sm text-ink-dim">
 						No arc breakdown yet. Generate one with Claude to track your progress through each story
 						arc.
 					</p>
@@ -179,12 +177,12 @@ export function ArcTracker({
 							type="button"
 							onClick={handleGenerate}
 							disabled={generating}
-							className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-ink disabled:opacity-50"
+							className="rounded-[2px] bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-ink disabled:opacity-50"
 						>
 							{generating ? "Generating..." : "Generate Arc Breakdown"}
 						</button>
 					) : (
-						<p className="text-xs text-text-secondary">Sign in to generate an arc breakdown.</p>
+						<p className="text-xs text-ink-dim">Sign in to generate an arc breakdown.</p>
 					)}
 					{error && <p className="text-xs text-red-400">{error}</p>}
 				</div>

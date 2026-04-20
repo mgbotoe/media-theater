@@ -122,7 +122,7 @@ export function RatingPills({
 					return (
 						<div
 							key={rating.source}
-							className="flex h-[48px] min-w-[72px] flex-col items-center justify-center rounded-xl border px-3 transition-all duration-200 hover:-translate-y-0.5 sm:h-[60px] sm:min-w-[90px] sm:px-4"
+							className="flex h-[48px] min-w-[72px] flex-col items-center justify-center border px-3 transition-all duration-200 hover:-translate-y-0.5 sm:h-[60px] sm:min-w-[90px] sm:px-4"
 							style={{
 								borderColor: `${pillColor}25`,
 								backgroundColor: `${pillColor}0a`,
@@ -137,7 +137,7 @@ export function RatingPills({
 							<div className="flex items-center gap-1.5">
 								{icon && <span className="text-sm leading-none">{icon}</span>}
 								<span
-									className="font-heading text-lg font-bold leading-none"
+									className="font-serif text-lg font-medium leading-none"
 									style={{ color: pillColor }}
 								>
 									{displayValue}
@@ -156,7 +156,7 @@ export function RatingPills({
 				return (
 					<div
 						key={rating.source}
-						className="flex items-center gap-1 rounded-md border px-2.5 py-1"
+						className="flex items-center gap-1 rounded-[2px] border px-2.5 py-1"
 						style={{
 							borderColor: `${pillColor}33`,
 							backgroundColor: `${pillColor}15`,
