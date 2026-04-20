@@ -69,9 +69,11 @@ export function extractCompletedShows(
  * Requires full entries (non-blank watchedAt); skeleton rows are excluded.
  */
 export function extractRecentForPatterns(entries: DiaryEntry[]): DiaryEntry[] {
-	const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+	// Previously gated on a 90-day cutoff, but that hid the pattern row entirely when
+	// a user's most recent activity was older than 90 days. For pattern detection,
+	// recency-order matters more than recency-recency.
 	return entries
-		.filter((e) => e.watchedAt && new Date(e.watchedAt).getTime() > cutoff)
+		.filter((e) => e.watchedAt)
 		.sort((a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime())
 		.slice(0, 30);
 }
