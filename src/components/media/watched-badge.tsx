@@ -46,7 +46,7 @@ export function WatchedBadge({ titleId, mediaType }: WatchedBadgeProps) {
 	if (mediaType === "tv" && episodeCount > 0) {
 		return (
 			<div className="absolute bottom-2 right-2 flex h-6 items-center gap-1 rounded-full bg-brand px-2">
-				<Play className="h-3 w-3 fill-white text-white" />
+				<Play className="h-3.5 w-3.5 fill-white text-white" />
 				<span className="text-[10px] font-bold text-white">{episodeCount}</span>
 			</div>
 		);

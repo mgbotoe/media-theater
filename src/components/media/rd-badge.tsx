@@ -14,7 +14,7 @@ export function RdBadge({ titleId }: RdBadgeProps) {
 
 	return (
 		<div className="absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full bg-live">
-			<Zap className="h-3 w-3 fill-current text-white" />
+			<Zap className="h-3.5 w-3.5 fill-current text-white" />
 		</div>
 	);
 }

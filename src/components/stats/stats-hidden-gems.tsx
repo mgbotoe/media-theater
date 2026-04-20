@@ -61,7 +61,7 @@ export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 									<div className="absolute top-2 right-2 text-lg">{entry.rating}</div>
 									{/* IMDb score badge */}
 									<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-3 pt-6 pb-2">
-										<p className="text-[10px] text-white/80">IMDb {imdbScore.toFixed(1)}</p>
+										<p className="text-[10px] text-ink-2">IMDb {imdbScore.toFixed(1)}</p>
 									</div>
 								</div>
 								<h4 className="mt-2 line-clamp-2 text-[13px] font-medium text-text-primary">
