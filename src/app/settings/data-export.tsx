@@ -125,7 +125,7 @@ export function DataExport() {
 					<Download className="h-4 w-4" />
 					{exporting ? "Exporting..." : "Export All Data"}
 				</Button>
-				<Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+				<Button variant="ghost" onClick={() => fileInputRef.current?.click()}>
 					<Upload className="h-4 w-4" />
 					Import Data
 				</Button>

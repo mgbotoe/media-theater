@@ -242,10 +242,10 @@ export function TraktImport() {
 						Duplicates were automatically skipped.
 					</p>
 					<div className="flex justify-center gap-2">
-						<Button variant="outline" size="sm" onClick={() => setStep("connect")}>
+						<Button variant="ghost" size="sm" onClick={() => setStep("connect")}>
 							Done
 						</Button>
-						<Button variant="outline" size="sm" onClick={syncHistory}>
+						<Button variant="ghost" size="sm" onClick={syncHistory}>
 							<RefreshCw className="h-3.5 w-3.5" />
 							Sync Again
 						</Button>

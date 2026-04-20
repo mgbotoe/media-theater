@@ -11,7 +11,7 @@ export default function NotFound() {
 				The page you&apos;re looking for doesn&apos;t exist or has been moved.
 			</p>
 			<Link href="/">
-				<Button variant="secondary">Back to Home</Button>
+				<Button variant="ghost">Back to Home</Button>
 			</Link>
 		</div>
 	);

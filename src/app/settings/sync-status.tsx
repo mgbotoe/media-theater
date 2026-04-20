@@ -158,7 +158,7 @@ export function SyncStatus() {
 							</p>
 						) : (
 							<Button
-								variant="outline"
+								variant="ghost"
 								size="sm"
 								className="mt-2"
 								onClick={clearDefaultRatings}
