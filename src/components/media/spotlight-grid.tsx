@@ -1,10 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
-import { tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
-import { PosterFallback } from "./poster-fallback";
 import { RatingPills } from "./rating-badge";
 import { RdBadge } from "./rd-badge";
+import { SafePoster } from "./safe-poster";
 import { WatchedBadge } from "./watched-badge";
 
 interface SpotlightGridProps {
@@ -39,8 +37,6 @@ export function SpotlightGrid({ items }: SpotlightGridProps) {
 }
 
 function SpotCard({ media, big = false }: { media: MediaCard; big?: boolean }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, big ? "lg" : "md");
-
 	return (
 		<Link
 			href={`/title/${media.id}`}
@@ -54,17 +50,14 @@ function SpotCard({ media, big = false }: { media: MediaCard; big?: boolean }) {
 					big ? "aspect-[2/3] sm:aspect-auto sm:h-full sm:min-h-[320px]" : "aspect-[2/3]"
 				}`}
 			>
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={media.title}
-						fill
-						sizes={big ? "(max-width: 768px) 100vw, 40vw" : "(max-width: 768px) 50vw, 20vw"}
-						className="relative object-cover grayscale-[0.2] transition-all duration-500 ease-out group-hover:scale-[1.04] group-hover:grayscale-0"
-					/>
-				) : (
-					<PosterFallback title={media.title} />
-				)}
+				<SafePoster
+					posterPath={media.posterPath}
+					title={media.title}
+					fill
+					size={big ? "lg" : "md"}
+					sizes={big ? "(max-width: 768px) 100vw, 40vw" : "(max-width: 768px) 50vw, 20vw"}
+					className="relative object-cover grayscale-[0.2] transition-all duration-500 ease-out group-hover:scale-[1.04] group-hover:grayscale-0"
+				/>
 			</div>
 
 			{/* Score pill — canonical */}

@@ -1,11 +1,10 @@
 "use client";
 
-import { Check, Clock, Tv } from "lucide-react";
-import Image from "next/image";
+import { Check, Clock } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useMemo } from "react";
 import type { CalendarEpisode } from "@/app/api/trakt/calendar/route";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
 import { useTvProgressContext } from "@/lib/hooks/tv-progress-context";
 import { slugify } from "@/lib/utils";
 
@@ -29,7 +28,6 @@ function getCountdown(airsAt: string): string {
 }
 
 export function CalendarEpisodeCard({ episode, isToday, isPast }: CalendarEpisodeCardProps) {
-	const poster = tmdbPosterUrl(episode.posterPath, "sm");
 	const showSlug = slugify("tv", episode.showTmdbId);
 	const countdown = useMemo(() => getCountdown(episode.airsAt), [episode.airsAt]);
 	const isAiringNow = countdown === "Airing now";
@@ -61,13 +59,14 @@ export function CalendarEpisodeCard({ episode, isToday, isPast }: CalendarEpisod
 		>
 			{/* Poster — canonical sharp corners + rule border */}
 			<div className="relative h-16 w-11 flex-shrink-0 overflow-hidden border border-rule bg-panel-2 md:h-20 md:w-14">
-				{poster ? (
-					<Image src={poster} alt={episode.showTitle} fill sizes="56px" className="object-cover" />
-				) : (
-					<div className="flex h-full w-full items-center justify-center">
-						<Tv className="h-4 w-4 text-ink-faint" />
-					</div>
-				)}
+				<SafePoster
+					posterPath={episode.posterPath}
+					title={episode.showTitle}
+					fill
+					size="sm"
+					sizes="56px"
+					className="object-cover"
+				/>
 			</div>
 
 			{/* Info */}

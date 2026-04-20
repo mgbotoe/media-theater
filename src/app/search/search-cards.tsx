@@ -3,9 +3,8 @@
 import { Film, Play, Tv } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-
-import { PosterFallback } from "@/components/media/poster-fallback";
 import { RdBadge } from "@/components/media/rd-badge";
+import { SafePoster } from "@/components/media/safe-poster";
 import { WatchedBadge } from "@/components/media/watched-badge";
 import { tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
@@ -40,11 +39,12 @@ export function FeaturedResult({ media }: { media: MediaCard }) {
 			</div>
 
 			<div className="absolute inset-0 flex items-center gap-6 px-6 md:gap-10 md:px-10">
-				{posterUrl && (
+				{media.posterPath && (
 					<div className="hidden flex-shrink-0 md:block">
-						<Image
-							src={posterUrl}
-							alt={media.title}
+						<SafePoster
+							posterPath={media.posterPath}
+							title={media.title}
+							size="lg"
 							width={160}
 							height={240}
 							className="rounded-xl shadow-[0_16px_48px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]"
@@ -91,8 +91,6 @@ export function FeaturedResult({ media }: { media: MediaCard }) {
 
 /** Spotlight card — larger with overlay info on hover */
 export function SpotlightCard({ media, index }: { media: MediaCard; index: number }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "lg");
-
 	return (
 		<Link
 			href={`/title/${media.id}`}
@@ -100,17 +98,14 @@ export function SpotlightCard({ media, index }: { media: MediaCard; index: numbe
 			style={{ animation: `fadeUp 0.4s ease-out ${0.1 + index * 0.06}s both` }}
 		>
 			<div className="relative aspect-[2/3]">
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={media.title}
-						fill
-						sizes="(max-width: 640px) 100vw, 33vw"
-						className="object-cover transition-transform duration-600 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.06]"
-					/>
-				) : (
-					<PosterFallback title={media.title} />
-				)}
+				<SafePoster
+					posterPath={media.posterPath}
+					title={media.title}
+					fill
+					size="lg"
+					sizes="(max-width: 640px) 100vw, 33vw"
+					className="object-cover transition-transform duration-600 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.06]"
+				/>
 			</div>
 
 			{media.score !== null && media.score > 0 && (
@@ -148,8 +143,6 @@ export function SpotlightCard({ media, index }: { media: MediaCard; index: numbe
 
 /** Standard grid card */
 export function GridCard({ media, index }: { media: MediaCard; index: number }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
-
 	return (
 		<Link
 			href={`/title/${media.id}`}
@@ -157,19 +150,14 @@ export function GridCard({ media, index }: { media: MediaCard; index: number }) 
 			style={{ animation: `fadeUp 0.35s ease-out ${0.05 + index * 0.02}s both` }}
 		>
 			<div className="relative overflow-hidden rounded-xl transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] group-hover:shadow-[0_14px_36px_rgba(0,0,0,0.5),0_0_16px_var(--brand)]">
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={media.title}
-						width={342}
-						height={513}
-						className="aspect-[2/3] w-full object-cover"
-					/>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={media.title} />
-					</div>
-				)}
+				<SafePoster
+					posterPath={media.posterPath}
+					title={media.title}
+					size="md"
+					width={342}
+					height={513}
+					className="aspect-[2/3] w-full object-cover"
+				/>
 
 				<MediaTypeIcon mediaType={media.mediaType} className="absolute top-2 right-2" />
 

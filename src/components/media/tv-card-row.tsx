@@ -1,14 +1,12 @@
 "use client";
 
 import { Film, Tv } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { tmdbPosterUrl } from "@/lib/constants";
 import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
 import type { MediaCard } from "@/types/media";
 import { CardActionsOverlay } from "./card-actions-overlay";
-import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { SafePoster } from "./safe-poster";
 import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 import { WatchedBadge } from "./watched-badge";
@@ -41,7 +39,6 @@ export function TvCardRow({ title, items, icon, iconColor, seeAllHref }: TvCardR
 }
 
 function TvCard({ media }: { media: MediaCard }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "sm");
 	const { getProgress } = useTraktProgressContext();
 
 	// Extract tmdbId from "tv-12345" format
@@ -62,23 +59,18 @@ function TvCard({ media }: { media: MediaCard }) {
 	return (
 		<Link href={`/title/${media.id}`} className="group w-[165px] flex-shrink-0 cursor-pointer">
 			<div className="relative overflow-hidden transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
-				{posterUrl ? (
-					<div className="relative aspect-[2/3]">
-						<div className="shimmer-skeleton absolute inset-0" />
-						<Image
-							src={posterUrl}
-							alt={media.title}
-							width={165}
-							height={248}
-							sizes="165px"
-							className="relative aspect-[2/3] w-full object-cover"
-						/>
-					</div>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={media.title} />
-					</div>
-				)}
+				<div className="relative aspect-[2/3]">
+					<div className="shimmer-skeleton absolute inset-0" />
+					<SafePoster
+						posterPath={media.posterPath}
+						title={media.title}
+						size="sm"
+						width={165}
+						height={248}
+						sizes="165px"
+						className="relative aspect-[2/3] w-full object-cover"
+					/>
+				</div>
 
 				{/* Quick-action overlay */}
 				<CardActionsOverlay

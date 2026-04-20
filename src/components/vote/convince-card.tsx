@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
+import { tmdbBackdropUrl } from "@/lib/constants";
 import { cn, formatRuntime, getScoreTier, scoreTierTextClass } from "@/lib/utils";
 import type { ConvinceCardData } from "@/types/vote";
 
@@ -16,7 +17,6 @@ interface ConvinceCardProps {
 
 export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCardProps) {
 	const backdropUrl = tmdbBackdropUrl(card.backdropPath, "md");
-	const posterUrl = tmdbPosterUrl(card.posterPath, "md");
 
 	return (
 		<div
@@ -42,18 +42,18 @@ export function ConvinceCard({ card, isWinner, compact, children }: ConvinceCard
 
 			<div className={cn("relative z-10 flex gap-4", compact ? "p-3" : "p-5")}>
 				{/* Poster */}
-				{posterUrl && (
+				{card.posterPath && (
 					<Link
 						href={`/title/${card.titleId}`}
 						className={cn("shrink-0", compact ? "w-16" : "w-24")}
 					>
-						<Image
-							src={posterUrl}
-							alt={card.title}
+						<SafePoster
+							posterPath={card.posterPath}
+							title={card.title}
+							size="md"
 							width={compact ? 64 : 96}
 							height={compact ? 96 : 144}
 							className="border border-rule"
-							style={{ borderRadius: 0 }}
 						/>
 					</Link>
 				)}

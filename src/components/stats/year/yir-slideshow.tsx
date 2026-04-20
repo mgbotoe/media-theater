@@ -4,7 +4,8 @@ import { X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { tmdbBackdropUrl, tmdbPosterUrl, tmdbProfileUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
+import { tmdbProfileUrl } from "@/lib/constants";
 import type { YearStats } from "./compute-year-stats";
 
 interface YirSlideshowProps {
@@ -199,10 +200,11 @@ function TitleSlide({ year, stats }: { year: number; stats: YearStats }) {
 							transform: `rotate(${-10 + i * 4}deg)`,
 						}}
 					>
-						<Image
-							src={tmdbPosterUrl(p.posterPath, "md")!}
-							alt=""
+						<SafePoster
+							posterPath={p.posterPath}
+							title=""
 							fill
+							size="md"
 							sizes="180px"
 							className="object-cover"
 						/>
@@ -278,9 +280,10 @@ function DirectorSlide({ stats }: { stats: YearStats }) {
 						className="aspect-[2/3] flex-1 overflow-hidden"
 						style={{ transform: `translateY(${i % 2 === 0 ? "-12px" : "12px"})` }}
 					>
-						<Image
-							src={tmdbPosterUrl(f.posterPath, "md")!}
-							alt=""
+						<SafePoster
+							posterPath={f.posterPath}
+							title=""
+							size="md"
 							width={200}
 							height={300}
 							className="h-full w-full object-cover"
@@ -334,9 +337,10 @@ function TopSlide({ stats }: { stats: YearStats }) {
 		<div className="grid w-full max-w-[1000px] grid-cols-1 items-center gap-12 md:grid-cols-[auto_1fr]">
 			{enriched?.posterPath && (
 				<div className="mx-auto aspect-[2/3] w-[220px] overflow-hidden md:w-[300px]">
-					<Image
-						src={tmdbPosterUrl(enriched.posterPath, "lg")!}
-						alt=""
+					<SafePoster
+						posterPath={enriched.posterPath}
+						title=""
+						size="lg"
 						width={300}
 						height={450}
 						className="h-full w-full object-cover"

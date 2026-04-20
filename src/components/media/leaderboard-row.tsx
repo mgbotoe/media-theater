@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
+import { tmdbBackdropUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
-import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { SafePoster } from "./safe-poster";
 import { ScrollRow } from "./scroll-row";
 import { WatchedBadge } from "./watched-badge";
 
@@ -40,7 +40,6 @@ export function LeaderboardRow({ items }: LeaderboardRowProps) {
 
 function LeaderboardHero({ media }: { media: MediaCard }) {
 	const backdrop = tmdbBackdropUrl(media.backdropPath ?? null, "lg");
-	const poster = tmdbPosterUrl(media.posterPath, "md");
 
 	return (
 		<Link
@@ -80,20 +79,15 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 
 				{/* Poster thumbnail */}
 				<div className="hidden w-[80px] flex-shrink-0 overflow-hidden md:block">
-					{poster ? (
-						<Image
-							src={poster}
-							alt={media.title}
-							width={80}
-							height={120}
-							sizes="80px"
-							className="aspect-[2/3] object-cover"
-						/>
-					) : (
-						<div className="aspect-[2/3]">
-							<PosterFallback title={media.title} />
-						</div>
-					)}
+					<SafePoster
+						posterPath={media.posterPath}
+						title={media.title}
+						size="md"
+						width={80}
+						height={120}
+						sizes="80px"
+						className="aspect-[2/3] object-cover"
+					/>
 				</div>
 
 				{/* Details */}
@@ -122,7 +116,6 @@ function LeaderboardHero({ media }: { media: MediaCard }) {
 }
 
 function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
-	const poster = tmdbPosterUrl(media.posterPath, "sm");
 	const rankStyle = rank <= 3 ? RANK_STYLES[rank - 1] : RANK_STYLES[2];
 
 	return (
@@ -139,20 +132,15 @@ function LeaderboardCard({ media, rank }: { media: MediaCard; rank: number }) {
 
 			{/* Poster */}
 			<div className="relative w-[48px] flex-shrink-0 overflow-hidden">
-				{poster ? (
-					<Image
-						src={poster}
-						alt={media.title}
-						width={48}
-						height={72}
-						sizes="48px"
-						className="aspect-[2/3] object-cover"
-					/>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={media.title} />
-					</div>
-				)}
+				<SafePoster
+					posterPath={media.posterPath}
+					title={media.title}
+					size="sm"
+					width={48}
+					height={72}
+					sizes="48px"
+					className="aspect-[2/3] object-cover"
+				/>
 				<RdBadge titleId={media.id} />
 			</div>
 

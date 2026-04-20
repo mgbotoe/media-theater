@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
+import { SafePoster } from "@/components/media/safe-poster";
 import { Button } from "@/components/ui/button";
-import { tmdbPosterUrl } from "@/lib/constants";
 import { useAddToWatchlist } from "@/lib/hooks/use-add-to-watchlist";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useDiary } from "@/lib/hooks/use-diary";
@@ -120,21 +119,16 @@ export function KnownForGrid({ items }: KnownForGridProps) {
 											: "border-rule group-hover:border-brand"
 									}`}
 								>
-									{item.posterPath ? (
-										<Image
-											src={tmdbPosterUrl(item.posterPath, "md")!}
-											alt={item.title}
-											fill
-											sizes="(min-width: 768px) 220px, 50vw"
-											className={`object-cover transition-all duration-500 group-hover:scale-[1.03] ${
-												watched ? "" : "grayscale-[0.35]"
-											}`}
-										/>
-									) : (
-										<div className="flex h-full w-full items-center justify-center font-serif text-2xl text-ink-faint">
-											{item.title.slice(0, 2)}
-										</div>
-									)}
+									<SafePoster
+										posterPath={item.posterPath}
+										title={item.title}
+										fill
+										size="md"
+										sizes="(min-width: 768px) 220px, 50vw"
+										className={`object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+											watched ? "" : "grayscale-[0.35]"
+										}`}
+									/>
 
 									{/* Watched badge — top-left ribbon */}
 									{watched && (

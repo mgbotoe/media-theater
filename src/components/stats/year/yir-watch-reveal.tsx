@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
 
 interface WatchRevealProps {
 	entry: {
@@ -24,7 +24,6 @@ export function WatchReveal({ entry, enrichedMap, label, accentColor }: WatchRev
 	const backdrop = enriched?.backdropPath
 		? `https://image.tmdb.org/t/p/original${enriched.backdropPath}`
 		: null;
-	const poster = tmdbPosterUrl(entry.posterPath, "lg");
 	const date = new Date(entry.watchedAt);
 	const dateStr = date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
@@ -50,11 +49,12 @@ export function WatchReveal({ entry, enrichedMap, label, accentColor }: WatchRev
 			)}
 
 			<div className="relative z-10 mx-auto flex max-w-[1400px] items-center gap-8 px-4 py-16 md:px-12 md:py-24">
-				{poster && (
+				{entry.posterPath && (
 					<Link href={`/title/${entry.titleId}`} className="group hidden flex-shrink-0 md:block">
-						<Image
-							src={poster}
-							alt={entry.title}
+						<SafePoster
+							posterPath={entry.posterPath}
+							title={entry.title}
+							size="lg"
 							width={180}
 							height={270}
 							className="transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]"

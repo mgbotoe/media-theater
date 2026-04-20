@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
 import { getPlatformLogoUrl, PLATFORMS } from "@/lib/platforms";
 import type { MediaCard } from "@/types/media";
 
@@ -73,7 +73,7 @@ function TheaterCard({
 }) {
 	const posterRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-	const validPreviews = previews.slice(0, 5).filter((p) => tmdbPosterUrl(p.posterPath, "sm"));
+	const validPreviews = previews.slice(0, 5).filter((p) => p.posterPath);
 	const count = validPreviews.length;
 
 	const handleMouseEnter = () => {
@@ -137,9 +137,10 @@ function TheaterCard({
 								}}
 								className="flex-1 overflow-hidden rounded-sm shadow-md transition-all duration-300"
 							>
-								<Image
-									src={tmdbPosterUrl(preview.posterPath, "sm")!}
-									alt=""
+								<SafePoster
+									posterPath={preview.posterPath}
+									title=""
+									size="sm"
 									width={90}
 									height={135}
 									className="aspect-[2/3] w-full object-cover"

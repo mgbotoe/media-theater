@@ -1,9 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
-import { tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
-import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { SafePoster } from "./safe-poster";
 import { ScrollRow } from "./scroll-row";
 import { WatchedBadge } from "./watched-badge";
 
@@ -24,26 +22,21 @@ export function ExpandingRow({ items }: ExpandingRowProps) {
 }
 
 function ExpandingCard({ media, index }: { media: MediaCard; index: number }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
-
 	return (
 		<Link
 			href={`/title/${media.id}`}
 			className="group relative h-[300px] w-[140px] flex-shrink-0 overflow-hidden transition-[width] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] sm:h-[360px] md:h-[400px] md:w-[160px] md:hover:w-[340px]"
 		>
 			{/* Poster image */}
-			{posterUrl ? (
-				<Image
-					src={posterUrl}
-					alt={media.title}
-					fill
-					sizes="(min-width: 768px) 340px, 160px"
-					className="object-cover object-top transition-transform duration-600 ease-out group-hover:scale-[1.05]"
-					priority={index < 3}
-				/>
-			) : (
-				<PosterFallback title={media.title} />
-			)}
+			<SafePoster
+				posterPath={media.posterPath}
+				title={media.title}
+				fill
+				size="md"
+				sizes="(min-width: 768px) 340px, 160px"
+				className="object-cover object-top transition-transform duration-600 ease-out group-hover:scale-[1.05]"
+				priority={index < 3}
+			/>
 
 			{/* RD + Watched badges */}
 			<RdBadge titleId={media.id} />

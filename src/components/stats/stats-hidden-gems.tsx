@@ -1,8 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import { SafePoster } from "@/components/media/safe-poster";
 import { AnimateIn } from "@/components/ui/animate-in";
-import { tmdbPosterUrl } from "@/lib/constants";
 import type { DiaryEntry } from "@/lib/hooks/use-diary";
 import { SectionLabel } from "./shared";
 
@@ -35,7 +34,6 @@ export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 				<p className="mt-1 text-sm text-text-muted">{gapText}</p>
 				<div className="mt-5 md:mt-8 scrollbar-hide flex gap-4 overflow-x-auto pb-4">
 					{gems.map(({ entry, imdbScore }, i) => {
-						const poster = tmdbPosterUrl(entry.posterPath, "lg");
 						return (
 							<Link
 								key={entry.titleId}
@@ -44,19 +42,14 @@ export function StatsHiddenGems({ gems, accent }: StatsHiddenGemsProps) {
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.06}s both` }}
 							>
 								<div className="relative overflow-hidden rounded-xl transition-all duration-[400ms] group-hover:-translate-y-1.5 group-hover:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-									{poster ? (
-										<Image
-											src={poster}
-											alt={entry.title}
-											width={150}
-											height={225}
-											className="aspect-[2/3] w-full object-cover transition-transform duration-600 group-hover:scale-[1.05]"
-										/>
-									) : (
-										<div className="flex aspect-[2/3] items-center justify-center bg-surface-raised text-text-muted">
-											{entry.title.slice(0, 2)}
-										</div>
-									)}
+									<SafePoster
+										posterPath={entry.posterPath}
+										title={entry.title}
+										size="lg"
+										width={150}
+										height={225}
+										className="aspect-[2/3] w-full object-cover transition-transform duration-600 group-hover:scale-[1.05]"
+									/>
 									{/* User rating */}
 									<div className="absolute top-2 right-2 text-lg">{entry.rating}</div>
 									{/* IMDb score badge */}

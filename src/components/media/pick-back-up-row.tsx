@@ -1,11 +1,9 @@
 "use client";
 
 import { X } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { tmdbPosterUrl } from "@/lib/constants";
 import type { ContinueWatchingShow } from "@/lib/hooks/use-trakt-progress";
-import { PosterFallback } from "./poster-fallback";
+import { SafePoster } from "./safe-poster";
 import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 
@@ -56,7 +54,6 @@ function DormantCard({
 	show: ContinueWatchingShow;
 	onDismiss?: (tmdbId: string) => void;
 }) {
-	const posterUrl = tmdbPosterUrl(show.show?.posterPath ?? null, "sm");
 	const title = show.show?.title ?? `Show ${show.tmdbId}`;
 	const isNewSeason = show.category === "new-season";
 	const nextEp = show.progress.next_episode;
@@ -76,23 +73,18 @@ function DormantCard({
 					isNewSeason ? "ring-1 ring-brand/30" : ""
 				}`}
 			>
-				{posterUrl ? (
-					<div className="relative aspect-[2/3]">
-						<div className="shimmer-skeleton absolute inset-0" />
-						<Image
-							src={posterUrl}
-							alt={title}
-							width={165}
-							height={248}
-							sizes="165px"
-							className="relative aspect-[2/3] w-full object-cover"
-						/>
-					</div>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={title} />
-					</div>
-				)}
+				<div className="relative aspect-[2/3]">
+					<div className="shimmer-skeleton absolute inset-0" />
+					<SafePoster
+						posterPath={show.show?.posterPath}
+						title={title}
+						size="sm"
+						width={165}
+						height={248}
+						sizes="165px"
+						className="relative aspect-[2/3] w-full object-cover"
+					/>
+				</div>
 
 				{/* Gold glow overlay for new season */}
 				{isNewSeason && (

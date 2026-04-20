@@ -4,7 +4,7 @@ import { Dices, Film, Loader2, Tv } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { PosterFallback } from "@/components/media/poster-fallback";
+import { SafePoster } from "@/components/media/safe-poster";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { tmdbPosterUrl } from "@/lib/constants";
 import { useTraktProgressContext } from "@/lib/hooks/trakt-progress-context";
@@ -58,7 +58,7 @@ export function MoodClient({ initialMood, moodBackdrops = {} }: MoodClientProps)
 				m.value.includes(initialMood.toLowerCase()),
 		);
 		if (match) handleMoodSelect(match.value);
-	}, [initialMood]);
+	}, [initialMood, handleMoodSelect]);
 
 	async function handleMoodSelect(mood: string) {
 		setSelectedMood(mood);
@@ -258,9 +258,10 @@ export function MoodClient({ initialMood, moodBackdrops = {} }: MoodClientProps)
 							<div className="relative flex items-center gap-6 px-6 py-8 md:gap-10 md:px-10 md:py-10">
 								{roulettePick.posterPath && (
 									<div className="hidden flex-shrink-0 md:block">
-										<Image
-											src={tmdbPosterUrl(roulettePick.posterPath, "md")!}
-											alt={roulettePick.title}
+										<SafePoster
+											posterPath={roulettePick.posterPath}
+											title={roulettePick.title}
+											size="md"
 											width={140}
 											height={210}
 											className="rounded-sm shadow-[0_16px_48px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]"
@@ -462,26 +463,20 @@ function MoodButton({
 
 /** Large featured recommendation — poster + info side by side */
 function FeaturedRec({ rec }: { rec: RecommendationCard }) {
-	const posterUrl = tmdbPosterUrl(rec.posterPath, "lg");
 	const hasLink = isValidSlug(rec.id);
 
 	const content = (
 		<div className="flex flex-col gap-5 p-5 sm:flex-row sm:gap-8 sm:p-6">
 			{/* Large poster */}
 			<div className="relative mx-auto w-[180px] flex-shrink-0 overflow-hidden rounded-sm sm:mx-0 sm:w-[200px]">
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={rec.title}
-						width={200}
-						height={300}
-						className="aspect-[2/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-					/>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={rec.title} />
-					</div>
-				)}
+				<SafePoster
+					posterPath={rec.posterPath}
+					title={rec.title}
+					size="lg"
+					width={200}
+					height={300}
+					className="aspect-[2/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+				/>
 			</div>
 
 			{/* Info */}
@@ -553,25 +548,19 @@ function FeaturedRec({ rec }: { rec: RecommendationCard }) {
 
 /** Standard recommendation card — poster + compact info */
 function RecCard({ rec, index }: { rec: RecommendationCard; index: number }) {
-	const posterUrl = tmdbPosterUrl(rec.posterPath, "md");
 	const hasLink = isValidSlug(rec.id);
 
 	const content = (
 		<div className="flex gap-4">
 			<div className="relative w-[90px] flex-shrink-0 overflow-hidden rounded-sm">
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={rec.title}
-						width={90}
-						height={135}
-						className="aspect-[2/3] w-full object-cover"
-					/>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={rec.title} />
-					</div>
-				)}
+				<SafePoster
+					posterPath={rec.posterPath}
+					title={rec.title}
+					size="md"
+					width={90}
+					height={135}
+					className="aspect-[2/3] w-full object-cover"
+				/>
 			</div>
 			<div className="flex-1 py-1">
 				<div className="flex items-start justify-between gap-2">

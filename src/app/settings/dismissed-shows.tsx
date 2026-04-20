@@ -1,9 +1,8 @@
 "use client";
 
-import { ChevronDown, RotateCcw, Tv } from "lucide-react";
-import Image from "next/image";
+import { ChevronDown, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
 import { useDismissedShows } from "@/lib/hooks/use-dismissed-shows";
 
 interface ShowMeta {
@@ -51,7 +50,7 @@ export function DismissedShows() {
 		return () => {
 			cancelled = true;
 		};
-	}, [loaded, dismissedList]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [loaded, dismissedList, meta]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	if (!loaded || dismissedList.length === 0) return null;
 
@@ -84,27 +83,22 @@ export function DismissedShows() {
 					<div className="space-y-2">
 						{dismissedList.map((item) => {
 							const show = meta[item.tmdbId];
-							const posterUrl = tmdbPosterUrl(show?.posterPath ?? null, "sm");
-
 							return (
 								<div
 									key={item.tmdbId}
 									className="flex items-center justify-between bg-panel-2 px-4 py-3"
 								>
 									<div className="flex items-center gap-3">
-										{posterUrl ? (
-											<Image
-												src={posterUrl}
-												alt={show?.name ?? ""}
+										<div className="h-10 w-7 flex-shrink-0 overflow-hidden">
+											<SafePoster
+												posterPath={show?.posterPath}
+												title={show?.name ?? `Show #${item.tmdbId}`}
+												size="sm"
 												width={32}
 												height={48}
 												className="h-10 w-7 object-cover"
 											/>
-										) : (
-											<div className="flex h-10 w-7 items-center justify-center bg-panel">
-												<Tv className="h-3.5 w-3.5 text-ink-faint" />
-											</div>
-										)}
+										</div>
 										<div>
 											<span className="text-sm font-medium text-ink">
 												{show?.name ?? `Show #${item.tmdbId}`}

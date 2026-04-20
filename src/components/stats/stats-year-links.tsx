@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { SafePoster } from "@/components/media/safe-poster";
 import { AnimateIn } from "@/components/ui/animate-in";
-import { tmdbPosterUrl } from "@/lib/constants";
 import type { DiaryEntry } from "@/lib/hooks/use-diary";
 
 interface StatsYearLinksProps {
@@ -155,7 +155,6 @@ export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 						{sortedYears.map(([year, count], i) => {
 							const pinnacle = pinnacleByYear.get(year);
 							const resolvedPath = pinnacle?.posterPath ?? enrichedPosters.get(year) ?? null;
-							const posterUrl = resolvedPath ? tmdbPosterUrl(resolvedPath, "md") : null;
 							const isPeak = year === peakYear;
 
 							return (
@@ -172,21 +171,16 @@ export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 												: "border-rule group-hover:border-brand"
 										}`}
 									>
-										{posterUrl ? (
-											// biome-ignore lint/performance/noImgElement: remote TMDB URL
-											<img
-												src={posterUrl}
-												alt={pinnacle?.title ?? String(year)}
-												className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
-													isPeak ? "grayscale-0" : "grayscale-[0.35] group-hover:grayscale-0"
-												}`}
-												loading="lazy"
-											/>
-										) : (
-											<div className="flex h-full w-full items-center justify-center bg-panel-2 font-serif text-6xl text-ink-faint tabular-nums">
-												{year}
-											</div>
-										)}
+										<SafePoster
+											posterPath={resolvedPath}
+											title={pinnacle?.title ?? String(year)}
+											fill
+											size="md"
+											sizes="220px"
+											className={`object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+												isPeak ? "grayscale-0" : "grayscale-[0.35] group-hover:grayscale-0"
+											}`}
+										/>
 
 										{/* Bottom gradient + year overlay */}
 										<div

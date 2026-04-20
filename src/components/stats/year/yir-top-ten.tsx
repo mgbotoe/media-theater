@@ -1,10 +1,9 @@
 import { Film, Tv } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 import type { EnrichedDiaryEntry } from "@/app/api/stats/enrich/route";
+import { SafePoster } from "@/components/media/safe-poster";
 import { AnimateIn } from "@/components/ui/animate-in";
-import { tmdbPosterUrl } from "@/lib/constants";
 
 interface TopItem {
 	entry: {
@@ -35,7 +34,6 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 				<div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
 					{top10.map(({ entry, count }, i) => {
 						const enriched = enrichedMap.get(entry.titleId);
-						const poster = tmdbPosterUrl(enriched?.posterPath || entry.posterPath, "lg");
 						return (
 							<Link
 								key={entry.titleId}
@@ -44,19 +42,14 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.04}s both` }}
 							>
 								<div className="relative aspect-[2/3]">
-									{poster ? (
-										<Image
-											src={poster}
-											alt={entry.title}
-											fill
-											sizes="(max-width: 640px) 50vw, 20vw"
-											className="object-cover transition-transform duration-600 group-hover:scale-[1.06]"
-										/>
-									) : (
-										<div className="flex h-full items-center justify-center bg-panel-2">
-											<Film className="h-8 w-8 text-ink-faint" />
-										</div>
-									)}
+									<SafePoster
+										posterPath={enriched?.posterPath || entry.posterPath}
+										title={entry.title}
+										fill
+										size="lg"
+										sizes="(max-width: 640px) 50vw, 20vw"
+										className="object-cover transition-transform duration-600 group-hover:scale-[1.06]"
+									/>
 								</div>
 
 								{/* Rank badge */}

@@ -1,9 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 
-import { PosterFallback } from "@/components/media/poster-fallback";
+import { SafePoster } from "@/components/media/safe-poster";
 import { AnimateIn } from "@/components/ui/animate-in";
-import { tmdbPosterUrl } from "@/lib/constants";
 import { SectionLabel } from "./shared";
 
 interface TopTitle {
@@ -24,7 +22,6 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 				</h2>
 				<div className="mt-8 scrollbar-hide flex gap-4 overflow-x-auto pb-4">
 					{topTitles.map(({ titleId, title, posterPath, count }, i) => {
-						const poster = tmdbPosterUrl(posterPath, "lg");
 						return (
 							<Link
 								key={titleId}
@@ -33,19 +30,14 @@ export function StatsTopWatched({ topTitles }: { topTitles: TopTitle[] }) {
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.05}s both` }}
 							>
 								<div className="relative overflow-hidden transition-all duration-[400ms] group-hover:-translate-y-2">
-									{poster ? (
-										<Image
-											src={poster}
-											alt={title}
-											width={180}
-											height={270}
-											className="aspect-[2/3] w-full object-cover transition-transform duration-600 group-hover:scale-[1.05]"
-										/>
-									) : (
-										<div className="aspect-[2/3]">
-											<PosterFallback title={title} />
-										</div>
-									)}
+									<SafePoster
+										posterPath={posterPath}
+										title={title}
+										size="lg"
+										width={180}
+										height={270}
+										className="aspect-[2/3] w-full object-cover transition-transform duration-600 group-hover:scale-[1.05]"
+									/>
 									{/* Rank badge — canonical serif number against dark overlay */}
 									<div className="absolute top-2 left-2 flex h-9 w-9 items-center justify-center border border-rule bg-[rgba(11,11,13,0.85)] font-serif text-lg font-medium text-brand-ink tabular-nums backdrop-blur-sm">
 										{i + 1}

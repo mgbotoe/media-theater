@@ -1,10 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
-import { tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
 import { CardActionsOverlay } from "./card-actions-overlay";
-import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { SafePoster } from "./safe-poster";
 import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 import { WatchedBadge } from "./watched-badge";
@@ -56,7 +54,6 @@ function getRecencyLabel(releaseDate: string | null | undefined): string | null 
 }
 
 function TiltCard({ media }: { media: MediaCard }) {
-	const posterUrl = tmdbPosterUrl(media.posterPath, "md");
 	const recency = getRecencyLabel(media.releaseDate);
 
 	return (
@@ -67,20 +64,15 @@ function TiltCard({ media }: { media: MediaCard }) {
 		>
 			{/* 3D transform container */}
 			<div className="relative overflow-hidden transition-all duration-500 ease-out md:[transform-style:preserve-3d] md:group-hover:[transform:rotateY(-4deg)_rotateX(2deg)_translateY(-8px)_scale(1.02)]">
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={media.title}
-						width={185}
-						height={278}
-						sizes="185px"
-						className="aspect-[2/3] w-full object-cover"
-					/>
-				) : (
-					<div className="aspect-[2/3]">
-						<PosterFallback title={media.title} />
-					</div>
-				)}
+				<SafePoster
+					posterPath={media.posterPath}
+					title={media.title}
+					size="md"
+					width={185}
+					height={278}
+					sizes="185px"
+					className="aspect-[2/3] w-full object-cover"
+				/>
 
 				{/* Quick-action overlay */}
 				<CardActionsOverlay

@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
 import { useTvProgress } from "@/lib/hooks/use-tv-progress";
 
 interface Season {
@@ -56,7 +55,6 @@ export function TitleSeasons({ showId, seasons }: TitleSeasonsProps) {
 			<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5 md:gap-5">
 				{seasons.map((s, i) => {
 					const progress = getSeasonProgress(s.seasonNumber, s.episodeCount);
-					const posterSrc = tmdbPosterUrl(s.posterPath, "md");
 					const isComplete = progress.percent >= 100 && s.episodeCount > 0;
 					const isStarted = progress.watched > 0;
 
@@ -73,21 +71,16 @@ export function TitleSeasons({ showId, seasons }: TitleSeasonsProps) {
 										: "border-rule group-hover:border-brand"
 								}`}
 							>
-								{posterSrc ? (
-									<Image
-										src={posterSrc}
-										alt={s.name}
-										fill
-										sizes="(min-width: 768px) 220px, 50vw"
-										className={`object-cover transition-all duration-500 group-hover:scale-[1.03] ${
-											isStarted ? "" : "grayscale-[0.35]"
-										}`}
-									/>
-								) : (
-									<div className="flex h-full w-full items-center justify-center font-serif text-3xl text-ink-faint">
-										S{s.seasonNumber}
-									</div>
-								)}
+								<SafePoster
+									posterPath={s.posterPath}
+									title={s.name}
+									fill
+									size="md"
+									sizes="(min-width: 768px) 220px, 50vw"
+									className={`object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+										isStarted ? "" : "grayscale-[0.35]"
+									}`}
+								/>
 
 								{/* Season number badge */}
 								<div className="absolute top-2 left-2 border border-rule bg-[rgba(11,11,13,0.85)] px-2 py-0.5 font-mono text-[10px] tracking-[0.15em] text-ink uppercase backdrop-blur-sm">

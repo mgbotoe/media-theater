@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
 import { useDiary } from "@/lib/hooks/use-diary";
 import type { PersonCredit } from "@/types/media";
 
@@ -213,7 +212,6 @@ function FilmographyRow({
 	index: number;
 	watched: { rating: string; watchedAt: string } | null;
 }) {
-	const posterUrl = tmdbPosterUrl(item.posterPath, "sm");
 	const meta = [
 		item.year,
 		item.mediaType === "tv" ? "TV" : "Film",
@@ -235,19 +233,14 @@ function FilmographyRow({
 			</span>
 
 			<div className="relative h-[81px] w-[54px] flex-shrink-0 overflow-hidden border border-rule bg-panel-2">
-				{posterUrl ? (
-					<Image
-						src={posterUrl}
-						alt={item.title}
-						fill
-						sizes="54px"
-						className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-					/>
-				) : (
-					<div className="flex h-full w-full items-center justify-center font-serif text-sm text-ink-faint">
-						{item.title.slice(0, 2)}
-					</div>
-				)}
+				<SafePoster
+					posterPath={item.posterPath}
+					title={item.title}
+					fill
+					size="sm"
+					sizes="54px"
+					className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+				/>
 			</div>
 
 			<div className="min-w-0">

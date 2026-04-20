@@ -1,12 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { tmdbPosterUrl } from "@/lib/constants";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { parseSlug } from "@/lib/utils";
-import { PosterFallback } from "./poster-fallback";
+import { SafePoster } from "./safe-poster";
 import { ScrollRow } from "./scroll-row";
 import { SectionHeader } from "./section-header";
 
@@ -93,7 +91,6 @@ export function RecentlyWatched() {
 			<ScrollRow className="gap-3.5 py-1 pb-4">
 				{recent.map((entry) => {
 					const posterPath = entry.posterPath || posters[entry.titleId];
-					const posterUrl = tmdbPosterUrl(posterPath ?? null, "sm");
 					return (
 						<Link
 							key={entry.titleId}
@@ -101,23 +98,18 @@ export function RecentlyWatched() {
 							className="group w-[165px] flex-shrink-0 cursor-pointer"
 						>
 							<div className="relative overflow-hidden transition-all duration-[350ms] ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03]">
-								{posterUrl ? (
-									<div className="relative aspect-[2/3]">
-										<div className="shimmer-skeleton absolute inset-0" />
-										<Image
-											src={posterUrl}
-											alt={entry.title}
-											width={165}
-											height={248}
-											sizes="165px"
-											className="relative aspect-[2/3] w-full object-cover"
-										/>
-									</div>
-								) : (
-									<div className="aspect-[2/3]">
-										<PosterFallback title={entry.title} />
-									</div>
-								)}
+								<div className="relative aspect-[2/3]">
+									<div className="shimmer-skeleton absolute inset-0" />
+									<SafePoster
+										posterPath={posterPath}
+										title={entry.title}
+										size="sm"
+										width={165}
+										height={248}
+										sizes="165px"
+										className="relative aspect-[2/3] w-full object-cover"
+									/>
+								</div>
 							</div>
 							<h4 className="mt-2.5 line-clamp-2 text-[13px] font-medium leading-[1.3] text-ink transition-colors duration-200 group-hover:text-brand">
 								{entry.title}

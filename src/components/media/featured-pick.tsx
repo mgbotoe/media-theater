@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/constants";
 import type { MediaCard } from "@/types/media";
-import { PosterFallback } from "./poster-fallback";
 import { RdBadge } from "./rd-badge";
+import { SafePoster } from "./safe-poster";
 
 interface FeaturedPickProps {
 	media: MediaCard;
@@ -60,20 +60,15 @@ export function FeaturedPick({ media, backdropPath }: FeaturedPickProps) {
 				{/* Poster */}
 				<Link href={`/title/${media.id}`} className="group/poster mx-auto block md:mx-0">
 					<div className="relative w-[140px] sm:w-[200px] md:w-[260px]">
-						{poster ? (
-							<Image
-								src={poster}
-								alt={media.title}
-								width={260}
-								height={390}
-								sizes="(max-width: 640px) 140px, (max-width: 768px) 200px, 260px"
-								className="transition-transform duration-500 ease-out group-hover/poster:rotate-[-2deg] group-hover/poster:-translate-y-2 group-hover/poster:scale-[1.03]"
-							/>
-						) : (
-							<div className="aspect-[2/3]">
-								<PosterFallback title={media.title} />
-							</div>
-						)}
+						<SafePoster
+							posterPath={media.posterPath}
+							title={media.title}
+							size="lg"
+							width={260}
+							height={390}
+							sizes="(max-width: 640px) 140px, (max-width: 768px) 200px, 260px"
+							className="transition-transform duration-500 ease-out group-hover/poster:rotate-[-2deg] group-hover/poster:-translate-y-2 group-hover/poster:scale-[1.03]"
+						/>
 						<RdBadge titleId={media.id} />
 					</div>
 				</Link>

@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { tmdbPosterUrl } from "@/lib/constants";
+import { SafePoster } from "@/components/media/safe-poster";
 import { RdProvider } from "@/lib/hooks/rd-context";
 import { useDiary } from "@/lib/hooks/use-diary";
 import { useRdAvailability } from "@/lib/hooks/use-rd-availability";
@@ -53,7 +52,7 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
 		if (mountedRef.current || titlesForAi.length === 0) return;
 		mountedRef.current = true;
 		fetchSections(false);
-	}, [titlesForAi]);
+	}, [titlesForAi, fetchSections]);
 
 	async function fetchSections(force: boolean) {
 		setLoading(true);
@@ -231,7 +230,6 @@ export function WatchlistContent({ cards, titlesForAi }: WatchlistContentProps) 
  * Hover: bg shifts, left border brand, +10px left-pad. No shadows/glows.
  */
 function WatchlistRow({ card, index }: { card: WatchlistCard; index: number }) {
-	const poster = card.posterPath ? tmdbPosterUrl(card.posterPath, "sm") : null;
 	const metaBits = [
 		card.year,
 		card.mediaType === "tv" ? "TV" : "Film",
@@ -253,19 +251,14 @@ function WatchlistRow({ card, index }: { card: WatchlistCard; index: number }) {
 				tabIndex={-1}
 			/>
 			<div className="pointer-events-none relative z-[1] h-[108px] w-[72px] flex-shrink-0 overflow-hidden border border-rule bg-panel-2">
-				{poster ? (
-					<Image
-						src={poster}
-						alt={card.title}
-						fill
-						sizes="72px"
-						className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-					/>
-				) : (
-					<div className="flex h-full w-full items-center justify-center font-serif text-lg text-ink-faint">
-						{card.title.slice(0, 2)}
-					</div>
-				)}
+				<SafePoster
+					posterPath={card.posterPath}
+					title={card.title}
+					fill
+					size="sm"
+					sizes="72px"
+					className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+				/>
 			</div>
 
 			<div className="pointer-events-none relative z-[1] min-w-0">
