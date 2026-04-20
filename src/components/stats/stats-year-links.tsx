@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AnimateIn } from "@/components/ui/animate-in";
 import { tmdbPosterUrl } from "@/lib/constants";
@@ -28,7 +28,13 @@ export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 	// Trakt imports often lack posterPath for older watches — this guarantees a
 	// poster whenever the diary has at least one for that year.
 	const pinnacleByYear = useMemo(() => {
-		type Pick = { title: string; posterPath: string | null; rating: string };
+		type Pick = {
+			title: string;
+			posterPath: string | null;
+			rating: string;
+			titleId: string;
+			mediaType: "movie" | "tv";
+		};
 		const map = new Map<number, Pick>();
 		for (const e of entries) {
 			if (!e.watchedAt || e.deletedAt) continue;
@@ -38,6 +44,8 @@ export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 				title: e.title,
 				posterPath: e.posterPath,
 				rating: e.rating,
+				titleId: e.titleId,
+				mediaType: e.mediaType,
 			};
 			const prev = map.get(y);
 			if (!prev) {
@@ -55,6 +63,45 @@ export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 		}
 		return map;
 	}, [entries]);
+
+	// Trakt-imported entries often lack posterPath. When the pinnacle for a year
+	// has no posterPath, fetch one via /api/poster (TMDB lookup by titleId) so the
+	// year rail shows a face instead of year text. Keyed by year; only runs when
+	// a pinnacle is missing its poster.
+	const [enrichedPosters, setEnrichedPosters] = useState<Map<number, string>>(new Map());
+	useEffect(() => {
+		const missing: { year: number; type: "movie" | "tv"; id: string }[] = [];
+		for (const [year, p] of pinnacleByYear.entries()) {
+			if (p.posterPath) continue;
+			const idPart = p.titleId.replace(/^(movie|tv)-/, "");
+			if (!idPart || !/^\d+$/.test(idPart)) continue;
+			missing.push({ year, type: p.mediaType, id: idPart });
+		}
+		if (missing.length === 0) return;
+
+		let cancelled = false;
+		Promise.all(
+			missing.map(async (m) => {
+				try {
+					const res = await fetch(`/api/poster?type=${m.type}&id=${m.id}`);
+					if (!res.ok) return null;
+					const { posterPath } = (await res.json()) as { posterPath: string | null };
+					return posterPath ? ({ year: m.year, posterPath } as const) : null;
+				} catch {
+					return null;
+				}
+			}),
+		).then((results) => {
+			if (cancelled) return;
+			const next = new Map<number, string>();
+			for (const r of results) if (r) next.set(r.year, r.posterPath);
+			if (next.size > 0) setEnrichedPosters(next);
+		});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [pinnacleByYear]);
 
 	// Sort descending so most recent year sits on the left (entry point).
 	const sortedYears = useMemo(() => [...years].sort((a, b) => b[0] - a[0]), [years]);
@@ -107,9 +154,8 @@ export function StatsYearLinks({ years, entries }: StatsYearLinksProps) {
 					>
 						{sortedYears.map(([year, count], i) => {
 							const pinnacle = pinnacleByYear.get(year);
-							const posterUrl = pinnacle?.posterPath
-								? tmdbPosterUrl(pinnacle.posterPath, "md")
-								: null;
+							const resolvedPath = pinnacle?.posterPath ?? enrichedPosters.get(year) ?? null;
+							const posterUrl = resolvedPath ? tmdbPosterUrl(resolvedPath, "md") : null;
 							const isPeak = year === peakYear;
 
 							return (
