@@ -99,7 +99,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 	const score = cineVaultScore(hero.ratings);
 
 	return (
-		<section className="group/hero relative h-[88vh] min-h-[560px] w-full overflow-hidden md:h-[94vh]">
+		<section className="group/hero relative h-[88vh] min-h-[560px] w-full overflow-hidden bg-background md:h-[94vh]">
 			{/* Backdrop — subject ideally sits right side */}
 			{hero.backdropUrl && (
 				<div className="absolute inset-0">
@@ -161,7 +161,7 @@ export function HeroBanner({ candidates }: HeroBannerProps) {
 							alt={hero.title}
 							width={480}
 							height={160}
-							className="max-h-[72px] w-auto max-w-[360px] object-contain drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)] md:max-h-[110px] md:max-w-[440px]"
+							className="max-h-[72px] w-auto max-w-[360px] object-contain md:max-h-[110px] md:max-w-[440px]"
 						/>
 					) : (
 						<h1 className="font-serif text-5xl font-medium leading-[0.9] tracking-[-0.02em] text-ink md:text-7xl">
