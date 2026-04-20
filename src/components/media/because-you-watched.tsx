@@ -244,10 +244,15 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 			// Per-type quotas enforce variety — without this, users with lots of
 			// rewatches only ever see 'Because you loved' rows (completed-TV +
 			// pattern signals get squeezed out by the slice).
+			// Pattern row is reserved as slot 0 so the MAX_ROWS slice never evicts it.
+			// Without this guarantee: 2 rewatch + 2 completed fills the 4-slot quota
+			// before the pattern row is appended, making it invisible even when it
+			// successfully builds. Slot ordering: pattern first, then rewatch, then
+			// completed — variety is more important than recency-ordering within the budget.
 			const rewatchRows = allRows.filter((r) => r.key.startsWith("rewatch-")).slice(0, 2);
 			const completedRows = allRows.filter((r) => r.key.startsWith("completed-")).slice(0, 2);
 			const patternRows = allRows.filter((r) => r.key.startsWith("pattern-")).slice(0, 1);
-			const resolved = [...rewatchRows, ...completedRows, ...patternRows].slice(0, MAX_ROWS);
+			const resolved = [...patternRows, ...rewatchRows, ...completedRows].slice(0, MAX_ROWS);
 
 			setRowCache(cacheKey, resolved);
 			setRows(resolved);
