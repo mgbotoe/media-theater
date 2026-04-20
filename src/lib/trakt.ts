@@ -501,6 +501,42 @@ export async function getTraktLastActivities(accessToken: string): Promise<Trakt
 	return (await res.json()) as TraktLastActivities;
 }
 
+/**
+ * Add items to the user's Trakt watchlist via POST /sync/watchlist.
+ * Batches movies + TV shows in a single request.
+ * Trakt is idempotent — adding an item already in the watchlist returns it in `existing`, not an error.
+ */
+export async function addToTraktWatchlist(
+	accessToken: string,
+	items: { tmdbId: number; mediaType: "movie" | "tv" }[],
+): Promise<{
+	added: { movies: number; shows: number };
+	existing: { movies: number; shows: number };
+	not_found: { movies: { ids: { tmdb: number } }[]; shows: { ids: { tmdb: number } }[] };
+}> {
+	const movies = items
+		.filter((i) => i.mediaType === "movie")
+		.map((i) => ({ ids: { tmdb: i.tmdbId } }));
+	const shows = items.filter((i) => i.mediaType === "tv").map((i) => ({ ids: { tmdb: i.tmdbId } }));
+
+	const res = await fetch(`${TRAKT_BASE}/sync/watchlist`, {
+		method: "POST",
+		headers: traktHeaders(accessToken),
+		body: JSON.stringify({ movies, shows }),
+		signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
+	});
+
+	if (!res.ok) {
+		throw new Error(`Trakt add watchlist error: ${res.status}`);
+	}
+
+	return (await res.json()) as {
+		added: { movies: number; shows: number };
+		existing: { movies: number; shows: number };
+		not_found: { movies: { ids: { tmdb: number } }[]; shows: { ids: { tmdb: number } }[] };
+	};
+}
+
 /** Get user's overall Trakt stats (movies/shows/episodes watched, minutes, ratings). */
 export async function getTraktUserStats(accessToken: string): Promise<TraktUserStats> {
 	const res = await fetch(`${TRAKT_BASE}/users/me/stats`, {
