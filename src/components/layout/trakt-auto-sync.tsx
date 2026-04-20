@@ -44,8 +44,10 @@ export function TraktAutoSync() {
 		if (isDemo) return; // demo mode — no Trakt writes
 		if (!loaded || syncingRef.current || !authToken) return;
 
-		// Skip auto-sync in development to prevent token conflicts with production
-		if (process.env.NODE_ENV === "development") return;
+		// Previously dev-skipped to avoid "token conflicts with production". Revisited
+		// 2026-04-19 — single user (Dina), dev + prod share the same Turso + Trakt
+		// token. Skipping in dev meant completed-shows / continue-watching / BYW TV
+		// signal all went stale when testing locally. Re-enabled in all envs.
 
 		// Check if enough time has passed since last sync
 		const lastSync = localStorage.getItem(LAST_SYNC_KEY);
