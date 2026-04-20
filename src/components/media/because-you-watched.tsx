@@ -237,10 +237,17 @@ export function BecauseYouWatched({ onCardsLoaded }: BecauseYouWatchedProps) {
 			}
 
 			const settled = await Promise.allSettled(pending);
-			const resolved = settled
+			const allRows = settled
 				.map((r) => (r.status === "fulfilled" ? r.value : null))
-				.filter((r): r is SignalRow => r !== null)
-				.slice(0, MAX_ROWS);
+				.filter((r): r is SignalRow => r !== null);
+
+			// Per-type quotas enforce variety — without this, users with lots of
+			// rewatches only ever see 'Because you loved' rows (completed-TV +
+			// pattern signals get squeezed out by the slice).
+			const rewatchRows = allRows.filter((r) => r.key.startsWith("rewatch-")).slice(0, 2);
+			const completedRows = allRows.filter((r) => r.key.startsWith("completed-")).slice(0, 2);
+			const patternRows = allRows.filter((r) => r.key.startsWith("pattern-")).slice(0, 1);
+			const resolved = [...rewatchRows, ...completedRows, ...patternRows].slice(0, MAX_ROWS);
 
 			setRowCache(cacheKey, resolved);
 			setRows(resolved);
