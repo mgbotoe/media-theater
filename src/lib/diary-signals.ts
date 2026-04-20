@@ -72,8 +72,20 @@ export function extractRecentForPatterns(entries: DiaryEntry[]): DiaryEntry[] {
 	// Previously gated on a 90-day cutoff, but that hid the pattern row entirely when
 	// a user's most recent activity was older than 90 days. For pattern detection,
 	// recency-order matters more than recency-recency.
-	return entries
+	// CRITICAL: dedupe by titleId before slicing. Without this, a user watching a
+	// long show episode-by-episode (e.g. tv-126027 appearing 14 times in last 30
+	// diary entries) starves the pattern endpoint of unique input — only ~5 distinct
+	// titles get fetched, no threshold hits, empty pattern set.
+	const seen = new Set<string>();
+	const unique: DiaryEntry[] = [];
+	const sorted = [...entries]
 		.filter((e) => e.watchedAt)
-		.sort((a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime())
-		.slice(0, 30);
+		.sort((a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime());
+	for (const e of sorted) {
+		if (seen.has(e.titleId)) continue;
+		seen.add(e.titleId);
+		unique.push(e);
+		if (unique.length >= 30) break;
+	}
+	return unique;
 }
