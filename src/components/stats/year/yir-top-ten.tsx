@@ -28,10 +28,8 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 	return (
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
-				<p className="text-[11px] font-semibold uppercase tracking-[2px]" style={{ color: accent }}>
-					Most Played
-				</p>
-				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary md:text-4xl">
+				<p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">Most Played</p>
+				<h2 className="mt-2 font-serif text-3xl font-medium text-ink md:text-4xl">
 					Your Top 10 of {year}
 				</h2>
 				<div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
@@ -42,7 +40,7 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 							<Link
 								key={entry.titleId}
 								href={`/title/${entry.titleId}`}
-								className="group relative overflow-hidden rounded-xl transition-all duration-[400ms] hover:-translate-y-1.5 hover:shadow-[0_16px_48px_rgba(0,0,0,0.5)]"
+								className="group relative overflow-hidden transition-all duration-[400ms] hover:-translate-y-1.5"
 								style={{ animation: `fadeUp 0.4s ease-out ${0.05 + i * 0.04}s both` }}
 							>
 								<div className="relative aspect-[2/3]">
@@ -55,15 +53,15 @@ export function YirTopTen({ top10, enrichedMap, accent, year }: YirTopTenProps) 
 											className="object-cover transition-transform duration-600 group-hover:scale-[1.06]"
 										/>
 									) : (
-										<div className="flex h-full items-center justify-center bg-surface-raised">
-											<Film className="h-8 w-8 text-text-muted" />
+										<div className="flex h-full items-center justify-center bg-panel-2">
+											<Film className="h-8 w-8 text-ink-faint" />
 										</div>
 									)}
 								</div>
 
 								{/* Rank badge */}
 								<div
-									className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center rounded-lg font-heading text-sm font-bold text-white backdrop-blur-sm"
+									className="absolute top-2 left-2 flex h-8 w-8 items-center justify-center font-mono text-sm font-medium text-white backdrop-blur-sm"
 									style={{ background: i < 3 ? `${accent}cc` : "rgba(0,0,0,0.6)" }}
 								>
 									{i + 1}

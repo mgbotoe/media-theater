@@ -21,23 +21,21 @@ export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirT
 	return (
 		<AnimateIn>
 			<section className="mx-auto max-w-[1400px] px-4 pt-10 md:pt-16 md:px-12">
-				<p className="text-[11px] font-semibold uppercase tracking-[2px]" style={{ color: accent }}>
+				<p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">
 					Month by Month
 				</p>
-				<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary">
-					{peakMonth} was your peak
-				</h2>
+				<h2 className="mt-2 font-serif text-3xl font-medium text-ink">{peakMonth} was your peak</h2>
 
 				{/* Hover info */}
 				{hoveredMonth !== null && (
-					<p className="mt-2 text-sm text-text-secondary">
+					<p className="mt-2 text-sm text-ink-dim">
 						<span className="font-bold" style={{ color: accent }}>
 							{monthNames[hoveredMonth]}
 						</span>
 						{" · "}
 						{monthCounts[hoveredMonth]} {monthCounts[hoveredMonth] === 1 ? "title" : "titles"}
 						{monthCounts[hoveredMonth] === max && monthCounts[hoveredMonth] > 0 && (
-							<span className="ml-1.5 text-xs text-text-muted">— your biggest month</span>
+							<span className="ml-1.5 text-xs text-ink-faint">— your biggest month</span>
 						)}
 					</p>
 				)}
@@ -57,7 +55,7 @@ export function YirTimeline({ monthCounts, monthNames, peakMonth, accent }: YirT
 								onMouseLeave={() => setHoveredMonth(null)}
 							>
 								{/* Count label */}
-								<span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-text-muted">
+								<span className="absolute -top-5 left-1/2 -translate-x-1/2 font-mono text-[10px] text-ink-faint">
 									{count || ""}
 								</span>
 								{/* Bar */}

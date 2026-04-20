@@ -57,24 +57,19 @@ export function WatchReveal({ entry, enrichedMap, label, accentColor }: WatchRev
 							alt={entry.title}
 							width={180}
 							height={270}
-							className="rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]"
+							className="transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]"
 						/>
 					</Link>
 				)}
 
 				<div>
-					<p
-						className="text-[11px] font-semibold uppercase tracking-[2px]"
-						style={{ color: accentColor }}
-					>
-						{label}
-					</p>
+					<p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-dim">{label}</p>
 					<Link href={`/title/${entry.titleId}`}>
-						<h2 className="mt-2 font-heading text-3xl font-bold text-text-primary transition-colors hover:text-brand-ink md:text-5xl">
+						<h2 className="mt-2 font-serif text-3xl font-medium text-ink transition-colors hover:text-brand-ink md:text-5xl">
 							{entry.title}
 						</h2>
 					</Link>
-					<div className="mt-3 flex items-center gap-3 text-sm text-text-muted">
+					<div className="mt-3 flex items-center gap-3 text-sm text-ink-dim">
 						{entry.mediaType === "tv" ? <Tv className="h-4 w-4" /> : <Film className="h-4 w-4" />}
 						<span>{dateStr}</span>
 						{entry.rating && <span className="text-lg">{entry.rating}</span>}
@@ -84,7 +79,7 @@ export function WatchReveal({ entry, enrichedMap, label, accentColor }: WatchRev
 							{enriched.genres.slice(0, 4).map((g) => (
 								<span
 									key={g}
-									className="rounded-full px-3 py-0.5 text-[11px] font-medium"
+									className="rounded-[2px] px-3 py-0.5 text-[11px] font-medium"
 									style={{ background: `${accentColor}15`, color: accentColor }}
 								>
 									{g}
